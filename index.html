@@ -1245,7 +1245,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.0</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.1</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -2397,7 +2397,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.0</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.1</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2762,7 +2762,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.0 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.1 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -7776,28 +7776,47 @@
       document.getElementById("quizActive").classList.add("hidden");
       document.getElementById("quizSummary").classList.add("hidden");
 
-      const isKana = state.activeLevel === "Hiragana" || state.activeLevel === "Katakana";
-      if (isKana && state.quizType === "kanji-to-reading") {
+      const pool = getActiveStudyPool();
+      const allHira = pool.length > 0 && pool.every(k => k.level === "Hiragana");
+      const allKata = pool.length > 0 && pool.every(k => k.level === "Katakana");
+      const isPureKana = allHira || allKata || (pool.length === 0 && (state.activeLevel === "Hiragana" || state.activeLevel === "Katakana"));
+      const kanaName = allHira ? "Hiragana" : (allKata ? "Katakana" : state.activeLevel);
+      const hasKana = pool.some(k => k.isKana);
+      const hasKanji = pool.some(k => !k.isKana);
+      const isMixed = hasKana && hasKanji;
+
+      if (isPureKana && state.quizType === "kanji-to-reading") {
         state.quizType = "kanji-to-meaning";
       }
       const subEl = document.getElementById("quizSetupSub");
       if (subEl) {
-        subEl.innerHTML = isKana
-          ? `Test your recognition of sounds &amp; characters for <span id="quizLevelLabel" class="font-bold text-indigo-600">${state.activeLevel}</span>.`
-          : `Test your recognition of readings and meanings for <span id="quizLevelLabel" class="font-bold text-indigo-600">JLPT ${state.activeLevel}</span>.`;
+        if (isMixed) {
+          subEl.innerHTML = `Test your recognition of meanings &amp; sounds for <span id="quizLevelLabel" class="font-bold text-indigo-600">${state.activeSetLabel || "Mixed Set"}</span>.`;
+        } else if (isPureKana) {
+          subEl.innerHTML = `Test your recognition of sounds &amp; characters for <span id="quizLevelLabel" class="font-bold text-indigo-600">${kanaName}</span>.`;
+        } else {
+          const lvlLabel = (state.activeLevel === "Hiragana" || state.activeLevel === "Katakana") ? (state.activeSetLabel || "Kanji") : `JLPT ${state.activeLevel}`;
+          subEl.innerHTML = `Test your recognition of readings and meanings for <span id="quizLevelLabel" class="font-bold text-indigo-600">${lvlLabel}</span>.`;
+        }
       }
       const qGroup = document.getElementById("quizTypeGroup");
       if (qGroup) {
-        qGroup.className = isKana ? "grid grid-cols-1 sm:grid-cols-3 gap-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2";
+        qGroup.className = isPureKana ? "grid grid-cols-1 sm:grid-cols-3 gap-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2";
       }
 
       document.querySelectorAll(".qtype-btn").forEach(btn => {
         const qt = btn.dataset.qtype;
-        if (isKana) {
-          if (qt === "kanji-to-meaning") btn.textContent = `${state.activeLevel} → Romaji`;
-          else if (qt === "meaning-to-kanji") btn.textContent = `Romaji → ${state.activeLevel}`;
-          else if (qt === "audio-to-char") btn.textContent = `🎧 Listening (Audio → ${state.activeLevel})`;
+        if (isPureKana) {
+          if (qt === "kanji-to-meaning") btn.textContent = `${kanaName} → Romaji`;
+          else if (qt === "meaning-to-kanji") btn.textContent = `Romaji → ${kanaName}`;
+          else if (qt === "audio-to-char") btn.textContent = `🎧 Listening (Audio → ${kanaName})`;
           btn.classList.toggle("hidden", qt === "kanji-to-reading");
+        } else if (isMixed) {
+          if (qt === "kanji-to-meaning") btn.textContent = "Character → Meaning / Sound";
+          else if (qt === "meaning-to-kanji") btn.textContent = "Meaning / Sound → Character";
+          else if (qt === "kanji-to-reading") btn.textContent = "Character → Reading";
+          else if (qt === "audio-to-char") btn.textContent = "🎧 Listening (Audio → Character)";
+          btn.classList.remove("hidden");
         } else {
           if (qt === "kanji-to-meaning") btn.textContent = "Kanji → Meaning";
           else if (qt === "meaning-to-kanji") btn.textContent = "Meaning → Kanji";
@@ -7807,7 +7826,7 @@
         }
         const active = qt === state.quizType;
         btn.className = `qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${
-          (isKana && qt === "kanji-to-reading") ? "hidden " : ""
+          (isPureKana && qt === "kanji-to-reading") ? "hidden " : ""
         }${
           active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
         }`;
@@ -7832,12 +7851,24 @@
     function startQuiz() {
       pushUserNav();
       const pool = getActiveStudyPool();
-      const distractorPool = ALL_KANJI.filter(k => k.level === state.activeLevel);
       const count = Math.min(state.quizCount, pool.length);
       const selected = shuffle(pool).slice(0, count);
 
       state.quizQuestions = selected.map(target => {
-        const distractors = shuffle(distractorPool.filter(x => x.char !== target.char)).slice(0, 3);
+        // v7.1: Match distractors strictly to each question's own script/level (Kanji gets Kanji, Hiragana gets Hiragana, Katakana gets Katakana)
+        let sameTypePool = ALL_KANJI.filter(k => k.level === target.level && k.char !== target.char);
+        if (sameTypePool.length < 3) {
+          sameTypePool = ALL_KANJI.filter(k => Boolean(k.isKana) === Boolean(target.isKana) && k.char !== target.char);
+        }
+        const usedMeanings = new Set([String(target.meaning || "").toLowerCase()]);
+        const distractors = [];
+        for (const cand of shuffle(sameTypePool)) {
+          if (distractors.length >= 3) break;
+          const mKey = String(cand.meaning || "").toLowerCase();
+          if (usedMeanings.has(mKey)) continue;
+          usedMeanings.add(mKey);
+          distractors.push(cand);
+        }
         const options = shuffle([target, ...distractors]);
         return { target, options };
       });
@@ -11472,7 +11503,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.0</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v7.1</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11671,9 +11702,10 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.0 में नया क्या है?" : "Latest Updates · What's New (v5.0 → v7.0)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v7.1 में नया क्या है?" : "Latest Updates · What's New (v5.0 → v7.1)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v7.1:</strong> ${hi ? "Hard/Review और Mixed क्विज़ में बड़ा बग फिक्स — अब Kanji सवाल के साथ हमेशा असली Kanji ऑप्शन और Hiragana/Katakana सवाल के साथ सिर्फ़ उसी स्क्रिप्ट के ऑप्शन आएंगे।" : "Fixed Mixed/Hard/Review Quiz options — Kanji questions now strictly get matching Kanji distractors and Hiragana/Katakana questions strictly get matching Kana options."}</li>
                 <li><strong>v7.0:</strong> ${hi ? "नया Listening Quiz (Audio → Character), Daily Japanese Phrases (EN + हिन्दी + ऑफ़लाइन ऑडियो), 15 Achievement Badges (प्रोग्रेस ट्रैकर में), और Radicals में Quiz + Flashcards + Writing प्रैक्टिस!" : "New Listening Quiz (Audio → Character), Daily Japanese Phrases (EN + Hindi + Offline Audio), 15 Achievement Badges inside Progress Tracker, and Radicals Quiz + Flashcards + Writing Practice!"}</li>
                 <li><strong>v6.9:</strong> ${hi ? "100% Built-in ऑफ़लाइन इंजन (Airplane Mode में भी ज़ीरो लैग), तुरंत बजने वाला Zero-Lag जापानी ऑडियो, ऑटो-सेव वोकैबुलरी कैश और नेट ऑन होते ही ऑटो-सिंक।" : "100% Built-in Offline Engine (zero-lag Airplane Mode), Instant Zero-Lag Japanese Audio engine, persistent offline vocabulary cache & auto-sync on reconnect."}</li>
                 <li><strong>v6.8:</strong> ${hi ? "Hiragana/Katakana में सही लेबल्स (Hiragana/Katakana → Romaji), Daily Goal में 'Characters today', और Flashcards/Quiz Summary में स्मार्ट Kana/Kanji टेक्स्ट।" : "Accurate Hiragana/Katakana labels in Quiz (Hiragana/Katakana → Romaji), 'Characters today' in Daily Goal, and smart Kana/Kanji text across Flashcards & Quiz Summary."}</li>
