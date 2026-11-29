@@ -768,6 +768,22 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Grammar (N5–N1)</div>
+                <div class="text-[11px] text-slate-500">Particles, Verbs, Examples · EN + हिन्दी</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+            <button data-drawer-action="vocabquiz" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🧩</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Vocab Quiz</div>
+                <div class="text-[11px] text-slate-500">2-Kanji Compound Words · Listening</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="badges" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
               <div class="min-w-0 flex-1">
@@ -1087,6 +1103,45 @@
         <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-700 shrink-0">Exam ›</span>
       </button>
 
+      <!-- 2-Minute Daily Warm-Up (v7.6) -->
+      <button id="homeDailyWarmupBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-amber-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg shrink-0">⚡</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">2-Minute Daily Warm-Up</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">10 Qs</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Quick mixed revision from your Hard, Due &amp; Studied items</div>
+          </div>
+        </div>
+        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700 shrink-0">Start ›</span>
+      </button>
+
+      <!-- JLPT Grammar & Vocab Quiz 2-Card Row (v7.6) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="homeGrammarBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-base">📖</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700">N5–N1</span>
+          </div>
+          <div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Grammar</div>
+            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">Particles · Verbs · EN + हिन्दी</div>
+          </div>
+        </button>
+        <button id="homeVocabQuizBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-base">🧩</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700">Words</span>
+          </div>
+          <div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Vocab Quiz</div>
+            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">2-Kanji Words · 🔊 Audio</div>
+          </div>
+        </button>
+      </div>
+
       <!-- Daily Japanese Phrases Shortcut (v7.0) -->
       <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
@@ -1277,7 +1332,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.4</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.6</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -1384,6 +1439,26 @@
       </div>
 
       <div id="trackerSetsPanel" class="space-y-4">
+        <!-- 30-Day Study Activity Heatmap (v7.6 - Original Nihonify Design) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">📅 30-Day Study Heatmap</div>
+              <div id="heatmapSummarySub" class="text-[10px] font-semibold text-slate-500">Active days &amp; daily streak overview</div>
+            </div>
+            <div id="heatmapLegend" class="flex items-center gap-1 text-[9px] font-bold text-slate-400">
+              <span>Less</span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-200"></span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-indigo-200"></span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-indigo-400"></span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span>
+              <span>Goal</span>
+            </div>
+          </div>
+          <div id="trackerHeatmapGrid" class="grid grid-cols-10 gap-1.5"></div>
+          <div id="heatmapTapInfo" class="text-[11px] font-semibold text-indigo-600 text-center hidden"></div>
+        </div>
+
         <!-- Overall Summary Cards (Hiragana / Katakana / Kanji) -->
         <div id="trackerSummaryGrid" class="grid grid-cols-3 gap-2"></div>
 
@@ -1427,6 +1502,50 @@
       </div>
 
       <div id="phrasesListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- JLPT GRAMMAR GUIDE VIEW (v7.6 - N5 to N1 Framework, 100% Built-in Offline) -->
+    <section id="view-grammar" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="grammarDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Grammar Guide <span class="text-violet-600 text-xs font-extrabold">📖</span></h2>
+            <p class="text-xs text-slate-500">N5–N1 Rules · Real Examples · 1-Tap Offline Audio</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="grammarLangToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-violet-50 border border-violet-200 text-[11px] font-bold text-violet-700 hover:bg-violet-100 transition">EN + हिन्दी</button>
+          <button id="grammarBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">← Home</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <div id="grammarLevelTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+        <div id="grammarCatTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+        <div class="relative">
+          <input id="grammarSearchInput" type="text" placeholder="Search particle, rule, English or Hindi meaning..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <button id="grammarClearSearchBtn" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
+        </div>
+      </div>
+
+      <div id="grammarListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- JLPT VOCAB QUIZ VIEW (v7.6 - 2-Kanji Compound Words, 100% Built-in Offline) -->
+    <section id="view-vocabquiz" class="hidden max-w-xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="vocabDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Vocab Quiz <span class="text-cyan-600 text-xs font-extrabold">🧩</span></h2>
+            <p class="text-xs text-slate-500">Real Kanji Compound Words · Reading &amp; Listening</p>
+          </div>
+        </div>
+        <button id="vocabBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+      <div id="vocabQuizArena" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
     </section>
 
     <!-- RADICALS VIEW (Opened from Left ☰ Drawer) -->
@@ -2429,7 +2548,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.4</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.6</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2713,7 +2832,7 @@
         </div>
       </div>
 
-      <div id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+      <div id="authErrorMsg" class="hidden break-words text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
       <div id="authSuccessMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"></div>
 
       <button id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">Sign In</button>
@@ -2794,7 +2913,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.4 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.6 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -6864,7 +6983,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -6910,6 +7029,10 @@
         document.getElementById("view-practice-tracker").classList.remove("hidden");
       } else if (state.activeTab === "phrases") {
         document.getElementById("view-phrases").classList.remove("hidden");
+      } else if (state.activeTab === "grammar") {
+        document.getElementById("view-grammar").classList.remove("hidden");
+      } else if (state.activeTab === "vocabquiz") {
+        document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "radicals") {
         document.getElementById("view-radicals").classList.remove("hidden");
       } else if (state.activeTab === "customsets") {
@@ -7113,6 +7236,8 @@
         else if (state.activeTab === "aboutjp" && typeof window.renderAboutJpView === "function") window.renderAboutJpView();
         else if (state.activeTab === "practice-tracker" && typeof window.renderPracticeTrackerView === "function") window.renderPracticeTrackerView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
+        else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
+        else if (state.activeTab === "vocabquiz" && typeof window.renderVocabQuizSetup === "function") window.renderVocabQuizSetup();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
@@ -9536,17 +9661,30 @@
       };
 
       function formatAuthError(err, fallback) {
-        const code = err && err.code ? String(err.code) : "";
-        if (code === "auth/email-already-in-use") return "This email is already registered. Please Sign In instead, or use a different email.";
+        const code = err && err.code ? String(err.code).toLowerCase() : "";
+        const rawMsg = err && err.message ? String(err.message).toLowerCase() : "";
+        if (code.includes("requests-from-referer") || rawMsg.includes("requests-from-referer") || code === "auth/unauthorized-domain" || code === "auth/app-not-authorized") {
+          return "Login is only allowed from the official Nihonify app or website. Please open Nihonify directly.";
+        }
+        if (code === "auth/email-already-in-use") return "This email is already registered. Please Sign In instead, or use another email.";
         if (code === "auth/invalid-email") return "Please enter a valid email address.";
-        if (code === "auth/weak-password") return "Password is too weak. Please use at least 6 characters.";
+        if (code === "auth/weak-password") return "Password is too short. Please use at least 6 characters.";
         if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
           return "Incorrect email or password. Please check and try again.";
         }
-        if (code === "auth/too-many-requests") return "Too many attempts. Please wait a minute and try again.";
-        if (code === "auth/network-request-failed") return "Network error. Please check your internet connection and try again.";
-        if (code === "auth/operation-not-allowed") return "Email/Password sign-up is currently disabled in Firebase.";
-        return (err && err.message) ? err.message : (fallback || "Authentication failed.");
+        if (code === "auth/user-disabled") return "This account has been disabled. Please contact Nihonify support.";
+        if (code === "auth/too-many-requests") return "Too many attempts. Please wait a few minutes and try again.";
+        if (code === "auth/network-request-failed" || code === "unavailable" || rawMsg.includes("network") || rawMsg.includes("offline")) {
+          return "No internet connection. Please turn on mobile data or Wi-Fi and try again.";
+        }
+        if (code === "auth/expired-action-code" || code === "auth/invalid-action-code") {
+          return "This link has expired or was already used. Please request a new link.";
+        }
+        if (code === "auth/requires-recent-login") return "For security, please sign out and sign in again to continue.";
+        if (code === "auth/quota-exceeded") return "Server is busy right now. Please try again in a few minutes.";
+        if (code === "permission-denied" || rawMsg.includes("permission")) return "Access denied. Please sign in again with your verified account.";
+        if (code === "auth/operation-not-allowed") return "Email sign-in is temporarily unavailable. Please try again later.";
+        return fallback || "Something went wrong. Please check your internet and try again.";
       }
 
       function showAuthError(msg) {
@@ -10374,7 +10512,7 @@
           const code = err && err.code ? String(err.code) : "";
           if (code === "auth/too-many-requests") {
             setVerifyCooldown(180000);
-            showAuthError("Firebase temporarily paused emails for this device due to too many requests. Wait 10–15 min (or use the latest link already in your inbox/Spam).");
+            showAuthError("Too many email requests right now. Wait 10–15 min (or use the latest link already in your inbox/Spam).");
           } else {
             resendBtn.disabled = false;
             resendBtn.textContent = "📨 Resend Verification Email";
@@ -10480,7 +10618,7 @@
       document.getElementById("authForgotPassBtn").addEventListener("click", async () => {
         clearAuthMessages();
         if (!fbAuth) {
-          showAuthError("Firebase is offline. Please check your internet connection.");
+          showAuthError("No internet connection. Please turn on mobile data or Wi-Fi and try again.");
           return;
         }
         const email = document.getElementById("authEmailInput").value.trim();
@@ -10492,14 +10630,14 @@
           await fbAuth.sendPasswordResetEmail(email);
           showAuthSuccess(`Password reset link sent to ${email}. Check your inbox or spam folder.`);
         } catch (err) {
-          showAuthError(err.message || "Could not send password reset email.");
+          showAuthError(formatAuthError(err, "Could not send password reset email. Please check your email and try again."));
         }
       });
 
       document.getElementById("authSubmitBtn").addEventListener("click", async () => {
         clearAuthMessages();
         if (!fbAuth) {
-          showAuthError("Firebase is offline. Please check your internet connection.");
+          showAuthError("No internet connection. Please turn on mobile data or Wi-Fi and try again.");
           return;
         }
         const email = document.getElementById("authEmailInput").value.trim();
@@ -11409,6 +11547,10 @@
             state.activeTab = "mocktest";
           } else if (act === "phrases") {
             state.activeTab = "phrases";
+          } else if (act === "grammar") {
+            state.activeTab = "grammar";
+          } else if (act === "vocabquiz") {
+            state.activeTab = "vocabquiz";
           } else if (act === "badges") {
             if (typeof window.openBadgesFrom === "function") {
               window.openBadgesFrom("home");
@@ -11573,7 +11715,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.4</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v7.6</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11772,11 +11914,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.4 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.4)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v7.6 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.6)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
-                <li><strong>v7.4:</strong> ${hi ? "पूरी ऐप में एक साथ Smooth SVG Trace व Handwritten फिक्स — Writing Challenge (Reveal), Radicals Writing/Modal, Flashcards, Quiz और Today's Kanji सबमें अब स्ट्रोक्स ठीक Trace लाइन के ऊपर 100% फिट होंगे!" : "App-wide Smooth SVG Trace & Handwritten alignment — Writing Challenge (Reveal), Radicals Writing/Modal, Flashcards, Quiz & Today's Kanji now all align 100% pixel-for-pixel."}</li>
-                <li><strong>v7.3:</strong> ${hi ? "Writing Practice में Trace लाइन और Stroke एनीमेशन अब 100% एक-दूसरे के ऊपर (pixel-perfect) फिट होंगे — बिल्कुल Kanji Study की तरह कोई शिफ्ट या गैप नहीं!" : "Fixed Writing Practice Trace alignment — the grey trace guide and animated/drawn strokes now overlap 100% pixel-for-pixel like Kanji Study."}</li>
+                <li><strong>v7.6:</strong> ${hi ? "4 बड़े नए ऑफ़लाइन फीचर्स — JLPT Grammar Guide (N5–N1 · EN+हिन्दी+ऑडियो), JLPT Vocab Quiz (2-Kanji शब्द), 30-Day Study Heatmap (Progress में), और Home पर ⚡ 2-Minute Daily Warm-Up!" : "4 major built-in offline features — JLPT Grammar Guide (N5–N1 · EN+Hindi+Audio), JLPT Vocab Quiz (compound words), 30-Day Study Heatmap, and ⚡ 2-Minute Daily Warm-Up!"}</li>
+                <li><strong>v7.5:</strong> ${hi ? "लॉगिन और साइन-अप के सभी तकनीकी Firebase एरर को आसान और साफ इंग्लिश मैसेज में बदल दिया गया है, ताकि हर यूज़र को तुरंत समझ आए।" : "Replaced all technical Firebase error codes with clear, simple plain-English messages across Sign In, Sign Up, Password Reset & Verification."}</li>
               </ul>
             </div>
           `;
@@ -14415,6 +14557,499 @@
 
     // Apply saved preference immediately on boot
     applyFontStyle(getFontStyle(), false);
+  })();
+  </script>
+
+  <!-- NIHONIFY v7.6: JLPT GRAMMAR (N5-N1), VOCAB QUIZ, 30-DAY HEATMAP & 2-MIN WARM-UP -->
+  <script>
+  (function initNihonifyV76() {
+    // -----------------------------------------------------------------------
+    // 1. JLPT GRAMMAR GUIDE (N5 Core + N4-N1 Starter Framework · 100% Offline)
+    // -----------------------------------------------------------------------
+    const GRAMMAR_DATA = [
+      // N5 - Basic Sentences
+      { lvl: "N5", cat: "basic", pattern: "A は B です", romaji: "A wa B desu", meaning: "A is B (polite)", hi: "A, B है / हूँ", exJp: "私は学生です。", exRo: "Watashi wa gakusei desu.", exEn: "I am a student.", exHi: "मैं एक छात्र हूँ।" },
+      { lvl: "N5", cat: "basic", pattern: "A は B じゃありません", romaji: "A wa B ja arimasen", meaning: "A is not B (polite negative)", hi: "A, B नहीं है", exJp: "これは本じゃありません。", exRo: "Kore wa hon ja arimasen.", exEn: "This is not a book.", exHi: "यह किताब नहीं है।" },
+      { lvl: "N5", cat: "basic", pattern: "〜でした / 〜じゃありませんでした", romaji: "~deshita / ~ja arimasen deshita", meaning: "Was / Was not (past polite)", hi: "था / नहीं था", exJp: "昨日は雨でした。", exRo: "Kinou wa ame deshita.", exEn: "Yesterday was rainy.", exHi: "कल बारिश थी।" },
+      { lvl: "N5", cat: "basic", pattern: "〜か", romaji: "~ka", meaning: "Question marker (at end of sentence)", hi: "सवाल पूछने के लिए (क्या...?)", exJp: "これは何ですか。", exRo: "Kore wa nan desu ka?", exEn: "What is this?", exHi: "यह क्या है?" },
+      { lvl: "N5", cat: "basic", pattern: "これ / それ / あれ", romaji: "Kore / Sore / Are", meaning: "This / That (near you) / That (over there)", hi: "यह / वह (पास) / वह (दूर)", exJp: "それは私のペンです。", exRo: "Sore wa watashi no pen desu.", exEn: "That is my pen.", exHi: "वह मेरा पेन है।" },
+      { lvl: "N5", cat: "basic", pattern: "〜があります / 〜がいます", romaji: "~ga arimasu / ~ga imasu", meaning: "There is (objects) / There is (living things)", hi: "वस्तु है / कोई व्यक्ति या जानवर है", exJp: "机の上に本があります。", exRo: "Tsukue no ue ni hon ga arimasu.", exEn: "There is a book on the desk.", exHi: "मेज़ के ऊपर किताब है।" },
+
+      // N5 - Particles
+      { lvl: "N5", cat: "particles", pattern: "は (Topic Particle)", romaji: "wa", meaning: "Marks the main topic of the sentence", hi: "वाक्य का मुख्य विषय (Topic) बताता है", exJp: "日本語は面白いです。", exRo: "Nihongo wa omoshiroi desu.", exEn: "Japanese is interesting.", exHi: "जापानी भाषा मज़ेदार है।" },
+      { lvl: "N5", cat: "particles", pattern: "が (Subject Particle)", romaji: "ga", meaning: "Marks the specific subject / likes & abilities", hi: "कर्ता (Subject) या पसंद-नापसंद के लिए", exJp: "私は音楽が好きです。", exRo: "Watashi wa ongaku ga suki desu.", exEn: "I like music.", exHi: "मुझे संगीत पसंद है।" },
+      { lvl: "N5", cat: "particles", pattern: "を (Object Particle)", romaji: "o (wo)", meaning: "Marks the direct object of an action", hi: "क्रिया का कर्म (Object) बताता है", exJp: "毎日水を飲みます。", exRo: "Mainichi mizu o nomimasu.", exEn: "I drink water every day.", exHi: "मैं रोज़ पानी पीता हूँ।" },
+      { lvl: "N5", cat: "particles", pattern: "に (Time / Destination)", romaji: "ni", meaning: "At (specific time), to (destination), in", hi: "समय (पर), जगह (में / को) के लिए", exJp: "七時に起きます。", exRo: "Shichiji ni okimasu.", exEn: "I wake up at 7 o'clock.", exHi: "मैं 7 बजे उठता हूँ।" },
+      { lvl: "N5", cat: "particles", pattern: "で (Place of Action / Means)", romaji: "de", meaning: "At (where an action happens) / By (tool/transport)", hi: "काम होने की जगह (में) या साधन (से)", exJp: "電車で学校へ行きます。", exRo: "Densha de gakkou e ikimasu.", exEn: "I go to school by train.", exHi: "मैं ट्रेन से स्कूल जाता हूँ।" },
+      { lvl: "N5", cat: "particles", pattern: "の (Possession)", romaji: "no", meaning: "Of / 's (connects two nouns)", hi: "का / के / की (संबंध जोड़ता है)", exJp: "これは先生の車です。", exRo: "Kore wa sensei no kuruma desu.", exEn: "This is the teacher's car.", exHi: "यह टीचर की कार है।" },
+      { lvl: "N5", cat: "particles", pattern: "と (And / With)", romaji: "to", meaning: "And (complete list) / With (a person)", hi: "और / किसी के साथ", exJp: "友達と映画を見ます。", exRo: "Tomodachi to eiga o mimasu.", exEn: "I watch a movie with a friend.", exHi: "मैं दोस्त के साथ फिल्म देखता हूँ।" },
+      { lvl: "N5", cat: "particles", pattern: "も (Also / Too)", romaji: "mo", meaning: "Also, too (replaces は / が / を)", hi: "भी (Also / Too)", exJp: "私もインド人です。", exRo: "Watashi mo Indojin desu.", exEn: "I am also Indian.", exHi: "मैं भी भारतीय हूँ।" },
+      { lvl: "N5", cat: "particles", pattern: "から 〜 まで", romaji: "kara ~ made", meaning: "From ~ until / to ~", hi: "से ... तक (समय या जगह)", exJp: "九時から五時まで働きます。", exRo: "Kuji kara goji made hatarakimasu.", exEn: "I work from 9 to 5.", exHi: "मैं 9 से 5 बजे तक काम करता हूँ।" },
+
+      // N5 - Verbs & Requests
+      { lvl: "N5", cat: "verbs", pattern: "〜ます / 〜ません", romaji: "~masu / ~masen", meaning: "Polite present/future verb (do / don't)", hi: "करता हूँ / नहीं करता हूँ (विनम्र)", exJp: "日本語を勉強します。", exRo: "Nihongo o benkyou shimasu.", exEn: "I study Japanese.", exHi: "मैं जापानी पढ़ता हूँ।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜ました / 〜ませんでした", romaji: "~mashita / ~masen deshita", meaning: "Polite past verb (did / didn't)", hi: "किया / नहीं किया (भूतकाल)", exJp: "昨日漢字を書きました。", exRo: "Kinou kanji o kakimashita.", exEn: "I wrote kanji yesterday.", exHi: "मैंने कल कांजी लिखी।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜てください", romaji: "~te kudasai", meaning: "Please do ~ (polite request)", hi: "कृपया ... कीजिए", exJp: "ここに名前を書いてください。", exRo: "Koko ni namae o kaite kudasai.", exEn: "Please write your name here.", exHi: "कृपया यहाँ अपना नाम लिखें।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜ています", romaji: "~te imasu", meaning: "Is doing ~ right now (ongoing action/state)", hi: "कर रहा हूँ / कर रहे हैं", exJp: "今本を読んでいます。", exRo: "Ima hon o yonde imasu.", exEn: "I am reading a book now.", exHi: "मैं अभी किताब पढ़ रहा हूँ।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜たいです", romaji: "~tai desu", meaning: "Want to do ~ (Verb stem + たい)", hi: "करना चाहता हूँ", exJp: "日本へ行きたいです。", exRo: "Nihon e ikitai desu.", exEn: "I want to go to Japan.", exHi: "मैं जापान जाना चाहता हूँ।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜てもいいですか", romaji: "~te mo ii desu ka", meaning: "May I do ~? / Is it okay if I ~?", hi: "क्या मैं ... कर सकता हूँ?", exJp: "写真を撮ってもいいですか。", exRo: "Shashin o totte mo ii desu ka?", exEn: "May I take a photo?", exHi: "क्या मैं फोटो खींच सकता हूँ?" },
+      { lvl: "N5", cat: "verbs", pattern: "〜てはいけません", romaji: "~te wa ikemasen", meaning: "Must not do ~ / Not allowed", hi: "करना मना है / नहीं करना चाहिए", exJp: "ここで写真を撮ってはいけません。", exRo: "Koko de shashin o totte wa ikemasen.", exEn: "You must not take photos here.", exHi: "यहाँ फोटो खींचना मना है।" },
+      { lvl: "N5", cat: "verbs", pattern: "〜ましょう / 〜ませんか", romaji: "~mashou / ~masen ka", meaning: "Let's do ~ / Won't you ~? (invitation)", hi: "चलो ... करें / क्या आप ... करेंगे?", exJp: "一緒に勉強しましょう。", exRo: "Issho ni benkyou shimashou.", exEn: "Let's study together!", exHi: "चलो साथ में पढ़ाई करते हैं!" },
+
+      // N5 - Adjectives & Connectors
+      { lvl: "N5", cat: "adj", pattern: "い-Adjective (〜くない)", romaji: "i-adj (~kunai)", meaning: "Negative of い-adjectives: drop い + くない", hi: "い-विशेषण का नेगेटिव (बड़ा नहीं, महंगा नहीं)", exJp: "この部屋は広くないです。", exRo: "Kono heya wa hirokunai desu.", exEn: "This room is not spacious.", exHi: "यह कमरा बड़ा नहीं है।" },
+      { lvl: "N5", cat: "adj", pattern: "な-Adjective (な + Noun)", romaji: "na-adj + na + Noun", meaning: "Add な before a noun (e.g. 静かな町)", hi: "संज्ञा से पहले な लगता है (जैसे शांत शहर)", exJp: "ここは静かな公園です。", exRo: "Koko wa shizuka na kouen desu.", exEn: "This is a quiet park.", exHi: "यह एक शांत पार्क है।" },
+      { lvl: "N5", cat: "adj", pattern: "A は B より 〜", romaji: "A wa B yori ~", meaning: "A is more ~ than B", hi: "A, B की तुलना में ज़्यादा ... है", exJp: "東京は大阪より大きいです。", exRo: "Toukyou wa Oosaka yori ookii desu.", exEn: "Tokyo is bigger than Osaka.", exHi: "टोक्यो ओसाका से बड़ा है।" },
+      { lvl: "N5", cat: "adj", pattern: "〜が一番 〜", romaji: "~ga ichiban ~", meaning: "The most ~ / Number one", hi: "सबसे ज़्यादा ... (नंबर वन)", exJp: "日本料理で寿司が一番好きです。", exRo: "Nihon ryouri de sushi ga ichiban suki desu.", exEn: "Among Japanese food, I like sushi the most.", exHi: "जापानी खाने में मुझे सुशी सबसे ज़्यादा पसंद है।" },
+      { lvl: "N5", cat: "adj", pattern: "〜から (Because)", romaji: "~kara", meaning: "Because / So (Reason + から + Result)", hi: "क्योंकि / इसलिए", exJp: "暑いですから、窓を開けます。", exRo: "Atsui desu kara, mado o akemasu.", exEn: "Because it's hot, I'll open the window.", exHi: "गर्मी है इसलिए मैं खिड़की खोल रहा हूँ।" },
+      { lvl: "N5", cat: "adj", pattern: "〜けど / 〜が (But)", romaji: "~kedo / ~ga", meaning: "But / However (connects contrasting ideas)", hi: "लेकिन / मगर", exJp: "日本語は難しいですが、楽しいです。", exRo: "Nihongo wa muzukashii desu ga, tanoshii desu.", exEn: "Japanese is difficult, but fun.", exHi: "जापानी कठिन है, लेकिन मज़ेदार है।" },
+      { lvl: "N5", cat: "adj", pattern: "〜まえに / 〜あとで", romaji: "~mae ni / ~ato de", meaning: "Before doing ~ / After doing ~", hi: "करने से पहले / करने के बाद", exJp: "寝るまえに漢字を復習します。", exRo: "Neru mae ni kanji o fukushuu shimasu.", exEn: "I review kanji before sleeping.", exHi: "सोने से पहले मैं कांजी रिवाइज़ करता हूँ।" },
+
+      // N4 Essentials
+      { lvl: "N4", cat: "verbs", pattern: "〜ことができる", romaji: "~koto ga dekiru", meaning: "Can do ~ / To be able to ~", hi: "कर सकता हूँ (क्षमता बताना)", exJp: "日本語を話すことができます。", exRo: "Nihongo o hanasu koto ga dekimasu.", exEn: "I can speak Japanese.", exHi: "मैं जापानी बोल सकता हूँ।" },
+      { lvl: "N4", cat: "verbs", pattern: "〜なければならない", romaji: "~nakereba naranai", meaning: "Must do ~ / Have to ~", hi: "करना ही होगा / ज़रूरी है", exJp: "毎日練習しなければなりません。", exRo: "Mainichi renshuu shinakereba narimasen.", exEn: "I must practice every day.", exHi: "मुझे रोज़ अभ्यास करना ही होगा।" },
+      { lvl: "N4", cat: "verbs", pattern: "〜と思う", romaji: "~to omou", meaning: "I think that ~", hi: "मुझे लगता है कि ...", exJp: "明日は晴れると思います。", exRo: "Ashita wa hareru to omoimasu.", exEn: "I think it will be sunny tomorrow.", exHi: "मुझे लगता है कल धूप निकलेगी।" },
+      { lvl: "N4", cat: "verbs", pattern: "〜てみる", romaji: "~te miru", meaning: "Try doing ~ (to see how it is)", hi: "करके देखना (कोशिश करना)", exJp: "この料理を食べてみます。", exRo: "Kono ryouri o tabete mimasu.", exEn: "I'll try eating this dish.", exHi: "मैं यह डिश खाकर देखूँगा।" },
+      { lvl: "N4", cat: "adj", pattern: "〜ながら", romaji: "~nagara", meaning: "While doing A, do B", hi: "... करते-करते (एक साथ दो काम)", exJp: "音楽を聞きながら勉強します。", exRo: "Ongaku o kikinagara benkyou shimasu.", exEn: "I study while listening to music.", exHi: "मैं गाने सुनते हुए पढ़ाई करता हूँ।" },
+
+      // N3 Essentials
+      { lvl: "N3", cat: "verbs", pattern: "〜ようにする", romaji: "~you ni suru", meaning: "Make an effort to ~ / Try to ~", hi: "... करने की पूरी कोशिश करना", exJp: "毎日漢字を書くようにしています。", exRo: "Mainichi kanji o kaku you ni shite imasu.", exEn: "I make an effort to write kanji every day.", exHi: "मैं रोज़ कांजी लिखने की कोशिश करता हूँ।" },
+      { lvl: "N3", cat: "adj", pattern: "〜おかげで", romaji: "~okage de", meaning: "Thanks to ~ (positive result)", hi: "... की वजह से / की कृपा से (अच्छा नतीजा)", exJp: "先生のおかげで合格しました。", exRo: "Sensei no okage de goukaku shimashita.", exEn: "Thanks to the teacher, I passed.", exHi: "टीचर की मदद से मैं पास हो गया।" },
+      { lvl: "N3", cat: "adj", pattern: "〜わけだ", romaji: "~wake da", meaning: "No wonder ~ / That explains why ~", hi: "तभी तो ... / यही कारण है कि ...", exJp: "十年日本に住んだから、上手なわけだ。", exRo: "Juunen Nihon ni sunda kara, jouzu na wake da.", exEn: "No wonder they're good—they lived in Japan for 10 years.", exHi: "10 साल जापान में रहे हैं, तभी तो इतने अच्छे हैं।" },
+
+      // N2 Essentials
+      { lvl: "N2", cat: "adj", pattern: "〜にもかかわらず", romaji: "~ni mo kakawarazu", meaning: "In spite of ~ / Despite ~", hi: "... के बावजूद", exJp: "雨にもかかわらず、大勢の人が来た。", exRo: "Ame ni mo kakawarazu, oozei no hito ga kita.", exEn: "Despite the rain, many people came.", exHi: "बारिश के बावजूद बहुत सारे लोग आए।" },
+      { lvl: "N2", cat: "adj", pattern: "〜に関して", romaji: "~ni kanshite", meaning: "Regarding ~ / Concerning ~", hi: "... के संबंध में / के बारे में", exJp: "この計画に関して質問があります。", exRo: "Kono keikaku ni kanshite shitsumon ga arimasu.", exEn: "I have a question regarding this plan.", exHi: "इस योजना के बारे में मेरा एक सवाल है।" },
+
+      // N1 Essentials
+      { lvl: "N1", cat: "verbs", pattern: "〜ざるを得ない", romaji: "~zaru o enai", meaning: "Cannot help but ~ / Have no choice but to ~", hi: "मजबूरन ... करना ही पड़ेगा", exJp: "雨がひどいので、中止せざるを得ない。", exRo: "Ame ga hidoi node, chuushi sezaru o enai.", exEn: "Because the rain is severe, we have no choice but to cancel.", exHi: "तेज़ बारिश की वजह से इसे रद्द करना ही पड़ेगा।" },
+      { lvl: "N1", cat: "adj", pattern: "〜をもって", romaji: "~o motte", meaning: "With / By means of / As of (formal)", hi: "... के साथ / के द्वारा (औपचारिक)", exJp: "本日をもって営業を終了いたします。", exRo: "Honjitsu o motte eigyou o shuuryou itashimasu.", exEn: "Business will conclude as of today.", exHi: "आज से यह सेवा समाप्त की जा रही है।" }
+    ];
+
+    let activeGramLvl = "N5";
+    let activeGramCat = "all";
+    let gramSearchQ = "";
+    let gramShowHindi = true;
+
+    function renderGrammarView() {
+      const lvlBox = document.getElementById("grammarLevelTabs");
+      const catBox = document.getElementById("grammarCatTabs");
+      const listBox = document.getElementById("grammarListContainer");
+      const langBtn = document.getElementById("grammarLangToggleBtn");
+      if (!lvlBox || !catBox || !listBox) return;
+
+      if (langBtn) langBtn.textContent = gramShowHindi ? "EN + हिन्दी" : "EN Only";
+
+      const lvls = ["N5", "N4", "N3", "N2", "N1"];
+      lvlBox.innerHTML = lvls.map(l => {
+        const cnt = GRAMMAR_DATA.filter(g => g.lvl === l).length;
+        const active = l === activeGramLvl;
+        return `<button data-glvl="${l}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border shrink-0 transition ${
+          active ? "bg-violet-600 text-white border-violet-600 shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+        }">${l} <span class="opacity-75 text-[10px]">(${cnt})</span></button>`;
+      }).join("");
+      lvlBox.querySelectorAll("[data-glvl]").forEach(b => b.addEventListener("click", () => {
+        activeGramLvl = b.dataset.glvl;
+        activeGramCat = "all";
+        renderGrammarView();
+      }));
+
+      const cats = [
+        { id: "all", label: "✨ All" },
+        { id: "basic", label: "🧱 Basics" },
+        { id: "particles", label: "🔗 Particles" },
+        { id: "verbs", label: "⚡ Verbs" },
+        { id: "adj", label: "🎨 Adj & Links" }
+      ];
+      catBox.innerHTML = cats.map(c => {
+        const active = c.id === activeGramCat;
+        return `<button data-gcat="${c.id}" type="button" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border shrink-0 transition ${
+          active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-600 border-slate-200"
+        }">${c.label}</button>`;
+      }).join("");
+      catBox.querySelectorAll("[data-gcat]").forEach(b => b.addEventListener("click", () => {
+        activeGramCat = b.dataset.gcat;
+        renderGrammarView();
+      }));
+
+      const q = gramSearchQ.trim().toLowerCase();
+      const filtered = GRAMMAR_DATA.filter(g => {
+        if (g.lvl !== activeGramLvl) return false;
+        if (activeGramCat !== "all" && g.cat !== activeGramCat) return false;
+        if (!q) return true;
+        return `${g.pattern} ${g.romaji} ${g.meaning} ${g.hi} ${g.exJp} ${g.exRo} ${g.exEn} ${g.exHi}`.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        listBox.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No grammar points match this filter.</div>`;
+        return;
+      }
+
+      listBox.innerHTML = "";
+      filtered.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 mb-1">${g.lvl}</span>
+              <div class="kanji-font text-base sm:text-lg font-extrabold text-slate-900">${g.pattern}</div>
+              <div class="text-xs font-bold text-violet-600">${g.romaji}</div>
+            </div>
+            <button type="button" class="gram-speak-btn w-10 h-10 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 flex items-center justify-center text-base shrink-0 transition" title="Listen Example">🔊</button>
+          </div>
+          <div class="text-xs font-semibold text-slate-800">${g.meaning}</div>
+          ${gramShowHindi ? `<div class="text-xs font-medium text-slate-500">${g.hi}</div>` : ""}
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-0.5">
+            <div class="kanji-font text-sm font-bold text-slate-900">${g.exJp}</div>
+            <div class="text-[11px] font-semibold text-indigo-600">${g.exRo}</div>
+            <div class="text-[11px] text-slate-700">${g.exEn}</div>
+            ${gramShowHindi ? `<div class="text-[11px] text-slate-500">${g.exHi}</div>` : ""}
+          </div>
+        `;
+        card.querySelector(".gram-speak-btn").addEventListener("click", () => {
+          if (typeof speakJapanese === "function") speakJapanese(g.exJp);
+        });
+        listBox.appendChild(card);
+      });
+    }
+    window.renderGrammarView = renderGrammarView;
+
+    // -----------------------------------------------------------------------
+    // 2. JLPT VOCAB QUIZ (2-Kanji Compound Words · 100% Built-in Offline)
+    // -----------------------------------------------------------------------
+    const VOCAB_QUIZ_WORDS = [
+      { w: "日本", rd: "にほん (nihon)", m: "Japan", lvl: "N5" },
+      { w: "先生", rd: "せんせい (sensei)", m: "Teacher", lvl: "N5" },
+      { w: "学生", rd: "がくせい (gakusei)", m: "Student", lvl: "N5" },
+      { w: "学校", rd: "がっこう (gakkou)", m: "School", lvl: "N5" },
+      { w: "大学", rd: "だいがく (daigaku)", m: "University", lvl: "N5" },
+      { w: "友達", rd: "ともだち (tomodachi)", m: "Friend", lvl: "N5" },
+      { w: "家族", rd: "かぞく (kazoku)", m: "Family", lvl: "N5" },
+      { w: "時間", rd: "じかん (jikan)", m: "Time / Hour", lvl: "N5" },
+      { w: "毎日", rd: "まいにち (mainichi)", m: "Every day", lvl: "N5" },
+      { w: "今日", rd: "きょう (kyou)", m: "Today", lvl: "N5" },
+      { w: "明日", rd: "あした (ashita)", m: "Tomorrow", lvl: "N5" },
+      { w: "昨日", rd: "きのう (kinou)", m: "Yesterday", lvl: "N5" },
+      { w: "今年", rd: "ことし (kotoshi)", m: "This year", lvl: "N5" },
+      { w: "来年", rd: "らいねん (rainen)", m: "Next year", lvl: "N5" },
+      { w: "天気", rd: "てんき (tenki)", m: "Weather", lvl: "N5" },
+      { w: "電気", rd: "でんき (denki)", m: "Electricity / Light", lvl: "N5" },
+      { w: "電車", rd: "でんしゃ (densha)", m: "Train", lvl: "N5" },
+      { w: "電話", rd: "でんわ (denwa)", m: "Telephone", lvl: "N5" },
+      { w: "会社", rd: "かいしゃ (kaisha)", m: "Company", lvl: "N5" },
+      { w: "仕事", rd: "しごと (shigoto)", m: "Work / Job", lvl: "N5" },
+      { w: "病院", rd: "びょういん (byouin)", m: "Hospital", lvl: "N5" },
+      { w: "図書館", rd: "としょかん (toshokan)", m: "Library", lvl: "N5" },
+      { w: "食べ物", rd: "たべもの (tabemono)", m: "Food", lvl: "N5" },
+      { w: "飲み物", rd: "のみもの (nomimono)", m: "Drink / Beverage", lvl: "N5" },
+      { w: "買い物", rd: "かいもの (kaimono)", m: "Shopping", lvl: "N5" },
+      { w: "勉強", rd: "べんきょう (benkyou)", m: "Study", lvl: "N5" },
+      { w: "質問", rd: "しつもん (shitsumon)", m: "Question", lvl: "N5" },
+      { w: "映画", rd: "えいが (eiga)", m: "Movie", lvl: "N5" },
+      { w: "音楽", rd: "おんがく (ongaku)", m: "Music", lvl: "N5" },
+      { w: "写真", rd: "しゃしん (shashin)", m: "Photograph", lvl: "N5" },
+      { w: "料理", rd: "りょうり (ryouri)", m: "Cooking / Cuisine", lvl: "N5" },
+      { w: "旅行", rd: "りょこう (ryokou)", m: "Travel / Trip", lvl: "N5" },
+      { w: "外国", rd: "がいこく (gaikoku)", m: "Foreign country", lvl: "N5" },
+      { w: "名前", rd: "なまえ (namae)", m: "Name", lvl: "N5" },
+      { w: "元気", rd: "げんき (genki)", m: "Healthy / Energetic", lvl: "N5" },
+      { w: "有名", rd: "ゆうめい (yuumei)", m: "Famous", lvl: "N5" },
+      { w: "便利", rd: "べんり (benri)", m: "Convenient", lvl: "N5" },
+      { w: "大切", rd: "たいせつ (taisetsu)", m: "Important / Precious", lvl: "N5" },
+      { w: "安全", rd: "あんぜん (anzen)", m: "Safe / Safety", lvl: "N4" },
+      { w: "経験", rd: "けいけん (keiken)", m: "Experience", lvl: "N4" },
+      { w: "練習", rd: "れんしゅう (renshuu)", m: "Practice", lvl: "N4" },
+      { w: "準備", rd: "じゅんび (junbi)", m: "Preparation", lvl: "N4" },
+      { w: "約束", rd: "やくそく (yakusoku)", m: "Promise / Appointment", lvl: "N4" },
+      { w: "説明", rd: "せつめい (setsumei)", m: "Explanation", lvl: "N4" },
+      { w: "意味", rd: "いみ (imi)", m: "Meaning", lvl: "N4" },
+      { w: "世界", rd: "せかい (sekai)", m: "World", lvl: "N4" },
+      { w: "文化", rd: "ぶんか (bunka)", m: "Culture", lvl: "N4" },
+      { w: "将来", rd: "しょうらい (shourai)", m: "Future", lvl: "N4" }
+    ];
+
+    let vqMode = "word-to-meaning";
+    let vqCount = 10;
+    let vqQuestions = [];
+    let vqIdx = 0;
+    let vqScore = 0;
+    let vqAnswered = false;
+
+    function renderVocabQuizSetup() {
+      const arena = document.getElementById("vocabQuizArena");
+      if (!arena) return;
+      arena.innerHTML = `
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-slate-900">Compound Words Quiz</h3>
+          <p class="text-xs text-slate-500">${VOCAB_QUIZ_WORDS.length} essential JLPT N5–N4 words · Built-in Offline</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Quiz Mode</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button data-vqm="word-to-meaning" class="vqm-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vqMode === "word-to-meaning" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Word → Meaning</button>
+            <button data-vqm="meaning-to-word" class="vqm-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vqMode === "meaning-to-word" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Meaning → Word</button>
+            <button data-vqm="audio-to-word" class="vqm-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vqMode === "audio-to-word" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">🎧 Audio → Word</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Number of Questions</div>
+          <div class="flex gap-2">
+            ${[10, 20, 30].map(n => `<button data-vqc="${n}" class="vqc-btn px-4 py-2 rounded-xl border text-xs font-bold ${vqCount === n ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${n}</button>`).join("")}
+          </div>
+        </div>
+        <button id="startVocabQuizBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm transition">Start Vocab Quiz</button>
+      `;
+      arena.querySelectorAll(".vqm-btn").forEach(b => b.addEventListener("click", () => { vqMode = b.dataset.vqm; renderVocabQuizSetup(); }));
+      arena.querySelectorAll(".vqc-btn").forEach(b => b.addEventListener("click", () => { vqCount = Number(b.dataset.vqc); renderVocabQuizSetup(); }));
+      document.getElementById("startVocabQuizBtn").addEventListener("click", startVocabQuiz);
+    }
+    window.renderVocabQuizSetup = renderVocabQuizSetup;
+
+    function startVocabQuiz() {
+      const pool = typeof shuffle === "function" ? shuffle(VOCAB_QUIZ_WORDS) : VOCAB_QUIZ_WORDS.slice().sort(() => Math.random() - 0.5);
+      const count = Math.min(vqCount, pool.length);
+      vqQuestions = pool.slice(0, count).map(target => {
+        const others = (typeof shuffle === "function" ? shuffle(VOCAB_QUIZ_WORDS.filter(x => x.w !== target.w)) : VOCAB_QUIZ_WORDS.filter(x => x.w !== target.w)).slice(0, 3);
+        const options = typeof shuffle === "function" ? shuffle([target, ...others]) : [target, ...others];
+        return { target, options };
+      });
+      vqIdx = 0;
+      vqScore = 0;
+      renderVocabQuizQuestion();
+    }
+
+    function renderVocabQuizQuestion() {
+      const arena = document.getElementById("vocabQuizArena");
+      const q = vqQuestions[vqIdx];
+      const total = vqQuestions.length;
+      vqAnswered = false;
+      const isWordOpt = vqMode === "meaning-to-word" || vqMode === "audio-to-word";
+
+      let promptHtml = "";
+      if (vqMode === "word-to-meaning") {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">What does this word mean?</div>
+          <div class="kanji-font text-5xl font-black text-slate-900 mt-2">${q.target.w}</div>`;
+      } else if (vqMode === "meaning-to-word") {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">Select the matching Japanese word:</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-2">${q.target.m}</div>`;
+      } else {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">Listen &amp; pick the matching word:</div>
+          <button id="vqAudioBtn" type="button" class="mt-2 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm">🔊 Play Word Audio</button>`;
+      }
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Question ${vqIdx + 1} / ${total}</span>
+          <span class="text-emerald-600">Score: ${vqScore}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-cyan-600 transition-all" style="width:${Math.round(((vqIdx + 1) / total) * 100)}%"></div>
+        </div>
+        <div class="text-center py-3">${promptHtml}</div>
+        <div id="vqOptsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="vqFbBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div id="vqFbMsg" class="font-extrabold"></div>
+            <div id="vqFbDet" class="text-slate-600 mt-0.5"></div>
+          </div>
+          <button id="vqNextBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold shrink-0">${vqIdx + 1 >= total ? "Results" : "Next →"}</button>
+        </div>
+      `;
+
+      if (vqMode === "audio-to-word") {
+        const ab = document.getElementById("vqAudioBtn");
+        if (ab) ab.addEventListener("click", () => speakJapanese(q.target.w));
+        setTimeout(() => speakJapanese(q.target.w), 80);
+      }
+
+      const optsBox = document.getElementById("vqOptsBox");
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.dataset.vw = opt.w;
+        btn.className = `p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-300 font-bold text-slate-800 transition text-center ${isWordOpt ? "kanji-font text-2xl py-4" : "text-sm"}`;
+        btn.textContent = isWordOpt ? opt.w : opt.m;
+        btn.addEventListener("click", () => {
+          if (vqAnswered) return;
+          vqAnswered = true;
+          const ok = opt.w === q.target.w;
+          optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
+          if (ok) {
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            vqScore++;
+            btn.className = `p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-2xl py-4" : "text-sm"}`;
+            btn.textContent = "✓ " + btn.textContent;
+            document.getElementById("vqFbMsg").textContent = "Correct!";
+            document.getElementById("vqFbMsg").className = "font-extrabold text-emerald-700";
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            btn.className = `p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-2xl py-4" : "text-sm"}`;
+            btn.textContent = "✕ " + btn.textContent;
+            optsBox.querySelectorAll("button").forEach(b => {
+              if (b.dataset.vw === q.target.w) {
+                b.className = `p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-2xl py-4" : "text-sm"}`;
+                b.textContent = "✓ " + b.textContent;
+              }
+            });
+            document.getElementById("vqFbMsg").textContent = `Incorrect — ${q.target.w}`;
+            document.getElementById("vqFbMsg").className = "font-extrabold text-rose-700";
+          }
+          document.getElementById("vqFbDet").textContent = `${q.target.w} · ${q.target.rd} · ${q.target.m}`;
+          document.getElementById("vqFbBox").classList.remove("hidden");
+        });
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById("vqNextBtn").addEventListener("click", () => {
+        if (vqIdx + 1 < total) {
+          vqIdx++;
+          renderVocabQuizQuestion();
+        } else {
+          if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+          const pct = Math.round((vqScore / total) * 100);
+          arena.innerHTML = `
+            <div class="text-center space-y-3 py-3">
+              <div class="text-4xl">🧩</div>
+              <h3 class="text-lg font-extrabold text-slate-900">Vocab Quiz Complete!</h3>
+              <p class="text-sm font-bold text-cyan-600">You scored ${vqScore} / ${total} (${pct}%)</p>
+              <button id="vqAgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">Play Again</button>
+            </div>
+          `;
+          document.getElementById("vqAgainBtn").addEventListener("click", renderVocabQuizSetup);
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. 30-DAY STUDY ACTIVITY HEATMAP (Inside Practice Progress Tracker)
+    // -----------------------------------------------------------------------
+    function render30DayHeatmap() {
+      const grid = document.getElementById("trackerHeatmapGrid");
+      const sub = document.getElementById("heatmapSummarySub");
+      const tapInfo = document.getElementById("heatmapTapInfo");
+      if (!grid) return;
+
+      const today = new Date();
+      let activeDays = 0;
+      let totalReps30 = 0;
+      grid.innerHTML = "";
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = typeof getDateKey === "function" ? getDateKey(d) : d.toISOString().slice(0, 10);
+        const cnt = (state && state.dailyActivity && state.dailyActivity[key]) ? state.dailyActivity[key] : 0;
+        const met = typeof isDayGoalCompleted === "function" ? isDayGoalCompleted(key) : (cnt >= 10);
+        if (cnt > 0) activeDays++;
+        totalReps30 += cnt;
+
+        let cls = "bg-slate-100 border-slate-200 text-slate-400";
+        if (met) cls = "bg-emerald-500 border-emerald-600 text-white shadow-2xs";
+        else if (cnt >= 5) cls = "bg-indigo-400 border-indigo-500 text-white";
+        else if (cnt > 0) cls = "bg-indigo-200 border-indigo-300 text-indigo-800";
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `aspect-square rounded-lg border text-[9px] font-bold flex items-center justify-center transition ${cls} ${i === 0 ? "ring-2 ring-amber-400 ring-offset-1" : ""}`;
+        cell.textContent = String(d.getDate());
+        cell.title = `${key}: ${cnt} practiced`;
+        cell.addEventListener("click", () => {
+          if (!tapInfo) return;
+          const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          tapInfo.textContent = `${label}: ${cnt} practiced ${met ? "· ✓ Daily Goal Met!" : ""}`;
+          tapInfo.classList.remove("hidden");
+        });
+        grid.appendChild(cell);
+      }
+
+      if (sub) {
+        sub.textContent = `${activeDays}/30 Active Days · ${totalReps30} Total Reps · Best Streak: ${(state && state.bestStreak) || 0}d`;
+      }
+    }
+
+    // Hook into renderPracticeTrackerView so Heatmap refreshes automatically
+    const prevRenderTracker = window.renderPracticeTrackerView;
+    if (typeof prevRenderTracker === "function") {
+      window.renderPracticeTrackerView = function() {
+        prevRenderTracker();
+        render30DayHeatmap();
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. 2-MINUTE DAILY WARM-UP (1-Tap Mixed 10-Question Quick Revision)
+    // -----------------------------------------------------------------------
+    const warmupBtn = document.getElementById("homeDailyWarmupBtn");
+    if (warmupBtn) {
+      warmupBtn.addEventListener("click", () => {
+        const srs = typeof getSmartReviewData === "function" ? getSmartReviewData() : { hardList: [], queue: [] };
+        const charSet = new Set();
+        (srs.hardList || []).forEach(c => charSet.add(c));
+        (srs.queue || []).forEach(c => charSet.add(c));
+        // Pad up to 10 characters from practiced or N5/Hiragana pool so Warm-Up always works even on Day 1
+        if (charSet.size < 10 && typeof ALL_KANJI !== "undefined") {
+          const fallback = ALL_KANJI.filter(k => k.level === "Hiragana" || k.level === "N5");
+          const shuf = typeof shuffle === "function" ? shuffle(fallback) : fallback;
+          for (const item of shuf) {
+            if (charSet.size >= 10) break;
+            charSet.add(item.char);
+          }
+        }
+        const chars = Array.from(charSet).slice(0, 10);
+        if (typeof pushUserNav === "function") pushUserNav();
+        state.activeSetChars = chars;
+        state.activeSetLabel = "⚡ 2-Min Daily Warm-Up";
+        state.activeMode = "quiz";
+        state.quizCount = 10;
+        state.quizType = "kanji-to-meaning";
+        if (typeof saveState === "function") saveState();
+        if (typeof renderActiveView === "function") renderActiveView();
+        if (typeof startQuiz === "function") startQuiz();
+      });
+    }
+
+    // Wire Home & Back & Drawer buttons for Grammar & Vocab Quiz
+    function openTab(tabName) {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = tabName;
+      state.activeMode = "browse";
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
+    }
+    const homeGramBtn = document.getElementById("homeGrammarBtn");
+    if (homeGramBtn) homeGramBtn.addEventListener("click", () => openTab("grammar"));
+    const homeVocabBtn = document.getElementById("homeVocabQuizBtn");
+    if (homeVocabBtn) homeVocabBtn.addEventListener("click", () => openTab("vocabquiz"));
+
+    const gramBack = document.getElementById("grammarBackHomeBtn");
+    if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
+    const vocabBack = document.getElementById("vocabBackHomeBtn");
+    if (vocabBack) vocabBack.addEventListener("click", () => openTab("home"));
+
+    const gramDrw = document.getElementById("grammarDrawerBtn");
+    if (gramDrw) gramDrw.addEventListener("click", () => window.openLeftDrawer && window.openLeftDrawer());
+    const vocabDrw = document.getElementById("vocabDrawerBtn");
+    if (vocabDrw) vocabDrw.addEventListener("click", () => window.openLeftDrawer && window.openLeftDrawer());
+
+    const gramLang = document.getElementById("grammarLangToggleBtn");
+    if (gramLang) gramLang.addEventListener("click", () => { gramShowHindi = !gramShowHindi; renderGrammarView(); });
+    const gramSearch = document.getElementById("grammarSearchInput");
+    const gramClear = document.getElementById("grammarClearSearchBtn");
+    if (gramSearch) {
+      gramSearch.addEventListener("input", () => {
+        gramSearchQ = gramSearch.value;
+        if (gramClear) gramClear.classList.toggle("hidden", !gramSearchQ);
+        renderGrammarView();
+      });
+    }
+    if (gramClear) {
+      gramClear.addEventListener("click", () => {
+        gramSearch.value = "";
+        gramSearchQ = "";
+        gramClear.classList.add("hidden");
+        renderGrammarView();
+      });
+    }
   })();
   </script>
 </body>
