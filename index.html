@@ -1277,7 +1277,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.3</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.4</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -2133,7 +2133,7 @@
           <line x1="0" y1="50" x2="100" y2="50" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="3,3" />
         </svg>
         <div id="wcRevealOverlay" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span id="wcTargetChar" class="kanji-font text-[290px] leading-none font-bold text-indigo-500/25 select-none">日</span>
+          <span id="wcTargetChar" class="kanji-font w-full h-full flex items-center justify-center text-[290px] leading-none font-bold text-indigo-500/25 select-none">日</span>
         </div>
         <canvas id="wcCanvas" width="440" height="440" class="draw-canvas relative z-10 w-full h-full"></canvas>
         <!-- Big Alternating Emoji Feedback (top-right of pad) -->
@@ -2429,7 +2429,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.3</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.4</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2794,7 +2794,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.3 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.4 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -7075,7 +7075,11 @@
       const dayNum = Math.floor(Date.now() / 86400000);
       const wotd = wotdPool[dayNum % wotdPool.length];
       if (wotd) {
+        if (typeof window.renderSmoothCharInto === "function") {
+        window.renderSmoothCharInto(document.getElementById("wotdChar"), wotd.char, 42, 5.4, false);
+      } else {
         document.getElementById("wotdChar").textContent = wotd.char;
+      }
         document.getElementById("wotdMeaning").textContent = wotd.meaning;
         document.getElementById("wotdReading").textContent = wotd.on;
         document.getElementById("wotdOpenBtn").onclick = () => openKanjiModal(wotd.char);
@@ -7804,7 +7808,13 @@
         }
       }
 
-      document.getElementById("fcBackKanji").textContent = k.char;
+      const fcBackEl = document.getElementById("fcBackKanji");
+      if (typeof window.renderSmoothCharInto === "function") {
+        fcBackEl.className = "kanji-font text-4xl font-bold text-indigo-700 inline-flex items-center justify-center";
+        window.renderSmoothCharInto(fcBackEl, k.char, 46, 5.2, false);
+      } else {
+        fcBackEl.textContent = k.char;
+      }
       document.getElementById("fcBackMeaning").textContent = k.meaning;
       document.getElementById("fcBackOn").textContent = k.on;
       document.getElementById("fcBackKun").textContent = k.kun;
@@ -7940,8 +7950,12 @@
       const isKanaTarget = !!q.target.isKana;
       if (state.quizType === "kanji-to-meaning") {
         promptLabel.textContent = isKanaTarget ? `Which sound is this ${q.target.level}?` : "What does this kanji mean?";
-        promptMain.textContent = q.target.char;
-        promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900";
+        promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900 flex items-center justify-center";
+        if (typeof window.renderSmoothCharInto === "function") {
+          window.renderSmoothCharInto(promptMain, q.target.char, 96, 5.0, false);
+        } else {
+          promptMain.textContent = q.target.char;
+        }
       } else if (state.quizType === "meaning-to-kanji") {
         promptLabel.textContent = isKanaTarget ? `Select the ${q.target.level} for this sound:` : "Select the kanji for this meaning:";
         promptMain.textContent = q.target.meaning;
@@ -7958,8 +7972,12 @@
         setTimeout(() => speakJapanese(speakText || q.target.char), 80);
       } else {
         promptLabel.textContent = isKanaTarget ? `Which sound matches this ${q.target.level}?` : "Which reading matches this kanji?";
-        promptMain.textContent = q.target.char;
-        promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900";
+        promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900 flex items-center justify-center";
+        if (typeof window.renderSmoothCharInto === "function") {
+          window.renderSmoothCharInto(promptMain, q.target.char, 96, 5.0, false);
+        } else {
+          promptMain.textContent = q.target.char;
+        }
       }
 
       const optsContainer = document.getElementById("quizOptions");
@@ -8113,7 +8131,11 @@
       document.getElementById("wcCounter").textContent = `${state.wcIndex + 1} / ${list.length}`;
       document.getElementById("wcOn").textContent = k.on;
       document.getElementById("wcKun").textContent = k.kun;
-      document.getElementById("wcTargetChar").textContent = k.char;
+      if (typeof window.renderSmoothCharInto === "function") {
+        window.renderSmoothCharInto(document.getElementById("wcTargetChar"), k.char, "full", 4.6, true);
+      } else {
+        document.getElementById("wcTargetChar").textContent = k.char;
+      }
 
       const mode = k.isKana ? "all" : (state.wcPromptMode || "all");
       const modeNames = { all: "All", meaning: "Meaning", on: "On'yomi", kun: "Kun'yomi", romaji: "Romaji" };
@@ -11422,7 +11444,13 @@
         const [num, ch, variants, meaning, jpName, strokes, imp] = r;
         document.getElementById("radModalNum").textContent = `Radical #${num}`;
         document.getElementById("radModalImpBadge").classList.toggle("hidden", !imp);
-        document.getElementById("radModalChar").textContent = ch;
+        const radMChar = document.getElementById("radModalChar");
+        radMChar.className = "kanji-font text-7xl font-black text-slate-900 leading-none py-2 flex items-center justify-center";
+        if (typeof window.renderSmoothCharInto === "function") {
+          window.renderSmoothCharInto(radMChar, ch, 92, 5.0, false);
+        } else {
+          radMChar.textContent = ch;
+        }
         const varEl = document.getElementById("radModalVariants");
         if (variants) {
           varEl.textContent = `Forms: ${variants}`;
@@ -11545,7 +11573,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.3</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v7.4</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11744,11 +11772,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.3 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.3)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v7.4 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.4)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v7.4:</strong> ${hi ? "पूरी ऐप में एक साथ Smooth SVG Trace व Handwritten फिक्स — Writing Challenge (Reveal), Radicals Writing/Modal, Flashcards, Quiz और Today's Kanji सबमें अब स्ट्रोक्स ठीक Trace लाइन के ऊपर 100% फिट होंगे!" : "App-wide Smooth SVG Trace & Handwritten alignment — Writing Challenge (Reveal), Radicals Writing/Modal, Flashcards, Quiz & Today's Kanji now all align 100% pixel-for-pixel."}</li>
                 <li><strong>v7.3:</strong> ${hi ? "Writing Practice में Trace लाइन और Stroke एनीमेशन अब 100% एक-दूसरे के ऊपर (pixel-perfect) फिट होंगे — बिल्कुल Kanji Study की तरह कोई शिफ्ट या गैप नहीं!" : "Fixed Writing Practice Trace alignment — the grey trace guide and animated/drawn strokes now overlap 100% pixel-for-pixel like Kanji Study."}</li>
-                <li><strong>v7.2:</strong> ${hi ? "Settings में नया Font & Stroke Style ऑप्शन (Standard Gothic या Kanji Study जैसा Smooth Handwritten + राउंडेड SVG स्ट्रोक्स) — Flashcards, Detail Page, Trace और पूरी ऐप में!" : "New Font & Stroke Style option in Settings (Standard Gothic vs. Smooth Handwritten & rounded SVG strokes like Kanji Study across Flashcards, Detail Page, Trace & entire app)."}</li>
               </ul>
             </div>
           `;
@@ -14261,7 +14289,7 @@
           <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
             <div class="h-full w-px border-l border-dashed border-slate-200"></div>
           </div>
-          <div id="rwGuideChar" class="absolute inset-0 pointer-events-none flex items-center justify-center kanji-font text-[180px] leading-none font-bold text-slate-200/80 ${rwShowGuide ? "" : "hidden"}">${r[1]}</div>
+          <div id="rwGuideChar" class="absolute inset-0 pointer-events-none flex items-center justify-center kanji-font text-[180px] leading-none font-bold text-slate-200/80 ${rwShowGuide ? "" : "hidden"}"></div>
           <canvas id="rwCanvas" width="260" height="260" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
         </div>
         <div class="flex items-center justify-between gap-2">
@@ -14278,6 +14306,14 @@
       document.getElementById("rwPrevBtn").addEventListener("click", () => { rwIdx = (rwIdx - 1 + rwList.length) % rwList.length; renderRadWriting(); });
       document.getElementById("rwNextBtn").addEventListener("click", () => { rwIdx = (rwIdx + 1) % rwList.length; renderRadWriting(); });
 
+      const rwGuideEl = document.getElementById("rwGuideChar");
+      if (rwGuideEl) {
+        if (typeof window.renderSmoothCharInto === "function") {
+          window.renderSmoothCharInto(rwGuideEl, r[1], "full", 4.6, true);
+        } else {
+          rwGuideEl.textContent = r[1];
+        }
+      }
       const canvas = document.getElementById("rwCanvas");
       const ctx = canvas.getContext("2d");
       ctx.lineWidth = 10;
