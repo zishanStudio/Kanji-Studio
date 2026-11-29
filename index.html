@@ -1277,7 +1277,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.2</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.3</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -2372,7 +2372,7 @@
                 <line x1="0" y1="50" x2="100" y2="50" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
               </svg>
               <div id="modalTraceLayer" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span id="modalTraceChar" class="kanji-font text-[170px] leading-none font-bold text-slate-200 select-none">日</span>
+                <span id="modalTraceChar" class="kanji-font w-full h-full flex items-center justify-center text-[170px] leading-none font-bold text-slate-200 select-none">日</span>
               </div>
               <canvas id="modalCanvas" width="260" height="260" class="draw-canvas relative z-10 w-full h-full"></canvas>
               <div id="modalMascotBadge" class="hidden absolute top-1.5 right-1.5 z-20 flex flex-col items-center pointer-events-none select-none">
@@ -2429,7 +2429,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.2</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.3</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2794,7 +2794,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.2 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.3 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -7591,8 +7591,8 @@
 
       document.getElementById("modalLevelBadge").textContent = k.isKana ? k.level : `JLPT ${k.level}`;
       if (typeof window.renderSmoothCharInto === "function") {
-        window.renderSmoothCharInto(document.getElementById("modalChar"), k.char, 68, 5.2);
-        window.renderSmoothCharInto(document.getElementById("modalTraceChar"), k.char, 210, 4.2);
+        window.renderSmoothCharInto(document.getElementById("modalChar"), k.char, 68, 5.2, false);
+        window.renderSmoothCharInto(document.getElementById("modalTraceChar"), k.char, "full", 4.6, true);
       } else {
         document.getElementById("modalChar").textContent = k.char;
         document.getElementById("modalTraceChar").textContent = k.char;
@@ -11545,7 +11545,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.2</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v7.3</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11744,11 +11744,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.2 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.2)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v7.3 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.3)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v7.3:</strong> ${hi ? "Writing Practice में Trace लाइन और Stroke एनीमेशन अब 100% एक-दूसरे के ऊपर (pixel-perfect) फिट होंगे — बिल्कुल Kanji Study की तरह कोई शिफ्ट या गैप नहीं!" : "Fixed Writing Practice Trace alignment — the grey trace guide and animated/drawn strokes now overlap 100% pixel-for-pixel like Kanji Study."}</li>
                 <li><strong>v7.2:</strong> ${hi ? "Settings में नया Font & Stroke Style ऑप्शन (Standard Gothic या Kanji Study जैसा Smooth Handwritten + राउंडेड SVG स्ट्रोक्स) — Flashcards, Detail Page, Trace और पूरी ऐप में!" : "New Font & Stroke Style option in Settings (Standard Gothic vs. Smooth Handwritten & rounded SVG strokes like Kanji Study across Flashcards, Detail Page, Trace & entire app)."}</li>
-                <li><strong>v7.1:</strong> ${hi ? "Hard/Review और Mixed क्विज़ में बड़ा बग फिक्स — अब Kanji सवाल के साथ हमेशा असली Kanji ऑप्शन और Hiragana/Katakana सवाल के साथ सिर्फ़ उसी स्क्रिप्ट के ऑप्शन आएंगे।" : "Fixed Mixed/Hard/Review Quiz options — Kanji questions now strictly get matching Kanji distractors and Hiragana/Katakana questions strictly get matching Kana options."}</li>
               </ul>
             </div>
           `;
@@ -14328,17 +14328,21 @@
       catch (e) { return "standard"; }
     }
 
-    function renderSmoothCharInto(el, char, sizePx, strokeW) {
+    function renderSmoothCharInto(el, char, sizePx, strokeW, forceSvg) {
       if (!el) return;
       const isHand = getFontStyle() === "handwritten";
       const paths = (window.KANJI_STROKES && Array.isArray(window.KANJI_STROKES[char]) && window.KANJI_STROKES[char].length)
         ? window.KANJI_STROKES[char]
         : null;
-      if (isHand && paths) {
+      if ((forceSvg || isHand) && paths) {
         const sw = strokeW || 4.8;
-        const sz = sizePx || 80;
         const svgPaths = paths.map(d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" />`).join("");
-        el.innerHTML = `<svg viewBox="0 0 109 109" width="${sz}" height="${sz}" class="block max-w-full max-h-full" aria-label="${char}">${svgPaths}</svg>`;
+        if (sizePx === "full") {
+          el.innerHTML = `<svg viewBox="0 0 109 109" class="block w-full h-full" preserveAspectRatio="xMidYMid meet" aria-label="${char}">${svgPaths}</svg>`;
+        } else {
+          const sz = sizePx || 80;
+          el.innerHTML = `<svg viewBox="0 0 109 109" width="${sz}" height="${sz}" class="block max-w-full max-h-full" aria-label="${char}">${svgPaths}</svg>`;
+        }
       } else {
         el.textContent = char;
       }
