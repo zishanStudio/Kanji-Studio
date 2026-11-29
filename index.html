@@ -779,8 +779,8 @@
             <button data-drawer-action="vocabquiz" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🧩</span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">JLPT Vocab Quiz</div>
-                <div class="text-[11px] text-slate-500">2-Kanji Compound Words · Listening</div>
+                <div class="text-sm font-bold text-slate-900">JLPT Vocabulary (N5)</div>
+                <div class="text-[11px] text-slate-500">25 Lessons · 916 Words · Flashcards &amp; Quiz</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
@@ -1136,8 +1136,8 @@
             <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700">Words</span>
           </div>
           <div>
-            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Vocab Quiz</div>
-            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">2-Kanji Words · 🔊 Audio</div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Vocabulary</div>
+            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">25 Lessons · 916 Words · Quiz</div>
           </div>
         </button>
       </div>
@@ -1332,7 +1332,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.6</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.7</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -1533,19 +1533,44 @@
       <div id="grammarListContainer" class="space-y-3"></div>
     </section>
 
-    <!-- JLPT VOCAB QUIZ VIEW (v7.6 - 2-Kanji Compound Words, 100% Built-in Offline) -->
-    <section id="view-vocabquiz" class="hidden max-w-xl mx-auto space-y-4 pb-6">
+    <!-- JLPT VOCABULARY STUDIO VIEW (v7.7 - 25 N5 Lessons + Kaigo + Flashcards + Quiz · 100% Offline) -->
+    <section id="view-vocabquiz" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="vocabDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Vocab Quiz <span class="text-cyan-600 text-xs font-extrabold">🧩</span></h2>
-            <p class="text-xs text-slate-500">Real Kanji Compound Words · Reading &amp; Listening</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Vocabulary <span class="text-cyan-600 text-xs font-extrabold">🧩 N5</span></h2>
+            <p id="vocabStudioSub" class="text-xs text-slate-500">25 Lessons · 866 N5 Words + 50 Kaigo · 100% Offline</p>
           </div>
         </div>
-        <button id="vocabBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="vocabLangToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-cyan-50 border border-cyan-200 text-[11px] font-bold text-cyan-700 hover:bg-cyan-100 transition">EN + हिन्दी</button>
+          <button id="vocabBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">← Home</button>
+        </div>
       </div>
-      <div id="vocabQuizArena" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
+
+      <!-- 3-Tab Switcher: Learn | Flashcards | Quiz -->
+      <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button id="vocabTabLearnBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-cyan-600 text-white shadow-sm transition">📚 Learn</button>
+        <button id="vocabTabFlashBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🃏 Flashcards</button>
+        <button id="vocabTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Quiz</button>
+      </div>
+
+      <!-- Lesson Selector + Search -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2">
+          <select id="vocabLessonSelect" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+        </div>
+        <div id="vocabSearchWrap" class="relative">
+          <input id="vocabSearchInput" type="text" placeholder="Search any Japanese, Romaji, English or Hindi word..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <button id="vocabClearSearchBtn" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Content Container (Learn List / Flashcards / Quiz) -->
+      <div id="vocabLearnList" class="space-y-2"></div>
+      <div id="vocabQuizArena" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
     </section>
 
     <!-- RADICALS VIEW (Opened from Left ☰ Drawer) -->
@@ -2548,7 +2573,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.6</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.7</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2913,7 +2938,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.6 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.7 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -11715,7 +11740,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.6</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v7.7</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11914,11 +11939,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.6 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.6)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v7.7 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.7)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v7.7:</strong> ${hi ? "पूरा N5 Vocabulary Studio (25 Lessons · 866 शब्द + 50 Kaigo शब्द + 115 नए Daily Expressions) — पहले Lesson पढ़ो, फिर उसी Lesson के Flashcards और Audio/Meaning Quiz दो (100% ऑफ़लाइन)!" : "Full N5 Vocabulary Studio (25 Lessons · 866 words + 50 Kaigo words + 115 N5 Expressions) with Learn, Flashcards & Lesson-wise Quiz (100% offline)."}</li>
                 <li><strong>v7.6:</strong> ${hi ? "4 बड़े नए ऑफ़लाइन फीचर्स — JLPT Grammar Guide (N5–N1 · EN+हिन्दी+ऑडियो), JLPT Vocab Quiz (2-Kanji शब्द), 30-Day Study Heatmap (Progress में), और Home पर ⚡ 2-Minute Daily Warm-Up!" : "4 major built-in offline features — JLPT Grammar Guide (N5–N1 · EN+Hindi+Audio), JLPT Vocab Quiz (compound words), 30-Day Study Heatmap, and ⚡ 2-Minute Daily Warm-Up!"}</li>
-                <li><strong>v7.5:</strong> ${hi ? "लॉगिन और साइन-अप के सभी तकनीकी Firebase एरर को आसान और साफ इंग्लिश मैसेज में बदल दिया गया है, ताकि हर यूज़र को तुरंत समझ आए।" : "Replaced all technical Firebase error codes with clear, simple plain-English messages across Sign In, Sign Up, Password Reset & Verification."}</li>
               </ul>
             </div>
           `;
@@ -15049,6 +15074,395 @@
         gramClear.classList.add("hidden");
         renderGrammarView();
       });
+    }
+  })();
+  </script>
+
+  <!-- NIHONIFY v7.7: FULL N5 VOCABULARY STUDIO (25 LESSONS · 866 WORDS + 50 KAIGO + 115 EXPRESSIONS) -->
+  <script>
+  (function initNihonifyVocabV77() {
+    const N5_VOCAB_LESSONS = [{"lesson":1,"topic":"Introductions & Occupations","words":[["わたし","Watashi","I","Main"],["あなた","Anata","You","Aap / Tum"],["あのひと","Ano hito","That person","Woh vyakti"],["あのかた","Ano kata","That person (polite)","Woh vyakti (Polite)"],["～さん","~san","Mr./Ms.","Suffix (Naam ke liye)"],["～ちゃん","~chan","Suffix (children)","Suffix (Bachhon ke liye)"],["～じん","~jin","Nationality suffix","Nagrikta suffix"],["せんせい","Sensei","Teacher (others)","Shikshak"],["きょうし","Kyoushi","Teacher (job)","Shikshak (Profession)"],["がくせい","Gakusei","Student","Chhatra"],["かいしゃいん","Kaishain","Company employee","Company karmi"],["しゃいん","Shain","Employee of...","...Ka karmi"],["ぎんこういん","Ginkouin","Bank employee","Bank karmi"],["いしゃ","Isha","Doctor","Doctor"],["けんきゅうしゃ","Kenkyuusha","Researcher","Khoj-karta"],["だいがく","Daigaku","University","Vishwavidyalaya"],["びょういん","Byouin","Hospital","Aspataal"],["だれ / どなた","Dare / Donata","Who","Kaun"],["～さい","~sai","...years old","...Saal ki umar"],["なんさい / おいくつ","Nansai / Oikutsu","How old?","Kitni umar?"],["はい","Hai","Yes","Haan"],["いいえ","Iie","No","Nahi"],["アメリカ","Amerika","USA","America"],["イギリス","Igirisu","UK","England"],["インド","Indo","India","Bharat"],["インドネシア","Indoneshia","Indonesia","Indonesia"],["かんこく","Kankoku","South Korea","South Korea"],["タイ","Tai","Thailand","Thailand"],["ちゅうごく","Chuugoku","China","Cheen"],["ドイツ","Doitsu","Germany","Germany"],["にほん","Nihon","Japan","Japan"],["ブラジル","Burajiru","Brazil","Brazil"]]},{"lesson":2,"topic":"This, That & Objects","words":[["これ","Kore","This (near me)","Yeh (mere paas)"],["それ","Sore","That (near you)","Woh (aapke paas)"],["あれ","Are","That (far away)","Woh (door)"],["この","Kono","This...","Yeh... (Noun ke saath)"],["その","Sono","That...","Woh... (Noun ke saath)"],["あの","Ano","That...","Woh... (Door)"],["ほん","Hon","Book","Kitaab"],["じしょ","Jisho","Dictionary","Dictionary"],["ざっし","Zasshi","Magazine","Patrika"],["しんぶん","Shinbun","Newspaper","Akhbar"],["ノート","Nooto","Notebook","Notebook"],["てちょう","Techou","Pocket diary","Pocket diary"],["めいし","Meishi","Business card","Visiting card"],["カード","Kaado","Card","Card"],["えんぴつ","Enpitsu","Pencil","Pencil"],["ボールペン","Booru-pen","Ballpoint pen","Pen"],["シャープペンシル","Shaapu penshiru","Mechanical pencil","Lead pencil"],["かぎ","Kagi","Key","Chabi"],["とけい","Tokei","Watch / Clock","Ghadi"],["かさ","Kasa","Umbrella","Chhatri"],["かばん","Kaban","Bag / Briefcase","Bag"],["テレビ","Terebi","Television","TV"],["ラジオ","Rajio","Radio","Radio"],["カメラ","Kamera","Camera","Camera"],["コンピューター","Konpyuutaa","Computer","Computer"],["くるま","Kuruma","Car / Automobile","Gaadi"],["つくえ","Tsukue","Desk","Mez"],["いす","Isu","Chair","Kursi"],["チョコレート","Chokoreeto","Chocolate","Chocolate"],["コーヒー","Koohii","Coffee","Coffee"],["おみやげ","Omiyage","Souvenir / Gift","Tohfa"],["えいご","Eigo","English","Angrezi"],["にほんご","Nihongo","Japanese","Japani"],["～ご / なん","~go / Nan","Language suffix / What","Bhasha / Kya"]]},{"lesson":3,"topic":"Places & Directions","words":[["ここ","Koko","Here","Yahan"],["そこ","Soko","There","Wahan"],["あそこ","Asoko","Over there","Wahan (Door)"],["どこ","Doko","Where","Kahan"],["こちら","Kochira","This way (Polite)","Idhar"],["そちら","Sochira","That way (Polite)","Udhar"],["あちら","Achira","That way (Far/Polite)","Udhar (Door)"],["どちら","Dochira","Which way?","Kidhar?"],["きょうしつ","Kyoushitsu","Classroom","Kaksha (Class)"],["しょくどう","Shokudou","Dining hall / Canteen","Bhojnalaya"],["じむしょ","Jimusho","Office","Daftar / Office"],["かいぎしつ","Kaigishitsu","Meeting room","Meeting room"],["うけつけ","Uketsuke","Reception","Reception"],["ロビー","Robii","Lobby","Lobby"],["へや","Heya","Room","Kamra"],["トイレ / おてあらい","Toire / Otearai","Toilet / Restroom","Sauchalaya"],["かいだん","Kaidan","Stairs","Seedhiyan"],["エレベーター","Erebeetaa","Elevator / Lift","Lift"],["エスカレーター","Esukareetaa","Escalator","Chalti Seedhiyan"],["おくに","Okuni","Country (Polite)","Desh"],["かいしゃ","Kaisha","Company","Company"],["うち","Uchi","House / Home","Ghar"],["でんわ","Denwa","Telephone / Call","Phone"],["くつ","Kutsu","Shoes","Joote"],["ネクタイ","Nekutai","Necktie","Tie"],["ワイン","Wain","Wine","Wine"],["うりば","Uriba","Sales counter","Bechne ki jagah"],["ちか","Chika","Basement","Basement (Zameen ke niche)"],["～がい / ～かい","~gai / ~kai","...th floor","...Manzil"],["なんがい / なんがい","Nangai / Nankai","Which floor?","Kaunsi manzil?"],["～えん","~en","...Yen (Currency)","...Yen (Paisa)"],["いくら","Ikura","How much? (Price)","Kitne ka hai?"],["ひゃく / せん / まん","Hyaku / Sen / Man","100 / 1000 / 10,000","100 / Hazaar / Dus Hazaar"]]},{"lesson":4,"topic":"Time, Days & Daily Verbs","words":[["おきます","Okimasu","Wake up / Get up","Jagna / Uthna"],["ねます","Nemasu","Sleep / Go to bed","Sona"],["はたらきます","Hatarakimasu","Work","Kaam karna"],["やすみます","Yasumimasu","Take a rest / Holiday","Aaram karna / Chutti"],["べんきょうします","Benkyou shimasu","Study","Padhai karna"],["おわります","Owarimasu","Finish / End","Khatam hona"],["デパート","Depaato","Department store","Department store"],["ぎんこう","Ginkou","Bank","Bank"],["ゆうびんきょく","Yuubinkyoku","Post office","Dak ghar (Post office)"],["としょかん","Toshokan","Library","Pustakalaya (Library)"],["びじゅつかん","Bijutsukan","Art museum","Kala bhawan (Museum)"],["いま","Ima","Now","Ab / Abhi"],["～じ","~ji","...o'clock","...Baje"],["～ふん / ～ぷん","~fun / ~pun","...minute","...Minute"],["はん","Han","Half (past)","Aadha (Sade)"],["なんじ","Nanji","What time?","Kitne baje?"],["なんぷん","Nanpun","What minute?","Kitne minute?"],["ごぜん / ごご","Gozen / Gogo","A.M. / P.M.","Subah (AM) / Dopahar baad (PM)"],["あさ / ひる / ばん","Asa / Hiru / Ban","Morning / Noon / Night","Subah / Dopahar / Raat"],["おととい / きのう","Ototoi / Kinou","Day before yesterday / Yesterday","Parson / Kal (beeta hua)"],["きょう / あした","Kyou / Ashita","Today / Tomorrow","Aaj / Kal (aane wala)"],["あさって","Asatte","Day after tomorrow","Parson (aane wala)"],["けさ","Kesa","This morning","Aaj subah"],["こんばん","Konban","This evening / Tonight","Aaj raat"],["まいあさ / まいばん","Maiasa / Maiban","Every morning / Every night","Har subah / Har raat"],["まいにち","Mainichi","Every day","Rozana"],["げつようび","Getsuyoubi","Monday","Somvar"],["かようび","Kayoubi","Tuesday","Mangalvar"],["すいようび","Suiyoubi","Wednesday","Budhvar"],["もくようび","Mokuyoubi","Thursday","Veervar"],["きんようび","Kinyoubi","Friday","Shukravar"],["どようび","Doyoubi","Saturday","Shanivar"],["にちようび","Nichiyoubi","Sunday","Ravivar"],["なにようび","Naniyoubi","What day of the week?","Kaunsa din hai?"],["ばんごう","Bangou","Number","Number"],["なんばん","Nanban","What number?","Kaunsa number?"],["～から / ～まで","~kara / ~made","From... / To...","...Se / ...Tak"],["～と","~to","And (connects nouns)","Aur"],["そちら","Sochira","Your place","Aapka wahan"],["たいへんですね","Taihen desu ne","That's tough, isn't it?","Mushkil hai na?"],["えーと","Eeto","Well / Let me see","Hmm / Sochne do"],["おねがいします","Onegaishimasu","Please","Kripya"]]},{"lesson":5,"topic":"Travel & Calendar","words":[["いきます","Ikimasu","Go","Jaana"],["きます","Kimasu","Come","Aana"],["かえります","Kaerimasu","Go home / Return","Ghar lautna"],["がっこう","Gakkou","School","School"],["スーパー","Suupaa","Supermarket","Supermarket"],["えき","Eki","Station","Station"],["ひこうき","Hikouki","Airplane","Hawai jahaz"],["ふね","Fune","Ship","Pani ka jahaz"],["でんしゃ","Densha","Electric train","Train"],["ちかてつ","Chikatetsu","Subway","Metro (Zameen ke niche)"],["しんかんせん","Shinkansen","Bullet train","Bullet train"],["バス","Basu","Bus","Bus"],["タクシー","Takushii","Taxi","Taxi"],["じてんしゃ","Jitensha","Bicycle","Cycle"],["あるいて","Aruite","On foot","Paidhal"],["ひと","Hito","Person","Vyakti / Insaan"],["ともだち","Tomodachi","Friend","Dost"],["かれ","Kare","He / Boyfriend","Woh (Ladka) / BF"],["かのじょ","Kanojo","She / Girlfriend","Woh (Ladki) / GF"],["かぞく","Kazoku","Family","Pariwar"],["ひとりで","Hitori de","Alone / By oneself","Akele"],["せんしゅう","Senshuu","Last week","Pichla hafta"],["こんしゅう","Konshuu","This week","Is hafte"],["らいしゅう","Raishuu","Next week","Agla hafta"],["せんげつ","Sengetsu","Last month","Pichla mahina"],["こんげつ","Kongetsu","This month","Is mahine"],["らいげつ","Raigetsu","Next month","Agla mahina"],["きょねん","Kyonen","Last year","Pichla saal"],["ことし","Kotoshi","This year","Is saal"],["らいねん","Rainen","Next year","Agla saal"],["～がつ","~gatsu","...month (e.g. Ichigatsu)","...Mahina (Jan, Feb...)"],["なんがつ","Nangatsu","What month?","Kaunsa mahina?"],["ついたち / ふつか","Tsuitachi / Futsuka","1st / 2nd (Date)","1 Taarikh / 2 Taarikh"],["みっか / よっか","Mikka / Yokka","3rd / 4th (Date)","3 Taarikh / 4 Taarikh"],["いつか / むいか","Itsuka / Muika","5th / 6th (Date)","5 Taarikh / 6 Taarikh"],["ななか / ようか","Nanoka / Youka","7th / 8th (Date)","7 Taarikh / 8 Taarikh"],["ここのか / とおか","Kokonoka / Tooka","9th / 10th (Date)","9 Taarikh / 10 Taarikh"],["じゅうよっか","Juuyokka","14th (Date)","14 Taarikh"],["はつか / にじゅうよっか","Hatsuka / Nijuuyokka","20th / 24th (Date)","20 Taarikh / 24 Taarikh"],["～にち / なんにち","~nichi / Nannichi","...day / What day?","...Taarikh / Kaunsi taarikh?"],["いつ / たんじょうび","Itsu / Tanjoubi","When / Birthday","Kab / Janamdin"]]},{"lesson":6,"topic":"Daily Actions & Food","words":[["たべます","Tabemasu","Eat","Khana (Action)"],["のみます","Nomimasu","Drink","Peena"],["すいます (たばこを)","Suimasu","Smoke (Cigarette)","Sutta marna / Peena"],["みます","Mimasu","See / Watch","Dekhna"],["ききます","Kikimasu","Listen / Hear","Sun-na"],["よみます","Yomimasu","Read","Padhna"],["かきます","Kakimasu","Write / Draw","Likhna"],["かいます","Kaimasu","Buy","Khareedna"],["とります (しゃしんを)","Torimasu","Take (a photo)","Khichna (Photo)"],["します","Shimasu","Do","Karna"],["あいます (ともだちに)","Aimasu","Meet (a friend)","Milna"],["ごはん","Gohan","Meal / Cooked rice","Khana / Chawal"],["あさごはん","Asagohan","Breakfast","Subah ka nashta"],["ひるごはん","Hirugohan","Lunch","Dopahar ka khana"],["ばんごはん","Bangohan","Dinner","Raat ka khana"],["パン / たまご","Pan / Tamago","Bread / Egg","Bread / Anda"],["にく / さかな","Niku / Sakana","Meat / Fish","Maans / Machhli"],["やさい / くだもの","Yasai / Kudamono","Vegetable / Fruit","Sabzi / Phal"],["みず / おちゃ","Mizu / Ocha","Water / Green tea","Paani / Green tea"],["こうちゃ / ぎゅうにゅう","Koucha / Gyuunyuu","Black tea / Milk","Chai / Doodh"],["ジュース / ビール","Juusu / Biiru","Juice / Beer","Juice / Beer"],["おさけ","O-sake","Alcohol / Japanese rice wine","Sharab / Sake"],["ビデオ / ほん","Bideo / Hon","Video / Book","Video / Kitaab"],["みせ / レストラン","Mise / Resutoran","Shop / Restaurant","Dukan / Restaurant"],["にわ","Niwa","Garden","Bageecha (Garden)"],["しゅくだい","Shukudai","Homework","Homework"],["テニス / サッカー","Tenisu / Sakkaa","Tennis / Soccer","Tennis / Football"],["おはなみ","O-hanami","Cherry blossom viewing","Phool dekhna"],["なに","Nani","What","Kya"],["いっしょに","Issho ni","Together","Ek saath"],["ちょっと","Chotto","A little / A bit","Thoda sa / Thodi der"],["いつも","Itsumo","Always","Hamesha"],["ときどき","Tokidoki","Sometimes","Kabhi-kabhi"],["それから","Sorekara","After that / And then","Uske baad"],["ええ","Ee","Yes (informal)","Haan"],["いいですね","Ii desu ne","That's good","Achha hai na"],["わかりました","Wakarimashita","I understood","Samajh gaya"],["じゃ、また","Ja, mata","See you later","Phir milte hain"]]},{"lesson":7,"topic":"Giving, Receiving & Tools","words":[["きります","Kirimasu","Cut / Slice","Kaatna"],["おくります","Okurimasu","Send","Bhejna"],["あげます","Agemasu","Give","Dena"],["もらいます","Moraimasu","Receive","Lena (Prapt karna)"],["かします","Kashimasu","Lend","Udhaar dena"],["かります","Karimasu","Borrow","Udhaar lena"],["おしえます","Oshiemasu","Teach / Tell","Sikhana / Batana"],["ならいます","Naraimasu","Learn","Seekhna"],["かけます (でんわを)","Kakemasu","Make (a phone call)","Phone karna"],["て","Te","Hand","Haath"],["はし","Hashi","Chopsticks","Chopsticks"],["スプーン","Supuun","Spoon","Chammach"],["ナイフ","Naifu","Knife","Chaku"],["フォーク","Fooku","Fork","Kaanta (Fork)"],["はさみ","Hasami","Scissors","Kainchi"],["パソコン","Pasokon","Personal computer","Laptop / Computer"],["ケータイ","Keetai","Mobile phone","Mobile"],["メール","Meeru","E-mail","E-mail"],["ねんがじょう","Nengajou","New Year's card","Naye saal ka card"],["パンチ","Panchi","Punch (hole)","Punch machine"],["ホッチキス","Hocchikisu","Stapler","Stapler"],["セロテープ","Seroteepu","Scotch tape","Cello tape"],["けしゴム","Keshigomu","Eraser","Eraser"],["かみ","Kami","Paper","Kagaz"],["はな / シャツ","Hana / Shatsu","Flower / Shirt","Phool / Shirt"],["プレゼント","Purezento","Present / Gift","Tohfa"],["にもつ / おかね","Nimotsu / Okane","Baggage / Money","Samaan / Paisa"],["きっぷ","Kippu","Ticket","Ticket"],["クリスマス","Kurisumasu","Christmas","Christmas"],["ちち / はは","Chichi / Haha","Father / Mother (My)","Pita / Mata (Mere)"],["おとうさん / おかあさん","Otousan / Okaasan","Father / Mother (Other)","Pita / Mata (Doosre ke)"],["もう","Mou","Already","Pehle hi"],["まだ","Mada","Not yet","Abhi tak nahi"],["これから","Korekara","From now on","Ab se"],["すてきですね","Suteki desu ne","How nice!","Bahut sundar hai!"],["しつれいします","Shitsurei shimasu","Excuse me / May I?","Maaf kijiyega"]]},{"lesson":8,"topic":"Adjectives (Describing Things)","words":[["ハンサム (な)","Hansamu","Handsome","Handsome"],["きれい (な)","Kirei","Beautiful / Clean","Sundar / Saaf"],["しずか (な)","Shizuka","Quiet","Shant"],["にぎやか (な)","Nigiyaka","Lively / Bustling","Raunak / Shor-gul wala"],["ゆうめい (な)","Yuumei","Famous","Prasiddh"],["しんせつ (な)","Shinsetsu","Kind","Dayalu / Nek"],["げんき (な)","Genki","Healthy / Full of spirit","Swasth / Joshila"],["ひま (な)","Hima","Free (Time)","Khali / Fursat mein"],["べんり (な)","Benri","Convenient","Suvidhajanak"],["すてき (な)","Suteki","Fine / Nice / Wonderful","Bahut badiya / Shandaar"],["おおきい","Ookii","Big / Large","Bada"],["ちいさい","Chiisai","Small / Little","Chhota"],["あたらしい","Atarashii","New / Fresh","Naya"],["ふるい","Furui","Old (Not people)","Purana"],["いい (よい)","Ii (Yoi)","Good","Achha"],["わるい","Warui","Bad","Bura"],["あつい","Atsui","Hot (Weather/Touch)","Garam"],["さむい","Samui","Cold (Weather)","Thanda (Mausam)"],["つめたい","Tsumetai","Cold (Touch)","Thanda (Chhoone par)"],["むずかしい","Muzukashii","Difficult","Mushkil"],["やさしい","Yasashii","Easy / Kind","Aasaan / Dayalu"],["たかい","Takai","Expensive / Tall","Mehenga / Ooncha"],["安い (やすい)","Yasui","Cheap","Sasta"],["ひくい","Hikui","Low / Short (Height)","Neecha"],["おもしろい","Omoshiroi","Interesting / Funny","Mazedaar / Dilchasp"],["おいしい","Oishii","Delicious / Tasty","Swadisht"],["いそがしい","Isogashii","Busy","Vyast (Busy)"],["たのしい","Tanoshii","Enjoyable / Fun","Anand-dayak"],["しろい","Shiroi","White","Safed"],["くろい","Kuroi","Black","Kala"],["あかい","Akai","Red","Laal"],["あおい","Aoi","Blue","Neela"],["やま / まち","Yama / Machi","Mountain / Town","Pahaad / Shehar"],["たべもの / ところ","Tabemono / Tokoro","Food / Place","Khana / Jagah"],["りょう","Ryou","Dormitory","Hostel / Dormitory"],["とても","Totemo","Very","Bahut"],["あまり","Amari","Not very (with negative)","Zyada nahi"],["そして / ～が","Soshite / ~ga","And / But","Aur / Lekin"]]},{"lesson":9,"topic":"Likes, Dislikes & Abilities","words":[["わかります","Wakarimasu","Understand","Samajhna"],["あります","Arimasu","Have / Exist (objects)","Hona / Paas hona"],["すき (な)","Suki","Like","Pasand"],["きらい (な)","Kirai","Dislike / Hate","Napasand"],["じょうず (な)","Jouzu","Good at / Skillful","Maahir / Tez"],["へた (な)","Heta","Bad at / Unskillful","Kachha / Kamzor (Skill)"],["りょうり","Ryouri","Cooking / Dish","Khana banana / Pakwan"],["のみもの","Nomimono","Drinks / Beverages","Peene ki cheez"],["スポーツ","Supootsu","Sports","Khel (Sports)"],["やきゅう","Yakyuu","Baseball","Baseball"],["ダンス","Dansu","Dance","Dance"],["おんがく","Ongaku","Music","Sangeet"],["うた","Uta","Song","Gaana"],["クラシック","Kurashikku","Classical music","Classical sangeet"],["ジャズ","Jazu","Jazz","Jazz music"],["コンサート","Konsaato","Concert","Concert"],["カラオケ","Karaoke","Karaoke","Karaoke"],["かぶき","Kabuki","Kabuki (Japanese drama)","Kabuki (Drama)"],["え","E","Picture / Drawing","Chitra / Tasveer"],["かんじ","Kanji","Kanji characters","Kanji"],["ひらがな","Hiragana","Hiragana script","Hiragana"],["かたかな","Katakana","Katakana script","Katakana"],["ローマじ","Roomaji","Roman alphabet","English script"],["こまかいおかね","Komakai okane","Small change","Chhutte paise"],["チケット","Chiketto","Ticket","Ticket"],["じかん","Jikan","Time","Samay / Waqt"],["ようじ","Youji","Something to do / Errand","Zaroori kaam"],["やくそく","Yakusoku","Promise / Appointment","Vaada / Appointment"],["ごしゅじん","Goshujin","Husband (someone else's)","Pati (Doosre ke)"],["おくさん","Okusan","Wife (someone else's)","Patni (Doosre ki)"],["ぜんぜん","Zenzen","Not at all (with negative)","Bilkul nahi"],["だいたい","Daitai","Mostly / Roughly","Lagbhag / Zyadatar"],["たくさん","Takusan","Many / Much","Bahut saara"],["すこし","Sukoshi","A little / A few","Thoda sa"],["はやく","Hayaku","Early / Quickly","Jaldi"],["から","Kara","Because...","Kyunki..."],["どうして","Doushite","Why","Kyun?"]]},{"lesson":10,"topic":"Existence & Positions","words":[["あります","Arimasu","Exist / Have (objects)","Hona (Nirjeev)"],["います","Imasu","Exist / Have (living)","Hona (Sajeev)"],["いろいろ (な)","Iroiro","Various","Vibhinn / Kayi tarah ke"],["おとこのひと","Otoko no hito","Man","Aadmi"],["おんなのひと","Onna no hito","Woman","Aurat"],["おとこのこ","Otoko no ko","Boy","Ladka"],["おんなのこ","Onna no ko","Girl","Ladki"],["いぬ / ねこ","Inu / Neko","Dog / Cat","Kutta / Billi"],["パンダ / ぞう","Panda / Zou","Panda / Elephant","Panda / Haathi"],["き / もの","Ki / Mono","Tree / Thing","Ped / Cheez"],["でんち","Denchi","Battery","Battery"],["はこ","Hako","Box","Box / Dibba"],["スイッチ","Suicchi","Switch","Switch"],["れいぞうこ","Reizouko","Refrigerator","Fridge"],["テーブル / たな","Teeburu / Tana","Table / Shelf","Mez / Almari-Shelf"],["ドア / まど","Doa / Mado","Door / Window","Darwaza / Khidki"],["ポスト / ビル","Posuto / Biru","Postbox / Building","Postbox / Building"],["こうえん / きっさてん","Kouen / Kissaten","Park / Coffee shop","Park / Cafe"],["ほんや / ～や","Honya / ~ya","Bookstore / ...shop","Kitab ki dukan / ...Dukan"],["のりば","Noriba","Bus stop / Taxi stand","Sawaar hone ki jagah"],["けん","Ken","Prefecture (State)","Rajya (Prefecture)"],["うえ","Ue","Above / Top / On","Oopar"],["した","Shita","Below / Under","Neeche"],["まえ","Mae","Front / Before","Aage / Saamne"],["うしろ","Ushiro","Behind / Back","Peeche"],["みぎ","Migi","Right (side)","Daya"],["ひだり","Hidari","Left (side)","Baya"],["なか","Naka","Inside / In","Andar"],["そと","Soto","Outside","Bahar"],["となり","Tonari","Next to","Bagal mein"],["ちかく","Chikaku","Nearby / Near","Paas mein"],["あいだ","Aida","Between","Beech mein"],["～や など","~ya nado","...and so on","...Wagaira"],["いちばん","Ichiban","Most / Number one","Sabse zyada / No. 1"],["だんめ","~dan-me","...th shelf","...Wali shelf"]]},{"lesson":11,"topic":"Counters & Quantity","words":[["ひとつ / ふたつ","Hitotsu / Futatsu","1 object / 2 objects","Ek / Do (Cheezein)"],["みっつ / よっつ","Mittsu / Yottsu","3 objects / 4 objects","Teen / Chaar"],["いつつ / むっつ","Itsutsu / Muttsu","5 objects / 6 objects","Paanch / Chhe"],["ななつ / やっつ","Nanatsu / Yattsu","7 objects / 8 objects","Saat / Aath"],["ここのつ / とお","Kokonotsu / Too","9 objects / 10 objects","Nau / Dus"],["いくつ","Ikutsu","How many?","Kitne?"],["ひとり / ふたり","Hitori / Futari","1 person / 2 people","Ek log / Do log"],["～にん / なんさんにん","~nin / Nannin","...people / How many?","...Log / Kitne log?"],["～だい / ～まい","~dai / ~mai","Counter: Machines / Flat obj","Counter: Machine / Patli cheezein"],["～かい / ～かい","~kai / ~kai","...times / ...floor","...Baar / ...Manzil"],["りんご / みかん","Ringo / Mikan","Apple / Mandarin orange","Seb / Narangi"],["サンドイッチ / カレー","Sandoicchi / Karee","Sandwich / Curry","Sandwich / Curry"],["アイスクリーム","Aisukuriimu","Ice cream","Ice cream"],["きって / はがき","Kitte / Hagaki","Stamp / Postcard","Stamp / Postcard"],["ふうとう","Fuutou","Envelope","Lifafa"],["きょうだい / あに","Kyoudai / Ani","Siblings / Older brother","Bhai-behen / Bada bhai (Mera)"],["おにいさん","Oniisan","Older brother (Other)","Bada bhai (Doosre ka)"],["あね / おねえさん","Ane / Oneesan","Older sister","Badi behen"],["おとうと / いもうと","Otouto / Imouto","Younger brother / sister","Chhota bhai / behen"],["がいこくじん","Gaikokujin","Foreigner","Videshi"],["～じかん","~jikan","...hours","...Ghante"],["～しゅうかん","~shuukan","...weeks","...Hafte"],["～かげつ","~kagetsu","...months","...Mahine"],["～ねん","~nen","...years","...Saal"],["～くらい / ～ぐらい","~kurai / ~gurai","About... (Duration)","Lagbhag... (Duration)"],["どのくらい","Dono kurai","How long?","Kitna samay?"],["ぜんぶで","Zenbu de","In total","Kul milakar"],["みんな","Minna","Everyone / All","Sab / Sabhi"],["～だけ","~dake","Only...","Sirf..."],["かしこまりました","Kashikomarimashita","Certainly (Polite)","Zaroor (Polite)"],["おでかけですか","Odekake desu ka","Are you going out?","Bahar ja rahe ho?"],["いってらっしゃい","Itterasshai","See you / Goodbye","Dhyan se jaana"],["いってきます","Ittekimasu","I'm off","Main ja raha hoon"],["ふなびん / こうくうびん","Funabin / Koukuubin","Sea mail / Air mail","Samundari dak / Hawai dak"],["おねがいします","Onegaishimasu","Please","Kripya kijiye"]]},{"lesson":12,"topic":"Comparison & Weather","words":[["かんたん (な)","Kantan","Easy / Simple","Aasaan / Saral"],["ちかい","Chikai","Near","Paas"],["とおい","Tooi","Far","Door"],["はやい","Hayai","Fast / Early","Tez / Jaldi"],["おそい","Osoi","Slow / Late","Dheere / Late"],["おおい","Ooi","Many / Much (people)","Bahut saare (Log)"],["すくない","Sukunai","Few / A little","Kam / Thode se"],["あたたかい","Atatakai","Warm","Garam (Suhana)"],["すずしい","Suzushii","Cool","Thanda (Suhana)"],["あまい","Amai","Sweet","Meetha"],["からい","Karai","Spicy / Hot","Teekha / Mirch wala"],["おもい","Omoi","Heavy","Bhaari"],["かるい","Karui","Light (Weight)","Halka"],["いい (コーヒーがいい)","Ii","Prefer (Coffee is fine)","Achha (Choice ke liye)"],["きせつ","Kisetsu","Season","Mausam (Ritu)"],["はる / なつ","Haru / Natsu","Spring / Summer","Basant / Garmi"],["あき / ふゆ","Aki / Fuyu","Autumn / Winter","Patjhad / Sardi"],["てんき / あめ","Tenki / Ame","Weather / Rain","Mausam / Baarish"],["ゆき / くもり","Yuki / Kumori","Snow / Cloudy","Baraf / Badal"],["ホテル / くうこう","Hoteru / Kuukou","Hotel / Airport","Hotel / Airport"],["うみ / やま","Umi / Yama","Sea / Mountain","Samundar / Pahaad"],["せかい / パーティー","Sekai / Paatii","World / Party","Duniya / Party"],["おまつり","O-matsuri","Festival","Tyohar"],["しけん","Shiken","Examination / Test","Pariksha / Exam"],["すきやき / さしみ","Sukiyaki / Sashimi","Sukiyaki / Sashimi (Food)","Japani pakwan"],["おてら / じんじゃ","Otera / Jinja","Temple / Shrine","Mandir"],["どちら / どっち","Dochira / Docchi","Which (of two)","Kaunsa (2 mein se)"],["どちらも","Dochira mo","Both","Dono hi"],["ずっと","Zutto","By far / All the time","Kahin zyada"],["はじめて","Hajimete","For the first time","Pehli baar"],["ただいま","Tadaima","I'm home","Main aa gaya"],["お帰りなさい","Okaerinasai","Welcome home","Swagat hai"]]},{"lesson":13,"topic":"Desires & Wants","words":[["あそびます","Asobimasu","Play / Enjoy oneself","Khelna / Maze karna"],["およぎます","Oyogimasu","Swim","Tairna"],["むかえます","Mukaemasu","Go to meet / Welcome","Swagat karne jaana"],["つかれます","Tsukaremasu","Get tired","Thak jaana"],["だします (てがみを)","Dashimasu","Send (a letter)","Bhejna (Chitthi)"],["はいります (きっさてん に)","Hairimasu","Enter (a cafe)","Andar jaana"],["でます (きっさてんを)","Demasu","Go out (of a cafe)","Bahar nikalna"],["けっこんします","Kekkon shimasu","Marry / Get married","Shaadi karna"],["かいものします","Kaimono shimasu","Do shopping","Shopping karna"],["しょくじします","Shokuji shimasu","Have a meal","Khana khana"],["さんぽします (こうえん を)","Sanpo shimasu","Take a walk (in park)","Tehelna"],["たいへん (な)","Taihen","Hard / Tough","Mushkil / Bhaari"],["ほしい","Hoshii","Want (something)","Chahiye"],["ひろい","Hiroi","Spacious / Wide","Chauda / Khula"],["せまい","Semai","Narrow / Small","Tang / Chhota (Area)"],["しやくしょ","Shiyakusho","City hall","Nagarpalika"],["プール","Puuru","Swimming pool","Pool"],["かわ","Kawa","River","Nadi"],["けいざい","Keizai","Economy","Arth-vyavastha"],["びじゅつ","Bijutsu","Fine arts","Kala (Art)"],["つり","Tsuri","Fishing","Machhli pakadna"],["スキー","Sukii","Skiing","Skiing"],["かいぎ","Kaigi","Meeting / Conference","Meeting"],["とうろく","Touroku","Registration","Registration"],["しゅうまつ","Shuumatsu","Weekend","Weekend"],["～ごろ","~goro","About... (Time)","...Ke aas paas"],["なに か","Nani ka","Something","Kuchh na kuchh"],["どこ か","Doko ka","Somewhere","Kahin na kahin"],["おなかがすきました","Onaka ga sukimashita","(I'm) hungry","Bhook lagi hai"],["おなかがいっぱいです","Onaka ga ippai desu","(I'm) full","Pet bhar gaya hai"],["のどがかわきました","Nodo ga kawakimashita","(I'm) thirsty","Pyaas lagi hai"],["そうしましょう","Sou shimashou","Let's do that","Waisa hi karte hain"]]},{"lesson":14,"topic":"Requests & Te-form","words":[["つけます","Tsukemasu","Turn on","On karna"],["けします","Keshimasu","Turn off","Off karna"],["あけます","Akemasu","Open","Kholna"],["しめます","Shimemasu","Close / Shut","Band karna"],["いそぎます","Isogimasu","Hurry","Jaldi karna"],["まちます","Machimasu","Wait","Intezar karna"],["とめます","Tomemasu","Stop / Park","Rokna"],["まがります","Magarimasu","Turn (right/left)","Mudna"],["もちます","Mochimasu","Hold / Carry","Pakadna / Uthana"],["とります","Torimasu","Take / Pass","Lena / Pakdana"],["てつだいます","Tetsudaimasu","Help / Assist","Madad karna"],["よびます","Yobimasu","Call / Invite","Bulana"],["はなします","Hanashimasu","Speak / Talk","Baat karna"],["みせます","Misemasu","Show","Dikhana"],["おしえます","Oshiemasu","Tell / Teach","Batana (Address etc)"],["はじめます","Hajimemasu","Start / Begin","Shuru karna"],["ふります (あめが)","Furimasu","Rain (to fall)","Girna (Baarish)"],["コピーします","Kopii shimasu","Photocopy","Photocopy karna"],["エアコン","Eakon","Air conditioner","AC"],["パスポート","Pasupooto","Passport","Passport"],["なまえ","Namae","Name","Naam"],["じゅうしょ","Juusho","Address","Pata (Address)"],["ちず","Chizu","Map","Map (Naksha)"],["しお","Shio","Salt","Namak"],["さとう","Satou","Sugar","Cheeni"],["もんだい","Mondai","Problem / Question","Sawal / Samasya"],["こたえ","Kotae","Answer","Jawab"],["よみかた","Yomikata","Way of reading","Padhne ka tareeka"],["～かた","~kata","Way of ...ing","...Karne ka tareeka"],["まっすぐ","Massugu","Straight","Seedha"],["ゆっくり","Yukkuri","Slowly / Leisurely","Dheere se"],["すぐ","Sugu","Immediately","Turant"],["また","Mata","Again","Phir se"],["あとで","Atode","Later","Baad mein"],["もう すこし","Mou sukoshi","A little more","Thoda aur"],["もう ～","Mou ~","~ more","Aur ~ (e.g. 1 more)"],["いいですよ","Ii desu yo","Sure / OK","Theek hai / Zaroor"],["さあ","Saa","Right / Well (encouraging)","Chalo / Aao"],["あれ？","Are?","Oh? / What?","Hain? / Yeh kya?"],["しんごうをみぎへまがっ てください","Shingou o...","Turn right at signal","Signal se दाएं mudiye"],["おつり","Otsuri","Change (money)","Khulle paise"],["これで おねがいします","Kore de...","With this, please","Isse lijiye (Payment)"],["さあ","Saa","Come on / Well","Aaiye / Chaliye"],["まっすぐ","Massugu","Straight ahead","Ek dum seedha"],["ゆっくり","Yukkuri","Relaxed / Slowly","Aaram se"]]},{"lesson":15,"topic":"Permission & Rules","words":[["たちます","Tachimasu","Stand up","Khade hona"],["すわります","Suwarimasu","Sit down","Baithna"],["つかいます","Tsukaimasu","Use","Istemal karna"],["おきます","Okimasu","Put / Place","Rakhna"],["つくります","Tsukurimasu","Make / Produce","Banana"],["うります","Urimasu","Sell","Bechna"],["しります","Shirimasu","Get to know","Janna"],["すみます","Sumimasu","Be going to live","Rehna (Residence)"],["けんきゅうします","Kenkyuu shimasu","Do research","Research karna"],["しっています","Shitte imasu","Know","Janta hoon"],["すんでいます","Sunde imasu","Live (in)","Reh raha hoon"],["しりょう","Shiryou","Materials / Data","Material / Data"],["カタログ","Katarogu","Catalog","Catalog"],["じこくひょう","Jikokuhyou","Timetable","Timetable"],["ふく","Fuku","Clothes","Kapde"],["せいひん","Seihin","Products","Products / Maal"],["ソフト","Sofuto","Software","Software"],["せんもん","Senmon","Specialty / Field","Visheshagya / Field"],["はいしゃ","Haisha","Dentist","Daant ka doctor"],["とこや","Tokoya","Barber (shop)","Nai ki dukan"],["プレイガイド","Pureigaido","Ticket agency","Ticket agency"],["どくしん","Dokushin","Single / Unmarried","Kunwara / Akela"],["とくに","Tokuni","Especially","Khaas karke"],["おもいだします","Omoidashimasu","Remember / Recollect","Yaad aana"],["ごかぞく","Gokazoku","Your family","Aapka pariwar"],["いらっしゃいます","Irasshaimasu","Be (polite form)","Hona (Honorable)"],["こうこう","Koukou","Senior high school","High school"],["にっぽん","Nippon","Japan (alt. name)","Japan"],["しやくしょ","Shiyakusho","City hall","City hall"],["おきます","Okimasu","Put","Rakhna"],["けっこんしています","Kekkon shite imasu","Be married","Shadi-shuda hona"]]},{"lesson":16,"topic":"Sequence & Body Parts","words":[["のります","Norimasu","Ride / Get on","Sawari karna / Chadhna"],["おります","Orimasu","Get off","Uturna"],["のりかえます","Norikaemasu","Transfer (Train/Bus)","Gaadi badalna"],["あびます (シャワーを)","Abimasu","Take (a shower)","Nahana (Shower)"],["いれます","Iremasu","Put in / Insert","Daalna / Andar rakhna"],["だします","Dashimasu","Take out / Withdraw","Nikalna / Jama karna"],["はいります (だいがくに)","Hairimasu","Enter (University)","Pravesh lena / Daakhila"],["でます (だいがくを)","Demasu","Graduate","Pass out hona"],["やめます","Yamemasu","Quit / Retire","Chhodna (Job etc)"],["おします","Oshimasu","Push / Press","Dabana / Dhakka dena"],["わかい","Wakai","Young","Jawan"],["ながい","Nagai","Long","Lamba"],["みじかい","Mijikai","Short","Chhota (Length)"],["あかるい","Akarui","Bright / Cheerful","Ujala / Chamakdar"],["くらい","Kurai","Dark","Andhera"],["せがたかい","Se ga takai","Tall (Person)","Lamba (Insaan)"],["あたまがいい","Atama ga ii","Smart / Clever","Hoshiyar / Tez dimaag"],["からだ","Karada","Body","Shareer / Badan"],["あたま","Atama","Head","Sir"],["かみ","Kami","Hair","Baal"],["かお","Kao","Face","Chehra"],["め","Me","Eye","Aankh"],["みみ","Mimi","Ear","Kaan"],["はな","Hana","Nose","Naak"],["くち","Kuchi","Mouth","Munh"],["は","Ha","Tooth","Daant"],["おなか","Onaka","Stomach","Pet"],["あし","Ashi","Leg / Foot","Paer"],["サービス","Saabisu","Service","Service"],["ジョギング","Jogingu","Jogging","Jogging"],["シャワー","Shawaa","Shower","Shower"],["みどり","Midori","Green / Greenery","Hariyali / Hara"],["おてら / じんじゃ","Otera / Jinja","Temple / Shrine","Mandir"],["りゅうがくせい","Ryuugakusei","Foreign student","Videshi chhatra"],["ばん","Ban","Number...","Number..."],["どうやって","Dou yatte","In what way / How","Kaise / Kis tarah se"],["どの～","Dono ~","Which ~","Kaunsa ~"],["いいえ、まだまだです","Iie, madamada desu","No, not yet","Nahi, abhi toh shuruat hai"]]},{"lesson":17,"topic":"Prohibition & Obligation","words":[["おぼえます","Oboemasu","Remember / Memorize","Yaad karna"],["わすれます","Wasuremasu","Forget","Bhoolna"],["なくします","Nakushimasu","Lose","Kho dena"],["だします (レポートを)","Dashimasu","Hand in / Submit","Jama karna (Report)"],["はらいます","Haraimasu","Pay","Paisa dena"],["かえします","Kaeshimasu","Give back / Return","Wapas lautana"],["でかけます","Dekakemasu","Go out","Bahar jaana"],["ぬぎます","Nugimasu","Take off (clothes)","Kapde utarna"],["もっていきます","Motte ikimasu","Take (something)","Saath le jaana"],["もってきます","Motte kimasu","Bring (something)","Saath le aana"],["しんぱいします","Shinpai shimasu","Worry","Chinta karna"],["ざんぎょうします","Zangyou shimasu","Work overtime","Overtime karna"],["しゅっちょうします","Shucchou shimasu","Go on business trip","Business trip par jaana"],["のみます (くすりを)","Nomimasu","Take (medicine)","Dawai khana / lena"],["はいります (おふろに)","Hairimasu","Take a bath","Nahana (Bath lena)"],["たいせつ (な)","Taisetsu","Important / Precious","Zaroori / Keemti"],["だいじょうぶ (な)","Daijoubu","All right / Okay","Sab theek hai"],["あぶない","Abunai","Dangerous","Khatarnak"],["もんだい","Mondai","Problem / Question","Sawal / Samasya"],["こたえ","Kotae","Answer","Jawab"],["きんえん","Kin-en","No smoking","Dhoomrapan nishedh"],["(けんこう) ほけんしょう","Hokenshou","Health insurance card","Bima card"],["かぜ","Kaze","Cold / Flu","Zukaam / Sardi"],["ねつ","Netsu","Fever","Bukhaar"],["びょうき","Byouki","Illness / Sickness","Beemari"],["くすり","Kusuri","Medicine","Dawai"],["(お) ふろ","Ofuro","Bath","Snan-ghar (Bath)"],["うわぎ","Uwagi","Jacket / Coat","Upper (Coat etc)"],["したぎ","Shitagi","Underwear","Antarvastra"],["せんせい","Sensei","Doctor (as address)","Doctor sahib"],["2、3にち","Ni-san nichi","A few days","Do-teen din"],["2、3 ～","Ni-san ~","A few ~","Do-teen ~"],["～までに","~made ni","By... (Time limit)","...Tak (Deadline)"]]},{"lesson":18,"topic":"Abilities & Hobbies","words":[["できます","Dekimasu","Can do / Be able to","Kar paana / Sakna"],["あらいます","Araimasu","Wash","Dhona"],["ひきます","Hikimasu","Play (string instrument)","Bajana (Guitar/ Piano)"],["うたいます","Utaimasu","Sing","Gaana"],["あつめます","Atsumemasu","Collect / Gather","Ik इकट्ठा karna"],["すてます","Sutemasu","Throw away","Phenkna"],["かえます","Kaemasu","Change / Exchange","Badalna"],["うんてんします","Unten shimasu","Drive","Chalana (Gaadi)"],["よやくします","Yoyaku shimasu","Reserve / Book","Booking karna"],["けんがくします","Kengaku shimasu","Visit for study","Dekhne jaana (Seekhne)"],["ピアノ","Piano","Piano","Piano"],["―メートル","-meetoru","- meter","- Meter"],["げんきん","Genkin","Cash","Nagad (Cash)"],["しゅみ","Shumi","Hobby","Shauk (Hobby)"],["にっき","Nikki","Diary","Diary"],["おいのり","O-inori","Prayer","Prarthana"],["かちょう","Kachou","Section head","Section head"],["ぶちょう","Buchou","Department head","Dept head"],["しゃちょう","Shachou","President of company","Company president"],["どうぶつ","Doubutsu","Animal","Janwar"],["うま","Uma","Horse","Ghoda"],["へえー","Hee","Really! (surprise)","Achha! (Hairani)"],["なかなか","Nakanaka","Not easily / Not quite","Aasani se nahi"],["ぼくじょう","Bokujou","Ranch / Farm","Farm / Pashupalan jagah"],["ぜひ","Zehi","By all means","Zaroor / Har haal mein"],["ビザ","Biza","Visa","Visa"],["カード","Kaado","Card","Card"],["～ことがあります","~ koto ga arimasu","Have experience","Aisa anubhav hai"],["ふるい","Furui","Old","Purana"],["あたらしい","Atarashii","New","Naya"],["いちばん","Ichiban","Number one / Best","Sabse zyada / Shreshth"],["しらべます","Shirabemasu","Check / Investigate","Jaanch karna"],["なおします","Naoshimasu","Repair / Correct","Theek karna"],["しゅうりします","Shuuri shimasu","Repair","Repair karna"],["ことば","Kotoba","Word / Language","Shabd"],["ぶっか","Bukka","Cost of living","Mehangai / Price"]]},{"lesson":19,"topic":"Experience & Changes","words":[["のぼります (やまに)","Noborimasu","Climb (a mountain)","Pahaad chadhna"],["とまります (ホテルに)","Tomarimasu","Stay (at a hotel)","Theherna (Hotel mein)"],["そうじします","Souji shimasu","Clean (a room)","Safai karna"],["せんたくします","Sentaku shimasu","Wash (clothes)","Kapde dhona"],["れんしゅうします","Renshuu shimasu","Practice","Abhyas / Practice karna"],["なります","Narimasu","Become","Banna / Ho jana"],["ねむい","Nemui","Sleepy","Neend aana"],["つよい","Tsuyoi","Strong","Mazboot / Takatvar"],["よわい","Yowai","Weak","Kamzor"],["ちょうしがいい","Choushi ga ii","Be in good condition","Halat achhi hona"],["ちょうしがわるい","Choushi ga warui","Be in bad condition","Halat bura hona"],["ちょうし","Choushi","Condition","Halat / Sthiti"],["ゴルフ","Gorufu","Golf","Golf"],["すもう","Sumou","Sumo wrestling","Sumo wrestling"],["パチンコ","Pachinko","Pachinko (game)","Pachinko (Khel)"],["おちゃ","O-cha","Tea ceremony","Tea ceremony"],["ひ","Hi","Day / Date","Din / Tareekh"],["いちど","Ichido","Once","Ek baar"],["いちども","Ichidomo","Not once (negative)","Ek baar bhi nahi"],["だんだん","Dandan","Gradually","Dheere-dheere"],["もうすぐ","Mousugu","Soon","Jald hi"],["おかげさまで","Okagesama de","Thanks to you","Aapki kripa se"],["かんぱい","Kanpai","Cheers!","Cheers! (Jam takrana)"],["ダイエット","Daietto","Diet","Dieting karna"],["むり (な)","Muri","Impossible / Excessive","Asambhav / Zyada"],["からだにいい","Karada ni ii","Good for health","Sehat ke liye achha"],["カレンダー","Karendaa","Calendar","Calendar"],["～ことがあります","~ koto ga arimasu","Have the experience of","Aisa kiya hua hai"],["～た形 (～たけい)","~ Ta-kei","Ta-form","Ta-form"],["レポート","Repooto","Report","Report"],["ケーキ","Keeki","Cake","Cake"],["おめでとう","Omedetou","Congratulations","Badhai ho"]]},{"lesson":20,"topic":"Informal Style (Dostana)","words":[["いります (ビザが)","Irimasu","Need / Require (a visa)","Zaroorat hona"],["しらべます","Shirabemasu","Check / Investigate","Jaanch karna"],["なおします","Naoshimasu","Repair / Correct","Theek karna"],["しゅうりします","Shuuri shimasu","Repair","Marmmat karna"],["でんわします","Denwa shimasu","Phone / Call","Phone karna"],["ぼく","Boku","I (used by men)","Main (Ladke bolte hain)"],["きみ","Kimi","You (informal)","Tum (Dosti mein)"],["～くん","~kun","Suffix for boys","Ladkon ke liye suffix"],["うん","Un","Yes (informal)","Haan (Informal)"],["ううん","Uun","No (informal)","Nahi (Informal)"],["ことば","Kotoba","Word / Language","Shabd / Bhasha"],["ぶっか","Bukka","Cost of living / Prices","Mehangai / Qeemat"],["きもの","Kimono","Kimono (Japanese dress)","Kimono"],["ビザ","Biza","Visa","Visa"],["はじめ","Hajime","The beginning","Shuruat"],["おわり","Owari","The end","Ant / Khatam"],["こっち","Kocchi","This way / Here","Idhar (Informal)"],["そっち","Socchi","That way / There","Udhar (Informal)"],["あっち","Acchi","That way / Over there","Wahan (Informal)"],["どっち","Docchi","Which way? / Which one?","Kaunsa? (Informal)"],["みんなで","Minna de","All together","Sab milkar"],["～けど","~ kedo","...but (informal)","...Lekin"],["おなかがいっぱい","Onaka ga ippai","Full (stomach)","Pet bhar gaya"],["よかったら","Yokattara","If you like","Agar aap chahein toh"],["いろいろ","Iroiro","Various","Kayi tarah ke"],["サラリーマン","Sarariiman","Office worker","Naukri-pesha aadmi"],["だいじょうぶ","Daijoubu","All right","Theek hai"],["どうしたの？","Dou shita no?","What's the matter?","Kya hua?"],["～の","~ no","(Informal question marker)","(Sawaliya suffix)"],["またこんど","Mata kondo","Some other time","Agli baar phir"]]},{"lesson":21,"topic":"Opinions & Thoughts","words":[["おもいます","Omoimasu","Think","Sochna / Lagna"],["いいます","Iimasu","Say","Kehna / Bolna"],["たります","Tarimasu","Be enough","Kaafi hona"],["かちます","Kachimasu","Win","Jeetna"],["まけます","Makemasu","Lose","Haarna"],["あります (おまつりが)","Arimasu","Be held (festival)","Hona / Manaya jaana"],["やくだちます","Yakudachimasu","Be useful","Kaam aana"],["むだ (な)","Muda","Wasteful","Fuzool / Bekaar"],["ふべん (な)","Fuben","Inconvenient","Asuvidhajanak"],["おなじ","Onaji","Same","Ek jaisa"],["すごい","Sugoi","Amazing / Great","Gazab / Kamaal"],["しゅしょう","Shushou","Prime Minister","Pradhan Mantri"],["だいとうりょう","Daitouryou","President","Rashtrapati"],["せいじ","Seiji","Politics","Rajneeti"],["ニュース","Nyuusu","News","News"],["スピーチ","Supiichi","Speech","Bhashan"],["しあい","Shiai","Game / Match","Match / Khel"],["アルバイト","Arubaito","Part-time job","Part-time kaam"],["いけん","Iken","Opinion","Rai (Opinion)"],["(お) はなし","O-hanashi","Talk / Story","Baat / Kahani"],["ユーモア","Yuumoa","Humor","Mazak / Humor"],["デザイン","Dezain","Design","Design"],["こうつう","Koutsuu","Traffic / Transport","Traffic / Yatayat"],["ラッシュ","Rasshu","Rush hour","Bheed ka samay"],["さいきん","Saikin","Recently","Haal hi mein"],["たぶん","Tabun","Probably / Maybe","Shayad"],["きっと","Kitto","Surely / Definitely","Zaroor"],["ほんとうに","Hontou ni","Truly / Really","Sach mein"],["そんなに","Sonna ni","Not so much","Itna zyada nahi"],["～に ついて","~ ni tsuite","About ...","... Ke baare mein"],["しかたがありません","Shikata ga arimasen","It can't be helped","Kuchh nahi ho sakta"],["しばらくですね","Shibaraku desu ne","Long time no see","Bahut samay baad mile"]]},{"lesson":22,"topic":"Clothing & Descriptions","words":[["きます (シャツを)","Kimasu","Put on (shirt etc)","Pehanna (Upar ka)"],["はきます (くつを)","Hakimasu","Put on (shoes/pants)","Pehanna (Neeche ka)"],["かぶります (ぼうしを)","Kaburimasu","Put on (hat etc)","Odhna / Topi pehanna"],["かけます (めがねを)","Kakemasu","Put on (glasses)","Chashma pehanna"],["うまれます","Umaremasu","Be born","Paida hona"],["コート","Kooto","Coat","Coat"],["セーター","Seetaa","Sweater","Sweater"],["スーツ","Suutsu","Suit","Suit"],["シャツ","Shatsu","Shirt","Shirt"],["くつ","Kutsu","Shoes","Joote"],["ネクタイ","Nekutai","Necktie","Tie"],["ぼうし","Boushi","Hat / Cap","Topi"],["めがね","Megane","Glasses","Chashma"],["よく","Yoku","Often","Aksar"],["おめでとうございます","Omedetou gozaimasu","Congratulations","Badhai ho"],["こちら","Kochira","This (polite)","Ye wala"],["やちん","Yachin","House rent","Kiraya (Makaan)"],["うーん","Uun","Let me see...","Hmm..."],["ダイニングキッチン","Dainingukicchin","Dining kitchen","Kicchin"],["わしつ","Washitsu","Japanese-style room","Japani kamra"],["おしいれ","Oshiire","Japanese closet","Almari (Japani)"],["ふとん","Futon","Japanese bedding","Gadda (Futon)"],["アパート","Apaato","Apartment","Flat / Apartment"],["ばんごう","Bangou","Number","Number"],["けっこんしき","Kekkonshiki","Wedding ceremony","Shaadi ki rasam"],["ばんごはん","Bangohan","Dinner","Raat ka khana"],["おべんとう","Obentou","Lunch box","Tiffin"],["～くん","~kun","(Suffix for boys)","Ladkon ke liye"],["～さん","~san","(Suffix for anyone)","Ji"],["つごう","Tsugou","Convenience","Suvidha (Waqt ki)"]]},{"lesson":23,"topic":"Directions & Conditions (Toki)","words":[["ききます (せんせいに)","Kikimasu","Ask (the teacher)","Poochna (Teacher se)"],["まわします","Mawashimasu","Turn / Rotate","Ghumana"],["ひきます","Hikimasu","Pull","Kheenchna"],["かえます","Kaemasu","Change","Badalna"],["さわります (きかいに)","Sawarimasu","Touch (a machine)","Chhoona"],["でます (おつりが)","Demasu","Come out (change)","Bahar nikalna"],["うごきます (とけいが)","Ugokimasu","Move / Work (clock)","Chalna / Hilna"],["あるきます (みちを)","Arukimasu","Walk (along a road)","Paidal chalna"],["わたります (はしを)","Watarimasu","Cross (a bridge)","Paar karna"],["きをつけます","Ki o tsukemasu","Pay attention / Careful","Dhyan rakhna"],["ひっこしします","Hikkoshi shimasu","Move house","Ghar badalna"],["でんきや","Denkiya","Electrician / Shop","Bijli ki dukan"],["～や","~ya","-er / -shop","Dukan / Wala"],["サイズ","Saizu","Size","Size"],["おと","Oto","Sound","Awaaz"],["きかい","Kikai","Machine","Machine"],["つまみ","Tsumami","Knob","Knob / Button"],["こしょう","Koshou","Breakdown","Kharabi (Machine)"],["みち","Michi","Road / Way","Rasta / Sadak"],["こうさてん","Kousaten","Intersection","Chauraha"],["しんごう","Shingou","Traffic light","Traffic light"],["かど","Kado","Corner","Kona"],["はし","Hashi","Bridge","Pul"],["ちゅうしゃじょう","Chuushajou","Parking lot","Parking ki jagah"],["―め","-me","-th (order)","-wa (jaise 2nd)"],["(お) しょうがつ","O-shougatsu","New Year's Day","Naya saal"],["ごちそうさまでした","Gochisousama deshita","Thank you for the meal","Khane ke liye shukriya"],["たてもの","Tatemono","Building","Building / Imarat"],["がいこくじんとうろく しょう","Gaikokujin...","Alien registration card","Videshi card"],["しょうとくたいし","Shoutoku Taishi","Prince Shotoku","Prince Shotoku"],["ほうりゅうじ","Houryuuji","Horyuji Temple","Horyuji Mandir"],["さびしい","Sabishii","Lonely","Akela / Udaas"],["おゆ","Oyu","Hot water","Garam paani"],["とき","Toki","When... / At the time","Jab... / Us samay"]]},{"lesson":24,"topic":"Giving & Receiving Favors","words":[["くれます","Kuremasu","Give (to me)","Dena (Mujhe)"],["つれていきます","Tsurete ikimasu","Take (someone) along","Saath le jaana"],["つれてきます","Tsurete kimasu","Bring (someone) along","Saath le aana"],["おくります (ひとを)","Okurimasu","Escort / See off","Chhodne jaana (Insaan ko)"],["しょうかいします","Shoukai shimasu","Introduce","Milwana / Intro dena"],["あんないします","Annaishi masu","Show around / Guide","Raasta dikhana / Guide"],["せつめいします","Setsumei shimasu","Explain","Samjhana / Explain karna"],["いれます (コーヒーを)","Iremasu","Make (coffee etc)","Banana / Daalna (Coffee)"],["じゅんびします","Junbi shimasu","Prepare","Taiyari karna"],["いみ","Imi","Meaning","Matlab"],["おかし","Okashi","Sweets / Snacks","Mithai / Snacks"],["ぜんぶ","Zenbu","All","Sab / Poora"],["じぶんで","Jibun de","By oneself","Apne aap"],["ほかに","Hoka ni","Besides / In addition","Iske alawa"],["おべんとう","Obentou","Box lunch","Tiffin"],["ははのひ","Haha no hi","Mother's Day","Mothers Day"],["おじいさん / おじいちゃ ん","Ojiisan","Grandfather","Dada / Nana"],["おばあさん / おばあちゃ ん","Obaasan","Grandmother","Dadi / Nani"],["じゅんび","Junbi","Preparation","Taiyari"],["いれかえます","Irekaemasu","Change / Replace","Badal dena"],["しゅっぱつします","Shuppatsu shimasu","Depart","Rawaana hona"],["とうちゃくします","Touchaku shimasu","Arrive","Pahunch jana"],["そうだんします","Soudan shimasu","Consult / Discuss","Salah lena / Baat karna"],["てつだいます","Tetsudaimasu","Help","Madad karna"],["かぜをひきます","Kaze o hikimasu","Catch a cold","Zukaam hona"],["なおします","Naoshimasu","Repair","Theek karna"],["おっと / しゅじん","Otto","Husband (My)","Pati (Mera)"],["つま / かない","Tsuma","Wife (My)","Patni (Meri)"],["はなします","Hanashimasu","Speak","Bolna"],["かんがえます","Kangaemasu","Think / Consider","Vichaar karna"]]},{"lesson":25,"topic":"Final Lesson of Book 1","words":[["かんがえます","Kangaemasu","Think / Consider","Vichaar karna"],["つきます (えきに)","Tsukimasu","Arrive (at station)","Pahunch jana"],["留学します","Ryuugaku shimasu","Study abroad","Videsh mein padhna"],["とります (としを)","Torimasu","Grow old","Buddha hona / Umr badhna"],["いなか","Inaka","Countryside / Hometown","Gaon / Dehat"],["たいしかん","Taishikan","Embassy","Dootawas (Embassy)"],["グループ","Guruupu","Group","Samooh / Group"],["チャンス","Chansu","Chance","Mauka"],["おく","Oku","Hundred million","10 Karod (100 Million)"],["もし (~たら)","Moshi","If","Agar"],["いくら (~ても)","Ikura","However much","Kitna bhi"],["てんきん","Tenkin","Transfer (Job)","Tabadla (Naukri)"],["こと","Koto","Thing / Matter","Baat / Vishay"],["いっぱい のみましょう","Ippai nomimashou","Let's have a drink","Chalo ek drink ho jaye"],["(いろいろ) おせわになり ました","O-sewa ni narimashita","Thank you for everything","Madad ke liye shukriya"],["がんばります","Ganbarimasu","Do one's best","Poori koshish karna"],["どうぞ おげんきで","Douzo o-genki de","Best of luck / Take care","Apna khayal rakhna"],["ベトナム","Betonamu","Vietnam","Vietnam"],["おねがい","Onegai","Request","Prarthana / Guzaarish"],["もしもし","Moshimoshi","Hello (on phone)","Hello (Phone par)"],["～たら","~ tara","If / When","Agar / Jab"],["～ても","~ temo","Even if / Although","Bawajood / Bhale hi"],["たりる","Tariru","Be enough","Kaafi hona"],["いみ","Imi","Meaning","Matlab"],["きかい","Kikai","Opportunity","Mauka / Avsar"],["おくります (ひとを)","Okurimasu","Send / Escort","Bhejna / Chhodna"],["なおします","Naoshimasu","Repair / Correct","Theek karna"],["しらべます","Shirabemasu","Check / Investigate","Jaanch karna"],["はらいます","Haraimasu","Pay","Bhugtan karna"],["かえします","Kaeshimasu","Return (something)","Wapas karna"]]}];
+    const KAIGO_VOCAB = [["患者","Kanja","Mareez / Patient"],["看護師","Kangoshi","Nurse"],["介護","Kaigo","Nursing Care / Dekhbhaal"],["薬","Kusuri","Dawai / Medicine"],["体温","Taion","Body Temperature"],["血圧","Ketsuatsu","Blood Pressure"],["注射","Chuusha","Injection"],["診察","Shinsatsu","Medical Checkup"],["痛い","Itai","Dard / Pain"],["大丈夫","Daijoubu","Theek hai / Okay?"],["手伝います","Tetsudaimasu","Madad karna"],["車椅子","Kurumaisu","Wheelchair"],["病院","Byouin","Hospital"],["先生","Sensei","Doctor / Teacher"],["休み","Yasumi","Aaram / Chutti"],["頭","Atama","Sir / Head"],["目","Me","Aankh"],["耳","Mimi","Kaan"],["口","Kuchi","Munh"],["喉","Nodo","Gala / Throat"],["手","Te","Haath"],["足","Ashi","Paer"],["指","Yubi","Ungli"],["背中","Senaka","Peeth / Back"],["お腹","Onaka","Pet / Stomach"],["心臓","Shinzou","Dil / Heart"],["風邪","Kaze","Zukaam / Cold"],["熱","Netsu","Bukhar / Fever"],["咳","Seki","Khansi / Cough"],["下痢","Geri","Loose Motion"],["便秘","Benpi","Kabz / Constipation"],["怪我","Kega","Chot / Injury"],["骨折","Koussetsu","Fracture"],["気分","Kibun","Mood / Feeling"],["吐き気","Hakike","Ulti jaisa lagna / Nausea"],["目眩","Memai","Chakkar aana / Dizziness"],["点滴","Tenteki","Glucose / IV Drip"],["包帯","Houtai","Patti / Bandage"],["消毒","Shoudoku","Sanitize / Disinfect"],["処方箋","Shohou-sen","Parcha / Prescription"],["朝食","Choushoku","Nashta"],["昼食","Chuushoku","Lunch"],["夕食","Yuushoku","Dinner"],["着替え","Kigae","Kapde badalna"],["入浴","Nyuuyoku","Nahana / Bathing"],["排泄","Haisetsu","Toilet / Excretion"],["睡眠","Suimin","Neend / Sleep"],["散歩","Sanpo","Tehelna / Walk"],["安全","Anzen","Suraksha / Safety"],["注意","Chuui","Savdhani / Caution"]];
+    const EXTRA_N5_EXPRESSIONS = [["Basic & Social","はじめまして","Hajimemashite","Aap se milkar khushi hui"],["Basic & Social","～からきました","~ kara kimashita","Main ~ se aaya hoon"],["Basic & Social","どうぞよろしく","Douzo yoroshiku","Kripya dhyan rakhein (Intro)"],["Basic & Social","しつれいですが","Shitsurei desu ga","Maaf kijiye (Poochte waqt)"],["Basic & Social","おなまえは？","O-namae wa?","Aapka naam kya hai?"],["Basic & Social","こちらは～さんです","Kochira wa ~san desu","Ye ~san hain"],["Basic & Social","そうですか","Sou desu ka","Achha, aisa hai kya?"],["Basic & Social","ちがいます","Chigaimasu","Nahi, ye galat hai"],["Basic & Social","そうですね","Sou desu ne","Hanh, sahi baat hai"],["Basic & Social","あのう...","Anou...","Suniye / Umm... (Polite)"],["Basic & Social","ほんのきもちです","Honno kimochi desu","Bas ek chhota sa tohfa hai"],["Basic & Social","どうぞ","Douzo","Lijiye / Aaiye"],["Basic & Social","どうも","Doumo","Shukriya / Hello"],["Basic & Social","これからおせわになります","Korekara osewa ni...","Ab se aapka sath chahiye"],["Basic & Social","こちらこそよろしく","Kochirakoso yoroshiku","Mujhe bhi aapse milkar khushi hui"],["Basic & Social","いらっしゃいませ","Irasshaimase","Swagat hai (Shop)"],["Basic & Social","～をみせてください","~ o misete kudasai","~ dikhaiye kripya"],["Basic & Social","じゃ","Ja","Toh / Then"],["Basic & Social","～をください","~ o kudasai","~ dijiye"],["Basic & Social","たいへんですね","Taihen desu ne","Ye toh badi mushkil hai"],["Basic & Social","えーと","Eeto","Umm... (Thinking)"],["Basic & Social","かしこまりました","Kashikomarimashita","Ji bilkul (Staff bolte hain)"],["Basic & Social","お問い合わせの番号","Otoiawase no bangou","Poocha gaya number"],["Basic & Social","どういたしまして","Dou itashimashite","Koi baat nahi (Welcome)"],["Basic & Social","いっしょにいかがですか","Isshoni ikaga desu ka","Saath mein kaisa rahega?"],["Basic & Social","だめですか","Dame desu ka","Kya mana hai? / Nahi chalega?"],["Basic & Social","またこんどおねがいします","Mata kondo...","Phir kabhi (Polite refusal)"],["Basic & Social","いいですね","Ii desu ne","Achha hai"],["Basic & Social","わかりました","Wakarimashita","Samajh gaya"],["Basic & Social","ごめんください","Gomen kudasai","Suniye / Hello? (Ghar ke bahar)"],["Basic & Social","いらっしゃい","Irasshai","Aaiye (Ghar ke andar swagat)"],["Basic & Social","おじゃまします","Ojama shimasu","Aane ke liye maaf (Ghar ghuste waqt)"],["Basic & Social","いただきます","Itadakimasu","Khana shuru karne se pehle"],["Basic & Social","ごちそうさまでした","Gochisousama deshita","Khane ke baad shukriya"],["Basic & Social","すてきですね","Suteki desu ne","Bahut sundar/badhiya hai"],["Basic & Social","おげんきですか","O-genki desu ka","Kaise hain aap?"],["Basic & Social","そうですね","Sou desu ne","Hmm, sahi keh rahe ho"],["Basic & Social","そろそろしつれいします","Sorosoro...","Ab mujhe nikalna chahiye"],["Basic & Social","またいらしてください","Mata irashite kudasai","Dobara zaroor aaiyega"],["Basic & Social","ざんねんです（が）","Zannen desu ga","Afsos hai (lekin...)"],["Needs & Daily","あ、そうですか","A, sou desu ka","Oh, aisa hai?"],["Needs & Daily","もしもし","Moshimoshi","Hello (Phone par)"],["Needs & Daily","いろいろ","Iroiro","Kayee tarah ke"],["Needs & Daily","いちばん～","Ichiban ~","Sabse zyada ~"],["Needs & Daily","だれもいません","Dare mo imasen","Koi nahi hai"],["Needs & Daily","いいてんきですね","Ii tenki desu ne","Mausam achha hai na?"],["Needs & Daily","おでかけですか","O-dekake desu ka","Kahin ja rahe hain?"],["Needs & Daily","ちょっと～まで","Chotto ~ made","Bas thodi dur ~ tak"],["Needs & Daily","いってらっしゃい","Itterasshai","Jaiye (Ghar se)"],["Needs & Daily","いってきます","Ittekimasu","Main jata hoon (Ghar se)"],["Needs & Daily","ただいま","Tadaima","Main aa gaya (Ghar wapsi)"],["Needs & Daily","おかえりなさい","Okaerinasai","Wapas aane par swagat hai"],["Needs & Daily","わあ、すごいひとですね","Waa, sugoi hito...","Waah, kitni bheed hai"],["Needs & Daily","つかれました","Tsukaremashita","Thak gaya hoon"],["Needs & Daily","おなかがすきました","Onaka ga sukimashita","Bhook lagi hai"],["Needs & Daily","おなかがいっぱいです","Onaka ga ippai...","Pet bhar gaya hai"],["Needs & Daily","のどがかわきました","Nodo ga kawaki...","Pyaas lagi hai"],["Needs & Daily","そうしましょう","Sou shimashou","Chalo waisa hi karte hain"],["Needs & Daily","ごちゅうもん（は）？","Gochuumon wa?","Aapka order kya hai?"],["Needs & Daily","しょうしょうおまちください","Shoushou omachi...","Thodi der intezar kijiye"],["Needs & Daily","べつべつに","Betsubetsu ni","Alag-alag (Bill etc)"],["Needs & Daily","しつれいします","Shitsurei shimasu","Excuse me / Maaf kijiye"],["Needs & Daily","さあ","Saa","Chalo / Well..."],["Needs & Daily","いいですよ","Ii desu yo","Zaroor / Sahi hai"],["Needs & Daily","もちろん","Mochiron","Bilkul / Of course"],["Needs & Daily","ごかぞくは？","Gokazoku wa?","Parivar kaisa hai?"],["Needs & Daily","おしごとは？","Oshigoto wa?","Kaam kya hai?"],["Needs & Daily","（～に）すんでいます","(~ni) sunde imasu","(~mein) rehta hoon"],["Needs & Daily","どうやって","Dou yatte","Kaise / Kis tarah se?"],["Needs & Daily","どの～","Dono ~","Kaunsa wala ~"],["Needs & Daily","いいえ、まだまだです","Iie, madamada desu","Nahi, abhi toh bahut baaki hai"],["Needs & Daily","おひきだしですか","O-hikidashi desu ka","Paisa nikalna hai kya?"],["Needs & Daily","まず","Mazu","Sabse pehle"],["Needs & Daily","つぎに","Tsugi ni","Uske baad / Agla"],["Needs & Daily","キャッシュカード","Kyasshu kaado","Cash card"],["Needs & Daily","あんしょうばんごう","Anshou bangou","PIN number"],["Needs & Daily","どうしましたか","Dou shimashita ka","Kya takleef hai? / Kya hua?"],["Needs & Daily","（～が）いたいです","(~ga) itai desu","(~mein) dard hai"],["Needs & Daily","おだいじに","O-daiji ni","Apna khayal rakhein (Bimar ko)"],["Needs & Daily","までに","Made ni","Tab tak (Deadline)"],["Experiences & Polite","ですから","Desu kara","Isliye"],["Experiences & Polite","なかなか","Nakanaka","Aasani se nahi (Negative)"],["Experiences & Polite","ぜひ","Zehi","Zaroor / Definitely"],["Experiences & Polite","本当ですか","Hontou desu ka","Sach mein?"],["Experiences & Polite","一度も～ありません","Ichido mo ~","Ek baar bhi nahi kiya"],["Experiences & Polite","だんだん","Dandan","Dheere-dheere"],["Experiences & Polite","もうすぐ","Mousugu","Bas abhi / Jaldi hi"],["Experiences & Polite","おかげさまで","Okagesama de","Aapki dua/kripa se"],["Experiences & Polite","かんぱい！","Kanpai!","Cheers!"],["Experiences & Polite","ダイエット（を）しています","Daietto shite imasu","Dieting kar raha hoon"],["Experiences & Polite","むり（な）","Muri (na)","Asambhav"],["Experiences & Polite","からだにいい","Karada ni ii","Sehat ke liye achha"],["Experiences & Polite","うん / ううん","Un / Uun","Hanh / Na (Informal)"],["Experiences & Polite","～けど","~ kedo","...lekin (Informal)"],["Experiences & Polite","どうしたの？","Dou shita no?","Kya hua? (Dost se)"],["Experiences & Polite","よかったら","Yokattara","Agar tum chaho toh"],["Experiences & Polite","こんど","Kondo","Is baar / Agli baar"],["Experiences & Polite","（～に）ついて","(~ni) tsuite","(~ke) baare mein"],["Experiences & Polite","しかたがありません","Shikata ga arimasen","Kuch nahi kar sakte / No choice"],["Experiences & Polite","しばらくですね","Shibaraku desu ne","Bahut samay baad mile"],["Experiences & Polite","～でものみませんか","~ demo...","Chalo ~ jaisa kuch peete hain"],["Experiences & Polite","みないと...","Minai to...","Dekhna padega..."],["Experiences & Polite","おめでとうございます","Omedetou gozaimasu","Mubarak ho!"],["Experiences & Polite","～をさがしています","~ o sagashite imasu","~ dhoond raha hoon"],["Experiences & Polite","よく～","Yoku ~","Aksar ~"],["Experiences & Polite","きをつけて","Ki o tsukete","Dhyan rakhna"],["Experiences & Polite","じぶんで","Jibun de","Apne aap se"],["Experiences & Polite","ほかに","Hoka ni","Iske alawa"],["Experiences & Polite","（～を）てつだいましょうか","(~o) tetsudai...","Kya main (~ki) madad karoon?"],["Experiences & Polite","（いろいろ）おせわになりました","Osewa ni narimashita","Har cheez ke liye shukriya"],["Experiences & Polite","がんばります","Ganbarimasu","Poori jaan laga dunga"],["Experiences & Polite","どうぞおげんきで","Douzo o-genki de","Apna khayal rakhna (Alvida)"],["Experiences & Polite","さようなら","Sayounara","Alvida (Long time)"],["Experiences & Polite","じゃ、また","Ja, mata","Achha, phir milte hain"],["Experiences & Polite","おねがいします","Onegaishimasu","Kripya (Request)"]];
+
+    // Build flat master pool
+    const ALL_N5_WORDS = [];
+    N5_VOCAB_LESSONS.forEach(ls => {
+      ls.words.forEach(w => {
+        ALL_N5_WORDS.push({ lesson: ls.lesson, jp: w[0], ro: w[1], en: w[2], hi: w[3] });
+      });
+    });
+    const KAIGO_WORDS_OBJ = KAIGO_VOCAB.map(k => ({
+      lesson: "kaigo", jp: k[0], ro: k[1], en: k[2], hi: k[2]
+    }));
+
+    let vTab = "learn"; // "learn" | "flash" | "quiz"
+    let vLesson = "1";  // "1".."25" | "all" | "kaigo"
+    let vSearch = "";
+    let vShowHindi = true;
+
+    // Flashcard state
+    let vfList = [];
+    let vfIdx = 0;
+    let vfFlipped = false;
+
+    // Quiz state
+    let vq2Mode = "word-to-meaning";
+    let vq2Count = 10;
+    let vq2Qs = [];
+    let vq2Idx = 0;
+    let vq2Score = 0;
+    let vq2Ans = false;
+
+    function populateLessonDropdown() {
+      const sel = document.getElementById("vocabLessonSelect");
+      if (!sel || sel.options.length > 0) return;
+      let opts = N5_VOCAB_LESSONS.map(ls => `<option value="${ls.lesson}">N5 Lesson ${ls.lesson}: ${ls.topic} (${ls.words.length} words)</option>`).join("");
+      opts += `<option value="all">🌟 All N5 Vocabulary (${ALL_N5_WORDS.length} words)</option>`;
+      opts += `<option value="kaigo">🏥 Nursing / Kaigo Essentials (${KAIGO_WORDS_OBJ.length} words)</option>`;
+      sel.innerHTML = opts;
+      sel.value = vLesson;
+      sel.addEventListener("change", () => {
+        vLesson = sel.value;
+        renderVocabStudio();
+      });
+    }
+
+    function getCurrentVocabPool() {
+      if (vLesson === "all") return ALL_N5_WORDS;
+      if (vLesson === "kaigo") return KAIGO_WORDS_OBJ;
+      const num = Number(vLesson);
+      return ALL_N5_WORDS.filter(w => w.lesson === num);
+    }
+
+    function cleanSpeakJp(str) {
+      return String(str || "").replace(/[（(][^）)]*[）)]/g, "").replace(/[～~]/g, "").split("/")[0].trim();
+    }
+
+    function updateTabButtons() {
+      const bL = document.getElementById("vocabTabLearnBtn");
+      const bF = document.getElementById("vocabTabFlashBtn");
+      const bQ = document.getElementById("vocabTabQuizBtn");
+      const onCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-cyan-600 text-white shadow-sm transition";
+      const offCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      if (bL) bL.className = vTab === "learn" ? onCls : offCls;
+      if (bF) bF.className = vTab === "flash" ? onCls : offCls;
+      if (bQ) bQ.className = vTab === "quiz" ? onCls : offCls;
+      const langBtn = document.getElementById("vocabLangToggleBtn");
+      if (langBtn) langBtn.textContent = vShowHindi ? "EN + हिन्दी" : "EN Only";
+      const swrap = document.getElementById("vocabSearchWrap");
+      if (swrap) swrap.classList.toggle("hidden", vTab !== "learn");
+    }
+
+    function renderLearnTab() {
+      const listEl = document.getElementById("vocabLearnList");
+      const arenaEl = document.getElementById("vocabQuizArena");
+      if (!listEl || !arenaEl) return;
+      arenaEl.classList.add("hidden");
+      listEl.classList.remove("hidden");
+
+      const q = vSearch.trim().toLowerCase();
+      const basePool = q ? ALL_N5_WORDS.concat(KAIGO_WORDS_OBJ) : getCurrentVocabPool();
+      const filtered = q
+        ? basePool.filter(w => `${w.jp} ${w.ro} ${w.en} ${w.hi}`.toLowerCase().includes(q)).slice(0, 120)
+        : basePool;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No vocabulary matches "${vSearch}".</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((w, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 px-3.5 py-3 shadow-xs flex items-center justify-between gap-3";
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold text-slate-400">#${idx + 1}</span>
+              <span class="kanji-font text-base sm:text-lg font-extrabold text-slate-900">${w.jp}</span>
+            </div>
+            <div class="text-xs font-bold text-cyan-600">${w.ro}</div>
+            <div class="text-xs font-semibold text-slate-800">${w.en}</div>
+            ${(vShowHindi && w.hi && w.hi !== w.en) ? `<div class="text-[11px] font-medium text-slate-500">${w.hi}</div>` : ""}
+          </div>
+          <button type="button" class="vword-speak-btn w-10 h-10 rounded-xl bg-cyan-50 hover:bg-cyan-100 active:scale-95 border border-cyan-200 text-cyan-700 flex items-center justify-center text-base shrink-0 transition" title="Listen Offline">🔊</button>
+        `;
+        card.querySelector(".vword-speak-btn").addEventListener("click", () => {
+          if (typeof speakJapanese === "function") speakJapanese(cleanSpeakJp(w.jp));
+        });
+        frag.appendChild(card);
+      });
+      listEl.innerHTML = "";
+      listEl.appendChild(frag);
+    }
+
+    function renderFlashTab(resetList) {
+      const listEl = document.getElementById("vocabLearnList");
+      const arenaEl = document.getElementById("vocabQuizArena");
+      if (!listEl || !arenaEl) return;
+      listEl.classList.add("hidden");
+      arenaEl.classList.remove("hidden");
+
+      if (resetList || !vfList.length) {
+        vfList = getCurrentVocabPool().slice();
+        vfIdx = 0;
+        vfFlipped = false;
+      }
+      const w = vfList[vfIdx];
+      if (!w) return;
+
+      arenaEl.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>🃏 Card ${vfIdx + 1} / ${vfList.length}</span>
+          <button id="vfShuffleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 font-bold">🔀 Shuffle</button>
+        </div>
+        <div id="vfCardBox" class="cursor-pointer select-none rounded-3xl border-2 border-cyan-200 bg-cyan-50/40 p-6 min-h-[210px] flex flex-col items-center justify-center text-center gap-2 transition active:scale-[0.99]">
+          ${!vfFlipped ? `
+            <div class="kanji-font text-3xl sm:text-4xl font-black text-slate-900">${w.jp}</div>
+            <div class="text-xs font-bold text-cyan-600">${w.ro}</div>
+            <div class="text-[11px] text-slate-400 mt-3">Tap card to reveal meaning</div>
+          ` : `
+            <div class="kanji-font text-2xl font-black text-cyan-700">${w.jp}</div>
+            <div class="text-lg font-extrabold text-slate-900">${w.en}</div>
+            ${(vShowHindi && w.hi && w.hi !== w.en) ? `<div class="text-sm font-semibold text-slate-600">${w.hi}</div>` : ""}
+            <div class="text-xs font-bold text-cyan-600 mt-1">${w.ro}</div>
+          `}
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="vfPrevBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">← Prev</button>
+          <button id="vfAudioBtn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-700 text-xs font-extrabold">🔊 Listen</button>
+          <button id="vfNextBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-xs font-extrabold text-white">Next →</button>
+        </div>
+      `;
+      document.getElementById("vfCardBox").addEventListener("click", () => { vfFlipped = !vfFlipped; renderFlashTab(false); });
+      document.getElementById("vfAudioBtn").addEventListener("click", () => speakJapanese(cleanSpeakJp(w.jp)));
+      document.getElementById("vfShuffleBtn").addEventListener("click", () => {
+        vfList = typeof shuffle === "function" ? shuffle(vfList) : vfList.sort(() => Math.random() - 0.5);
+        vfIdx = 0; vfFlipped = false; renderFlashTab(false);
+      });
+      document.getElementById("vfPrevBtn").addEventListener("click", () => { vfIdx = (vfIdx - 1 + vfList.length) % vfList.length; vfFlipped = false; renderFlashTab(false); });
+      document.getElementById("vfNextBtn").addEventListener("click", () => { vfIdx = (vfIdx + 1) % vfList.length; vfFlipped = false; renderFlashTab(false); });
+    }
+
+    function renderQuizTabSetup() {
+      const listEl = document.getElementById("vocabLearnList");
+      const arenaEl = document.getElementById("vocabQuizArena");
+      if (!listEl || !arenaEl) return;
+      listEl.classList.add("hidden");
+      arenaEl.classList.remove("hidden");
+
+      const pool = getCurrentVocabPool();
+      const label = vLesson === "all" ? "All N5 Vocabulary" : (vLesson === "kaigo" ? "Kaigo Essentials" : `N5 Lesson ${vLesson}`);
+      arenaEl.innerHTML = `
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-slate-900">📝 ${label} Quiz</h3>
+          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> words · 100% Offline</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Quiz Mode</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button data-vq2m="word-to-meaning" class="vq2m-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vq2Mode === "word-to-meaning" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Word → Meaning</button>
+            <button data-vq2m="meaning-to-word" class="vq2m-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vq2Mode === "meaning-to-word" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Meaning → Word</button>
+            <button data-vq2m="audio-to-word" class="vq2m-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${vq2Mode === "audio-to-word" ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">🎧 Audio → Word</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Questions</div>
+          <div class="flex gap-2">
+            ${[10, 20, 30].map(n => `<button data-vq2c="${n}" class="vq2c-btn px-4 py-2 rounded-xl border text-xs font-bold ${vq2Count === n ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${n}</button>`).join("")}
+          </div>
+        </div>
+        <button id="vq2StartBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm transition">Start Vocabulary Quiz</button>
+      `;
+      arenaEl.querySelectorAll(".vq2m-btn").forEach(b => b.addEventListener("click", () => { vq2Mode = b.dataset.vq2m; renderQuizTabSetup(); }));
+      arenaEl.querySelectorAll(".vq2c-btn").forEach(b => b.addEventListener("click", () => { vq2Count = Number(b.dataset.vq2c); renderQuizTabSetup(); }));
+      document.getElementById("vq2StartBtn").addEventListener("click", startVocabQuiz2);
+    }
+
+    function startVocabQuiz2() {
+      const pool = getCurrentVocabPool();
+      const shuf = typeof shuffle === "function" ? shuffle(pool) : pool.slice().sort(() => Math.random() - 0.5);
+      const count = Math.min(vq2Count, shuf.length);
+      vq2Qs = shuf.slice(0, count).map(target => {
+        const others = (typeof shuffle === "function" ? shuffle(pool.filter(x => x.jp !== target.jp && x.en !== target.en)) : pool.filter(x => x.jp !== target.jp)).slice(0, 3);
+        const options = typeof shuffle === "function" ? shuffle([target, ...others]) : [target, ...others];
+        return { target, options };
+      });
+      vq2Idx = 0;
+      vq2Score = 0;
+      renderVocabQuiz2Q();
+    }
+
+    function renderVocabQuiz2Q() {
+      const arenaEl = document.getElementById("vocabQuizArena");
+      const q = vq2Qs[vq2Idx];
+      const total = vq2Qs.length;
+      vq2Ans = false;
+      const isWordOpt = vq2Mode === "meaning-to-word" || vq2Mode === "audio-to-word";
+
+      let promptHtml = "";
+      if (vq2Mode === "word-to-meaning") {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">What does this word mean?</div>
+          <div class="kanji-font text-3xl sm:text-4xl font-black text-slate-900 mt-2">${q.target.jp}</div>`;
+      } else if (vq2Mode === "meaning-to-word") {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">Pick the Japanese word for:</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-2">${q.target.en}</div>
+          ${(vShowHindi && q.target.hi && q.target.hi !== q.target.en) ? `<div class="text-xs font-semibold text-slate-500 mt-0.5">${q.target.hi}</div>` : ""}`;
+      } else {
+        promptHtml = `<div class="text-xs uppercase font-bold text-slate-400">Listen &amp; pick the matching word:</div>
+          <button id="vq2AudioBtn" type="button" class="mt-2 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm">🔊 Play Word Audio</button>`;
+      }
+
+      arenaEl.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Question ${vq2Idx + 1} / ${total}</span>
+          <span class="text-emerald-600">Score: ${vq2Score}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-cyan-600 transition-all" style="width:${Math.round(((vq2Idx + 1) / total) * 100)}%"></div>
+        </div>
+        <div class="text-center py-3">${promptHtml}</div>
+        <div id="vq2Opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="vq2Fb" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div id="vq2FbMsg" class="font-extrabold"></div>
+            <div id="vq2FbDet" class="text-slate-600 mt-0.5"></div>
+          </div>
+          <button id="vq2NextBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold shrink-0">${vq2Idx + 1 >= total ? "Results" : "Next →"}</button>
+        </div>
+      `;
+
+      if (vq2Mode === "audio-to-word") {
+        const ab = document.getElementById("vq2AudioBtn");
+        if (ab) ab.addEventListener("click", () => speakJapanese(cleanSpeakJp(q.target.jp)));
+        setTimeout(() => speakJapanese(cleanSpeakJp(q.target.jp)), 80);
+      }
+
+      const optsBox = document.getElementById("vq2Opts");
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.dataset.vjp = opt.jp;
+        btn.className = `p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-300 font-bold text-slate-800 transition text-center ${isWordOpt ? "kanji-font text-xl py-4" : "text-sm"}`;
+        btn.textContent = isWordOpt ? opt.jp : opt.en;
+        btn.addEventListener("click", () => {
+          if (vq2Ans) return;
+          vq2Ans = true;
+          const ok = opt.jp === q.target.jp;
+          optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
+          if (ok) {
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            vq2Score++;
+            btn.className = `p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-xl py-4" : "text-sm"}`;
+            btn.textContent = "✓ " + btn.textContent;
+            document.getElementById("vq2FbMsg").textContent = "Correct!";
+            document.getElementById("vq2FbMsg").className = "font-extrabold text-emerald-700";
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            btn.className = `p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-xl py-4" : "text-sm"}`;
+            btn.textContent = "✕ " + btn.textContent;
+            optsBox.querySelectorAll("button").forEach(b => {
+              if (b.dataset.vjp === q.target.jp) {
+                b.className = `p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold text-center ${isWordOpt ? "kanji-font text-xl py-4" : "text-sm"}`;
+                b.textContent = "✓ " + b.textContent;
+              }
+            });
+            document.getElementById("vq2FbMsg").textContent = `Incorrect — ${q.target.jp}`;
+            document.getElementById("vq2FbMsg").className = "font-extrabold text-rose-700";
+          }
+          document.getElementById("vq2FbDet").textContent = `${q.target.jp} (${q.target.ro}) · ${q.target.en}${q.target.hi && q.target.hi !== q.target.en ? " / " + q.target.hi : ""}`;
+          document.getElementById("vq2Fb").classList.remove("hidden");
+        });
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById("vq2NextBtn").addEventListener("click", () => {
+        if (vq2Idx + 1 < total) {
+          vq2Idx++;
+          renderVocabQuiz2Q();
+        } else {
+          if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+          const pct = Math.round((vq2Score / total) * 100);
+          arenaEl.innerHTML = `
+            <div class="text-center space-y-3 py-3">
+              <div class="text-4xl">🎉</div>
+              <h3 class="text-lg font-extrabold text-slate-900">Vocabulary Quiz Complete!</h3>
+              <p class="text-sm font-bold text-cyan-600">You scored ${vq2Score} / ${total} (${pct}%)</p>
+              <button id="vq2AgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">New Quiz</button>
+            </div>
+          `;
+          document.getElementById("vq2AgainBtn").addEventListener("click", renderQuizTabSetup);
+        }
+      });
+    }
+
+    function renderVocabStudio() {
+      populateLessonDropdown();
+      updateTabButtons();
+      if (vTab === "learn") renderLearnTab();
+      else if (vTab === "flash") renderFlashTab(true);
+      else renderQuizTabSetup();
+    }
+    window.renderVocabQuizSetup = renderVocabStudio;
+
+    // Wire Studio controls
+    const tL = document.getElementById("vocabTabLearnBtn");
+    const tF = document.getElementById("vocabTabFlashBtn");
+    const tQ = document.getElementById("vocabTabQuizBtn");
+    if (tL) tL.addEventListener("click", () => { vTab = "learn"; renderVocabStudio(); });
+    if (tF) tF.addEventListener("click", () => { vTab = "flash"; renderVocabStudio(); });
+    if (tQ) tQ.addEventListener("click", () => { vTab = "quiz"; renderVocabStudio(); });
+
+    const vLangBtn = document.getElementById("vocabLangToggleBtn");
+    if (vLangBtn) vLangBtn.addEventListener("click", () => { vShowHindi = !vShowHindi; renderVocabStudio(); });
+
+    const vSearchIn = document.getElementById("vocabSearchInput");
+    const vClearBtn = document.getElementById("vocabClearSearchBtn");
+    if (vSearchIn) {
+      vSearchIn.addEventListener("input", () => {
+        vSearch = vSearchIn.value;
+        if (vClearBtn) vClearBtn.classList.toggle("hidden", !vSearch);
+        if (vTab === "learn") renderLearnTab();
+      });
+    }
+    if (vClearBtn) {
+      vClearBtn.addEventListener("click", () => {
+        vSearchIn.value = "";
+        vSearch = "";
+        vClearBtn.classList.add("hidden");
+        renderLearnTab();
+      });
+    }
+
+    // Also add 115 N5 Expressions cleanly into Daily Japanese Phrases view via a dedicated button/section!
+    const phrasesContainer = document.getElementById("phrasesListContainer");
+    const origRenderPhrases = window.renderPhrasesView;
+    if (typeof origRenderPhrases === "function" && phrasesContainer) {
+      window.renderPhrasesView = function() {
+        origRenderPhrases();
+        const q = (document.getElementById("phrasesSearchInput") && document.getElementById("phrasesSearchInput").value || "").trim().toLowerCase();
+        const matchingExpr = EXTRA_N5_EXPRESSIONS.filter(e => !q || `${e[0]} ${e[1]} ${e[2]} ${e[3]}`.toLowerCase().includes(q));
+        if (!matchingExpr.length) return;
+        const wrap = document.createElement("div");
+        wrap.className = "pt-3 space-y-2";
+        wrap.innerHTML = `<div class="px-1 text-xs font-extrabold uppercase tracking-wider text-pink-600">✨ N5 Essential Expressions (${matchingExpr.length})</div>`;
+        matchingExpr.forEach(e => {
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex items-center justify-between gap-3";
+          card.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="text-[10px] font-bold text-slate-400">${e[0]}</div>
+              <div class="kanji-font text-base font-extrabold text-slate-900">${e[1]}</div>
+              <div class="text-xs font-bold text-pink-600">${e[2]}</div>
+              <div class="text-xs font-medium text-slate-600">${e[3]}</div>
+            </div>
+            <button type="button" class="w-10 h-10 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 flex items-center justify-center text-base shrink-0">🔊</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => speakJapanese(cleanSpeakJp(e[1])));
+          wrap.appendChild(card);
+        });
+        phrasesContainer.appendChild(wrap);
+      };
     }
   })();
   </script>
