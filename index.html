@@ -1540,7 +1540,7 @@
           <button id="vocabDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Vocabulary <span class="text-cyan-600 text-xs font-extrabold">🧩 N5</span></h2>
-            <p id="vocabStudioSub" class="text-xs text-slate-500">25 Lessons · 866 N5 Words + 50 Kaigo · 100% Offline</p>
+            <p id="vocabStudioSub" class="text-xs text-slate-500">N5 Vocabulary · 25 Lessons · Offline</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -1556,15 +1556,33 @@
         <button id="vocabTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Quiz</button>
       </div>
 
-      <!-- Lesson Selector + Search -->
-      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-        <div class="flex items-center gap-2">
-          <select id="vocabLessonSelect" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
-        </div>
-        <div id="vocabSearchWrap" class="relative">
-          <input id="vocabSearchInput" type="text" placeholder="Search any Japanese, Romaji, English or Hindi word..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      <!-- Compact Lesson Picker Button + Search -->
+      <div class="flex items-center gap-2">
+        <button id="vocabLessonPickerBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white border border-cyan-300 hover:bg-cyan-50 text-xs font-extrabold text-cyan-700 shadow-sm flex items-center gap-1.5 shrink-0 transition">
+          <span id="vocabLessonPickerLabel">Lesson 1</span>
+          <span class="text-[10px] opacity-75">▾</span>
+        </button>
+        <div id="vocabSearchWrap" class="relative flex-1 min-w-0">
+          <input id="vocabSearchInput" type="text" placeholder="Search word..." class="w-full pl-8 pr-7 py-2.5 text-xs sm:text-sm rounded-2xl bg-white border border-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           <button id="vocabClearSearchBtn" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
+        </div>
+      </div>
+
+      <!-- Compact Lesson Picker Popup Modal -->
+      <div id="vocabLessonModal" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-sm max-h-[82vh] flex flex-col overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Select Lesson</h3>
+            <button id="vocabLessonModalClose" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">✕</button>
+          </div>
+          <div class="p-3.5 overflow-y-auto space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button data-vpick="all" type="button" class="vpick-btn py-2.5 px-3 rounded-xl border text-xs font-extrabold transition">🌟 All N5</button>
+              <button data-vpick="kaigo" type="button" class="vpick-btn py-2.5 px-3 rounded-xl border text-xs font-extrabold transition">🏥 Nursing</button>
+            </div>
+            <div id="vocabLessonModalGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
         </div>
       </div>
 
@@ -15114,18 +15132,52 @@
     let vq2Score = 0;
     let vq2Ans = false;
 
-    function populateLessonDropdown() {
-      const sel = document.getElementById("vocabLessonSelect");
-      if (!sel || sel.options.length > 0) return;
-      let opts = N5_VOCAB_LESSONS.map(ls => `<option value="${ls.lesson}">N5 Lesson ${ls.lesson}: ${ls.topic} (${ls.words.length} words)</option>`).join("");
-      opts += `<option value="all">🌟 All N5 Vocabulary (${ALL_N5_WORDS.length} words)</option>`;
-      opts += `<option value="kaigo">🏥 Nursing / Kaigo Essentials (${KAIGO_WORDS_OBJ.length} words)</option>`;
-      sel.innerHTML = opts;
-      sel.value = vLesson;
-      sel.addEventListener("change", () => {
-        vLesson = sel.value;
-        renderVocabStudio();
+    function getCompactLessonLabel(val) {
+      if (val === "all") return "All N5";
+      if (val === "kaigo") return "Nursing";
+      return `Lesson ${val}`;
+    }
+
+    function openLessonModal() {
+      const modal = document.getElementById("vocabLessonModal");
+      const grid = document.getElementById("vocabLessonModalGrid");
+      if (!modal || !grid) return;
+      grid.innerHTML = N5_VOCAB_LESSONS.map(ls => {
+        const active = String(ls.lesson) === String(vLesson);
+        return `<button data-vpick="${ls.lesson}" type="button" class="vpick-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold transition ${
+          active ? "bg-cyan-600 text-white border-cyan-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-cyan-50"
+        }">Lesson ${ls.lesson}</button>`;
+      }).join("");
+
+      modal.querySelectorAll(".vpick-btn").forEach(btn => {
+        const val = btn.dataset.vpick;
+        const active = String(val) === String(vLesson);
+        if (val === "all" || val === "kaigo") {
+          btn.className = `vpick-btn py-2.5 px-3 rounded-xl border text-xs font-extrabold transition ${
+            active ? "bg-cyan-600 text-white border-cyan-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-cyan-50"
+          }`;
+        }
+        btn.onclick = () => {
+          vLesson = val;
+          modal.classList.add("hidden");
+          renderVocabStudio();
+        };
       });
+      modal.classList.remove("hidden");
+    }
+
+    let lessonPickerWired = false;
+    function populateLessonDropdown() {
+      const lbl = document.getElementById("vocabLessonPickerLabel");
+      if (lbl) lbl.textContent = getCompactLessonLabel(vLesson);
+      if (lessonPickerWired) return;
+      lessonPickerWired = true;
+      const pickBtn = document.getElementById("vocabLessonPickerBtn");
+      const modal = document.getElementById("vocabLessonModal");
+      const closeBtn = document.getElementById("vocabLessonModalClose");
+      if (pickBtn) pickBtn.addEventListener("click", openLessonModal);
+      if (closeBtn && modal) closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      if (modal) modal.addEventListener("click", e => { if (e.target === modal) modal.classList.add("hidden"); });
     }
 
     function getCurrentVocabPool() {
@@ -15253,7 +15305,7 @@
       arenaEl.classList.remove("hidden");
 
       const pool = getCurrentVocabPool();
-      const label = vLesson === "all" ? "All N5 Vocabulary" : (vLesson === "kaigo" ? "Kaigo Essentials" : `N5 Lesson ${vLesson}`);
+      const label = getCompactLessonLabel(vLesson);
       arenaEl.innerHTML = `
         <div class="space-y-1">
           <h3 class="text-base font-extrabold text-slate-900">📝 ${label} Quiz</h3>
