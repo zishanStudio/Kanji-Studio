@@ -1,6 +1,6 @@
-// Nihonify (漢字学習) Service Worker — v7.8 (100% Built-in Offline Engine)
-const CACHE_NAME = "nihonify-v7.8";
-const RUNTIME_CACHE = "nihonify-runtime-v7.8";
+// Nihonify (漢字学習) Service Worker — v7.9 (100% Built-in Offline Engine)
+const CACHE_NAME = "nihonify-v7.9";
+const RUNTIME_CACHE = "nihonify-runtime-v7.9";
 
 const STATIC_ASSETS = [
   "./",
