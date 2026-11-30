@@ -1137,10 +1137,25 @@
           </div>
           <div>
             <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Vocabulary</div>
-            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">25 Lessons · 916 Words · Quiz</div>
+            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">N5–N1 · 8,700+ Words · Quiz</div>
           </div>
         </button>
       </div>
+
+      <!-- JLPT Mock Exam Shortcut (v8.0 - N5 to N1 + Mixed · Hard Distractors) -->
+      <button id="homeJlptMockBtn" type="button" class="ks-home-card w-full bg-gradient-to-r from-amber-50 via-white to-indigo-50 rounded-2xl border border-amber-200/90 p-3.5 shadow-sm text-left transition flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-lg shrink-0">🏆</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="ks-home-title text-xs sm:text-sm font-extrabold text-slate-900">JLPT Mock Exam</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">N5–N1 + Mixed</span>
+            </div>
+            <div class="ks-home-muted text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">Timed Kanji + Vocab + Grammar · Real Exam Level</div>
+          </div>
+        </div>
+        <span class="text-xs font-extrabold text-amber-700 shrink-0">Start →</span>
+      </button>
 
       <!-- Daily Japanese Phrases Shortcut (v7.0) -->
       <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
@@ -1332,7 +1347,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v7.9</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.0</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -1520,7 +1535,13 @@
         </div>
       </div>
 
-      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+      <!-- 2-Tab Switcher: Study Rules | Grammar Quiz (v8.0) -->
+      <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button id="gramTabRulesBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition">📚 Study Rules</button>
+        <button id="gramTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Grammar Quiz</button>
+      </div>
+
+      <div id="grammarRulesControls" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
         <div id="grammarLevelTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div id="grammarCatTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div class="relative">
@@ -1531,6 +1552,22 @@
       </div>
 
       <div id="grammarListContainer" class="space-y-3"></div>
+      <div id="grammarQuizArena" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
+    </section>
+
+    <!-- JLPT MOCK EXAM VIEW (v8.0 - Timed N5-N1 & Mixed Exam · Hard Distractors) -->
+    <section id="view-jlptmock" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="mockDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Mock Exam <span class="text-amber-600 text-xs font-extrabold">🏆</span></h2>
+            <p class="text-xs text-slate-500">N5–N1 &amp; Mixed · Kanji + Vocab + Grammar · Hard Mode</p>
+          </div>
+        </div>
+        <button id="mockBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+      <div id="jlptMockArena" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
     </section>
 
     <!-- JLPT VOCABULARY STUDIO VIEW (v7.7 - 25 N5 Lessons + Kaigo + Flashcards + Quiz · 100% Offline) -->
@@ -2605,7 +2642,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v7.9</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.0</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Zishan &amp; Its Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -2970,7 +3007,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v7.9 · Created by Zishan &amp; Its Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.0 · Created by Zishan &amp; Its Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -7090,6 +7127,8 @@
         document.getElementById("view-grammar").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
+      } else if (state.activeTab === "jlptmock") {
+        document.getElementById("view-jlptmock").classList.remove("hidden");
       } else if (state.activeTab === "radicals") {
         document.getElementById("view-radicals").classList.remove("hidden");
       } else if (state.activeTab === "customsets") {
@@ -7295,6 +7334,7 @@
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
         else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
         else if (state.activeTab === "vocabquiz" && typeof window.renderVocabQuizSetup === "function") window.renderVocabQuizSetup();
+        else if (state.activeTab === "jlptmock" && typeof window.renderJlptMockView === "function") window.renderJlptMockView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
@@ -11772,7 +11812,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v7.9</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v8.0</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -11971,11 +12011,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v7.9 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v7.9)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v8.0 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.0)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
-                <li><strong>v7.9:</strong> ${hi ? "पूरा JLPT N5–N1 महा-अपडेट! अब N3 (1,812 शब्द + 119 Grammar), N2 (1,832 शब्द + 135 Grammar) और N1 (2,936 शब्द + 205 Grammar) — कुल 8,700+ शब्द और 629 Grammar Rules 100% ऑफ़लाइन!" : "Complete JLPT N5–N1 Release! Added N3 (1,812 words + 119 Grammar), N2 (1,832 words + 135 Grammar) &amp; N1 (2,936 words + 205 Grammar) — 8,700+ words &amp; 629 Grammar Rules 100% offline!"}</li>
-                <li><strong>v7.8:</strong> ${hi ? "पूरा JLPT N5 (85 Grammar Rules) + JLPT N4 अपडेट — N4 Vocabulary Studio (25 Lessons · L26–50 · 1,267 शब्द) और 85 JLPT N4 Grammar Rules।" : "Complete JLPT N5 (85 Grammar Rules) &amp; JLPT N4 Update — N4 Vocabulary Studio (25 Lessons · L26–50 · 1,267 words) + 85 N4 Grammar Rules."}</li>
+                <li><strong>v8.0:</strong> ${hi ? "असली JLPT Exam Engine — नया 🏆 Timed JLPT Mock Exam (N5–N1 + Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide में 📝 Grammar Quiz (Fill-in-the-Blank + Audio) और Smart Hard Distractors!" : "Real JLPT Exam Engine — New 🏆 Timed JLPT Mock Exam (N5–N1 &amp; Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide 📝 Quiz (Fill-in-the-Blank + Audio) &amp; Smart Hard Distractors!"}</li>
+                <li><strong>v7.9:</strong> ${hi ? "पूरा JLPT N5–N1 महा-अपडेट! अब N5 से N1 तक 2,137 Kanji, 8,700+ शब्द और 629 Grammar Rules (Romaji, हिंदी और ऑडियो के साथ) 100% ऑफ़लाइन!" : "Complete JLPT N5–N1 Library — 2,137 Kanji, 8,700+ Vocabulary words &amp; 629 Grammar Rules (Romaji, Hindi &amp; Audio) 100% offline!"}</li>
               </ul>
             </div>
           `;
@@ -14623,7 +14663,7 @@
     // -----------------------------------------------------------------------
     // 1. JLPT GRAMMAR GUIDE (N5 Core + N4-N1 Starter Framework · 100% Offline)
     // -----------------------------------------------------------------------
-    const GRAMMAR_DATA = [
+    const GRAMMAR_DATA = window.__NIHONIFY_GRAMMAR_DATA = [
       // N5 - Basic Sentences
       { lvl: "N5", cat: "basic", pattern: "A は B です", romaji: "A wa B desu", meaning: "A is B (polite)", hi: "A, B है / हूँ", exJp: "私は学生です。", exRo: "Watashi wa gakusei desu.", exEn: "I am a student.", exHi: "मैं एक छात्र हूँ।" },
       { lvl: "N5", cat: "basic", pattern: "A は B じゃありません", romaji: "A wa B ja arimasen", meaning: "A is not B (polite negative)", hi: "A, B नहीं है", exJp: "これは本じゃありません。", exRo: "Kore wa hon ja arimasen.", exEn: "This is not a book.", exHi: "यह किताब नहीं है।" },
@@ -15737,6 +15777,7 @@
         ALL_N1_WORDS.push({ level: "N1", lesson: "n1_" + ls.lesson, jp: w[0], ro: w[1], en: w[2], hi: w[3] || "", kj: w[4] || "" });
       });
     });
+    window.__NIHONIFY_VOCAB_BY_LVL = { N5: ALL_N5_WORDS, N4: ALL_N4_WORDS, N3: ALL_N3_WORDS, N2: ALL_N2_WORDS, N1: ALL_N1_WORDS };
     const KAIGO_WORDS_OBJ = KAIGO_VOCAB.map(k => ({
       level: "N5", lesson: "kaigo", jp: k[0], ro: k[1], en: k[2], hi: k[2], kj: ""
     }));
@@ -16041,7 +16082,9 @@
       const shuf = typeof shuffle === "function" ? shuffle(pool) : pool.slice().sort(() => Math.random() - 0.5);
       const count = Math.min(vq2Count, shuf.length);
       vq2Qs = shuf.slice(0, count).map(target => {
-        const others = (typeof shuffle === "function" ? shuffle(pool.filter(x => x.jp !== target.jp && x.en !== target.en)) : pool.filter(x => x.jp !== target.jp)).slice(0, 3);
+        const others = (typeof window.pickHardVocabDistractors === "function")
+          ? window.pickHardVocabDistractors(target, pool, 3)
+          : (typeof shuffle === "function" ? shuffle(pool.filter(x => x.jp !== target.jp && x.en !== target.en)) : pool.filter(x => x.jp !== target.jp)).slice(0, 3);
         const options = typeof shuffle === "function" ? shuffle([target, ...others]) : [target, ...others];
         return { target, options };
       });
@@ -16233,5 +16276,833 @@
     }
   })();
   </script>
+
+  <!-- NIHONIFY v8.0: HARD DISTRACTOR ENGINE + GRAMMAR QUIZ + TIMED JLPT MOCK EXAM (N5-N1 & MIXED) -->
+  <script>
+  (function initNihonifyV80ExamEngine() {
+    function shuf(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function cleanAudio(str) {
+      return String(str || "").replace(/[（(][^）)]*[）)]/g, "").replace(/[～~]/g, "").split("/")[0].trim();
+    }
+
+    // -----------------------------------------------------------------------
+    // SMART HARD DISTRACTOR ENGINE (No Script Giveaways!)
+    // -----------------------------------------------------------------------
+    function getScriptClass(w) {
+      const display = (w.kj && w.kj.trim()) ? w.kj.trim() : (w.jp || "").trim();
+      const hasKanji = /[\u4E00-\u9FFF]/.test(display);
+      const isKata = /^[\u30A0-\u30FFー・\s\/]+$/.test(display);
+      if (hasKanji) return "kanji";
+      if (isKata) return "katakana";
+      return "hiragana";
+    }
+
+    function getEndingTag(jp) {
+      const s = String(jp || "").trim();
+      if (s.endsWith("します")) return "shimasu";
+      if (s.endsWith("ます")) return "masu";
+      if (s.endsWith("する")) return "suru";
+      if (s.endsWith("る")) return "ru";
+      if (s.endsWith("い")) return "i";
+      if (s.endsWith("く") || s.endsWith("ぐ") || s.endsWith("す") || s.endsWith("つ") || s.endsWith("ぬ") || s.endsWith("ぶ") || s.endsWith("む") || s.endsWith("う")) return "u_verb";
+      return "other";
+    }
+
+    function pickHardVocabDistractors(target, pool, count) {
+      const tClass = getScriptClass(target);
+      const tEnd = getEndingTag(target.jp);
+      const tLen = (target.jp || "").length;
+      const tLvl = target.level || "";
+
+      const candidates = pool.filter(x =>
+        x && x.jp !== target.jp && x.en !== target.en &&
+        (!target.kj || x.kj !== target.kj)
+      );
+
+      // Score every candidate: higher = harder & more realistic distractor
+      const scored = candidates.map(x => {
+        let score = 0;
+        const xClass = getScriptClass(x);
+        if (xClass === tClass) score += 100; // CRITICAL: same script (Kanji w/ Kanji, Kata w/ Kata, Hira w/ Hira)
+        if (tLvl && x.level === tLvl) score += 30;
+        if (getEndingTag(x.jp) === tEnd) score += 25;
+        const lenDiff = Math.abs((x.jp || "").length - tLen);
+        if (lenDiff <= 1) score += 15;
+        else if (lenDiff <= 2) score += 8;
+        // Small random jitter within same tier so quizzes stay varied
+        score += Math.random() * 12;
+        return { item: x, score };
+      });
+      scored.sort((a, b) => b.score - a.score);
+
+      const picked = [];
+      const seenEn = new Set([target.en]);
+      const seenJp = new Set([target.jp]);
+      for (const s of scored) {
+        if (picked.length >= count) break;
+        if (seenEn.has(s.item.en) || seenJp.has(s.item.jp)) continue;
+        seenEn.add(s.item.en);
+        seenJp.add(s.item.jp);
+        picked.push(s.item);
+      }
+      return picked;
+    }
+    window.pickHardVocabDistractors = pickHardVocabDistractors;
+
+    function getGrammarPrefix(pat) {
+      const s = String(pat || "").replace(/^[〜~・\s]+/, "").trim();
+      return s.slice(0, 2);
+    }
+
+    function pickHardGrammarDistractors(target, allGram, count) {
+      const tPref = getGrammarPrefix(target.pattern);
+      const tPref1 = tPref.slice(0, 1);
+      const candidates = allGram.filter(g => g && g.pattern !== target.pattern && g.meaning !== target.meaning);
+
+      const scored = candidates.map(g => {
+        let score = 0;
+        if (g.lvl === target.lvl) score += 100; // Strictly prefer same JLPT level
+        if (g.cat === target.cat) score += 35;  // Same grammar category
+        const gPref = getGrammarPrefix(g.pattern);
+        if (gPref && gPref === tPref) score += 30;
+        else if (gPref && gPref.slice(0, 1) === tPref1) score += 15;
+        score += Math.random() * 14;
+        return { item: g, score };
+      });
+      scored.sort((a, b) => b.score - a.score);
+
+      const picked = [];
+      const seenPat = new Set([target.pattern]);
+      const seenMean = new Set([target.meaning]);
+      for (const s of scored) {
+        if (picked.length >= count) break;
+        if (seenPat.has(s.item.pattern) || seenMean.has(s.item.meaning)) continue;
+        seenPat.add(s.item.pattern);
+        seenMean.add(s.item.meaning);
+        picked.push(s.item);
+      }
+      return picked;
+    }
+
+    function pickHardKanjiDistractors(target, pool, count) {
+      const lookSet = new Set((typeof KANJI_LOOKALIKES !== "undefined" && KANJI_LOOKALIKES[target.kanji]) ? KANJI_LOOKALIKES[target.kanji] : []);
+      const tStrokes = Number(target.strokes || 0);
+      const candidates = pool.filter(k => k && !k.isKana && k.kanji !== target.kanji && k.meaning !== target.meaning);
+
+      const scored = candidates.map(k => {
+        let score = 0;
+        if (k.level === target.level) score += 100;
+        if (lookSet.has(k.kanji)) score += 60; // Visual lookalike!
+        if (tStrokes && k.strokes) {
+          const diff = Math.abs(Number(k.strokes) - tStrokes);
+          if (diff <= 1) score += 20;
+          else if (diff <= 2) score += 10;
+        }
+        score += Math.random() * 14;
+        return { item: k, score };
+      });
+      scored.sort((a, b) => b.score - a.score);
+
+      const picked = [];
+      const seenM = new Set([target.meaning]);
+      const seenK = new Set([target.kanji]);
+      for (const s of scored) {
+        if (picked.length >= count) break;
+        if (seenM.has(s.item.meaning) || seenK.has(s.item.kanji)) continue;
+        seenM.add(s.item.meaning);
+        seenK.add(s.item.kanji);
+        picked.push(s.item);
+      }
+      return picked;
+    }
+
+    // Create a clean Fill-in-the-Blank sentence from a Grammar item
+    function makeBlankSentence(g) {
+      const ex = String(g.exJp || "");
+      const patParts = String(g.pattern || "")
+        .replace(/[（(][^）)]*[）)]/g, "")
+        .replace(/\[[^\]]*\]/g, "")
+        .replace(/[①②③]/g, "")
+        .split(/[\/／・]/)
+        .map(p => p.replace(/[〜~…\s]/g, "").trim())
+        .filter(p => p.length >= 2);
+
+      // Sort longest candidate first
+      patParts.sort((a, b) => b.length - a.length);
+      for (const p of patParts) {
+        const idx = ex.indexOf(p);
+        if (idx !== -1) {
+          return {
+            hasBlank: true,
+            blanked: ex.slice(0, idx) + "（　　　）" + ex.slice(idx + p.length),
+            matched: p
+          };
+        }
+      }
+      // Try single-char particles only if surrounded cleanly
+      return { hasBlank: false, blanked: ex, matched: "" };
+    }
+
+    // -----------------------------------------------------------------------
+    // PART 1: GRAMMAR GUIDE 2-TAB QUIZ (📚 Study Rules | 📝 Grammar Quiz)
+    // -----------------------------------------------------------------------
+    let gActiveTab = "rules"; // "rules" | "quiz"
+    let gqLevel = "N5";       // "N5".."N1" | "MIXED"
+    let gqMode = "blank";     // "blank" | "pat-to-mean" | "mean-to-pat" | "audio"
+    let gqCount = 10;
+    let gqQs = [];
+    let gqIdx = 0;
+    let gqScore = 0;
+    let gqAns = false;
+    let gqWrong = [];
+
+    function updateGrammarTabUI() {
+      const bR = document.getElementById("gramTabRulesBtn");
+      const bQ = document.getElementById("gramTabQuizBtn");
+      const ctrl = document.getElementById("grammarRulesControls");
+      const list = document.getElementById("grammarListContainer");
+      const arena = document.getElementById("grammarQuizArena");
+      if (!bR || !bQ || !ctrl || !list || !arena) return;
+
+      const onCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition";
+      const offCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      bR.className = gActiveTab === "rules" ? onCls : offCls;
+      bQ.className = gActiveTab === "quiz" ? onCls : offCls;
+
+      ctrl.classList.toggle("hidden", gActiveTab !== "rules");
+      list.classList.toggle("hidden", gActiveTab !== "rules");
+      arena.classList.toggle("hidden", gActiveTab !== "quiz");
+    }
+
+    function renderGrammarQuizSetup() {
+      updateGrammarTabUI();
+      const arena = document.getElementById("grammarQuizArena");
+      if (!arena) return;
+      const allG = window.__NIHONIFY_GRAMMAR_DATA || [];
+      const pool = gqLevel === "MIXED" ? allG : allG.filter(g => g.lvl === gqLevel);
+
+      arena.innerHTML = `
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-slate-900">📝 JLPT Grammar Quiz</h3>
+          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> ${gqLevel === "MIXED" ? "Mixed (N5–N1)" : gqLevel} rules · Hard JLPT Options</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Select Level</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${["N5", "N4", "N3", "N2", "N1", "MIXED"].map(lv => `
+              <button data-gqlvl="${lv}" type="button" class="gqlvl-btn px-3 py-2 rounded-xl border text-xs font-extrabold transition ${
+                gqLevel === lv ? "bg-violet-600 text-white border-violet-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-violet-50"
+              }">${lv === "MIXED" ? "⚡ Mixed (All)" : lv}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Quiz Mode</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${[
+              ["blank", "🧩 Fill-in-the-Blank"],
+              ["pat-to-mean", "📖 Pattern → Meaning"],
+              ["mean-to-pat", "💬 Meaning → Pattern"],
+              ["audio", "🎧 Audio → Pattern"]
+            ].map(([id, lbl]) => `
+              <button data-gqm="${id}" type="button" class="gqm-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                gqMode === id ? "bg-violet-600 text-white border-violet-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-violet-50"
+              }">${lbl}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Questions</div>
+          <div class="flex gap-2">
+            ${[10, 20, 30].map(n => `
+              <button data-gqc="${n}" type="button" class="gqc-btn px-4 py-2 rounded-xl border text-xs font-bold ${
+                gqCount === n ? "bg-violet-600 text-white border-violet-600" : "bg-slate-50 text-slate-700 border-slate-200"
+              }">${n}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <button id="gqStartBtn" type="button" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm transition">Start Grammar Quiz</button>
+      `;
+
+      arena.querySelectorAll(".gqlvl-btn").forEach(b => b.addEventListener("click", () => { gqLevel = b.dataset.gqlvl; renderGrammarQuizSetup(); }));
+      arena.querySelectorAll(".gqm-btn").forEach(b => b.addEventListener("click", () => { gqMode = b.dataset.gqm; renderGrammarQuizSetup(); }));
+      arena.querySelectorAll(".gqc-btn").forEach(b => b.addEventListener("click", () => { gqCount = Number(b.dataset.gqc); renderGrammarQuizSetup(); }));
+      document.getElementById("gqStartBtn").addEventListener("click", () => startGrammarQuiz(null));
+    }
+
+    function startGrammarQuiz(customList) {
+      const allG = window.__NIHONIFY_GRAMMAR_DATA || [];
+      let basePool = customList || (gqLevel === "MIXED" ? allG : allG.filter(g => g.lvl === gqLevel));
+      if (gqMode === "blank" && !customList) {
+        const blankable = basePool.filter(g => makeBlankSentence(g).hasBlank);
+        if (blankable.length >= 4) basePool = blankable;
+      }
+      const selected = shuf(basePool).slice(0, Math.min(gqCount, basePool.length));
+      gqQs = selected.map(target => {
+        const dists = pickHardGrammarDistractors(target, allG, 3);
+        const options = shuf([target, ...dists]);
+        return { target, options, blankInfo: makeBlankSentence(target) };
+      });
+      gqIdx = 0;
+      gqScore = 0;
+      gqWrong = [];
+      renderGrammarQuizQ();
+    }
+
+    function renderGrammarQuizQ() {
+      const arena = document.getElementById("grammarQuizArena");
+      const q = gqQs[gqIdx];
+      const total = gqQs.length;
+      gqAns = false;
+      const isPatOpt = gqMode !== "pat-to-mean";
+
+      let promptHtml = "";
+      if (gqMode === "blank") {
+        if (q.blankInfo.hasBlank) {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-extrabold text-violet-600">Fill in the Blank (${q.target.lvl})</div>
+            <div class="kanji-font text-lg sm:text-xl font-black text-slate-900 mt-2 leading-relaxed">${esc(q.blankInfo.blanked)}</div>
+            <div class="text-xs text-slate-600 mt-2">${esc(q.target.exEn)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${esc(q.target.exHi)}</div>`;
+        } else {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-extrabold text-violet-600">Choose the Matching Rule (${q.target.lvl})</div>
+            <div class="text-base font-extrabold text-slate-900 mt-2">${esc(q.target.meaning)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${esc(q.target.hi)}</div>`;
+        }
+      } else if (gqMode === "pat-to-mean") {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-extrabold text-violet-600">What does this grammar rule mean? (${q.target.lvl})</div>
+          <div class="kanji-font text-2xl sm:text-3xl font-black text-slate-900 mt-2">${esc(q.target.pattern)}</div>
+          <div class="text-xs font-bold text-violet-600 mt-1">${esc(q.target.romaji)}</div>`;
+      } else if (gqMode === "mean-to-pat") {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-extrabold text-violet-600">Pick the Japanese Grammar Rule (${q.target.lvl})</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-2">${esc(q.target.meaning)}</div>
+          <div class="text-xs font-semibold text-slate-500 mt-1">${esc(q.target.hi)}</div>`;
+      } else {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-extrabold text-violet-600">Listen &amp; Pick the Grammar Rule (${q.target.lvl})</div>
+          <button id="gqAudioBtn" type="button" class="mt-2.5 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm">🔊 Play Example Sentence</button>`;
+      }
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Question ${gqIdx + 1} / ${total}</span>
+          <span class="text-emerald-600">Score: ${gqScore}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-violet-600 transition-all" style="width:${Math.round(((gqIdx + 1) / total) * 100)}%"></div>
+        </div>
+        <div class="text-center py-2.5">${promptHtml}</div>
+        <div id="gqOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="gqFb" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div id="gqFbMsg" class="text-xs font-extrabold"></div>
+            <button id="gqFbSpeak" type="button" class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-bold">🔊 Listen</button>
+          </div>
+          <div class="text-xs space-y-0.5 text-slate-700">
+            <div class="kanji-font font-bold text-slate-900">${esc(q.target.exJp)}</div>
+            <div class="text-[11px] text-indigo-600 font-semibold">${esc(q.target.exRo)}</div>
+            <div class="text-[11px]">${esc(q.target.exEn)}</div>
+            <div class="text-[11px] text-slate-500">${esc(q.target.exHi)}</div>
+          </div>
+          <button id="gqNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold">${gqIdx + 1 >= total ? "View Results" : "Next Question →"}</button>
+        </div>
+      `;
+
+      if (gqMode === "audio") {
+        const ab = document.getElementById("gqAudioBtn");
+        if (ab) ab.addEventListener("click", () => { if (typeof speakJapanese === "function") speakJapanese(q.target.exJp); });
+        setTimeout(() => { if (typeof speakJapanese === "function") speakJapanese(q.target.exJp); }, 100);
+      }
+
+      const optsBox = document.getElementById("gqOpts");
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.dataset.gpat = opt.pattern;
+        btn.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-violet-50 hover:border-violet-300 font-bold text-slate-800 transition text-center";
+        if (isPatOpt) {
+          btn.innerHTML = `<div class="kanji-font text-base sm:text-lg font-extrabold">${esc(opt.pattern)}</div>`;
+        } else {
+          btn.innerHTML = `<div class="text-xs sm:text-sm font-bold">${esc(opt.meaning)}</div><div class="text-[11px] text-slate-500 font-medium mt-0.5">${esc(opt.hi)}</div>`;
+        }
+        btn.addEventListener("click", () => {
+          if (gqAns) return;
+          gqAns = true;
+          const ok = opt.pattern === q.target.pattern;
+          optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
+          const styleBtn = (b, mark, cls) => {
+            b.className = `p-3.5 rounded-2xl border-2 ${cls} font-extrabold text-center`;
+            const fd = b.querySelector("div");
+            if (fd) fd.textContent = mark + " " + fd.textContent;
+          };
+          if (ok) {
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            gqScore++;
+            styleBtn(btn, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
+            document.getElementById("gqFbMsg").textContent = "✓ Correct!";
+            document.getElementById("gqFbMsg").className = "text-xs font-extrabold text-emerald-700";
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            gqWrong.push(q.target);
+            styleBtn(btn, "✕", "border-rose-500 bg-rose-50 text-rose-900");
+            optsBox.querySelectorAll("button").forEach(b => {
+              if (b.dataset.gpat === q.target.pattern) styleBtn(b, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
+            });
+            document.getElementById("gqFbMsg").textContent = `✕ Answer: ${q.target.pattern}`;
+            document.getElementById("gqFbMsg").className = "text-xs font-extrabold text-rose-700";
+          }
+          document.getElementById("gqFb").classList.remove("hidden");
+        });
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById("gqFbSpeak").addEventListener("click", () => {
+        if (typeof speakJapanese === "function") speakJapanese(q.target.exJp);
+      });
+      document.getElementById("gqNextBtn").addEventListener("click", () => {
+        if (gqIdx + 1 < total) { gqIdx++; renderGrammarQuizQ(); }
+        else renderGrammarQuizResults();
+      });
+    }
+
+    function renderGrammarQuizResults() {
+      if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+      const arena = document.getElementById("grammarQuizArena");
+      const total = gqQs.length;
+      const pct = Math.round((gqScore / total) * 100);
+      arena.innerHTML = `
+        <div class="text-center space-y-2 py-2">
+          <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Grammar Quiz Complete!</h3>
+          <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-amber-600"}">Score: ${gqScore} / ${total} (${pct}%)</p>
+        </div>
+        ${gqWrong.length ? `
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold text-rose-600">Review Mistakes (${gqWrong.length})</div>
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              ${gqWrong.map(w => `
+                <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs space-y-0.5">
+                  <div class="kanji-font font-extrabold text-slate-900">${esc(w.pattern)} <span class="text-[10px] text-violet-600">(${w.lvl})</span></div>
+                  <div class="font-semibold text-slate-700">${esc(w.meaning)} · ${esc(w.hi)}</div>
+                  <div class="kanji-font text-[11px] text-slate-600">${esc(w.exJp)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+        <div class="flex gap-2 pt-1">
+          ${gqWrong.length ? `<button id="gqRetryWrongBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">🔁 Retry Mistakes (${gqWrong.length})</button>` : ""}
+          <button id="gqNewBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold">New Grammar Quiz</button>
+        </div>
+      `;
+      const rw = document.getElementById("gqRetryWrongBtn");
+      if (rw) rw.addEventListener("click", () => startGrammarQuiz(gqWrong.slice()));
+      document.getElementById("gqNewBtn").addEventListener("click", renderGrammarQuizSetup);
+    }
+
+    // Wire Grammar 2-tab buttons
+    const tbR = document.getElementById("gramTabRulesBtn");
+    const tbQ = document.getElementById("gramTabQuizBtn");
+    if (tbR) tbR.addEventListener("click", () => { gActiveTab = "rules"; updateGrammarTabUI(); if (typeof window.renderGrammarView === "function") window.renderGrammarView(); });
+    if (tbQ) tbQ.addEventListener("click", () => { gActiveTab = "quiz"; renderGrammarQuizSetup(); });
+
+    // -----------------------------------------------------------------------
+    // PART 2: TIMED JLPT MOCK EXAM ENGINE (N5, N4, N3, N2, N1 & MIXED)
+    // -----------------------------------------------------------------------
+    let mockLevel = "N5";     // "N5" | "N4" | "N3" | "N2" | "N1" | "MIXED"
+    let mockPreset = "std";   // "quick" (15Q/10m) | "std" (30Q/20m) | "full" (60Q/40m)
+    let mockQs = [];
+    let mockIdx = 0;
+    let mockAns = false;
+    let mockSecScores = { kanji: [0, 0], vocab: [0, 0], grammar: [0, 0] };
+    let mockWrong = [];
+    let mockTimerId = null;
+    let mockSecLeft = 0;
+
+    function stopMockTimer() {
+      if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+    }
+
+    function fmtClock(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getKanjiPool(lvl) {
+      const all = (typeof ALL_KANJI !== "undefined") ? ALL_KANJI.filter(k => !k.isKana) : [];
+      if (lvl === "MIXED") return all;
+      return all.filter(k => k.level === lvl);
+    }
+
+    function getVocabPool(lvl) {
+      const map = window.__NIHONIFY_VOCAB_BY_LVL || {};
+      if (lvl === "MIXED") return [].concat(map.N5 || [], map.N4 || [], map.N3 || [], map.N2 || [], map.N1 || []);
+      return map[lvl] || [];
+    }
+
+    function getGramPool(lvl) {
+      const all = window.__NIHONIFY_GRAMMAR_DATA || [];
+      if (lvl === "MIXED") return all;
+      return all.filter(g => g.lvl === lvl);
+    }
+
+    function renderJlptMockSetup() {
+      stopMockTimer();
+      const arena = document.getElementById("jlptMockArena");
+      if (!arena) return;
+      const kCnt = getKanjiPool(mockLevel).length;
+      const vCnt = getVocabPool(mockLevel).length;
+      const gCnt = getGramPool(mockLevel).length;
+
+      arena.innerHTML = `
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">🔥 REAL JLPT EXAM DIFFICULTY</div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Configure Your JLPT Mock Test</h3>
+          <p class="text-xs text-slate-500">Pool: <strong>${kCnt}</strong> Kanji · <strong>${vCnt}</strong> Vocab · <strong>${gCnt}</strong> Grammar · Smart Hard Options</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">1. Choose JLPT Level</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${[
+              ["N5", "🌱 N5 (Beginner)"],
+              ["N4", "📘 N4 (Basic)"],
+              ["N3", "📗 N3 (Interm.)"],
+              ["N2", "📙 N2 (Pre-Adv.)"],
+              ["N1", "📕 N1 (Advanced)"],
+              ["MIXED", "⚡ Mixed (N5–N1)"]
+            ].map(([id, lbl]) => `
+              <button data-mlvl="${id}" type="button" class="mlvl-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold transition ${
+                mockLevel === id ? "bg-amber-600 text-white border-amber-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50"
+              }">${lbl}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">2. Exam Length &amp; Timer</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${[
+              ["quick", "⚡ Quick (15 Qs · 10m)", "5 Kanji · 5 Vocab · 5 Gram"],
+              ["std", "📝 Standard (30 Qs · 20m)", "10 Kanji · 10 Vocab · 10 Gram"],
+              ["full", "🏆 Full (60 Qs · 40m)", "20 Kanji · 20 Vocab · 20 Gram"]
+            ].map(([id, title, sub]) => `
+              <button data-mpre="${id}" type="button" class="mpre-btn p-3 rounded-xl border text-left transition ${
+                mockPreset === id ? "bg-amber-600 text-white border-amber-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50"
+              }">
+                <div class="text-xs font-extrabold">${title}</div>
+                <div class="text-[10px] ${mockPreset === id ? "text-amber-100" : "text-slate-500"} mt-0.5">${sub}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <button id="mockStartBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 to-indigo-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">Start ${mockLevel === "MIXED" ? "Mixed JLPT" : "JLPT " + mockLevel} Mock Exam →</button>
+      `;
+
+      arena.querySelectorAll(".mlvl-btn").forEach(b => b.addEventListener("click", () => { mockLevel = b.dataset.mlvl; renderJlptMockSetup(); }));
+      arena.querySelectorAll(".mpre-btn").forEach(b => b.addEventListener("click", () => { mockPreset = b.dataset.mpre; renderJlptMockSetup(); }));
+      document.getElementById("mockStartBtn").addEventListener("click", () => startJlptMock(null));
+    }
+    window.renderJlptMockView = renderJlptMockSetup;
+
+    function buildMockQuestions(lvl, perSec) {
+      const questions = [];
+      const kPool = getKanjiPool(lvl);
+      const vPool = getVocabPool(lvl);
+      const gPool = getGramPool(lvl);
+      const allG = window.__NIHONIFY_GRAMMAR_DATA || [];
+
+      // Section 1: Kanji (alternate Meaning & Kanji-from-Meaning with lookalike distractors)
+      shuf(kPool).slice(0, Math.min(perSec, kPool.length)).forEach((target, idx) => {
+        const dists = pickHardKanjiDistractors(target, kPool, 3);
+        const options = shuf([target, ...dists]);
+        const mode = idx % 2 === 0 ? "kanji-to-meaning" : "meaning-to-kanji";
+        questions.push({ sec: "kanji", mode, target, options });
+      });
+
+      // Section 2: Vocabulary (strictly script-matched hard distractors!)
+      shuf(vPool).slice(0, Math.min(perSec, vPool.length)).forEach((target, idx) => {
+        const dists = pickHardVocabDistractors(target, vPool, 3);
+        const options = shuf([target, ...dists]);
+        const mode = idx % 2 === 0 ? "word-to-meaning" : "meaning-to-word";
+        questions.push({ sec: "vocab", mode, target, options });
+      });
+
+      // Section 3: Grammar (Fill-in-the-Blank with same-level, same-category hard distractors!)
+      const blankable = gPool.filter(g => makeBlankSentence(g).hasBlank);
+      const gSelected = shuf(blankable.length >= perSec ? blankable : gPool).slice(0, Math.min(perSec, gPool.length));
+      gSelected.forEach(target => {
+        const dists = pickHardGrammarDistractors(target, allG, 3);
+        const options = shuf([target, ...dists]);
+        questions.push({ sec: "grammar", mode: "blank", target, options, blankInfo: makeBlankSentence(target) });
+      });
+
+      return questions;
+    }
+
+    function startJlptMock(retryQuestions) {
+      stopMockTimer();
+      const perSec = mockPreset === "full" ? 20 : (mockPreset === "quick" ? 5 : 10);
+      mockQs = retryQuestions || buildMockQuestions(mockLevel, perSec);
+      mockIdx = 0;
+      mockAns = false;
+      mockWrong = [];
+      mockSecScores = { kanji: [0, 0], vocab: [0, 0], grammar: [0, 0] };
+      mockQs.forEach(q => { mockSecScores[q.sec][1]++; });
+
+      mockSecLeft = retryQuestions ? Math.max(120, retryQuestions.length * 40) : (mockPreset === "full" ? 2400 : (mockPreset === "quick" ? 600 : 1200));
+      mockTimerId = setInterval(() => {
+        mockSecLeft--;
+        const clk = document.getElementById("mockClockBadge");
+        if (clk) {
+          clk.textContent = "⏱ " + fmtClock(mockSecLeft);
+          if (mockSecLeft <= 60) clk.className = "px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs animate-pulse";
+        }
+        if (mockSecLeft <= 0) {
+          stopMockTimer();
+          renderJlptMockResults(true);
+        }
+      }, 1000);
+
+      renderJlptMockQ();
+    }
+
+    function renderJlptMockQ() {
+      const arena = document.getElementById("jlptMockArena");
+      const q = mockQs[mockIdx];
+      const total = mockQs.length;
+      mockAns = false;
+
+      const secMeta = {
+        kanji: { badge: "漢字 Section 1: Kanji", cls: "bg-indigo-100 text-indigo-700" },
+        vocab: { badge: "🧩 Section 2: Vocabulary", cls: "bg-cyan-100 text-cyan-700" },
+        grammar: { badge: "📖 Section 3: Grammar", cls: "bg-violet-100 text-violet-700" }
+      }[q.sec];
+
+      let promptHtml = "";
+      if (q.sec === "kanji") {
+        if (q.mode === "kanji-to-meaning") {
+          const readHint = [q.target.onyomi, q.target.kunyomi].filter(Boolean).join(" · ");
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Select the meaning of this Kanji (${q.target.level})</div>
+            <div class="kanji-font text-5xl font-black text-slate-900 mt-2">${esc(q.target.kanji)}</div>
+            ${readHint ? `<div class="text-xs font-semibold text-indigo-600 mt-1">${esc(readHint)}</div>` : ""}`;
+        } else {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Select the Kanji for this meaning (${q.target.level})</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-2">${esc(q.target.meaning)}</div>`;
+        }
+      } else if (q.sec === "vocab") {
+        const displayWord = q.target.kj ? q.target.kj : q.target.jp;
+        if (q.mode === "word-to-meaning") {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Select the meaning (${q.target.level || mockLevel})</div>
+            <div class="kanji-font text-3xl sm:text-4xl font-black text-slate-900 mt-2">${esc(displayWord)}</div>
+            ${q.target.kj ? `<div class="text-xs font-bold text-cyan-600 mt-1">${esc(q.target.jp)}</div>` : ""}`;
+        } else {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Select the Japanese word (${q.target.level || mockLevel})</div>
+            <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">${esc(q.target.en)}</div>`;
+        }
+      } else {
+        if (q.blankInfo && q.blankInfo.hasBlank) {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Fill in the Blank (${q.target.lvl})</div>
+            <div class="kanji-font text-lg sm:text-xl font-black text-slate-900 mt-2 leading-relaxed">${esc(q.blankInfo.blanked)}</div>
+            <div class="text-xs text-slate-600 mt-2">${esc(q.target.exEn)}</div>`;
+        } else {
+          promptHtml = `
+            <div class="text-[11px] uppercase font-bold text-slate-400">Choose the Grammar Pattern (${q.target.lvl})</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-2">${esc(q.target.meaning)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${esc(q.target.hi)}</div>`;
+        }
+      }
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${secMeta.cls}">${secMeta.badge}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">Q ${mockIdx + 1}/${total}</span>
+            <span id="mockClockBadge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-xs">⏱ ${fmtClock(mockSecLeft)}</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-amber-500 transition-all" style="width:${Math.round(((mockIdx + 1) / total) * 100)}%"></div>
+        </div>
+        <div class="text-center py-3">${promptHtml}</div>
+        <div id="mockOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="mockFb" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div id="mockFbMsg" class="text-xs font-extrabold"></div>
+          <div id="mockFbDet" class="text-xs text-slate-600"></div>
+          <button id="mockNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">${mockIdx + 1 >= total ? "Finish &amp; See Scorecard →" : "Next Question →"}</button>
+        </div>
+      `;
+
+      const optsBox = document.getElementById("mockOpts");
+      const getOptKey = (o) => q.sec === "kanji" ? o.kanji : (q.sec === "vocab" ? (o.jp + "|" + (o.kj || "")) : o.pattern);
+      const targetKey = getOptKey(q.target);
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.dataset.mkey = getOptKey(opt);
+        btn.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 font-bold text-slate-800 transition text-center";
+        if (q.sec === "kanji") {
+          btn.innerHTML = q.mode === "kanji-to-meaning"
+            ? `<div class="text-sm font-bold">${esc(opt.meaning)}</div>`
+            : `<div class="kanji-font text-3xl font-black">${esc(opt.kanji)}</div>`;
+        } else if (q.sec === "vocab") {
+          if (q.mode === "word-to-meaning") {
+            btn.innerHTML = `<div class="text-xs sm:text-sm font-bold">${esc(opt.en)}</div>`;
+          } else {
+            const disp = opt.kj ? opt.kj : opt.jp;
+            btn.innerHTML = `<div class="kanji-font text-lg font-extrabold">${esc(disp)}</div>${opt.kj ? `<div class="text-[11px] text-cyan-700 font-semibold">${esc(opt.jp)}</div>` : ""}`;
+          }
+        } else {
+          btn.innerHTML = `<div class="kanji-font text-base sm:text-lg font-extrabold">${esc(opt.pattern)}</div>`;
+        }
+
+        btn.addEventListener("click", () => {
+          if (mockAns) return;
+          mockAns = true;
+          const ok = getOptKey(opt) === targetKey;
+          optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
+          const mark = (b, sym, cls) => {
+            b.className = `p-3.5 rounded-2xl border-2 ${cls} font-extrabold text-center`;
+            const fd = b.querySelector("div");
+            if (fd) fd.textContent = sym + " " + fd.textContent;
+          };
+          if (ok) {
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            mockSecScores[q.sec][0]++;
+            mark(btn, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
+            document.getElementById("mockFbMsg").textContent = "✓ Correct!";
+            document.getElementById("mockFbMsg").className = "text-xs font-extrabold text-emerald-700";
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            mockWrong.push(q);
+            mark(btn, "✕", "border-rose-500 bg-rose-50 text-rose-900");
+            optsBox.querySelectorAll("button").forEach(b => {
+              if (b.dataset.mkey === targetKey) mark(b, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
+            });
+            document.getElementById("mockFbMsg").textContent = "✕ Incorrect";
+            document.getElementById("mockFbMsg").className = "text-xs font-extrabold text-rose-700";
+          }
+
+          let det = "";
+          if (q.sec === "kanji") det = `${q.target.kanji} — ${q.target.meaning} (${[q.target.onyomi, q.target.kunyomi].filter(Boolean).join(" · ")})`;
+          else if (q.sec === "vocab") det = `${q.target.kj ? q.target.kj + " 【" + q.target.jp + "】" : q.target.jp} (${q.target.ro}) — ${q.target.en}`;
+          else det = `${q.target.pattern}: ${q.target.meaning} · ${q.target.hi} | ${q.target.exJp}`;
+          document.getElementById("mockFbDet").textContent = det;
+          document.getElementById("mockFb").classList.remove("hidden");
+        });
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById("mockNextBtn").addEventListener("click", () => {
+        if (mockIdx + 1 < total) { mockIdx++; renderJlptMockQ(); }
+        else { stopMockTimer(); renderJlptMockResults(false); }
+      });
+    }
+
+    function renderJlptMockResults(timedOut) {
+      if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+      const arena = document.getElementById("jlptMockArena");
+      const got = mockSecScores.kanji[0] + mockSecScores.vocab[0] + mockSecScores.grammar[0];
+      const tot = mockSecScores.kanji[1] + mockSecScores.vocab[1] + mockSecScores.grammar[1];
+      const pct = tot ? Math.round((got / tot) * 100) : 0;
+      const passed = pct >= 60;
+
+      const secRow = (label, pair, color) => {
+        if (!pair[1]) return "";
+        const sp = Math.round((pair[0] / pair[1]) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-slate-700"><span>${label}</span><span>${pair[0]} / ${pair[1]} (${sp}%)</span></div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${color}" style="width:${sp}%"></div></div>
+          </div>`;
+      };
+
+      arena.innerHTML = `
+        <div class="text-center space-y-2 py-2">
+          <div class="text-4xl">${passed ? "🏆" : "📚"}</div>
+          <div class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${passed ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+            ${timedOut ? "⏱ Time Up · " : ""}${passed ? "PASSED (合格)" : "NEEDS PRACTICE (不合格)"}
+          </div>
+          <h3 class="text-xl font-black text-slate-900">${got} / ${tot} (${pct}%)</h3>
+          <p class="text-xs text-slate-500">JLPT ${mockLevel === "MIXED" ? "Mixed (N5–N1)" : mockLevel} Mock Exam · Passing threshold 60%</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          ${secRow("漢字 Kanji", mockSecScores.kanji, "bg-indigo-600")}
+          ${secRow("🧩 Vocabulary", mockSecScores.vocab, "bg-cyan-600")}
+          ${secRow("📖 Grammar", mockSecScores.grammar, "bg-violet-600")}
+        </div>
+
+        ${mockWrong.length ? `
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-rose-600">Mistake Review (${mockWrong.length})</div>
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              ${mockWrong.map(w => {
+                if (w.sec === "kanji") return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs"><strong class="kanji-font text-base">${esc(w.target.kanji)}</strong> — ${esc(w.target.meaning)}</div>`;
+                if (w.sec === "vocab") return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs"><strong class="kanji-font">${esc(w.target.kj || w.target.jp)}</strong> (${esc(w.target.jp)}) — ${esc(w.target.en)}</div>`;
+                return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs space-y-0.5"><div class="kanji-font font-extrabold">${esc(w.target.pattern)}</div><div>${esc(w.target.meaning)} · ${esc(w.target.hi)}</div><div class="kanji-font text-[11px] text-slate-600">${esc(w.target.exJp)}</div></div>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="flex gap-2">
+          ${mockWrong.length ? `<button id="mockRetryWrongBtn" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">🔁 Retry Wrong (${mockWrong.length})</button>` : ""}
+          <button id="mockNewBtn" type="button" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">New Mock Exam</button>
+        </div>
+      `;
+
+      const rw = document.getElementById("mockRetryWrongBtn");
+      if (rw) rw.addEventListener("click", () => startJlptMock(shuf(mockWrong.slice())));
+      document.getElementById("mockNewBtn").addEventListener("click", renderJlptMockSetup);
+    }
+
+    // Wire Home, Back & Drawer buttons for JLPT Mock Exam
+    function goTab(name) {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = name;
+      state.activeMode = "browse";
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
+    }
+    const homeMockBtn = document.getElementById("homeJlptMockBtn");
+    if (homeMockBtn) homeMockBtn.addEventListener("click", () => goTab("jlptmock"));
+    const mockBackBtn = document.getElementById("mockBackHomeBtn");
+    if (mockBackBtn) mockBackBtn.addEventListener("click", () => { stopMockTimer(); goTab("home"); });
+    const mockDrwBtn = document.getElementById("mockDrawerBtn");
+    if (mockDrwBtn) mockDrwBtn.addEventListener("click", () => {
+      const drw = document.getElementById("sideDrawer");
+      const ovl = document.getElementById("drawerOverlay");
+      if (drw) drw.classList.remove("-translate-x-full");
+      if (ovl) ovl.classList.remove("hidden");
+    });
+  })();
+  </script>
 </body>
+
 </html>
