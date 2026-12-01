@@ -1130,115 +1130,70 @@
         </button>
       </div>
 
-      <!-- Beginner Guide Shortcut (v4.9.2) -->
+      <!-- Know About Japanese Shortcut -->
       <button id="homeAboutJpBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-lg shrink-0">🇯🇵</span>
+          <span class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🇯🇵</span>
           <div class="min-w-0">
-            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">New to Japanese? Start Here</div>
-            <div class="ks-home-muted text-[11px] text-slate-500 truncate">What are Hiragana, Katakana, Radicals &amp; Kanji?</div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Know About Japanese</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 truncate">How Hiragana, Katakana, Kanji &amp; Radicals work (EN / हिन्दी)</div>
           </div>
         </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-700 shrink-0">Guide ›</span>
+        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600 shrink-0">Read ›</span>
       </button>
 
-      <!-- JLPT Timed Mock Test Shortcut (v5.0) -->
-      <button id="homeMockTestBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-lg shrink-0">🎯</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">JLPT Timed Mock Test</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 shrink-0">N5–N1</span>
-            </div>
-            <div id="homeMockSubText" class="ks-home-muted text-[11px] text-slate-500 truncate">N5–N1 real timed exam · Scorecard · Mistake review</div>
-          </div>
-        </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-700 shrink-0">Exam ›</span>
-      </button>
-
-      <!-- 2-Minute Daily Warm-Up (v7.6) -->
+      <!-- 2-Minute Daily Warm-Up (Weekly Revision Popup) -->
       <button id="homeDailyWarmupBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-amber-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg shrink-0">⚡</span>
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">⚡</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">2-Minute Daily Warm-Up</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">10 Qs</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">10 Qs · 2m</span>
             </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Quick mixed revision from your Hard, Due &amp; Studied items</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Weekly studied &amp; weak items · Quick timed revision</div>
           </div>
         </div>
         <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700 shrink-0">Start ›</span>
       </button>
 
-      <!-- JLPT Grammar & Vocab Quiz 2-Card Row (v7.6) -->
+      <!-- JLPT Grammar & Vocab Quiz 2-Card Row -->
       <div class="grid grid-cols-2 gap-2.5">
         <button id="homeGrammarBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between">
-            <span class="w-9 h-9 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-base">📖</span>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700">N5–N1</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">📖</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">N5–N1</span>
           </div>
           <div>
             <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Grammar</div>
-            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">Particles · Verbs · EN + हिन्दी</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">Rules, Sentence Test &amp; Audio</div>
           </div>
         </button>
         <button id="homeVocabQuizBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between">
-            <span class="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-base">🧩</span>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700">Words</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🧩</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">N5–N1</span>
           </div>
           <div>
             <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Vocabulary</div>
-            <div class="ks-home-muted text-[10px] text-slate-500 mt-0.5">N5–N1 · 8,700+ Words · Quiz</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">8,700+ Words · Multi-Lesson Quiz</div>
           </div>
         </button>
       </div>
 
-      <!-- JLPT Full Mock Exam Shortcut (v8.0 - N5 to N1 + Mixed · Hard Distractors) -->
-      <button id="homeJlptMockBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg shrink-0">🏆</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Full Mock Exam</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">N5–N1 + Mixed</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 truncate">Kanji + Vocab + Grammar · Timed · Hard Mode</div>
-          </div>
-        </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700 shrink-0">Exam ›</span>
-      </button>
-
-      <!-- Daily Japanese Phrases Shortcut (v7.0) -->
+      <!-- Daily Japanese Phrases Shortcut -->
       <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-lg shrink-0">💬</span>
+          <span class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">💬</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Daily Japanese Phrases</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-700 shrink-0">🔊 Offline</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 shrink-0">NEW</span>
             </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Greetings, Numbers, Travel &amp; N5 Basics · EN + हिन्दी</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Greetings, Travel, Shopping &amp; N5 · Offline Audio</div>
           </div>
         </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-[11px] font-bold text-pink-700 shrink-0">Learn ›</span>
-      </button>
-
-      <!-- Practice Progress Tracker & Badges Shortcut (v7.0) -->
-      <button id="homePracticeTrackerBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg shrink-0">📊</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Progress &amp; Badges</span>
-              <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">🏆 0/15</span>
-            </div>
-            <div id="homePracticeTrackerSub" class="ks-home-muted text-[11px] text-slate-500 truncate">Writing &amp; Quiz counts per Set · 15 Achievement Badges</div>
-          </div>
-        </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0">Open ›</span>
+        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-[11px] font-bold text-pink-700 shrink-0">Open ›</span>
       </button>
 
       <!-- Backup Info Card -->
@@ -1262,6 +1217,26 @@
         </div>
       </div>
     </section>
+
+    <!-- 2-MINUTE WEEKLY WARM-UP POPUP MODAL -->
+    <div id="warmupModal" class="hidden fixed inset-0 z-[115] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-sm shrink-0">⚡</span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-slate-900 truncate">2-Minute Daily Warm-Up</h3>
+              <p id="warmupSubBadge" class="text-[11px] font-semibold text-amber-700">10 Questions · 2:00 Timer</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="warmupTimerPill" class="hidden px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">⏱ 02:00</span>
+            <button id="warmupCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+          </div>
+        </div>
+        <div id="warmupModalBody" class="p-4 overflow-y-auto space-y-4"></div>
+      </div>
+    </div>
 
     <!-- TAB 2: KANJI LEVEL FOLDERS (N5, N4, N3, N2, N1) -->
     <section id="view-kanji-folders" class="hidden space-y-4">
@@ -11776,8 +11751,7 @@
           } else if (act === "vocabquiz") {
             state.activeTab = "vocabquiz";
           } else if (act === "jlptmock") {
-            document.getElementById("homeJlptMockBtn")?.click();
-            return;
+            state.activeTab = "jlptmock";
           } else if (act === "dailywarmup") {
             document.getElementById("homeDailyWarmupBtn")?.click();
             return;
@@ -15959,36 +15933,306 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. 2-MINUTE DAILY WARM-UP (1-Tap Mixed 10-Question Quick Revision)
+    // 4. 2-MINUTE DAILY WARM-UP POPUP (Weekly Studied + Weak 10-Q Timed Test)
     // -----------------------------------------------------------------------
-    const warmupBtn = document.getElementById("homeDailyWarmupBtn");
-    if (warmupBtn) {
-      warmupBtn.addEventListener("click", () => {
-        const srs = typeof getSmartReviewData === "function" ? getSmartReviewData() : { hardList: [], queue: [] };
-        const charSet = new Set();
-        (srs.hardList || []).forEach(c => charSet.add(c));
-        (srs.queue || []).forEach(c => charSet.add(c));
-        // Pad up to 10 characters from practiced or N5/Hiragana pool so Warm-Up always works even on Day 1
-        if (charSet.size < 10 && typeof ALL_KANJI !== "undefined") {
-          const fallback = ALL_KANJI.filter(k => k.level === "Hiragana" || k.level === "N5");
-          const shuf = typeof shuffle === "function" ? shuffle(fallback) : fallback;
-          for (const item of shuf) {
-            if (charSet.size >= 10) break;
-            charSet.add(item.char);
+    (function initWeeklyWarmupPopup() {
+      let wuTimer = null;
+      let wuSec = 120;
+      let wuMode = "mixed"; // mixed | meaning | reading
+      let wuQs = [];
+      let wuIdx = 0;
+      let wuScore = 0;
+      let wuWrong = [];
+      let wuAns = false;
+
+      const modal = document.getElementById("warmupModal");
+      const body = document.getElementById("warmupModalBody");
+      const timerPill = document.getElementById("warmupTimerPill");
+      const subBadge = document.getElementById("warmupSubBadge");
+
+      function stopWuTimer() {
+        if (wuTimer) { clearInterval(wuTimer); wuTimer = null; }
+      }
+      function fmtSec(s) {
+        const m = Math.floor(Math.max(0, s) / 60);
+        const r = Math.max(0, s) % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+      function escW(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function readStr(k) {
+        const on = k.on && k.on !== "—" ? k.on.split(",")[0].trim() : "";
+        const kun = k.kun && k.kun !== "—" ? k.kun.split(",")[0].trim() : "";
+        if (on && kun) return `${on} / ${kun}`;
+        return on || kun || "—";
+      }
+
+      function gatherWeeklyPool() {
+        const now = Date.now();
+        const weekAgo = now - 7 * 86400000;
+        const mapByChar = {};
+        if (typeof ALL_KANJI !== "undefined") ALL_KANJI.forEach(k => { mapByChar[k.char] = k; });
+
+        const weeklyItems = [];
+        const olderStudied = [];
+        const seen = new Set();
+
+        // 1. Items studied or reviewed in the last 7 days (weak/hard first)
+        const srsEntries = Object.entries((state && state.srs) || {});
+        srsEntries.sort((a, b) => {
+          const ha = a[1] && a[1].hard ? 1 : 0;
+          const hb = b[1] && b[1].hard ? 1 : 0;
+          if (hb !== ha) return hb - ha;
+          return ((b[1] && b[1].lastReview) || 0) - ((a[1] && a[1].lastReview) || 0);
+        });
+        for (const [ch, rec] of srsEntries) {
+          const item = mapByChar[ch];
+          if (!item) continue;
+          const lastTs = (rec && (rec.lastReview || rec.updatedAt || (rec.nextReview ? rec.nextReview - 86400000 : 0))) || 0;
+          if (lastTs >= weekAgo || (rec && rec.hard)) {
+            weeklyItems.push(item);
+            seen.add(ch);
+          } else {
+            olderStudied.push(item);
+            seen.add(ch);
           }
         }
-        const chars = Array.from(charSet).slice(0, 10);
-        if (typeof pushUserNav === "function") pushUserNav();
-        state.activeSetChars = chars;
-        state.activeSetLabel = "⚡ 2-Min Daily Warm-Up";
-        state.activeMode = "quiz";
-        state.quizCount = 10;
-        state.quizType = "kanji-to-meaning";
-        if (typeof saveState === "function") saveState();
-        if (typeof renderActiveView === "function") renderActiveView();
-        if (typeof startQuiz === "function") startQuiz();
+        // 2. Also include mastered or doubt items if not already added
+        const extraChars = [...((state && state.doubtList) || []), ...((state && state.mastered) || [])];
+        for (const ch of extraChars) {
+          if (!seen.has(ch) && mapByChar[ch]) {
+            olderStudied.push(mapByChar[ch]);
+            seen.add(ch);
+          }
+        }
+
+        const studiedCount = weeklyItems.length + olderStudied.length;
+        const pool = [...weeklyItems, ...olderStudied];
+        // 3. Starter fallback if user has studied < 10 items so test always runs smoothly
+        if (pool.length < 10 && typeof ALL_KANJI !== "undefined") {
+          const starter = ALL_KANJI.filter(k => k.level === "N5" && !k.isKana && !seen.has(k.char));
+          const sh = typeof shuffle === "function" ? shuffle(starter) : starter;
+          for (const it of sh) {
+            if (pool.length >= 10) break;
+            pool.push(it);
+            seen.add(it.char);
+          }
+        }
+        return { pool, weeklyCount: weeklyItems.length, studiedCount };
+      }
+
+      function renderWarmupSetup() {
+        stopWuTimer();
+        if (timerPill) timerPill.classList.add("hidden");
+        if (subBadge) subBadge.textContent = "10 Questions · 2:00 Timer";
+        const info = gatherWeeklyPool();
+        const sourceLine = info.weeklyCount > 0
+          ? `Found <strong>${info.weeklyCount}</strong> items from your last 7 days (+ ${Math.max(0, info.studiedCount - info.weeklyCount)} earlier studied).`
+          : (info.studiedCount > 0
+            ? `Found <strong>${info.studiedCount}</strong> studied items from your progress.`
+            : `No weekly history yet — loaded <strong>10 starter N5 Kanji</strong> so you can warm up right away!`);
+
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-amber-800">📅 Your 7-Day Study Revision</div>
+            <p class="text-xs text-slate-700 leading-relaxed">${sourceLine}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-base font-black text-amber-600">10</div>
+              <div class="text-[10px] font-bold text-slate-500">Questions</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-base font-black text-indigo-600">02:00</div>
+              <div class="text-[10px] font-bold text-slate-500">Time Limit</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-base font-black text-emerald-600">60%</div>
+              <div class="text-[10px] font-bold text-slate-500">Pass Target</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">Question Style</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[["mixed", "⚡ Mixed"], ["meaning", "📖 Meaning"], ["reading", "🔊 Reading"]].map(([id, lbl]) => `
+                <button type="button" data-wum="${id}" class="wum-btn py-2 rounded-xl border text-xs font-extrabold transition ${
+                  wuMode === id ? "bg-amber-500 text-white border-amber-500 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200"
+                }">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+          <button id="warmupStartBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
+            ⚡ Start 2-Min Warm-Up (10 Qs)
+          </button>
+        `;
+        body.querySelectorAll(".wum-btn").forEach(b => b.addEventListener("click", () => { wuMode = b.dataset.wum; renderWarmupSetup(); }));
+        document.getElementById("warmupStartBtn")?.addEventListener("click", () => startWarmupRun(null));
+      }
+
+      function startWarmupRun(customItems) {
+        const info = gatherWeeklyPool();
+        const base = customItems || info.pool;
+        const shuf = typeof shuffle === "function" ? shuffle(base) : base.slice().sort(() => Math.random() - 0.5);
+        const picked = shuf.slice(0, Math.min(10, shuf.length));
+        const allPool = typeof ALL_KANJI !== "undefined" ? ALL_KANJI.filter(k => !k.isKana) : base;
+
+        wuQs = picked.map((target, idx) => {
+          const qType = wuMode === "mixed" ? (idx % 2 === 0 ? "meaning" : "reading") : wuMode;
+          const sameLvl = allPool.filter(k => k.level === target.level && k.char !== target.char);
+          const distPool = sameLvl.length >= 3 ? sameLvl : allPool.filter(k => k.char !== target.char);
+          const dists = (typeof shuffle === "function" ? shuffle(distPool) : distPool).slice(0, 3);
+          const opts = (typeof shuffle === "function" ? shuffle([target, ...dists]) : [target, ...dists]).map(o => ({
+            char: o.char,
+            label: qType === "reading" ? readStr(o) : (o.meaning || "—"),
+            isCorrect: o.char === target.char
+          }));
+          return { target, qType, opts };
+        });
+
+        wuIdx = 0;
+        wuScore = 0;
+        wuWrong = [];
+        wuSec = 120;
+        if (timerPill) {
+          timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          timerPill.classList.remove("hidden");
+        }
+        stopWuTimer();
+        wuTimer = setInterval(() => {
+          wuSec--;
+          if (timerPill) timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          if (wuSec <= 0) {
+            stopWuTimer();
+            renderWarmupResults(true);
+          }
+        }, 1000);
+        renderWarmupQ();
+      }
+
+      function renderWarmupQ() {
+        const q = wuQs[wuIdx];
+        if (!q) { renderWarmupResults(false); return; }
+        wuAns = false;
+        const total = wuQs.length;
+        if (subBadge) subBadge.textContent = `Question ${wuIdx + 1} / ${total} · Score: ${wuScore}`;
+
+        body.innerHTML = `
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 transition-all" style="width:${Math.round(((wuIdx + 1) / total) * 100)}%"></div>
+          </div>
+          <div class="text-center py-2 space-y-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">
+              ${q.qType === "reading" ? "Choose the Correct Reading" : "Choose the Correct Meaning"} (${escW(q.target.level)})
+            </div>
+            <div class="kanji-font text-6xl font-black text-slate-900 py-1">${escW(q.target.char)}</div>
+          </div>
+          <div id="wuOptsGrid" class="grid grid-cols-1 gap-2"></div>
+          <div id="wuFbBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="text-xs">
+              <div id="wuFbMsg" class="font-extrabold"></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${escW(q.target.meaning)} · ${escW(readStr(q.target))}</div>
+            </div>
+            <button id="wuNextBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shrink-0">${wuIdx + 1 >= total ? "Results" : "Next →"}</button>
+          </div>
+        `;
+
+        const grid = document.getElementById("wuOptsGrid");
+        q.opts.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.wuc = opt.char;
+          btn.className = "p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 hover:bg-amber-50 text-xs sm:text-sm font-bold text-slate-800 text-left transition";
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => {
+            if (wuAns) return;
+            wuAns = true;
+            grid.querySelectorAll("button").forEach(b => b.disabled = true);
+            if (opt.isCorrect) {
+              wuScore++;
+              if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+              btn.className = "p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-extrabold text-left";
+              btn.textContent = "✓ " + btn.textContent;
+              document.getElementById("wuFbMsg").textContent = "✓ Correct!";
+              document.getElementById("wuFbMsg").className = "font-extrabold text-emerald-700";
+            } else {
+              wuWrong.push(q.target);
+              if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+              btn.className = "p-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-xs sm:text-sm font-extrabold text-left";
+              btn.textContent = "✕ " + btn.textContent;
+              grid.querySelectorAll("button").forEach(b => {
+                if (b.dataset.wuc === q.target.char) {
+                  b.className = "p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-extrabold text-left";
+                  b.textContent = "✓ " + b.textContent;
+                }
+              });
+              document.getElementById("wuFbMsg").textContent = "✕ Not quite!";
+              document.getElementById("wuFbMsg").className = "font-extrabold text-rose-700";
+            }
+            document.getElementById("wuFbBox").classList.remove("hidden");
+          });
+          grid.appendChild(btn);
+        });
+
+        document.getElementById("wuNextBtn")?.addEventListener("click", () => {
+          wuIdx++;
+          if (wuIdx < total) renderWarmupQ();
+          else renderWarmupResults(false);
+        });
+      }
+
+      function renderWarmupResults(timeUp) {
+        stopWuTimer();
+        const total = wuQs.length || 1;
+        const pct = Math.round((wuScore / total) * 100);
+        const passed = pct >= 60;
+        if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+        if (subBadge) subBadge.textContent = timeUp ? "Time's Up!" : "Warm-Up Complete";
+
+        body.innerHTML = `
+          <div class="text-center space-y-1.5 py-2">
+            <div class="text-4xl">${passed ? "🔥" : "💪"}</div>
+            <h4 class="text-lg font-extrabold text-slate-900">${timeUp ? "Time's Up!" : "Warm-Up Complete!"}</h4>
+            <p class="text-sm font-extrabold ${passed ? "text-emerald-600" : "text-amber-600"}">Score: ${wuScore} / ${total} (${pct}%) · ${passed ? "PASSED" : "KEEP GOING"}</p>
+          </div>
+          ${wuWrong.length ? `
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-600">Mistakes to Review (${wuWrong.length})</div>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto">
+                ${wuWrong.map(w => `
+                  <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center gap-3 text-xs">
+                    <span class="kanji-font text-2xl font-black text-slate-900">${escW(w.char)}</span>
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-900 truncate">${escW(w.meaning)}</div>
+                      <div class="text-[11px] text-slate-600 truncate">${escW(readStr(w))}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div class="flex gap-2">
+            ${wuWrong.length ? `<button id="wuRetryBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">🔁 Retry Mistakes</button>` : ""}
+            <button id="wuAgainBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">⚡ New Warm-Up</button>
+          </div>
+        `;
+        document.getElementById("wuRetryBtn")?.addEventListener("click", () => startWarmupRun(wuWrong.slice()));
+        document.getElementById("wuAgainBtn")?.addEventListener("click", renderWarmupSetup);
+      }
+
+      document.getElementById("warmupCloseBtn")?.addEventListener("click", () => {
+        stopWuTimer();
+        modal?.classList.add("hidden");
       });
-    }
+
+      const warmupBtn = document.getElementById("homeDailyWarmupBtn");
+      if (warmupBtn) {
+        warmupBtn.addEventListener("click", () => {
+          renderWarmupSetup();
+          modal?.classList.remove("hidden");
+        });
+      }
+    })();
 
     // Wire Home & Back & Drawer buttons for Grammar & Vocab Quiz
     function openTab(tabName) {
@@ -17678,10 +17922,7 @@
     if (mockBackBtn) mockBackBtn.addEventListener("click", () => { stopMockTimer(); goTab("home"); });
     const mockDrwBtn = document.getElementById("mockDrawerBtn");
     if (mockDrwBtn) mockDrwBtn.addEventListener("click", () => {
-      const drw = document.getElementById("sideDrawer");
-      const ovl = document.getElementById("drawerOverlay");
-      if (drw) drw.classList.remove("-translate-x-full");
-      if (ovl) ovl.classList.remove("hidden");
+      if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
     });
   })();
   </script>
