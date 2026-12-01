@@ -821,6 +821,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="listening" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🎧</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Listening (聴解)</div>
+                <div class="text-[11px] text-slate-500">N5–N3 Real Dialogues · Offline Audio</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
           </div>
         </div>
 
@@ -1655,6 +1663,22 @@
       <div id="jlptMockArena" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
     </section>
 
+    <!-- JLPT LISTENING PRACTICE VIEW (聴解 - Offline Dialogue Audio & Comprehension) -->
+    <section id="view-listening" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="listeningDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">JLPT Listening <span class="kanji-font text-sky-600">聴解</span></h2>
+            <p class="text-xs text-slate-500">Real-life Japanese dialogues · Speed control · Transcript</p>
+          </div>
+        </div>
+        <button id="listeningBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+
+      <div id="listeningArena" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"></div>
+    </section>
+
     <!-- JLPT VOCABULARY STUDIO VIEW (v7.7 - 25 N5 Lessons + Kaigo + Flashcards + Quiz · 100% Offline) -->
     <section id="view-vocabquiz" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
@@ -2176,9 +2200,10 @@
               🏆 PASSED (合格)
             </div>
             <h3 id="mtResTitle" class="text-xl font-black text-slate-900">JLPT N5 Mock Scorecard</h3>
-            <div class="flex items-baseline justify-center gap-2">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
               <span id="mtResPct" class="text-4xl font-black text-indigo-600">86%</span>
               <span id="mtResRaw" class="text-sm font-bold text-slate-500">(30 / 35)</span>
+              <span id="mtResStatusChip" class="px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-700">PASS</span>
             </div>
             <div class="flex items-center justify-center flex-wrap gap-3 text-xs font-semibold text-slate-500">
               <span>Scaled: <strong id="mtResScaled" class="text-slate-900">154 / 180</strong></span>
@@ -7233,7 +7258,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -7285,6 +7310,8 @@
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
         document.getElementById("view-jlptmock").classList.remove("hidden");
+      } else if (state.activeTab === "listening") {
+        document.getElementById("view-listening").classList.remove("hidden");
       } else if (state.activeTab === "radicals") {
         document.getElementById("view-radicals").classList.remove("hidden");
       } else if (state.activeTab === "customsets") {
@@ -7526,6 +7553,7 @@
         else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
         else if (state.activeTab === "vocabquiz" && typeof window.renderVocabQuizSetup === "function") window.renderVocabQuizSetup();
         else if (state.activeTab === "jlptmock" && typeof window.renderJlptMockView === "function") window.renderJlptMockView();
+        else if (state.activeTab === "listening" && typeof window.renderListeningView === "function") window.renderListeningView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
@@ -11841,6 +11869,8 @@
             state.activeTab = "vocabquiz";
           } else if (act === "jlptmock") {
             state.activeTab = "jlptmock";
+          } else if (act === "listening") {
+            state.activeTab = "listening";
           } else if (act === "dailywarmup") {
             document.getElementById("homeDailyWarmupBtn")?.click();
             return;
@@ -13429,7 +13459,7 @@
         if (bestObj && typeof bestObj.pct === "number") {
           if (sc) sc.textContent = `${bestObj.pct}%`;
           if (stEl) {
-            stEl.textContent = bestObj.passed ? "✓ PASSED" : "KEEP TRYING";
+            stEl.textContent = bestObj.passed ? "✓ PASS" : "✕ FAIL";
             stEl.className = bestObj.passed ? "text-[10px] font-extrabold text-emerald-600 uppercase" : "text-[10px] font-extrabold text-rose-500 uppercase";
           }
         } else {
@@ -13976,10 +14006,17 @@
         else sfx.wrong();
 
         const passBadge = document.getElementById("mtPassBadge");
-        passBadge.textContent = passed ? "🏆 PASSED (合格)" : "💪 KEEP PRACTICING (不合格)";
+        passBadge.textContent = passed ? "🏆 PASSED (合格)" : "❌ FAILED (不合格)";
         passBadge.className = passed
           ? "inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold"
           : "inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold";
+        const chipEl = document.getElementById("mtResStatusChip");
+        if (chipEl) {
+          chipEl.textContent = passed ? "PASS" : "FAIL";
+          chipEl.className = passed
+            ? "px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-700"
+            : "px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-rose-100 text-rose-700";
+        }
 
         document.getElementById("mtResTitle").textContent = `JLPT ${mt.level} Mock Scorecard`;
         document.getElementById("mtResPct").textContent = `${pct}%`;
@@ -16320,7 +16357,8 @@
           <div class="text-center space-y-1.5 py-2">
             <div class="text-4xl">${passed ? "🔥" : "💪"}</div>
             <h4 class="text-lg font-extrabold text-slate-900">${timeUp ? "Time's Up!" : "Warm-Up Complete!"}</h4>
-            <p class="text-sm font-extrabold ${passed ? "text-emerald-600" : "text-amber-600"}">Score: ${wuScore} / ${total} (${pct}%) · ${passed ? "PASSED" : "KEEP GOING"}</p>
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${passed ? "🏆 PASSED (PASS)" : "❌ FAILED (FAIL)"}</div>
+            <p class="text-sm font-extrabold ${passed ? "text-emerald-600" : "text-rose-600"}">Score: ${wuScore} / ${total} (${pct}%)</p>
           </div>
           ${wuWrong.length ? `
             <div class="space-y-1.5">
@@ -16978,9 +17016,10 @@
           const pct = Math.round((vq2Score / total) * 100);
           arenaEl.innerHTML = `
             <div class="text-center space-y-3 py-3">
-              <div class="text-4xl">🎉</div>
+              <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${pct >= 60 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${pct >= 60 ? "🏆 PASSED (PASS)" : "❌ FAILED (FAIL)"}</div>
               <h3 class="text-lg font-extrabold text-slate-900">Vocabulary Quiz Complete!</h3>
-              <p class="text-sm font-bold text-cyan-600">You scored ${vq2Score} / ${total} (${pct}%)</p>
+              <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-rose-600"}">Score: ${vq2Score} / ${total} (${pct}%)</p>
               <button id="vq2AgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">New Quiz</button>
             </div>
           `;
@@ -17640,8 +17679,9 @@
       arena.innerHTML = `
         <div class="text-center space-y-2 py-2">
           <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${pct >= 60 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${pct >= 60 ? "🏆 PASSED (PASS)" : "❌ FAILED (FAIL)"}</div>
           <h3 class="text-lg font-extrabold text-slate-900">Grammar Quiz Complete!</h3>
-          <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-amber-600"}">Score: ${gqScore} / ${total} (${pct}%)</p>
+          <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-rose-600"}">Score: ${gqScore} / ${total} (${pct}%)</p>
         </div>
         ${gqWrong.length ? `
           <div class="space-y-2 pt-2 border-t border-slate-100">
@@ -17999,7 +18039,7 @@
         <div class="text-center space-y-2 py-2">
           <div class="text-4xl">${passed ? "🏆" : "📚"}</div>
           <div class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${passed ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
-            ${timedOut ? "⏱ Time Up · " : ""}${passed ? "PASSED (合格)" : "NEEDS PRACTICE (不合格)"}
+            ${timedOut ? "⏱ Time Up · " : ""}${passed ? "🏆 PASSED (合格)" : "❌ FAILED (不合格)"}
           </div>
           <h3 class="text-xl font-black text-slate-900">${got} / ${tot} (${pct}%)</h3>
           <p class="text-xs text-slate-500">JLPT ${mockLevel === "MIXED" ? "Mixed (N5–N1)" : mockLevel} Mock Exam · Passing threshold 60%</p>
@@ -18050,6 +18090,368 @@
     const mockDrwBtn = document.getElementById("mockDrawerBtn");
     if (mockDrwBtn) mockDrwBtn.addEventListener("click", () => {
       if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
+    });
+  })();
+  </script>
+
+  <!-- NIHONIFY JLPT LISTENING PRACTICE ENGINE (聴解) -->
+  <script>
+  window.__NIHONIFY_LISTENING_DATA = [{"lvl": "N5", "topic": "Shopping (買い物)", "lines": [{"sp": "A", "kj": "すみません、このりんごはいくらですか。", "hk": "すみません、このりんごはいくらですか。", "en": "Excuse me, how much is this apple?"}, {"sp": "B", "kj": "ひとつ百五十円です。三つで四百円になります。", "hk": "ひとつひゃくごじゅうえんです。みっつでよんひゃくえんになります。", "en": "One is 150 yen. Three are 400 yen."}, {"sp": "A", "kj": "じゃあ、三つください。", "hk": "じゃあ、みっつください。", "en": "Then, please give me three."}], "qKj": "女の人はいくら払いますか。", "qHk": "おんなのひとはいくらはらいますか。", "qEn": "How much will the customer pay?", "qHi": "ग्राहक कितने रुपये (येन) देगा?", "opts": [{"kj": "150円", "hk": "150えん", "en": "150 yen"}, {"kj": "300円", "hk": "300えん", "en": "300 yen"}, {"kj": "400円", "hk": "400えん", "en": "400 yen"}, {"kj": "450円", "hk": "450えん", "en": "450 yen"}], "ans": 2, "expEn": "One apple is 150 yen, and 3 apples have a bundle price of 400 yen (三つで四百円).", "expHi": "1 सेब 150 येन का है, लेकिन 3 सेब एक साथ 400 येन (三つで四百円) के हैं।"}, {"lvl": "N5", "topic": "Train Time (電車の時間)", "lines": [{"sp": "A", "kj": "次の東京行きの電車は何時ですか。", "hk": "つぎのとうきょうゆきのでんしゃはなんじですか。", "en": "What time is the next train for Tokyo?"}, {"sp": "B", "kj": "えっと、今、八時二十分ですね。次は八時三十五分です。", "hk": "えっと、いま、はちじにじゅっぷんですね。つぎははちじさんじゅうごふんです。", "en": "Let's see, it's 8:20 now. The next one is at 8:35."}, {"sp": "A", "kj": "ありがとうございます。あと十五分ですね。", "hk": "ありがとうございます。あとじゅうごふんですね。", "en": "Thank you. 15 minutes left then."}], "qKj": "次の電車は何時ですか。", "qHk": "つぎのでんしゃはなんじですか。", "qEn": "What time is the next train?", "qHi": "अगली ट्रेन कितने बजे है?", "opts": [{"kj": "8時15分", "hk": "8じ15ふん", "en": "8:15"}, {"kj": "8時20分", "hk": "8じ20ぷん", "en": "8:20"}, {"kj": "8時35分", "hk": "8じ35ふん", "en": "8:35"}, {"kj": "8時50分", "hk": "8じ50ぷん", "en": "8:50"}], "ans": 2, "expEn": "It is 8:20 right now, and the next train departs at 8:35 (八時三十五分).", "expHi": "अभी 8:20 हो रहे हैं और अगली ट्रेन 8:35 (八時三十五分) पर है।"}, {"lvl": "N5", "topic": "Restaurant Order (レストラン)", "lines": [{"sp": "A", "kj": "ご注文はお決まりですか。", "hk": "ごちゅうもんはおきまりですか。", "en": "Have you decided on your order?"}, {"sp": "B", "kj": "カレーライスを一つと、冷たいお茶をお願いします。", "hk": "カレーライスをひとつと、つめたいおちゃをおねがいします。", "en": "One curry rice and a cold tea, please."}, {"sp": "A", "kj": "かしこまりました。少々お待ちください。", "hk": "かしこまりました。しょうしょうおまちください。", "en": "Certainly. Please wait a moment."}], "qKj": "お客さんは何を飲みますか。", "qHk": "おきゃくさんはなにをのみますか。", "qEn": "What will the customer drink?", "qHi": "ग्राहक पीने के लिए क्या मंगाता है?", "opts": [{"kj": "熱いお茶", "hk": "あついおちゃ", "en": "Hot tea"}, {"kj": "冷たいお茶", "hk": "つめたいおちゃ", "en": "Cold tea"}, {"kj": "コーヒー", "hk": "コーヒー", "en": "Coffee"}, {"kj": "お水", "hk": "おみず", "en": "Water"}], "ans": 1, "expEn": "The customer ordered curry rice and cold tea (冷たいお茶).", "expHi": "ग्राहक ने करी राइस और ठंडी चाय (冷たいお茶) ऑर्डर की।"}, {"lvl": "N5", "topic": "Weekend Plans (週末の予定)", "lines": [{"sp": "A", "kj": "田中さん、日曜日に一緒に映画を見ませんか。", "hk": "たなかさん、にちようびにいっしょにえいがをみませんか。", "en": "Tanaka-san, won't you watch a movie together on Sunday?"}, {"sp": "B", "kj": "すみません、日曜日はアルバイトがあります。土曜日ならいいですよ。", "hk": "すみません、にちようびはアルバイトがあります。どようびならいいですよ。", "en": "Sorry, I have a part-time job on Sunday. Saturday is fine!"}, {"sp": "A", "kj": "わかりました。じゃあ土曜日にしましょう。", "hk": "わかりました。じゃあどようびにしましょう。", "en": "Got it. Let's make it Saturday then."}], "qKj": "二人はいつ映画を見ますか。", "qHk": "ふたりはいつえいがをみますか。", "qEn": "When will the two watch the movie?", "qHi": "दोनों मूवी देखने कब जाएंगे?", "opts": [{"kj": "金曜日", "hk": "きんようび", "en": "Friday"}, {"kj": "土曜日", "hk": "どようび", "en": "Saturday"}, {"kj": "日曜日", "hk": "にちようび", "en": "Sunday"}, {"kj": "月曜日", "hk": "げつようび", "en": "Monday"}], "ans": 1, "expEn": "Tanaka has a part-time job on Sunday, so they agreed on Saturday (土曜日).", "expHi": "रविवार को पार्ट-टाइम जॉब है, इसलिए दोनों ने शनिवार (土曜日) तय किया।"}, {"lvl": "N5", "topic": "Library Rules (図書館)", "lines": [{"sp": "A", "kj": "あのう、この本を借りたいんですが、何日借りられますか。", "hk": "あのう、このほんをかりたいんですが、なんにちかりられますか。", "en": "Um, I want to borrow this book. How many days can I borrow it?"}, {"sp": "B", "kj": "二週間借りられます。でも、新しい雑誌は一週間だけです。", "hk": "にしゅうかんかりられます。でも、あたらしいざっしはいっしゅうかんだけです。", "en": "You can borrow it for 2 weeks. New magazines are 1 week only."}], "qKj": "本は何日（何週間）借りられますか。", "qHk": "ほんはなんしゅうかんかりられますか。", "qEn": "How long can the book be borrowed?", "qHi": "किताब कितने हफ़्ते के लिए उधार ली जा सकती है?", "opts": [{"kj": "3日", "hk": "みっか", "en": "3 days"}, {"kj": "1週間", "hk": "いっしゅうかん", "en": "1 week"}, {"kj": "2週間", "hk": "にしゅうかん", "en": "2 weeks"}, {"kj": "1か月", "hk": "いっかげつ", "en": "1 month"}], "ans": 2, "expEn": "Books can be borrowed for 2 weeks (二週間); only new magazines are 1 week.", "expHi": "किताबें 2 हफ़्ते (二週間) के लिए मिलती हैं; 1 हफ़्ता सिर्फ़ नई मैगज़ीन के लिए है।"}, {"lvl": "N5", "topic": "Weather & Umbrella (天気)", "lines": [{"sp": "A", "kj": "今日はいい天気ですね。傘はいりませんね。", "hk": "きょうはいいてんきですね。かさはいりませんね。", "en": "Nice weather today. We don't need umbrellas."}, {"sp": "B", "kj": "いいえ、天気予報では夕方から雨が降るそうですよ。持って行ったほうがいいです。", "hk": "いいえ、てんきよほうではゆうがたからあめがふるそうですよ。もっていったほうがいいです。", "en": "No, the forecast says it'll rain from the evening. You should take one."}], "qKj": "天気予報ではいつ雨が降りますか。", "qHk": "てんきよほうではいつあめがふりますか。", "qEn": "According to the forecast, when will it rain?", "qHi": "मौसम के अनुमान के अनुसार बारिश कब होगी?", "opts": [{"kj": "朝から", "hk": "あさから", "en": "From morning"}, {"kj": "昼から", "hk": "ひるから", "en": "From noon"}, {"kj": "夕方から", "hk": "ゆうがたから", "en": "From evening"}, {"kj": "明日から", "hk": "あしたから", "en": "From tomorrow"}], "ans": 2, "expEn": "Speaker B says it will rain from the evening (夕方から雨が降る).", "expHi": "दूसरे व्यक्ति ने बताया कि शाम से बारिश होगी (夕方から雨が降る)।"}, {"lvl": "N5", "topic": "Family (家族)", "lines": [{"sp": "A", "kj": "山田さんはご兄弟がいますか。", "hk": "やまださんはごきょうだいがいますか。", "en": "Yamada-san, do you have siblings?"}, {"sp": "B", "kj": "はい、姉が一人と弟が一人います。みんな東京に住んでいます。", "hk": "はい、あねがひとりとおとうとがひとりいます。みんなとうきょうにすんでいます。", "en": "Yes, I have one older sister and one younger brother. Everyone lives in Tokyo."}], "qKj": "山田さんの兄弟は何人ですか（山田さん以外）。", "qHk": "やまださんのきょうだいはなんにんですか。", "qEn": "How many siblings does Yamada-san have?", "qHi": "यामादा के कितने भाई-बहन हैं?", "opts": [{"kj": "姉1人だけ", "hk": "あね1にんだけ", "en": "Only 1 older sister"}, {"kj": "兄1人と妹1人", "hk": "あに1にんといもうと1にん", "en": "1 older brother & 1 younger sister"}, {"kj": "姉1人と弟1人", "hk": "あね1にんとおとうと1にん", "en": "1 older sister & 1 younger brother"}, {"kj": "兄弟はいません", "hk": "きょうだいはいません", "en": "No siblings"}], "ans": 2, "expEn": "Yamada has 1 older sister (姉) and 1 younger brother (弟).", "expHi": "यामादा की 1 बड़ी बहन (姉) और 1 छोटा भाई (弟) है।"}, {"lvl": "N5", "topic": "Classroom Homework (宿題)", "lines": [{"sp": "A", "kj": "先生、この宿題は明日出しますか。", "hk": "せんせい、このしゅくだいはあしただしますか。", "en": "Teacher, do we submit this homework tomorrow?"}, {"sp": "B", "kj": "いいえ、明日は休みですから、木曜日の朝に出してください。", "hk": "いいえ、あしたはやすみですから、もくようびのあさにだしてください。", "en": "No, tomorrow is a holiday, so please submit it Thursday morning."}], "qKj": "宿題はいつ出しますか。", "qHk": "しゅくだいはいつだしますか。", "qEn": "When should the homework be submitted?", "qHi": "होमवर्क कब जमा करना है?", "opts": [{"kj": "今日の午後", "hk": "きょうのごご", "en": "This afternoon"}, {"kj": "明日の朝", "hk": "あしたのあさ", "en": "Tomorrow morning"}, {"kj": "木曜日の朝", "hk": "もくようびのあさ", "en": "Thursday morning"}, {"kj": "金曜日の朝", "hk": "きんようびのあさ", "en": "Friday morning"}], "ans": 2, "expEn": "Tomorrow is a holiday, so submit it Thursday morning (木曜日の朝).", "expHi": "कल छुट्टी है, इसलिए गुरुवार की सुबह (木曜日の朝) जमा करना है।"}, {"lvl": "N5", "topic": "Directions (道案内)", "lines": [{"sp": "A", "kj": "すみません、郵便局はどこですか。", "hk": "すみません、ゆうびんきょくはどこですか。", "en": "Excuse me, where is the post office?"}, {"sp": "B", "kj": "この道をまっすぐ行って、二つ目の角を右に曲がってください。銀行の隣です。", "hk": "このみちをまっすぐいって、ふたつめのかどをみぎにまがってください。ぎんこうのとなりです。", "en": "Go straight down this road and turn right at the second corner. It's next to the bank."}], "qKj": "郵便局へはどう行きますか。", "qHk": "ゆうびんきょくへはどういきますか。", "qEn": "How do you get to the post office?", "qHi": "पोस्ट ऑफिस कैसे जाना है?", "opts": [{"kj": "一つ目の角を右", "hk": "ひとつめのかどをみぎ", "en": "Turn right at the 1st corner"}, {"kj": "二つ目の角を左", "hk": "ふたつめのかどをひだり", "en": "Turn left at the 2nd corner"}, {"kj": "二つ目の角を右", "hk": "ふたつめのかどをみぎ", "en": "Turn right at the 2nd corner"}, {"kj": "三つ目の角を右", "hk": "みっつめのかどをみぎ", "en": "Turn right at the 3rd corner"}], "ans": 2, "expEn": "Go straight and turn right at the second corner (二つ目の角を右に曲がってください).", "expHi": "सीधे जाकर दूसरे मोड़ से दाएँ मुड़ना है (二つ目の角を右)।"}, {"lvl": "N5", "topic": "Daily Routine (毎日の生活)", "lines": [{"sp": "A", "kj": "毎朝何時に起きますか。", "hk": "まいあさなんじにおきますか。", "en": "What time do you wake up every morning?"}, {"sp": "B", "kj": "いつも六時半に起きます。でも、日曜日は八時ごろまで寝ます。", "hk": "いつもろくじはんにおきます。でも、にちようびははちじごろまでねます。", "en": "I usually wake up at 6:30. On Sundays I sleep until around 8:00."}], "qKj": "この人はいつも何時に起きますか。", "qHk": "このひとはいつもなんじにおきますか。", "qEn": "What time does this person usually wake up?", "qHi": "यह व्यक्ति आमतौर पर कितने बजे उठता है?", "opts": [{"kj": "6時", "hk": "6じ", "en": "6:00"}, {"kj": "6時30分", "hk": "6じ30ぷん", "en": "6:30"}, {"kj": "7時30分", "hk": "7じ30ぷん", "en": "7:30"}, {"kj": "8時", "hk": "8じ", "en": "8:00"}], "ans": 1, "expEn": "They usually wake up at 6:30 (いつも六時半); 8:00 is only on Sundays.", "expHi": "आमतौर पर 6:30 (いつも六時半) बजे उठते हैं; 8 बजे सिर्फ़ रविवार को।"}, {"lvl": "N4", "topic": "Hospital Visit (病院)", "lines": [{"sp": "A", "kj": "どうしましたか。熱はありますか。", "hk": "どうしましたか。ねつはありますか。", "en": "What's the matter? Do you have a fever?"}, {"sp": "B", "kj": "いいえ、熱はありませんが、昨日から喉が痛くて咳が出ます。", "hk": "いいえ、ねつはありませんが、きのうからのどがいたくてせきがでます。", "en": "No fever, but since yesterday my throat hurts and I have a cough."}, {"sp": "A", "kj": "風邪ですね。薬を出しますので、食後に飲んでゆっくり休んでください。", "hk": "かぜですね。くすりをだしますので、しょくごにのんでゆっくりやすんでください。", "en": "It's a cold. Take this medicine after meals and rest well."}], "qKj": "薬はいつ飲みますか。", "qHk": "くすりはいつのみますか。", "qEn": "When should the patient take the medicine?", "qHi": "दवाई कब लेनी है?", "opts": [{"kj": "食事の前", "hk": "しょくじのまえ", "en": "Before meals"}, {"kj": "食事の後", "hk": "しょくじのあと", "en": "After meals"}, {"kj": "寝る前だけ", "hk": "ねるまえだけ", "en": "Only before bed"}, {"kj": "朝だけ", "hk": "あさだけ", "en": "Only in the morning"}], "ans": 1, "expEn": "The doctor says 食後に飲んで (take it after meals).", "expHi": "डॉक्टर ने खाना खाने के बाद (食後に) दवाई लेने को कहा है।"}, {"lvl": "N4", "topic": "Office Copy Machine (会社)", "lines": [{"sp": "A", "kj": "鈴木さん、会議の資料を二十部コピーしておいてくれますか。", "hk": "すずきさん、かいぎのしりょうをにじゅうぶコピーしておいてくれますか。", "en": "Suzuki-san, could you make 20 copies of the meeting handouts?"}, {"sp": "B", "kj": "はい、わかりました。あ、でも部長、今日の参加者は十五人になりましたよ。", "hk": "はい、わかりました。あ、でもぶちょう、きょうのさんかしゃはじゅうごにんになりましたよ。", "en": "Sure. Oh, Manager, today's attendees became 15 people."}, {"sp": "A", "kj": "そうか。じゃあ、予備も入れて十八部お願い。", "hk": "そうか。じゃあ、よびもいれてじゅうはちぶおねがい。", "en": "Oh right. Then please make 18 copies including spares."}], "qKj": "鈴木さんは何部コピーしますか。", "qHk": "すずきさんはなんぶコピーしますか。", "qEn": "How many copies will Suzuki-san make?", "qHi": "सुज़ुकी कितनी कॉपियाँ बनाएगा?", "opts": [{"kj": "15部", "hk": "15ぶ", "en": "15 copies"}, {"kj": "18部", "hk": "18ぶ", "en": "18 copies"}, {"kj": "20部", "hk": "20ぶ", "en": "20 copies"}, {"kj": "25部", "hk": "25ぶ", "en": "25 copies"}], "ans": 1, "expEn": "Originally 20, attendees dropped to 15, so the manager changed it to 18 including spares (十八部).", "expHi": "पहले 20 कहा था, फिर 15 लोग होने पर एक्स्ट्रा मिलाकर 18 कॉपी (十八部) तय हुईं।"}, {"lvl": "N4", "topic": "Moving House (引っ越し)", "lines": [{"sp": "A", "kj": "来月、駅の近くに引っ越すことにしました。", "hk": "らいげつ、えきのちかくにひっこすことにしました。", "en": "I decided to move near the station next month."}, {"sp": "B", "kj": "いいですね。今の部屋より広いですか。", "hk": "いいですね。いまのへやよりひろいですか。", "en": "Nice! Is it bigger than your current room?"}, {"sp": "A", "kj": "少し狭くなりますが、会社まで歩いて十分なのでとても便利です。", "hk": "すこしせまくなりますが、かいしゃまであるいてじゅっぷんなのでとてもべんりです。", "en": "A bit smaller, but it's a 10-min walk to work so very convenient."}], "qKj": "新しい部屋はどうですか。", "qHk": "あたらしいへやはどうですか。", "qEn": "What is the new room like?", "qHi": "नया कमरा कैसा है?", "opts": [{"kj": "広くて駅から遠い", "hk": "ひろくてえきからとおい", "en": "Spacious and far from station"}, {"kj": "少し狭いが会社に近い", "hk": "すこしせまいがかいしゃにちかい", "en": "A bit smaller, but close to work"}, {"kj": "広くて会社に近い", "hk": "ひろくてかいしゃにちかい", "en": "Spacious and close to work"}, {"kj": "古くて不便", "hk": "ふるくてふべん", "en": "Old and inconvenient"}], "ans": 1, "expEn": "It's slightly smaller (少し狭くなりますが), yet only a 10-minute walk to work.", "expHi": "कमरा थोड़ा छोटा है, लेकिन ऑफिस से पैदल 10 मिनट की दूरी पर है।"}, {"lvl": "N4", "topic": "Phone Message (電話の伝言)", "lines": [{"sp": "A", "kj": "もしもし、佐藤ですが、森さんはいらっしゃいますか。", "hk": "もしもし、さとうですが、もりさんはいらっしゃいますか。", "en": "Hello, this is Sato. Is Mori-san there?"}, {"sp": "B", "kj": "申し訳ありません、森はただいま外出中で、三時ごろ戻る予定です。", "hk": "もうしわけありません、もりはただいまがいしゅつちゅうで、さんじごろもどるよていです。", "en": "Sorry, Mori is out right now and plans to return around 3:00."}, {"sp": "A", "kj": "わかりました。では、三時半にもう一度かけ直します。", "hk": "わかりました。では、さんじはんにもういちどかけなおします。", "en": "Understood. I'll call back at 3:30."}], "qKj": "佐藤さんは何時にまた電話しますか。", "qHk": "さとうさんはなんじにまたでんわしますか。", "qEn": "What time will Sato-san call again?", "qHi": "सातो फिर से कितने बजे कॉल करेंगे?", "opts": [{"kj": "2時30分", "hk": "2じ30ぷん", "en": "2:30"}, {"kj": "3時", "hk": "3じ", "en": "3:00"}, {"kj": "3時30分", "hk": "3じ30ぷん", "en": "3:30"}, {"kj": "4時", "hk": "4じ", "en": "4:00"}], "ans": 2, "expEn": "Mori returns around 3:00, and Sato says he will call back at 3:30 (三時半).", "expHi": "मोरी 3 बजे लौटेंगे, इसलिए सातो 3:30 (三時半) पर दोबारा कॉल करेंगे।"}, {"lvl": "N4", "topic": "Party Preparation (パーティーの準備)", "lines": [{"sp": "A", "kj": "今夜のパーティー、飲み物はもう買いましたか。", "hk": "こんやのパーティー、のみものはもうかいましたか。", "en": "Did you already buy drinks for tonight's party?"}, {"sp": "B", "kj": "はい、冷蔵庫に入れてあります。ケーキは木村さんが持って来てくれます。", "hk": "はい、れいぞうこにいれてあります。ケーキはきむらさんがもってきてくれます。", "en": "Yes, they're in the fridge. Kimura-san will bring the cake."}, {"sp": "A", "kj": "じゃあ、私はサラダを作りますね。", "hk": "じゃあ、わたしはサラダをつくりますね。", "en": "Then I'll make the salad!"}], "qKj": "女の人は何を用意しますか。", "qHk": "おんなのひとはなにをよういしますか。", "qEn": "What will Speaker A prepare?", "qHi": "पहला व्यक्ति क्या तैयार करेगा?", "opts": [{"kj": "飲み物", "hk": "のみもの", "en": "Drinks"}, {"kj": "ケーキ", "hk": "ケーキ", "en": "Cake"}, {"kj": "サラダ", "hk": "サラダ", "en": "Salad"}, {"kj": "ピザ", "hk": "ピザ", "en": "Pizza"}], "ans": 2, "expEn": "Drinks are bought, Kimura brings cake, and Speaker A will make salad (サラダを作ります).", "expHi": "ड्रिंक्स आ चुकी हैं, केक किमुरा लाएंगे, और पहला व्यक्ति सलाद (サラダ) बनाएगा।"}, {"lvl": "N4", "topic": "Lost Item (忘れ物)", "lines": [{"sp": "A", "kj": "すみません、さっき電車の中に青い傘を忘れてしまったんですが。", "hk": "すみません、さっきでんしゃのなかにあおいかさをわすれてしまったんですが。", "en": "Excuse me, I accidentally left a blue umbrella on the train."}, {"sp": "B", "kj": "青い傘ですね。えっと、今届いているのは黒と赤だけですね。明日もう一度聞いてみてください。", "hk": "あおいかさですね。えっと、いまとどいているのはくろとあかだけですね。あしたもういちどきいてみてください。", "en": "Blue umbrella? Right now only black and red have been turned in. Please check again tomorrow."}], "qKj": "青い傘は見つかりましたか。", "qHk": "あおいかさはみつかりましたか。", "qEn": "Was the blue umbrella found?", "qHi": "क्या नीला छाता मिल गया?", "opts": [{"kj": "はい、すぐ見つかりました", "hk": "はい、すぐみつかりました", "en": "Yes, found immediately"}, {"kj": "いいえ、まだ届いていません", "hk": "いいえ、まだとどいていません", "en": "No, not turned in yet"}, {"kj": "黒い傘と間違えました", "hk": "くろいかさとまちがえました", "en": "Mistaken for a black one"}, {"kj": "駅長室にあります", "hk": "えきちょうしつにあります", "en": "It's in the station master's office"}], "ans": 1, "expEn": "Only black and red umbrellas have arrived so far, so the blue one hasn't been turned in yet.", "expHi": "अभी सिर्फ़ काला और लाल छाता ही आया है, नीला छाता अभी नहीं मिला।"}, {"lvl": "N4", "topic": "Part-Time Job Shift (アルバイト)", "lines": [{"sp": "A", "kj": "店長、来週の火曜日、大学のテストがあるので休ませてもらえませんか。", "hk": "てんちょう、らいしゅうのかようび、だいがくのテストがあるのでやすませてもらえませんか。", "en": "Manager, I have a university exam next Tuesday—may I take the day off?"}, {"sp": "B", "kj": "いいよ。その代わり、木曜日の夕方に入ってもらえる？", "hk": "いいよ。そのかわり、もくようびのゆうがたにはいってもらえる？", "en": "Sure. Instead, can you cover Thursday evening?"}, {"sp": "A", "kj": "はい、木曜日は大丈夫です！ありがとうございます。", "hk": "はい、もくようびはだいじょうぶです！ありがとうございます。", "en": "Yes, Thursday is fine! Thank you."}], "qKj": "この人は来週いつ休んで、いつ働きますか。", "qHk": "このひとはらいしゅういつやすんで、いつはたらきますか。", "qEn": "When will they take off and work instead?", "qHi": "वे कब छुट्टी लेंगे और उसके बदले कब काम करेंगे?", "opts": [{"kj": "火曜休み・木曜働く", "hk": "かようやすみ・もくようはたらく", "en": "Off Tue, work Thu"}, {"kj": "木曜休み・火曜働く", "hk": "もくようやすみ・かようはたらく", "en": "Off Thu, work Tue"}, {"kj": "月曜休み・金曜働く", "hk": "げつようやすみ・きんようはたらく", "en": "Off Mon, work Fri"}, {"kj": "火曜も木曜も休み", "hk": "かようももくようもやすみ", "en": "Off both Tue and Thu"}], "ans": 0, "expEn": "They take Tuesday off for an exam and cover Thursday evening instead.", "expHi": "मंगलवार को एग्ज़ाम की छुट्टी लेंगे और उसके बदले गुरुवार शाम को काम करेंगे।"}, {"lvl": "N4", "topic": "Japanese Study Method (日本語の勉強)", "lines": [{"sp": "A", "kj": "漢字がなかなか覚えられないんですが、どう勉強していますか。", "hk": "かんじがなかなかおぼえられないんですが、どうべんきょうしていますか。", "en": "I struggle to remember Kanji. How do you study?"}, {"sp": "B", "kj": "私は毎日十個ずつ書いて、寝る前にアプリでテストするようにしています。", "hk": "わたしはまいにちじゅっこずつかいて、ねるまえにアプリでテストするようにしています。", "en": "I make sure to write 10 every day and quiz myself on an app before bed."}], "qKj": "この人は寝る前に何をしますか。", "qHk": "このひとはねるまえになにをしますか。", "qEn": "What does Speaker B do before going to bed?", "qHi": "दूसरा व्यक्ति सोने से पहले क्या करता है?", "opts": [{"kj": "日本語のニュースを見る", "hk": "にほんごのニュースをみる", "en": "Watches Japanese news"}, {"kj": "アプリでテストをする", "hk": "アプリでテストをする", "en": "Takes a quiz on an app"}, {"kj": "教科書を音読する", "hk": "きょうかしょをおんどくする", "en": "Reads the textbook aloud"}, {"kj": "友達と電話する", "hk": "ともだちとでんわする", "en": "Calls a friend"}], "ans": 1, "expEn": "Speaker B takes a quiz on an app before sleeping (寝る前にアプリでテストする).", "expHi": "वे सोने से पहले ऐप पर टेस्ट देते हैं (寝る前にアプリでテストする)।"}, {"lvl": "N3", "topic": "Train Delay (電車の遅延)", "lines": [{"sp": "A", "kj": "もしもし、課長。人身事故で電車が止まってしまいまして、三十分ほど遅れそうです。", "hk": "もしもし、かちょう。じんしんじこででんしゃがとまってしまいまして、さんじゅっぷんほどおくれそうです。", "en": "Hello Manager, the train stopped due to an accident; I'll be about 30 minutes late."}, {"sp": "B", "kj": "わかりました。十時からの打ち合わせは十時半にずらしておくので、慌てずに気をつけて来てください。", "hk": "わかりました。じゅうじからのうちあわせはじゅうじはんにずらしておくので、あわてずにきをつけてきてください。", "en": "Understood. I'll push the 10:00 meeting to 10:30, so don't rush and come safely."}], "qKj": "打ち合わせは何時からになりましたか。", "qHk": "うちあわせはなんじからになりましたか。", "qEn": "What time was the meeting moved to?", "qHi": "मीटिंग कितने बजे शिफ्ट की गई?", "opts": [{"kj": "10時", "hk": "10じ", "en": "10:00"}, {"kj": "10時15分", "hk": "10じ15ふん", "en": "10:15"}, {"kj": "10時30分", "hk": "10じ30ぷん", "en": "10:30"}, {"kj": "11時", "hk": "11じ", "en": "11:00"}], "ans": 2, "expEn": "The manager shifted the 10:00 meeting to 10:30 (十時半にずらしておく).", "expHi": "मैनेजर ने 10 बजे की मीटिंग 10:30 (十時半) पर शिफ्ट कर दी।"}, {"lvl": "N3", "topic": "Online Return (返品手続き)", "lines": [{"sp": "A", "kj": "昨日届いた靴なんですが、サイズが合わなかったので交換をお願いできますか。", "hk": "きのうとどいたくつなんですが、サイズがあわなかったのでこうかんをおねがいできますか。", "en": "The shoes that arrived yesterday don't fit; can I request an exchange?"}, {"sp": "B", "kj": "外で履いていなければ、到着から七日以内でしたら無料で交換できます。", "hk": "そとではいていなければ、とうちゃくからなのかいないでしたらむりょうでこうかんできます。", "en": "As long as they haven't been worn outside, exchanges are free within 7 days of delivery."}], "qKj": "無料で交換できる条件はどれですか。", "qHk": "むりょうでこうかんできるじょうけんはどれですか。", "qEn": "What is the condition for a free exchange?", "qHi": "मुफ़्त एक्सचेंज की शर्त क्या है?", "opts": [{"kj": "3日以内でタグ付き", "hk": "みっかいないでタグつき", "en": "Within 3 days with tag"}, {"kj": "外で履かず7日以内", "hk": "そとではかずなのかいない", "en": "Unworn outside & within 7 days"}, {"kj": "1か月以内ならいつでも", "hk": "いっかげついないならいつでも", "en": "Anytime within 1 month"}, {"kj": "送料を払えばいつでも", "hk": "そうりょうをはらえばいつでも", "en": "Anytime if paying shipping"}], "ans": 1, "expEn": "Must not be worn outside (外で履いていなければ) and within 7 days of arrival (七日以内).", "expHi": "बाहर न पहने गए हों और डिलीवरी के 7 दिन के अंदर (七日以内) हों।"}, {"lvl": "N3", "topic": "Gym Membership (スポーツジム)", "lines": [{"sp": "A", "kj": "最近運動不足なのでジムに通おうと思っているんですが、続きますかね。", "hk": "さいきんうんどうぶそくなのでジムにかよおうとおもっているんですが、つづきますかね。", "en": "I haven't been exercising lately, so I'm thinking of joining a gym. Will I keep it up?"}, {"sp": "B", "kj": "家や会社の帰り道にあるジムを選んだほうがいいですよ。遠いと面倒になって行かなくなりますから。", "hk": "いえやかいしゃのかえりみちにあるジムをえらんだほうがいいですよ。とおいとめんどうになっていかなくなりますから。", "en": "Choose one on your way home from work or near home. If it's far, it becomes a hassle."}], "qKj": "Bさんのアドバイスは何ですか。", "qHk": "Bさんのアドバイスはなんですか。", "qEn": "What is Speaker B's advice?", "qHi": "B की सलाह क्या है?", "opts": [{"kj": "一番安いジムを選ぶこと", "hk": "いちばんやすいジムをえらぶこと", "en": "Pick the cheapest gym"}, {"kj": "帰り道や近いジムを選ぶこと", "hk": "かえりみちやちかいジムをえらぶこと", "en": "Pick a nearby gym on the commute"}, {"kj": "友達と一緒に入ること", "hk": "ともだちといっしょにはいること", "en": "Join with a friend"}, {"kj": "家で筋トレすること", "hk": "いえできんとれすること", "en": "Work out at home"}], "ans": 1, "expEn": "Speaker B recommends picking a gym near home or on the way back from work.", "expHi": "B की सलाह है कि घर या ऑफिस के रास्ते वाला पास का जिम चुनें।"}, {"lvl": "N3", "topic": "Cafe Wi-Fi (カフェ)", "lines": [{"sp": "A", "kj": "すみません、こちらのカフェはWi-Fiとコンセントは使えますか。", "hk": "すみません、こちらのカフェはWi-Fiとコンセントはつかえますか。", "en": "Excuse me, can I use Wi-Fi and power outlets at this cafe?"}, {"sp": "B", "kj": "Wi-Fiは全席でご利用いただけますが、コンセントは窓際のカウンター席のみとなっております。", "hk": "Wi-Fiはぜんせきでごりよういただけますが、コンセントはまどぎわのカウンターせきのみとなっております。", "en": "Wi-Fi is available at all seats, while power outlets are only at the window counter seats."}], "qKj": "コンセントが使える席はどこですか。", "qHk": "コンセントがつかえるせきはどこですか。", "qEn": "Which seats have power outlets?", "qHi": "चार्जिंग पॉइंट (आउटलेट) किन सीटों पर हैं?", "opts": [{"kj": "すべての席", "hk": "すべてのせき", "en": "All seats"}, {"kj": "奥のテーブル席", "hk": "おくのテーブルせき", "en": "Back table seats"}, {"kj": "窓際のカウンター席", "hk": "まどぎわのカウンターせき", "en": "Window counter seats"}, {"kj": "テラス席のみ", "hk": "テラスせきのみ", "en": "Terrace seats only"}], "ans": 2, "expEn": "Wi-Fi is everywhere, but power outlets are only at the window counter seats (窓際のカウンター席のみ).", "expHi": "Wi-Fi हर सीट पर है, लेकिन चार्जिंग सिर्फ़ खिड़की के पास काउंटर सीटों (窓際のカウンター席) पर है।"}, {"lvl": "N3", "topic": "Event Cancellation (イベント中止)", "lines": [{"sp": "A", "kj": "今週末の花火大会、台風が近づいているらしいけど中止かな。", "hk": "こんしゅうまつのはなびたいかい、たいふうがちかづいているらしいけどちゅうしかな。", "en": "A typhoon is approaching—I wonder if this weekend's fireworks will be canceled."}, {"sp": "B", "kj": "さっき公式サイトを見たら、中止ではなく来週の日曜日に延期するって書いてあったよ。", "hk": "さっきこうしきサイトをみたら、ちゅうしではなくらいしゅうのにちようびにえんきするってかいてあったよ。", "en": "I just checked the official site—it's not canceled, it's postponed to next Sunday."}], "qKj": "花火大会はどうなりますか。", "qHk": "はなびたいかいはどうなりますか。", "qEn": "What will happen to the fireworks festival?", "qHi": "आतिशबाज़ी फेस्टिवल का क्या होगा?", "opts": [{"kj": "予定通り今週末に行う", "hk": "よていどおりこんしゅうまつにおこなう", "en": "Held as planned this weekend"}, {"kj": "完全に中止になる", "hk": "かんぜんにちゅうしになる", "en": "Completely canceled"}, {"kj": "来週の日曜日に延期", "hk": "らいしゅうのにちようびにえんき", "en": "Postponed to next Sunday"}, {"kj": "屋内で行う", "hk": "おくないでおこなう", "en": "Held indoors"}], "ans": 2, "expEn": "Not canceled (中止ではなく), it is postponed (延期) to next Sunday.", "expHi": "कैंसिल नहीं हुआ है, बल्कि अगले रविवार के लिए टाल दिया (延期) गया है।"}, {"lvl": "N3", "topic": "Presentation Feedback (発表の相談)", "lines": [{"sp": "A", "kj": "明日のプレゼン、スライドが三十枚になってしまったんですが多すぎますか。", "hk": "あしたのプレゼン、スライドがさんじゅうまいになってしまったんですがおおすぎますか。", "en": "My presentation tomorrow ended up at 30 slides—is that too many?"}, {"sp": "B", "kj": "発表時間は十分しかないですよね。半分くらいに減らして、大事なグラフだけ残したほうが伝わりやすいですよ。", "hk": "はっぴょうじかんはじゅっぷんしかないですよね。はんぶんくらいにへらして、だいじなグラフだけのこしたほうがつたわりやすいですよ。", "en": "You only have 10 minutes. Cutting it roughly in half and keeping key graphs will communicate better."}], "qKj": "Bさんはスライドをどうするように勧めましたか。", "qHk": "Bさんはスライドをどうするようにすすめましたか。", "qEn": "What did Speaker B suggest for the slides?", "qHi": "B ने स्लाइड्स के लिए क्या सुझाव दिया?", "opts": [{"kj": "もっと文字を増やす", "hk": "もっともじをふやす", "en": "Add more text"}, {"kj": "半分くらいに減らす", "hk": "はんぶんくらいにへらす", "en": "Cut to roughly half"}, {"kj": "グラフを全部消す", "hk": "グラフをぜんぶけす", "en": "Remove all graphs"}, {"kj": "そのまま30枚使う", "hk": "そのまま30まいつかう", "en": "Keep all 30 slides"}], "ans": 1, "expEn": "Cut the 30 slides roughly in half (半分くらいに減らして) and keep only key graphs.", "expHi": "10 मिनट के हिसाब से स्लाइड्स को लगभग आधा (半分くらい) करने की सलाह दी।"}, {"lvl": "N3", "topic": "Restaurant Reservation (店の予約)", "lines": [{"sp": "A", "kj": "金曜日の夜七時に六人で予約したいんですが、個室は空いていますか。", "hk": "きんようびのよるしちじにろくにんでよやくしたいんですが、こしつはあいていますか。", "en": "I'd like to reserve for 6 people Friday at 7 PM. Is a private room free?"}, {"sp": "B", "kj": "あいにく七時は満席でして、八時からでしたら個室をご用意できます。七時のテーブル席でしたら空きがございます。", "hk": "あいにくしちじはまんせきでして、はちじからでしたらこしつをごよういできます。しちじのテーブルせきでしたらあきがございます。", "en": "Unfortunately 7 PM is full for private rooms, but one is free from 8 PM. A regular table is available at 7 PM."}, {"sp": "A", "kj": "みんな仕事終わりでお腹が空いているので、七時のテーブル席でお願いします。", "hk": "みんなしごとおわりでおなかがすいているので、しちじのテーブルせきでおねがいします。", "en": "Everyone's hungry after work, so let's take the 7 PM table seat."}], "qKj": "お客さんはどれを予約しましたか。", "qHk": "おきゃくさんはどれをよやくしましたか。", "qEn": "What did the customer reserve?", "qHi": "ग्राहक ने क्या बुक किया?", "opts": [{"kj": "7時の個室", "hk": "7じのこしつ", "en": "7 PM private room"}, {"kj": "8時の個室", "hk": "8じのこしつ", "en": "8 PM private room"}, {"kj": "7時のテーブル席", "hk": "7じのテーブルせき", "en": "7 PM table seat"}, {"kj": "8時のテーブル席", "hk": "8じのテーブルせき", "en": "8 PM table seat"}], "ans": 2, "expEn": "Everyone is hungry after work, so they chose the 7 PM table seat (七時のテーブル席).", "expHi": "सबको भूख लगी होगी, इसलिए उन्होंने 7 बजे की टेबल सीट (七時のテーブル席) बुक की।"}];
+
+  (function initNihonifyListeningEngine() {
+    let lsLevel = "N5";     // N5 | N4 | N3 | MIXED
+    let lsCount = 5;        // 5 | 10 | 25
+    let lsRate = 0.9;       // 0.75 | 0.9 | 1.1
+    let lsUseKanji = true;
+    let lsShowTrans = false;
+    let lsQs = [];
+    let lsIdx = 0;
+    let lsScore = 0;
+    let lsWrong = [];
+    let lsAns = false;
+    let lsPlaying = false;
+    let lsPlayToken = 0;
+
+    function escL(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function shufL(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function stopListeningAudio() {
+      lsPlayToken++;
+      lsPlaying = false;
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      const statusEl = document.getElementById("lsPlayStatus");
+      if (statusEl) statusEl.textContent = "Tap Play to listen to the conversation";
+      const playBtn = document.getElementById("lsPlayBtn");
+      if (playBtn) playBtn.textContent = "▶ Play Dialogue";
+    }
+    window.stopListeningAudio = stopListeningAudio;
+
+    function pickJaVoice() {
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja")) || null;
+      } catch (e) { return null; }
+    }
+
+    function playDialogueSequence(item, includeQuestion) {
+      stopListeningAudio();
+      const myToken = lsPlayToken;
+      lsPlaying = true;
+      const playBtn = document.getElementById("lsPlayBtn");
+      const statusEl = document.getElementById("lsPlayStatus");
+      if (playBtn) playBtn.textContent = "⏹ Stop Audio";
+
+      const steps = item.lines.map((ln, idx) => ({
+        text: ln.kj,
+        pitch: ln.sp === "A" ? 1.06 : 0.88,
+        label: `🔊 Speaker ${ln.sp} (${idx + 1}/${item.lines.length})...`
+      }));
+      if (includeQuestion) {
+        steps.push({ text: item.qKj, pitch: 1.0, label: "❓ Question..." });
+      }
+
+      if (!("speechSynthesis" in window)) {
+        if (statusEl) statusEl.textContent = "Audio voice unavailable on this browser — use Transcript.";
+        lsPlaying = false;
+        if (playBtn) playBtn.textContent = "▶ Play Dialogue";
+        return;
+      }
+
+      const jaVoice = pickJaVoice();
+      let stepIdx = 0;
+
+      function nextStep() {
+        if (myToken !== lsPlayToken) return;
+        if (stepIdx >= steps.length) {
+          lsPlaying = false;
+          if (playBtn) playBtn.textContent = "🔁 Replay Dialogue";
+          if (statusEl) statusEl.textContent = "✓ Dialogue finished — choose your answer below";
+          return;
+        }
+        const st = steps[stepIdx++];
+        if (statusEl) statusEl.textContent = st.label;
+        try {
+          const u = new SpeechSynthesisUtterance(st.text);
+          u.lang = "ja-JP";
+          if (jaVoice) u.voice = jaVoice;
+          u.rate = lsRate;
+          u.pitch = st.pitch;
+          u.onend = () => { if (myToken === lsPlayToken) setTimeout(nextStep, 260); };
+          u.onerror = () => { if (myToken === lsPlayToken) setTimeout(nextStep, 180); };
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          stopListeningAudio();
+        }
+      }
+      nextStep();
+    }
+
+    function getListeningPool() {
+      const all = window.__NIHONIFY_LISTENING_DATA || [];
+      return lsLevel === "MIXED" ? all : all.filter(d => d.lvl === lsLevel);
+    }
+
+    function renderListeningSetup() {
+      stopListeningAudio();
+      const arena = document.getElementById("listeningArena");
+      if (!arena) return;
+      const pool = getListeningPool();
+
+      arena.innerHTML = `
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-slate-900">🎧 JLPT Listening Practice (聴解)</h3>
+          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> real-life dialogues · 100% Offline Audio</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Select Level</div>
+          <div class="grid grid-cols-4 gap-2">
+            ${["N5", "N4", "N3", "MIXED"].map(lv => `
+              <button data-lslvl="${lv}" type="button" class="lslvl-btn py-2.5 rounded-xl border text-xs font-extrabold transition ${
+                lsLevel === lv ? "bg-sky-600 text-white border-sky-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50"
+              }">${lv === "MIXED" ? "⚡ All" : lv}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Voice Speed</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${[[0.75, "🐢 Slow"], [0.9, "🗣️ Normal"], [1.1, "⚡ Exam"]].map(([r, lbl]) => `
+              <button data-lsrate="${r}" type="button" class="lsrate-btn py-2 rounded-xl border text-xs font-extrabold transition ${
+                lsRate === r ? "bg-sky-600 text-white border-sky-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200"
+              }">${lbl}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">Dialogues</div>
+          <div class="flex gap-2">
+            ${[5, 10, 25].map(n => `
+              <button data-lscnt="${n}" type="button" class="lscnt-btn px-4 py-2 rounded-xl border text-xs font-bold ${
+                lsCount === n ? "bg-sky-600 text-white border-sky-600" : "bg-slate-50 text-slate-700 border-slate-200"
+              }">${n === 25 ? "All" : n}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <button id="lsStartBtn" type="button" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm transition">🎧 Start Listening Practice</button>
+      `;
+
+      arena.querySelectorAll(".lslvl-btn").forEach(b => b.addEventListener("click", () => { lsLevel = b.dataset.lslvl; renderListeningSetup(); }));
+      arena.querySelectorAll(".lsrate-btn").forEach(b => b.addEventListener("click", () => { lsRate = Number(b.dataset.lsrate); renderListeningSetup(); }));
+      arena.querySelectorAll(".lscnt-btn").forEach(b => b.addEventListener("click", () => { lsCount = Number(b.dataset.lscnt); renderListeningSetup(); }));
+      document.getElementById("lsStartBtn")?.addEventListener("click", () => startListeningQuiz(null));
+    }
+    window.renderListeningView = renderListeningSetup;
+
+    function startListeningQuiz(customList) {
+      stopListeningAudio();
+      const base = customList || getListeningPool();
+      const picked = shufL(base).slice(0, Math.min(lsCount, base.length));
+      lsQs = picked.map(item => ({ item, chosenIdx: -1 }));
+      lsIdx = 0;
+      lsScore = 0;
+      lsWrong = [];
+      lsShowTrans = false;
+      renderListeningQ();
+    }
+
+    function renderListeningQ() {
+      stopListeningAudio();
+      const arena = document.getElementById("listeningArena");
+      const q = lsQs[lsIdx];
+      if (!arena || !q) { renderListeningResults(); return; }
+      const it = q.item;
+      const total = lsQs.length;
+      lsAns = q.chosenIdx >= 0;
+
+      const transHtml = it.lines.map(ln => `
+        <div class="flex items-start gap-2 text-xs">
+          <span class="px-1.5 py-0.5 rounded-md font-extrabold text-[10px] shrink-0 ${
+            ln.sp === "A" ? "bg-sky-100 text-sky-800" : "bg-indigo-100 text-indigo-800"
+          }">${ln.sp}</span>
+          <div class="min-w-0">
+            <div class="kanji-font font-bold text-slate-900 leading-relaxed">${escL(lsUseKanji ? ln.kj : ln.hk)}</div>
+            ${lsAns ? `<div class="text-[11px] text-slate-500">${escL(ln.en)}</div>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <span>Dialogue ${lsIdx + 1} / ${total} · <span class="text-sky-600">${it.lvl} · ${escL(it.topic)}</span></span>
+          <span class="text-emerald-600">Score: ${lsScore}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-sky-600 transition-all" style="width:${Math.round(((lsIdx + 1) / total) * 100)}%"></div>
+        </div>
+
+        <!-- Audio Player Card -->
+        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3 text-center">
+          <div id="lsPlayStatus" class="text-xs font-bold text-sky-800">Tap Play to listen to the conversation</div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button id="lsPlayBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">▶ Play Dialogue</button>
+            <button id="lsSpeedCycleBtn" type="button" class="px-3 py-2.5 rounded-2xl bg-white border border-sky-200 text-sky-700 text-xs font-extrabold">${lsRate === 0.75 ? "🐢 0.75x" : (lsRate === 1.1 ? "⚡ 1.1x" : "🗣️ 0.9x")}</button>
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="lsToggleTransBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">${lsShowTrans ? "🙈 Hide Transcript" : "👁️ Show Transcript"}</button>
+            <button id="lsKanjiToggleBtn" type="button" class="px-3 py-1.5 rounded-xl border text-[11px] font-extrabold ${
+              lsUseKanji ? "bg-indigo-600 text-white border-indigo-600" : "bg-emerald-600 text-white border-emerald-600"
+            }">${lsUseKanji ? "漢字 Kanji: ON" : "ひらがな Hiragana"}</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Transcript -->
+        <div id="lsTransBox" class="${lsShowTrans ? "" : "hidden "}p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Dialogue Transcript</div>
+          ${transHtml}
+        </div>
+
+        <!-- Question -->
+        <div class="space-y-1 text-center pt-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">Question</div>
+          <div id="lsQuestionPrompt" class="kanji-font text-base sm:text-lg font-black text-slate-900">${escL(lsUseKanji ? it.qKj : it.qHk)}</div>
+          <div class="text-xs text-slate-600">${escL(it.qEn)}</div>
+          <div class="text-[11px] text-slate-500">${escL(it.qHi)}</div>
+        </div>
+
+        <!-- Options -->
+        <div id="lsOptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Feedback -->
+        <div id="lsFbBox" class="${lsAns ? "" : "hidden "}p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div id="lsFbMsg" class="text-xs font-extrabold ${lsAns ? (q.chosenIdx === it.ans ? "text-emerald-700" : "text-rose-700") : ""}">
+            ${lsAns ? (q.chosenIdx === it.ans ? "✓ Correct!" : `✕ Correct Answer: ${lsUseKanji ? it.opts[it.ans].kj : it.opts[it.ans].hk}`) : ""}
+          </div>
+          <div class="text-xs text-slate-700">${escL(it.expEn)}</div>
+          <div class="text-[11px] text-slate-500">${escL(it.expHi)}</div>
+          <button id="lsNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">${lsIdx + 1 >= total ? "View Results" : "Next Dialogue →"}</button>
+        </div>
+      `;
+
+      document.getElementById("lsPlayBtn")?.addEventListener("click", () => {
+        if (lsPlaying) stopListeningAudio();
+        else playDialogueSequence(it, true);
+      });
+      document.getElementById("lsSpeedCycleBtn")?.addEventListener("click", () => {
+        lsRate = lsRate === 0.75 ? 0.9 : (lsRate === 0.9 ? 1.1 : 0.75);
+        renderListeningQ();
+      });
+      document.getElementById("lsToggleTransBtn")?.addEventListener("click", () => {
+        lsShowTrans = !lsShowTrans;
+        renderListeningQ();
+      });
+      document.getElementById("lsKanjiToggleBtn")?.addEventListener("click", () => {
+        lsUseKanji = !lsUseKanji;
+        renderListeningQ();
+      });
+
+      const optsBox = document.getElementById("lsOptsGrid");
+      it.opts.forEach((opt, oi) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-slate-800";
+        let pref = "";
+        if (lsAns) {
+          btn.disabled = true;
+          if (oi === it.ans) {
+            cls = "border-emerald-500 bg-emerald-50 text-emerald-900";
+            pref = "✓ ";
+          } else if (oi === q.chosenIdx) {
+            cls = "border-rose-500 bg-rose-50 text-rose-900";
+            pref = "✕ ";
+          }
+        }
+        btn.className = `p-3.5 rounded-2xl border-2 ${cls} text-left transition`;
+        btn.innerHTML = `<div class="kanji-font text-sm sm:text-base font-extrabold">${escL(pref + (lsUseKanji ? opt.kj : opt.hk))}</div><div class="text-[11px] opacity-75 mt-0.5">${escL(opt.en)}</div>`;
+        btn.addEventListener("click", () => {
+          if (lsAns) return;
+          stopListeningAudio();
+          q.chosenIdx = oi;
+          lsAns = true;
+          lsShowTrans = true;
+          if (oi === it.ans) {
+            lsScore++;
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+          } else {
+            lsWrong.push(it);
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+          }
+          renderListeningQ();
+        });
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById("lsNextBtn")?.addEventListener("click", () => {
+        lsIdx++;
+        lsShowTrans = false;
+        if (lsIdx < total) renderListeningQ();
+        else renderListeningResults();
+      });
+    }
+
+    function renderListeningResults() {
+      stopListeningAudio();
+      const arena = document.getElementById("listeningArena");
+      if (!arena) return;
+      const total = lsQs.length || 1;
+      const pct = Math.round((lsScore / total) * 100);
+      if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+
+      arena.innerHTML = `
+        <div class="text-center space-y-2 py-2">
+          <div class="text-4xl">${pct >= 60 ? "🎧" : "💪"}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${pct >= 60 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${pct >= 60 ? "🏆 PASSED (PASS)" : "❌ FAILED (FAIL)"}</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Listening Practice Complete!</h3>
+          <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-rose-600"}">Score: ${lsScore} / ${total} (${pct}%)</p>
+        </div>
+        ${lsWrong.length ? `
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold text-rose-600">Review Mistakes (${lsWrong.length})</div>
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              ${lsWrong.map(w => `
+                <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200 text-xs space-y-1">
+                  <div class="font-extrabold text-slate-900">${escL(w.lvl)} · ${escL(w.topic)} — ${escL(w.qEn)}</div>
+                  <div class="font-bold text-emerald-700">✓ ${escL(w.opts[w.ans].kj)} (${escL(w.opts[w.ans].en)})</div>
+                  <div class="text-[11px] text-slate-600">${escL(w.expHi)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+        <div class="flex gap-2 pt-1">
+          ${lsWrong.length ? `<button id="lsRetryWrongBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">🔁 Retry Mistakes (${lsWrong.length})</button>` : ""}
+          <button id="lsNewBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">New Listening Practice</button>
+        </div>
+      `;
+      document.getElementById("lsRetryWrongBtn")?.addEventListener("click", () => startListeningQuiz(lsWrong.slice()));
+      document.getElementById("lsNewBtn")?.addEventListener("click", renderListeningSetup);
+    }
+
+    document.getElementById("listeningDrawerBtn")?.addEventListener("click", () => {
+      stopListeningAudio();
+      if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
+    });
+    document.getElementById("listeningBackHomeBtn")?.addEventListener("click", () => {
+      stopListeningAudio();
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "home";
+      state.activeMode = "browse";
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
     });
   })();
   </script>
