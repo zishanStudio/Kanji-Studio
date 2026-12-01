@@ -16762,7 +16762,7 @@
       const raw = (lvl === "MIXED")
         ? [].concat(map.N5 || [], map.N4 || [], map.N3 || [], map.N2 || [], map.N1 || [])
         : (map[lvl] || []);
-      return raw.filter(w => w && w.jp && w.en && !/[\/／〜~]/.test(w.jp) && !/[\/／〜~]/.test(w.kj || ""));
+      return raw.filter(w => w && w.jp && w.en && !/[\/／〜～~]/.test(w.jp) && !/[\/／〜～~]/.test(w.kj || ""));
     }
 
     function getGramPool(lvl) {
