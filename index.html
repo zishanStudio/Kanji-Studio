@@ -1387,6 +1387,21 @@
           </div>
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
+
+        <!-- Official Launch & Bug Report Notice (v8.0) -->
+        <div id="settingsOfficialNoticeCard" class="bg-amber-50/80 rounded-3xl border border-amber-200 p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs font-extrabold text-amber-900">🚀 Nihonify is Going Official Soon!</div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">v8.0 · Official Soon</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
+          </p>
+          <div class="flex items-center gap-2 flex-wrap pt-0.5">
+            <a href="mailto:zishan41965@gmail.com?subject=Nihonify%20Bug%20Report%20(v8.0)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shadow-xs transition">📩 Report Bug to Admin</a>
+            <span class="text-[11px] font-bold text-slate-600">zishan41965@gmail.com</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -12132,6 +12147,30 @@
                 <li><strong>v8.0:</strong> ${hi ? "असली JLPT Exam Engine — नया 🏆 Timed JLPT Mock Exam (N5–N1 + Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide में 📝 Grammar Quiz (Fill-in-the-Blank + Audio) और Smart Hard Distractors!" : "Real JLPT Exam Engine — New 🏆 Timed JLPT Mock Exam (N5–N1 &amp; Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide 📝 Quiz (Fill-in-the-Blank + Audio) &amp; Smart Hard Distractors!"}</li>
                 <li><strong>v7.9:</strong> ${hi ? "पूरा JLPT N5–N1 महा-अपडेट! अब N5 से N1 तक 2,137 Kanji, 8,700+ शब्द और 629 Grammar Rules (Romaji, हिंदी और ऑडियो के साथ) 100% ऑफ़लाइन!" : "Complete JLPT N5–N1 Library — 2,137 Kanji, 8,700+ Vocabulary words &amp; 629 Grammar Rules (Romaji, Hindi &amp; Audio) 100% offline!"}</li>
               </ul>
+            </div>
+
+            <!-- 7. Official Launch & Community Bug Report Card -->
+            <div id="aboutOfficialBugCard" class="bg-amber-50/80 rounded-3xl border border-amber-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                  🚀 ${hi ? "जल्द ही Official लॉन्च · Bug Report &amp; Credit" : "Going Official Soon · Bug Report &amp; Community Credit"}
+                </div>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">${hi ? "Coming Official" : "Official Soon"}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                ${hi
+                  ? "यह ऐप कुछ ही दिनों में <strong>Official Launch</strong> होने जा रहा है! अगर आपको ऐप में कहीं भी कोई <strong>Bug, Glitch या कोई गलत Concept / Mistake</strong> दिखे, तो आपको <strong>ज़रूर (Must)</strong> Admin को मैसेज या ईमेल करके बताना चाहिए — और अगर संभव हो, तो उसकी एक छोटी <strong>स्क्रीन-रिकॉर्डिंग वीडियो</strong> भी Admin को भेजें।"
+                  : "Nihonify is going <strong>Official</strong> very soon! If you detect any <strong>bug, glitch, or wrong concept/mistake</strong> anywhere in the app, you <strong>must</strong> contact or message the Admin — and if possible, please record and send a short <strong>video</strong> of the issue."}
+              </p>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                ${hi
+                  ? "✨ <strong>आपका नाम और क्रेडिट:</strong> जो भी बग आप ढूँढेंगे, उसे <strong>आपके नाम से Fix</strong> किया जाएगा कि आपने इसे ढूँढा है — और Fix होने के बाद Admin ख़ुद आपको रिपोर्ट करेगा ताकि आप उसे टेस्ट करके कन्फ़र्म कर सकें!"
+                  : "✨ <strong>Fixed in Your Name:</strong> Every valid bug you find will be fixed and credited <strong>in your name</strong> as the contributor who discovered it, and the Admin will personally report back to you once it is fixed so you can test it yourself!"}
+              </p>
+              <div class="pt-1 flex items-center gap-2 flex-wrap">
+                <a href="mailto:zishan41965@gmail.com?subject=Nihonify%20Bug%20Report%20(v8.0)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition">📩 ${hi ? "Admin को रिपोर्ट करें" : "Contact Admin"}</a>
+                <span class="text-[11px] font-bold text-slate-600">zishan41965@gmail.com</span>
+              </div>
             </div>
           `;
         } else {
