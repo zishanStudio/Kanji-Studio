@@ -658,6 +658,9 @@
         <button id="installAppBtn" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-sm">
           Install App
         </button>
+        <button id="headerSettingsBtn" type="button" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition shrink-0" title="Settings" aria-label="Settings">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        </button>
         <div class="relative">
           <button id="headerMenuBtn" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition font-bold text-lg" title="Menu" aria-label="Menu">
             ⋮
@@ -717,22 +720,23 @@
           </button>
         </div>
 
+        <!-- Study Sections: Custom Sets -> Radicals -> Look-Alike -> Achievements -->
         <div>
           <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Study Sections</div>
           <div class="space-y-1">
-            <button data-drawer-action="radicals" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
-              <span class="w-9 h-9 rounded-full bg-purple-600 text-white flex items-center justify-center kanji-font font-bold text-sm shrink-0">部</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">Radicals</div>
-                <div class="text-[11px] text-slate-500">214 Kangxi · Important &amp; All</div>
-              </div>
-              <span class="text-slate-400 text-sm">›</span>
-            </button>
             <button data-drawer-action="customsets" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shrink-0">≡</span>
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-bold text-slate-900">Custom Sets</div>
                 <div id="drawerCustomSetsSub" class="text-[11px] text-slate-500">Doubt List &amp; My Folders</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+            <button data-drawer-action="radicals" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-purple-600 text-white flex items-center justify-center kanji-font font-bold text-sm shrink-0">部</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Radicals</div>
+                <div class="text-[11px] text-slate-500">214 Kangxi · Important &amp; All</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
@@ -744,6 +748,21 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="badges" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Achievements &amp; Badges</div>
+                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">15 Study Milestones</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tests Section: All Tests & Quizzes in One Place -->
+        <div class="border-t border-slate-100 pt-3">
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tests &amp; Quizzes</div>
+          <div class="space-y-1">
             <button data-drawer-action="speedwrite" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm shrink-0">⚡</span>
               <div class="min-w-0 flex-1">
@@ -755,11 +774,50 @@
             <button data-drawer-action="mocktest" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🎯</span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">JLPT Mock Test</div>
-                <div id="drawerMockBestSub" class="text-[11px] text-slate-500">N5–N1 Timed Exam &amp; Scorecard</div>
+                <div class="text-sm font-bold text-slate-900">Kanji Timed Mock Test</div>
+                <div id="drawerMockBestSub" class="text-[11px] text-slate-500">Set-Wise &amp; N5–N1 Timed Exam</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="jlptmock" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Full Mock Exam</div>
+                <div class="text-[11px] text-slate-500">Kanji + Vocab + Grammar · Scorecard</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+            <button data-drawer-action="dailywarmup" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🔥</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Daily Smart Warm-Up</div>
+                <div class="text-[11px] text-slate-500">Mixed Review + Weak Kanji</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+            <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Grammar &amp; Sentence Quiz</div>
+                <div class="text-[11px] text-slate-500">629 Rules + Sentence Context Test</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+            <button data-drawer-action="vocabquiz" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🧩</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Vocabulary (N5–N1)</div>
+                <div class="text-[11px] text-slate-500">Multi-Lesson Quiz &amp; Flashcards</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Others Section -->
+        <div class="border-t border-slate-100 pt-3">
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Others</div>
+          <div class="space-y-1">
             <button data-drawer-action="phrases" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-pink-600 text-white flex items-center justify-center font-bold text-sm shrink-0">💬</span>
               <div class="min-w-0 flex-1">
@@ -768,27 +826,11 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
-            <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
-              <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
+            <button data-drawer-action="practice-tracker" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📊</span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">JLPT Grammar (N5–N1)</div>
-                <div class="text-[11px] text-slate-500">Particles, Verbs, Examples · EN + हिन्दी</div>
-              </div>
-              <span class="text-slate-400 text-sm">›</span>
-            </button>
-            <button data-drawer-action="vocabquiz" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
-              <span class="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🧩</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">JLPT Vocabulary (N5)</div>
-                <div class="text-[11px] text-slate-500">25 Lessons · 916 Words · Flashcards &amp; Quiz</div>
-              </div>
-              <span class="text-slate-400 text-sm">›</span>
-            </button>
-            <button data-drawer-action="badges" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
-              <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-900">Achievements &amp; Badges</div>
-                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">15 Study Milestones</div>
+                <div class="text-sm font-bold text-slate-900">Practice Tracker</div>
+                <div class="text-[11px] text-slate-500">Writing &amp; Quiz Counts per Set</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
@@ -808,6 +850,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+          </div>
+        </div>
+
+        <!-- JLPT Kanji Levels + All Kanji Levels -->
+        <div class="border-t border-slate-100 pt-3">
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">JLPT Kanji Levels</div>
+          <div id="drawerJlptList" class="space-y-1"></div>
+          <div class="mt-1.5">
             <button data-drawer-action="kanji-folders" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center kanji-font font-bold text-sm shrink-0">漢</span>
               <div class="min-w-0 flex-1">
@@ -817,11 +867,6 @@
               <span class="text-slate-400 text-sm">›</span>
             </button>
           </div>
-        </div>
-
-        <div class="border-t border-slate-100 pt-3">
-          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">JLPT Kanji Levels</div>
-          <div id="drawerJlptList" class="space-y-1"></div>
         </div>
 
         <div class="border-t border-slate-100 pt-3">
@@ -1185,18 +1230,6 @@
           </div>
         </div>
         <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0">Open ›</span>
-      </button>
-
-      <!-- Quick Settings Shortcut on Home (v6.2) -->
-      <button id="homeSettingsBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-lg shrink-0">⚙️</span>
-          <div class="min-w-0">
-            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Settings &amp; Customization</div>
-            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Themes, Mascot, Practice Tracker, Unlock VIP &amp; Privacy</div>
-          </div>
-        </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-700 shrink-0">Settings ›</span>
       </button>
 
       <!-- Backup Info Card -->
@@ -11718,6 +11751,18 @@
             state.activeTab = "grammar";
           } else if (act === "vocabquiz") {
             state.activeTab = "vocabquiz";
+          } else if (act === "jlptmock") {
+            document.getElementById("homeJlptMockBtn")?.click();
+            return;
+          } else if (act === "dailywarmup") {
+            document.getElementById("homeDailyWarmupBtn")?.click();
+            return;
+          } else if (act === "practice-tracker") {
+            if (typeof openPracticeTrackerFrom === "function") {
+              openPracticeTrackerFrom("home");
+              return;
+            }
+            state.activeTab = "practice-tracker";
           } else if (act === "badges") {
             if (typeof window.openBadgesFrom === "function") {
               window.openBadgesFrom("home");
@@ -12552,16 +12597,17 @@
       if (homeTrkBtn) homeTrkBtn.addEventListener("click", () => openPracticeTrackerFrom("home"));
       const setTrkBtn = document.getElementById("settingsPracticeTrackerBtn");
       if (setTrkBtn) setTrkBtn.addEventListener("click", () => openPracticeTrackerFrom("settings"));
+      const openSettingsView = () => {
+        pushUserNav();
+        state.activeTab = "settings";
+        state.activeMode = "browse";
+        saveState();
+        renderActiveView();
+      };
+      const hdrSetBtn = document.getElementById("headerSettingsBtn");
+      if (hdrSetBtn) hdrSetBtn.addEventListener("click", openSettingsView);
       const homeSetBtn = document.getElementById("homeSettingsBtn");
-      if (homeSetBtn) {
-        homeSetBtn.addEventListener("click", () => {
-          pushUserNav();
-          state.activeTab = "settings";
-          state.activeMode = "browse";
-          saveState();
-          renderActiveView();
-        });
-      }
+      if (homeSetBtn) homeSetBtn.addEventListener("click", openSettingsView);
       const trkDrawerBtn = document.getElementById("trackerDrawerBtn");
       if (trkDrawerBtn) trkDrawerBtn.addEventListener("click", openLeftDrawer);
       const trkBackBtn = document.getElementById("trackerBackBtn");
