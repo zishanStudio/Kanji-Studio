@@ -181,6 +181,7 @@
     html.dark .border-pink-200 { border-color: rgba(244, 114, 182, 0.38) !important; }
     html.dark .bg-red-50, html.dark .bg-red-50\/60 { background-color: rgba(239, 68, 68, 0.16) !important; }
     html.dark .bg-gradient-to-br.from-indigo-50\/70.to-white { background-image: linear-gradient(to bottom right, rgba(79, 70, 229, 0.18), #1c1c20) !important; }
+    html.dark #badgesSummaryBanner { background-image: linear-gradient(to right, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.16)) !important; }
     /* Dark Mode High-Contrast Accent Text */
     html.dark .text-indigo-800, html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #a5b4fc !important; }
     html.dark .text-indigo-500 { color: #818cf8 !important; }
@@ -1181,36 +1182,51 @@
         </button>
       </div>
 
-      <!-- Daily Phrases & Progress/Badges 2-Card Row (Above Backup & Cloud Sync) -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="homePhrasesBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-9 h-9 rounded-xl bg-pink-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">💬</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200">Audio</span>
+      <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
+      <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">💬</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Daily Japanese Phrases</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 shrink-0">Audio</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Greetings, Travel, Shopping &amp; N5 · Offline Audio</div>
           </div>
-          <div>
-            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Daily Phrases</div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">Greetings, Travel &amp; N5 · Spoken Audio</div>
-          </div>
-        </button>
+        </div>
+        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-[11px] font-bold text-pink-700 shrink-0">Open ›</span>
+      </button>
 
+      <!-- Separate 2-Box Row: Practice Progress | Achievement Badges (Above Backup & Cloud Sync) -->
+      <div class="grid grid-cols-2 gap-2.5">
         <button id="homePracticeTrackerBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-1.5">
             <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">📊</span>
-            <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">🏆 0/24</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Heatmap</span>
+          </div>
+          <div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Practice Progress</div>
+            <div id="homePracticeTrackerSub" class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">30-Day Heatmap &amp; Set History</div>
+          </div>
+        </button>
+
+        <button id="homeBadgesBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🏆</span>
+            <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">0/24</span>
           </div>
           <div class="space-y-1.5">
             <div>
-              <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Progress &amp; Badges</div>
-              <div id="homePracticeTrackerSub" class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">30-Day Heatmap &amp; Study History</div>
+              <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Badges</div>
+              <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">24 Study Milestones</div>
             </div>
             <div class="space-y-0.5">
               <div class="flex items-center justify-between text-[9px] font-bold text-slate-400">
-                <span>Milestones</span>
-                <span id="homeTrackerProgText" class="text-emerald-600">0%</span>
+                <span>Unlocked</span>
+                <span id="homeTrackerProgText" class="text-amber-600">0%</span>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div id="homeTrackerProgBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                <div id="homeTrackerProgBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-300" style="width: 0%"></div>
               </div>
             </div>
           </div>
@@ -1379,6 +1395,21 @@
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
 
+        <!-- Folder 4B: Achievement Badges (Separated) -->
+        <button id="settingsBadgesBtn" type="button" class="w-full text-left bg-white hover:border-amber-300 rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
+          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">🏆</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Achievement Badges</h3>
+                <span id="settingsBadgesPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">0/24</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">24 Study Milestones · Track unlocked rewards</p>
+            </div>
+          </div>
+          <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
+        </button>
+
         <!-- Folder 5: Privacy Policy & Terms (v6.0) -->
         <button id="settingsLegalBtn" type="button" class="w-full text-left bg-white hover:border-indigo-300 rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
           <div class="flex items-center gap-3.5 min-w-0 flex-1">
@@ -1494,15 +1525,15 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="trackerDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">Practice Progress <span class="text-emerald-600 text-xs font-extrabold">📊</span></h2>
-            <p class="text-xs text-slate-500">Writing &amp; Quiz reps per Set · Next Set unlock progress</p>
+            <h2 id="trackerHeaderTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Practice Progress <span class="text-emerald-600 text-xs font-extrabold">📊</span></h2>
+            <p id="trackerHeaderSub" class="text-xs text-slate-500">30-Day Heatmap · Writing &amp; Quiz reps per Set</p>
           </div>
         </div>
         <button id="trackerBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Back</button>
       </div>
 
-      <!-- Main Mode Switcher: Set Progress vs Badges (v7.0) -->
-      <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+      <!-- Separated: Mode Switcher Hidden so Practice Progress & Badges act as 2 independent pages -->
+      <div id="trackerModeSwitcherBar" class="hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
         <button id="trackerModeSetsBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">📊 Set Progress</button>
         <button id="trackerModeBadgesBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🏆 Badges (<span id="trackerBadgesCount">0</span>/24)</button>
       </div>
@@ -7446,9 +7477,28 @@
       document.getElementById("homeKanjiCount").textContent = `${kanjiList.filter(k => getStatus(k.char) === "known").length} / ${kanjiList.length}`;
     }
 
+    let _lastViewScrollKey = "";
+    function resetPageScrollTop() {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+    window.resetPageScrollTop = resetPageScrollTop;
+
     function renderActiveView() {
+      const _curViewKey = `${state.activeTab}|${state.activeMode}|${state.activeKanjiLevel || ""}|${state.activeLevel || ""}`;
+      const _viewChanged = _curViewKey !== _lastViewScrollKey;
+      _lastViewScrollKey = _curViewKey;
       renderLevelTabs();
       renderModeTabs();
+      if (_viewChanged) {
+        resetPageScrollTop();
+        requestAnimationFrame(resetPageScrollTop);
+      }
       if (state.activeMode === "browse") {
         if (state.activeTab === "home") renderHomePage();
         else if (state.activeTab === "settings" && typeof window.renderSettingsHome === "function") window.renderSettingsHome();
@@ -12635,7 +12685,9 @@
         state.activeMode = "browse";
         saveState();
         renderActiveView();
+        if (typeof window.setTrackerSubMode === "function") window.setTrackerSubMode("sets");
         if (typeof window.render30DayHeatmap === "function") window.render30DayHeatmap();
+        if (typeof window.resetPageScrollTop === "function") window.resetPageScrollTop();
       }
 
       window.openPracticeTrackerFrom = openPracticeTrackerFrom;
@@ -14431,7 +14483,9 @@
       const total = getBadgeDefinitions().length;
       const pct = Math.round((unlockedCount / total) * 100);
       const homePill = document.getElementById("homeBadgesCountPill");
-      if (homePill) homePill.textContent = `🏆 ${unlockedCount}/${total}`;
+      if (homePill) homePill.textContent = `${unlockedCount}/${total}`;
+      const setPill = document.getElementById("settingsBadgesPill");
+      if (setPill) setPill.textContent = `${unlockedCount}/${total}`;
       const trkCount = document.getElementById("trackerBadgesCount");
       if (trkCount) trkCount.textContent = String(unlockedCount);
       const drwSub = document.getElementById("drawerBadgesSub");
@@ -14521,19 +14575,27 @@
       const badgesBtn = document.getElementById("trackerModeBadgesBtn");
       if (!setsPanel || !badgesPanel || !setsBtn || !badgesBtn) return;
 
+      const hTitle = document.getElementById("trackerHeaderTitle");
+      const hSub = document.getElementById("trackerHeaderSub");
       if (mode === "badges") {
         setsPanel.classList.add("hidden");
         badgesPanel.classList.remove("hidden");
+        if (hTitle) hTitle.innerHTML = 'Achievement Badges <span class="text-amber-500 text-xs font-extrabold">🏆</span>';
+        if (hSub) hSub.textContent = "24 Study Milestones · Track unlocked rewards";
         badgesBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition";
         setsBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
         renderBadgesPanel();
       } else {
         badgesPanel.classList.add("hidden");
         setsPanel.classList.remove("hidden");
+        if (hTitle) hTitle.innerHTML = 'Practice Progress <span class="text-emerald-600 text-xs font-extrabold">📊</span>';
+        if (hSub) hSub.textContent = "30-Day Heatmap · Writing & Quiz reps per Set";
         setsBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition";
         badgesBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
       }
+      if (typeof window.resetPageScrollTop === "function") window.resetPageScrollTop();
     }
+    window.setTrackerSubMode = setTrackerSubMode;
 
     const trkSetsBtn = document.getElementById("trackerModeSetsBtn");
     const trkBadgesBtn = document.getElementById("trackerModeBadgesBtn");
@@ -14550,6 +14612,10 @@
       }
       setTrackerSubMode("badges");
     };
+    const homeBdgBtn = document.getElementById("homeBadgesBtn");
+    if (homeBdgBtn) homeBdgBtn.addEventListener("click", () => window.openBadgesFrom("home"));
+    const setBdgBtn = document.getElementById("settingsBadgesBtn");
+    if (setBdgBtn) setBdgBtn.addEventListener("click", () => window.openBadgesFrom("settings"));
 
     // Hook into renderPracticeTrackerView to keep badges synced
     const origRenderTracker = window.renderPracticeTrackerView;
