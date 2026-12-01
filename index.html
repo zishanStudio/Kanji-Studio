@@ -1613,6 +1613,34 @@
         </div>
       </div>
 
+      <!-- Custom Multi-Lesson / Unit Quiz Modal -->
+      <div id="vqCustomModal" class="fixed inset-0 z-[110] hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-slate-900">🎯 Custom Multi-Lesson / Unit Test</h3>
+              <p id="vqCustomTotalBadge" class="text-[11px] font-semibold text-cyan-700 mt-0.5">Selected: 0 Lessons/Units (0 words)</p>
+            </div>
+            <button id="vqCustomCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="px-4 pt-3 pb-2 border-b border-slate-100 space-y-2">
+            <div id="vqCustomTabs" class="grid grid-cols-6 gap-1"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="vqCustomTabInfo" class="text-[11px] font-bold text-slate-500">N5 · 25 Lessons</span>
+              <div class="flex items-center gap-1.5">
+                <button id="vqCustomSelectAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-[11px] font-extrabold hover:bg-cyan-100">Select All</button>
+                <button id="vqCustomClearTabBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold hover:bg-slate-200">Clear Tab</button>
+                <button id="vqCustomClearAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold hover:bg-rose-100">Clear All</button>
+              </div>
+            </div>
+          </div>
+          <div id="vqCustomGrid" class="p-4 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2 flex-1"></div>
+          <div class="px-4 py-3 border-t border-slate-100 bg-slate-50">
+            <button id="vqCustomDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold shadow-sm">✓ Done · Use Selected Lessons</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Compact Lesson Picker Popup Modal -->
       <div id="vocabLessonModal" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-sm max-h-[82vh] flex flex-col overflow-hidden">
@@ -1900,6 +1928,20 @@
             </div>
           </div>
 
+          <!-- Custom Set-wise Cross-Level Selector -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Set-Wise Custom Test (Kanji Only)</div>
+                <div id="mtCustomSetSummary" class="text-xs font-semibold text-slate-600 truncate mt-0.5">Full level mode · Or pick specific sets across N5–N1</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="mtClearCustomSetsBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition">Clear</button>
+                <button id="mtOpenSetModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-extrabold text-indigo-700 hover:bg-indigo-50 shadow-2xs transition">🗂️ Choose Sets</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Exam Preset Selector -->
           <div class="space-y-2">
             <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Exam Format &amp; Timer</label>
@@ -2014,6 +2056,34 @@
       </div>
 
       <!-- 3. OFFICIAL JLPT SCORECARD & MISTAKE REVIEW PANEL -->
+      <!-- CUSTOM SET-WISE KANJI MODAL -->
+      <div id="mtSetModal" class="fixed inset-0 z-[110] hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-slate-900">🗂️ Choose Kanji Sets (N5–N1)</h3>
+              <p id="mtModalTotalBadge" class="text-[11px] font-semibold text-indigo-600 mt-0.5">Selected: 0 Sets (0 Kanji)</p>
+            </div>
+            <button id="mtModalCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+          </div>
+          <div class="px-4 pt-3 pb-2 border-b border-slate-100 space-y-2">
+            <div id="mtModalLvlTabs" class="grid grid-cols-5 gap-1.5"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="mtModalLvlInfo" class="text-[11px] font-bold text-slate-500">N5 · 8 Sets (10 Kanji/set)</span>
+              <div class="flex items-center gap-1.5">
+                <button id="mtModalSelectAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold hover:bg-indigo-100">Select All</button>
+                <button id="mtModalClearLvlBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold hover:bg-slate-200">Clear Level</button>
+                <button id="mtModalClearAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold hover:bg-rose-100">Clear All</button>
+              </div>
+            </div>
+          </div>
+          <div id="mtModalSetGrid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2 flex-1"></div>
+          <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+            <button id="mtModalDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">✓ Done · Use Selected Sets</button>
+          </div>
+        </div>
+      </div>
+
       <div id="mtResultPanel" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-md space-y-4">
           <div class="text-center space-y-2">
@@ -13311,8 +13381,141 @@
         return (onClean || kunClean || "—").split(",")[0].trim();
       }
 
+      const MT_SET_SIZE = 10;
+      const mtCustomSets = { N5: new Set(), N4: new Set(), N3: new Set(), N2: new Set(), N1: new Set() };
+      let mtModalLvl = "N5";
+
+      function getKanjiSetsForLevel(lvl) {
+        const arr = ALL_KANJI.filter(k => k.level === lvl && !k.isKana);
+        const sets = [];
+        for (let i = 0; i < arr.length; i += MT_SET_SIZE) {
+          sets.push(arr.slice(i, i + MT_SET_SIZE));
+        }
+        return sets;
+      }
+
+      function getMtCustomSelectionInfo() {
+        const pool = [];
+        const lvlBreakdown = [];
+        let totalSets = 0;
+        ["N5", "N4", "N3", "N2", "N1"].forEach(lvl => {
+          const sel = mtCustomSets[lvl];
+          if (sel && sel.size > 0) {
+            const sets = getKanjiSetsForLevel(lvl);
+            sel.forEach(idx => {
+              if (sets[idx]) pool.push(...sets[idx]);
+            });
+            totalSets += sel.size;
+            lvlBreakdown.push(`${lvl}(${sel.size})`);
+          }
+        });
+        return { pool, totalSets, lvlBreakdown };
+      }
+
+      function updateMtCustomSummary() {
+        const sumEl = document.getElementById("mtCustomSetSummary");
+        const clrBtn = document.getElementById("mtClearCustomSetsBtn");
+        const info = getMtCustomSelectionInfo();
+        if (info.totalSets > 0) {
+          if (sumEl) {
+            sumEl.textContent = `Custom: ${info.totalSets} Sets (${info.pool.length} Kanji) · ${info.lvlBreakdown.join(", ")}`;
+            sumEl.className = "text-xs font-extrabold text-indigo-700 truncate mt-0.5";
+          }
+          if (clrBtn) clrBtn.classList.remove("hidden");
+        } else {
+          if (sumEl) {
+            sumEl.textContent = `Full ${mt.level} mode · Or pick specific sets across N5–N1`;
+            sumEl.className = "text-xs font-semibold text-slate-600 truncate mt-0.5";
+          }
+          if (clrBtn) clrBtn.classList.add("hidden");
+        }
+      }
+
+      function renderMtSetModal() {
+        const tabsEl = document.getElementById("mtModalLvlTabs");
+        const gridEl = document.getElementById("mtModalSetGrid");
+        const badgeEl = document.getElementById("mtModalTotalBadge");
+        const infoEl = document.getElementById("mtModalLvlInfo");
+        if (!tabsEl || !gridEl) return;
+
+        const info = getMtCustomSelectionInfo();
+        if (badgeEl) badgeEl.textContent = `Selected: ${info.totalSets} Sets (${info.pool.length} Kanji)`;
+
+        tabsEl.innerHTML = ["N5", "N4", "N3", "N2", "N1"].map(lvl => {
+          const cnt = mtCustomSets[lvl].size;
+          const active = mtModalLvl === lvl;
+          return `<button type="button" data-mtml="${lvl}" class="mt-ml-tab py-1.5 px-1 rounded-xl text-xs font-extrabold border transition ${
+            active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50"
+          }">${lvl}${cnt > 0 ? ` (${cnt})` : ""}</button>`;
+        }).join("");
+        tabsEl.querySelectorAll(".mt-ml-tab").forEach(b => b.addEventListener("click", () => {
+          mtModalLvl = b.dataset.mtml;
+          renderMtSetModal();
+        }));
+
+        const sets = getKanjiSetsForLevel(mtModalLvl);
+        if (infoEl) infoEl.textContent = `${mtModalLvl} · ${sets.length} Sets (${MT_SET_SIZE} Kanji/set)`;
+
+        gridEl.innerHTML = sets.map((items, idx) => {
+          const sel = mtCustomSets[mtModalLvl].has(idx);
+          const preview = items.slice(0, 3).map(k => k.char).join(" ");
+          return `<button type="button" data-mtsidx="${idx}" class="mt-set-item p-2.5 rounded-2xl border text-left transition ${
+            sel ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300"
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold">Set ${idx + 1}</span>
+              <span class="text-[10px] font-bold opacity-80">${items.length} K</span>
+            </div>
+            <div class="kanji-font text-sm font-black mt-1 tracking-wider ${sel ? "text-indigo-100" : "text-slate-600"}">${preview}</div>
+          </button>`;
+        }).join("");
+
+        gridEl.querySelectorAll(".mt-set-item").forEach(b => b.addEventListener("click", () => {
+          const idx = Number(b.dataset.mtsidx);
+          if (mtCustomSets[mtModalLvl].has(idx)) mtCustomSets[mtModalLvl].delete(idx);
+          else mtCustomSets[mtModalLvl].add(idx);
+          renderMtSetModal();
+          updateMtCustomSummary();
+        }));
+      }
+
+      document.getElementById("mtOpenSetModalBtn")?.addEventListener("click", () => {
+        mtModalLvl = mt.level || "N5";
+        renderMtSetModal();
+        document.getElementById("mtSetModal")?.classList.remove("hidden");
+      });
+      document.getElementById("mtModalCloseBtn")?.addEventListener("click", () => {
+        document.getElementById("mtSetModal")?.classList.add("hidden");
+        updateMtCustomSummary();
+      });
+      document.getElementById("mtModalDoneBtn")?.addEventListener("click", () => {
+        document.getElementById("mtSetModal")?.classList.add("hidden");
+        updateMtCustomSummary();
+      });
+      document.getElementById("mtClearCustomSetsBtn")?.addEventListener("click", () => {
+        ["N5", "N4", "N3", "N2", "N1"].forEach(l => mtCustomSets[l].clear());
+        updateMtCustomSummary();
+      });
+      document.getElementById("mtModalSelectAllBtn")?.addEventListener("click", () => {
+        const sets = getKanjiSetsForLevel(mtModalLvl);
+        sets.forEach((_, idx) => mtCustomSets[mtModalLvl].add(idx));
+        renderMtSetModal();
+        updateMtCustomSummary();
+      });
+      document.getElementById("mtModalClearLvlBtn")?.addEventListener("click", () => {
+        mtCustomSets[mtModalLvl].clear();
+        renderMtSetModal();
+        updateMtCustomSummary();
+      });
+      document.getElementById("mtModalClearAllBtn")?.addEventListener("click", () => {
+        ["N5", "N4", "N3", "N2", "N1"].forEach(l => mtCustomSets[l].clear());
+        renderMtSetModal();
+        updateMtCustomSummary();
+      });
+
       function buildMockQuestions(level, count) {
-        const pool = ALL_KANJI.filter(k => k.level === level);
+        const customInfo = getMtCustomSelectionInfo();
+        const pool = customInfo.pool.length > 0 ? customInfo.pool : ALL_KANJI.filter(k => k.level === level && !k.isKana);
         const total = Math.min(count, pool.length);
         const selected = shuffle(pool).slice(0, total);
         const s1End = Math.ceil(total / 3);
@@ -13338,7 +13541,8 @@
             promptHint = cleanReadingDisplay(target);
           }
 
-          const distractors = pickDistractors(target, pool, 3);
+          const distPool = pool.length >= 4 ? pool : ALL_KANJI.filter(k => k.level === target.level && !k.isKana);
+          const distractors = pickDistractors(target, distPool, 3);
           const rawOpts = shuffle([target, ...distractors]);
           const options = rawOpts.map(opt => {
             if (section === "reading") {
@@ -13472,7 +13676,8 @@
         mt.startedAt = Date.now();
         mt.running = true;
 
-        document.getElementById("mtExamLevelBadge").textContent = `JLPT ${mt.level}`;
+        const _mtCInfo = getMtCustomSelectionInfo();
+        document.getElementById("mtExamLevelBadge").textContent = _mtCInfo.totalSets > 0 ? `Custom (${_mtCInfo.totalSets} Sets)` : `JLPT ${mt.level}`;
         const tBadge = document.getElementById("mtTimerBadge");
         tBadge.textContent = `⏱ ${formatMmSs(mt.timeLeft)}`;
         tBadge.className = "px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-black text-sm";
@@ -13718,6 +13923,8 @@
       document.querySelectorAll(".mt-lvl-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           mt.level = btn.dataset.mtLevel;
+            ["N5", "N4", "N3", "N2", "N1"].forEach(l => mtCustomSets[l].clear());
+            updateMtCustomSummary();
           renderMockTestSetup();
         });
       });
@@ -16042,6 +16249,95 @@
       document.getElementById("vfNextBtn").addEventListener("click", () => { vfIdx = (vfIdx + 1) % vfList.length; vfFlipped = false; renderFlashTab(false); });
     }
 
+    const vqCustomSelected = new Set();
+    let vqCustomTab = "N5";
+
+    function getVqTabLessons(tab) {
+      if (tab === "N5") return Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1), label: `L${i + 1}`, words: ALL_N5_WORDS.filter(w => w.lesson === i + 1) }));
+      if (tab === "N4") return Array.from({ length: 25 }, (_, i) => ({ id: String(i + 26), label: `L${i + 26}`, words: ALL_N4_WORDS.filter(w => w.lesson === i + 26) }));
+      if (tab === "N3") return Array.from({ length: 31 }, (_, i) => ({ id: `n3_${i + 1}`, label: `Unit ${i + 1}`, words: ALL_N3_WORDS.filter(w => w.lesson === `n3_${i + 1}`) }));
+      if (tab === "N2") return Array.from({ length: 31 }, (_, i) => ({ id: `n2_${i + 1}`, label: `Unit ${i + 1}`, words: ALL_N2_WORDS.filter(w => w.lesson === `n2_${i + 1}`) }));
+      if (tab === "N1") return Array.from({ length: 30 }, (_, i) => ({ id: `n1_${i + 1}`, label: `Unit ${i + 1}`, words: ALL_N1_WORDS.filter(w => w.lesson === `n1_${i + 1}`) }));
+      return [{ id: "kaigo", label: "Nursing", words: KAIGO_WORDS_OBJ }];
+    }
+
+    function getCustomVocabPool() {
+      if (vqCustomSelected.size === 0) return [];
+      const out = [];
+      ["N5", "N4", "N3", "N2", "N1", "Nursing"].forEach(tab => {
+        getVqTabLessons(tab).forEach(item => {
+          if (vqCustomSelected.has(item.id)) out.push(...item.words);
+        });
+      });
+      return out;
+    }
+
+    function renderVqCustomModal() {
+      const tabsEl = document.getElementById("vqCustomTabs");
+      const gridEl = document.getElementById("vqCustomGrid");
+      const badgeEl = document.getElementById("vqCustomTotalBadge");
+      const infoEl = document.getElementById("vqCustomTabInfo");
+      if (!tabsEl || !gridEl) return;
+
+      const customPool = getCustomVocabPool();
+      if (badgeEl) badgeEl.textContent = `Selected: ${vqCustomSelected.size} Lessons/Units (${customPool.length} words)`;
+
+      const tabNames = ["N5", "N4", "N3", "N2", "N1", "Nursing"];
+      tabsEl.innerHTML = tabNames.map(tab => {
+        const items = getVqTabLessons(tab);
+        const selCnt = items.filter(it => vqCustomSelected.has(it.id)).length;
+        const active = vqCustomTab === tab;
+        return `<button type="button" data-vqctab="${tab}" class="vqc-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition ${
+          active ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-cyan-50"
+        }">${tab === "Nursing" ? "Care" : tab}${selCnt > 0 ? ` (${selCnt})` : ""}</button>`;
+      }).join("");
+      tabsEl.querySelectorAll(".vqc-tab-btn").forEach(b => b.addEventListener("click", () => {
+        vqCustomTab = b.dataset.vqctab;
+        renderVqCustomModal();
+      }));
+
+      const items = getVqTabLessons(vqCustomTab);
+      if (infoEl) infoEl.textContent = `${vqCustomTab} · ${items.length} ${vqCustomTab === "Nursing" ? "Module" : (vqCustomTab === "N5" || vqCustomTab === "N4" ? "Lessons" : "Units")}`;
+
+      gridEl.innerHTML = items.map(it => {
+        const sel = vqCustomSelected.has(it.id);
+        return `<button type="button" data-vqcid="${it.id}" class="vqc-item-btn p-2.5 rounded-2xl border text-center transition ${
+          sel ? "bg-cyan-600 text-white border-cyan-600 shadow-xs" : "bg-slate-50 text-slate-800 border-slate-200 hover:border-cyan-300"
+        }">
+          <div class="text-xs font-extrabold">${it.label}</div>
+          <div class="text-[10px] font-bold opacity-80 mt-0.5">${it.words.length} w</div>
+        </button>`;
+      }).join("");
+
+      gridEl.querySelectorAll(".vqc-item-btn").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.vqcid;
+        if (vqCustomSelected.has(id)) vqCustomSelected.delete(id);
+        else vqCustomSelected.add(id);
+        renderVqCustomModal();
+      }));
+    }
+
+    document.getElementById("vqCustomCloseBtn")?.addEventListener("click", () => {
+      document.getElementById("vqCustomModal")?.classList.add("hidden");
+      renderQuizTabSetup();
+    });
+    document.getElementById("vqCustomDoneBtn")?.addEventListener("click", () => {
+      document.getElementById("vqCustomModal")?.classList.add("hidden");
+      renderQuizTabSetup();
+    });
+    document.getElementById("vqCustomSelectAllBtn")?.addEventListener("click", () => {
+      getVqTabLessons(vqCustomTab).forEach(it => vqCustomSelected.add(it.id));
+      renderVqCustomModal();
+    });
+    document.getElementById("vqCustomClearTabBtn")?.addEventListener("click", () => {
+      getVqTabLessons(vqCustomTab).forEach(it => vqCustomSelected.delete(it.id));
+      renderVqCustomModal();
+    });
+    document.getElementById("vqCustomClearAllBtn")?.addEventListener("click", () => {
+      vqCustomSelected.clear();
+      renderVqCustomModal();
+    });
+
     function renderQuizTabSetup() {
       const listEl = document.getElementById("vocabLearnList");
       const arenaEl = document.getElementById("vocabQuizArena");
@@ -16049,12 +16345,21 @@
       listEl.classList.add("hidden");
       arenaEl.classList.remove("hidden");
 
-      const pool = getCurrentVocabPool();
-      const label = getCompactLessonLabel(vLesson);
+      const customPool = getCustomVocabPool();
+      const isCustom = customPool.length > 0;
+      const pool = isCustom ? customPool : getCurrentVocabPool();
+      const label = isCustom ? `Custom (${vqCustomSelected.size} Lessons/Units)` : getCompactLessonLabel(vLesson);
+
       arenaEl.innerHTML = `
-        <div class="space-y-1">
-          <h3 class="text-base font-extrabold text-slate-900">📝 ${label} Quiz</h3>
-          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> words · 100% Offline</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <h3 class="text-base font-extrabold text-slate-900 truncate">📝 ${label} Quiz</h3>
+            <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> words · 100% Offline</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${isCustom ? `<button id="vqClearCustomBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700 hover:bg-rose-100">Clear</button>` : ""}
+            <button id="vqOpenCustomBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-extrabold text-cyan-800 hover:bg-cyan-100">🎯 Multi-Lesson</button>
+          </div>
         </div>
         <div class="space-y-2">
           <div class="text-xs font-bold text-slate-700">Quiz Mode</div>
@@ -16066,25 +16371,38 @@
         </div>
         <div class="space-y-2">
           <div class="text-xs font-bold text-slate-700">Questions</div>
-          <div class="flex gap-2">
-            ${[10, 20, 30].map(n => `<button data-vq2c="${n}" class="vq2c-btn px-4 py-2 rounded-xl border text-xs font-bold ${vq2Count === n ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${n}</button>`).join("")}
+          <div class="flex flex-wrap gap-2">
+            ${[10, 20, 30, 50].map(n => `<button data-vq2c="${n}" class="vq2c-btn px-4 py-2 rounded-xl border text-xs font-bold ${vq2Count === n ? "bg-cyan-600 text-white border-cyan-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${n}</button>`).join("")}
           </div>
         </div>
         <button id="vq2StartBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm transition">Start Vocabulary Quiz</button>
       `;
       arenaEl.querySelectorAll(".vq2m-btn").forEach(b => b.addEventListener("click", () => { vq2Mode = b.dataset.vq2m; renderQuizTabSetup(); }));
       arenaEl.querySelectorAll(".vq2c-btn").forEach(b => b.addEventListener("click", () => { vq2Count = Number(b.dataset.vq2c); renderQuizTabSetup(); }));
+      document.getElementById("vqOpenCustomBtn")?.addEventListener("click", () => {
+        vqCustomTab = vLevel || "N5";
+        renderVqCustomModal();
+        document.getElementById("vqCustomModal")?.classList.remove("hidden");
+      });
+      document.getElementById("vqClearCustomBtn")?.addEventListener("click", () => {
+        vqCustomSelected.clear();
+        renderQuizTabSetup();
+      });
       document.getElementById("vq2StartBtn").addEventListener("click", startVocabQuiz2);
     }
 
     function startVocabQuiz2() {
-      const pool = getCurrentVocabPool();
+      const customPool = getCustomVocabPool();
+      const rawPool = customPool.length > 0 ? customPool : getCurrentVocabPool();
+      const cleanPool = rawPool.filter(w => w && !/[\/／〜～~]/.test(w.jp || ""));
+      const pool = cleanPool.length >= 4 ? cleanPool : rawPool;
       const shuf = typeof shuffle === "function" ? shuffle(pool) : pool.slice().sort(() => Math.random() - 0.5);
       const count = Math.min(vq2Count, shuf.length);
+      const distPool = pool.length >= 4 ? pool : ALL_N5_WORDS.concat(ALL_N4_WORDS);
       vq2Qs = shuf.slice(0, count).map(target => {
         const others = (typeof window.pickHardVocabDistractors === "function")
-          ? window.pickHardVocabDistractors(target, pool, 3)
-          : (typeof shuffle === "function" ? shuffle(pool.filter(x => x.jp !== target.jp && x.en !== target.en)) : pool.filter(x => x.jp !== target.jp)).slice(0, 3);
+          ? window.pickHardVocabDistractors(target, distPool, 3)
+          : (typeof shuffle === "function" ? shuffle(distPool.filter(x => x.jp !== target.jp && x.en !== target.en)) : distPool.filter(x => x.jp !== target.jp)).slice(0, 3);
         const options = typeof shuffle === "function" ? shuffle([target, ...others]) : [target, ...others];
         return { target, options };
       });
@@ -16279,6 +16597,8 @@
 
   <!-- NIHONIFY v8.0: HARD DISTRACTOR ENGINE + GRAMMAR QUIZ + TIMED JLPT MOCK EXAM (N5-N1 & MIXED) -->
   <script>
+  window.__NIHONIFY_SENTENCE_DATA = [{"lvl": "N5", "cat": "particles", "kj": "私は毎日電車（　　）学校へ行きます。", "hk": "わたしはまいにちでんしゃ（　　）がっこうへいきます。", "ansKj": "で", "ansHk": "で", "optsKj": ["で", "に", "を", "が"], "optsHk": ["で", "に", "を", "が"], "en": "I go to school by train every day.", "hi": "मैं रोज़ ट्रेन से स्कूल जाता हूँ।", "fullJp": "私は毎日電車で学校へ行きます。"}, {"lvl": "N5", "cat": "particles", "kj": "図書館（　　）日本語の本を読みます。", "hk": "としょかん（　　）にほんごのほんをよみます。", "ansKj": "で", "ansHk": "で", "optsKj": ["で", "に", "へ", "と"], "optsHk": ["で", "に", "へ", "と"], "en": "I read Japanese books at the library.", "hi": "मैं पुस्तकालय में जापानी किताबें पढ़ता हूँ।", "fullJp": "図書館で日本語の本を読みます。"}, {"lvl": "N5", "cat": "particles", "kj": "毎朝七時（　　）起きます。", "hk": "まいあさしちじ（　　）おきます。", "ansKj": "に", "ansHk": "に", "optsKj": ["に", "で", "を", "から"], "optsHk": ["に", "で", "を", "から"], "en": "I wake up at 7 o'clock every morning.", "hi": "मैं रोज़ सुबह 7 बजे उठता हूँ।", "fullJp": "毎朝七時に起きます。"}, {"lvl": "N5", "cat": "particles", "kj": "日曜日友達（　　）映画を見ました。", "hk": "にちようびともだち（　　）えいがをみました。", "ansKj": "と", "ansHk": "と", "optsKj": ["と", "に", "で", "へ"], "optsHk": ["と", "に", "で", "へ"], "en": "I watched a movie with my friend on Sunday.", "hi": "रविवार को मैंने दोस्त के साथ फिल्म देखी।", "fullJp": "日曜日友達と映画を見ました。"}, {"lvl": "N5", "cat": "verbs", "kj": "喉が渇きましたから、水を（　　）。", "hk": "のどがかわきましたから、みずを（　　）。", "ansKj": "飲みます", "ansHk": "のみます", "optsKj": ["飲みます", "食べます", "見ます", "書きます"], "optsHk": ["のみます", "たべます", "みます", "かきます"], "en": "I'm thirsty, so I'll drink water.", "hi": "प्यास लगी है, इसलिए मैं पानी पिऊँगा।", "fullJp": "喉が渇きましたから、水を飲みます。"}, {"lvl": "N5", "cat": "verbs", "kj": "昨日、スーパーでりんごを（　　）。", "hk": "きのう、スーパーでりんごを（　　）。", "ansKj": "買いました", "ansHk": "かいました", "optsKj": ["買いました", "借りました", "貸しました", "会いました"], "optsHk": ["かいました", "かりました", "かしました", "あいました"], "en": "Yesterday, I bought apples at the supermarket.", "hi": "कल मैंने सुपरमार्केट से सेब खरीदे।", "fullJp": "昨日、スーパーでりんごを買いました。"}, {"lvl": "N5", "cat": "verbs", "kj": "今、部屋で音楽を（　　）。", "hk": "いま、へやでおんがくを（　　）。", "ansKj": "聞いています", "ansHk": "きいています", "optsKj": ["聞いています", "読んでいます", "話しています", "待っています"], "optsHk": ["きいています", "よんでいます", "はなしています", "まっています"], "en": "I am listening to music in my room right now.", "hi": "अभी मैं कमरे में गाना सुन रहा हूँ।", "fullJp": "今、部屋で音楽を聞いています。"}, {"lvl": "N5", "cat": "verbs", "kj": "来年、日本へ（　　）たいです。", "hk": "らいねん、にほんへ（　　）たいです。", "ansKj": "行き", "ansHk": "いき", "optsKj": ["行き", "来", "帰り", "歩き"], "optsHk": ["いき", "き", "かえり", "あるき"], "en": "I want to go to Japan next year.", "hi": "मैं अगले साल जापान जाना चाहता हूँ।", "fullJp": "来年、日本へ行きたいです。"}, {"lvl": "N5", "cat": "adj_noun", "kj": "この（　　）はとてもおもしろいです。", "hk": "この（　　）はとてもおもしろいです。", "ansKj": "本", "ansHk": "ほん", "optsKj": ["本", "机", "時計", "傘"], "optsHk": ["ほん", "つくえ", "とけい", "かさ"], "en": "This book is very interesting.", "hi": "यह किताब बहुत मज़ेदार है।", "fullJp": "この本はとてもおもしろいです。"}, {"lvl": "N5", "cat": "adj_noun", "kj": "今日はとても（　　）ですから、窓を開けましょう。", "hk": "きょうはとても（　　）ですから、まどをあけましょう。", "ansKj": "暑い", "ansHk": "あつい", "optsKj": ["暑い", "寒い", "冷たい", "涼しい"], "optsHk": ["あつい", "さむい", "つめたい", "すずしい"], "en": "Today is very hot, so let's open the window.", "hi": "आज बहुत गर्मी है, चलो खिड़की खोलते हैं।", "fullJp": "今日はとても暑いですから、窓を開けましょう。"}, {"lvl": "N5", "cat": "adj_noun", "kj": "私の町は（　　）で、住みやすいです。", "hk": "わたしのまちは（　　）で、すみやすいです。", "ansKj": "静か", "ansHk": "しずか", "optsKj": ["静か", "賑やか", "暇", "有名"], "optsHk": ["しずか", "にぎやか", "ひま", "ゆうめい"], "en": "My town is quiet and easy to live in.", "hi": "मेरा शहर शांत और रहने के लिए आरामदायक है।", "fullJp": "私の町は静かで、住みやすいです。"}, {"lvl": "N5", "cat": "adj_noun", "kj": "冬は夏（　　）寒いです。", "hk": "ふゆはなつ（　　）さむいです。", "ansKj": "より", "ansHk": "より", "optsKj": ["より", "ほど", "まで", "から"], "optsHk": ["より", "ほど", "まで", "から"], "en": "Winter is colder than summer.", "hi": "सर्दी गर्मी से ज़्यादा ठंडी होती है।", "fullJp": "冬は夏より寒いです。"}, {"lvl": "N5", "cat": "grammar", "kj": "ここで写真を（　　）はいけません。", "hk": "ここでしゃしんを（　　）はいけません。", "ansKj": "撮って", "ansHk": "とって", "optsKj": ["撮って", "撮らないで", "撮った", "撮る"], "optsHk": ["とって", "とらないで", "とった", "とる"], "en": "You must not take photos here.", "hi": "यहाँ फोटो खींचना मना है।", "fullJp": "ここで写真を撮ってはいけません。"}, {"lvl": "N5", "cat": "grammar", "kj": "手を（　　）から、ご飯を食べます。", "hk": "てを（　　）から、ごはんをたべます。", "ansKj": "洗って", "ansHk": "あらって", "optsKj": ["洗って", "洗い", "洗った", "洗う"], "optsHk": ["あらって", "あらい", "あらった", "あらう"], "en": "I eat after washing my hands.", "hi": "हाथ धोने के बाद मैं खाना खाता हूँ।", "fullJp": "手を洗ってから、ご飯を食べます。"}, {"lvl": "N5", "cat": "grammar", "kj": "明日、雨が（　　）かもしれません。", "hk": "あした、あめが（　　）かもしれません。", "ansKj": "降る", "ansHk": "ふる", "optsKj": ["降る", "降り", "降って", "降ります"], "optsHk": ["ふる", "ふり", "ふって", "ふります"], "en": "It might rain tomorrow.", "hi": "हो सकता है कल बारिश हो।", "fullJp": "明日、雨が降るかもしれません。"}, {"lvl": "N5", "cat": "grammar", "kj": "この漢字の（　　）を教えてください。", "hk": "このかんじの（　　）をおしえてください。", "ansKj": "読み方", "ansHk": "よみかた", "optsKj": ["読み方", "読んだ", "読んで", "読む"], "optsHk": ["よみかた", "よんだ", "よんで", "よむ"], "en": "Please teach me how to read this kanji.", "hi": "कृपया इस कांजी को पढ़ने का तरीका बताइए।", "fullJp": "この漢字の読み方を教えてください。"}, {"lvl": "N4", "cat": "particles", "kj": "用事がある（　　）、お先に失礼します。", "hk": "ようじがある（　　）、おさきにしつれいします。", "ansKj": "ので", "ansHk": "ので", "optsKj": ["ので", "のに", "ても", "なら"], "optsHk": ["ので", "のに", "ても", "なら"], "en": "Since I have an errand, excuse me for leaving early.", "hi": "मुझे एक ज़रूरी काम है, इसलिए पहले निकल रहा हूँ।", "fullJp": "用事があるので、お先に失礼します。"}, {"lvl": "N4", "cat": "particles", "kj": "たくさん勉強した（　　）、テストは難しかった。", "hk": "たくさんべんきょうした（　　）、テストはむずかしかった。", "ansKj": "のに", "ansHk": "のに", "optsKj": ["のに", "ので", "から", "ため"], "optsHk": ["のに", "ので", "から", "ため"], "en": "Even though I studied a lot, the test was hard.", "hi": "खूब पढ़ने के बावजूद टेस्ट कठिन था।", "fullJp": "たくさん勉強したのに、テストは難しかった。"}, {"lvl": "N4", "cat": "particles", "kj": "金曜日（　　）レポートを出してください。", "hk": "きんようび（　　）レポートをだしてください。", "ansKj": "までに", "ansHk": "までに", "optsKj": ["までに", "まで", "ながら", "あとで"], "optsHk": ["までに", "まで", "ながら", "あとで"], "en": "Please submit the report by Friday.", "hi": "कृपया शुक्रवार तक रिपोर्ट जमा कर दें।", "fullJp": "金曜日までにレポートを出してください。"}, {"lvl": "N4", "cat": "verbs", "kj": "部屋からテレビの音が（　　）。", "hk": "へやからテレビのおとが（　　）。", "ansKj": "聞こえます", "ansHk": "きこえます", "optsKj": ["聞こえます", "見えます", "聞きます", "見ます"], "optsHk": ["きこえます", "みえます", "ききます", "みます"], "en": "I can hear the TV from the room.", "hi": "कमरे से टीवी की आवाज़ सुनाई दे रही है।", "fullJp": "部屋からテレビの音が聞こえます。"}, {"lvl": "N4", "cat": "verbs", "kj": "昨日買ったジュースを全部（　　）。", "hk": "きのうかったジュースをぜんぶ（　　）。", "ansKj": "飲んでしまいました", "ansHk": "のんでしまいました", "optsKj": ["飲んでしまいました", "飲んでおきました", "飲んでみました", "飲んであります"], "optsHk": ["のんでしまいました", "のんでおきました", "のんでみました", "のんであります"], "en": "I ended up drinking all the juice I bought yesterday.", "hi": "कल खरीदा सारा जूस मैंने पी लिया।", "fullJp": "昨日買ったジュースを全部飲んでしまいました。"}, {"lvl": "N4", "cat": "verbs", "kj": "旅行の前に、ホテルを（　　）おきます。", "hk": "りょこうのまえに、ホテルを（　　）おきます。", "ansKj": "予約して", "ansHk": "よやくして", "optsKj": ["予約して", "約束して", "準備して", "案内して"], "optsHk": ["よやくして", "やくそくして", "じゅんびして", "あんないして"], "en": "I'll book the hotel in advance before the trip.", "hi": "यात्रा से पहले मैं होटल बुक करके रख लूँगा।", "fullJp": "旅行の前に、ホテルを予約しておきます。"}, {"lvl": "N4", "cat": "verbs", "kj": "友達に日本語を（　　）もらいました。", "hk": "ともだちににほんごを（　　）もらいました。", "ansKj": "教えて", "ansHk": "おしえて", "optsKj": ["教えて", "覚えて", "考えて", "調べて"], "optsHk": ["おしえて", "おぼえて", "かんがえて", "しらべて"], "en": "My friend taught me Japanese.", "hi": "मेरे दोस्त ने मुझे जापानी सिखाई।", "fullJp": "友達に日本語を教えてもらいました。"}, {"lvl": "N4", "cat": "adj_noun", "kj": "字が小さくて、（　　）にくいです。", "hk": "じがちいさくて、（　　）にくいです。", "ansKj": "読み", "ansHk": "よみ", "optsKj": ["読み", "書き", "聞き", "話し"], "optsHk": ["よみ", "かき", "きき", "はなし"], "en": "The letters are small, so it's hard to read.", "hi": "अक्षर छोटे हैं, इसलिए पढ़ने में मुश्किल हो रही है।", "fullJp": "字が小さくて、読みにくいです。"}, {"lvl": "N4", "cat": "adj_noun", "kj": "このズボンは（　　）すぎます。", "hk": "このズボンは（　　）すぎます。", "ansKj": "長", "ansHk": "なが", "optsKj": ["長", "高", "広", "重"], "optsHk": ["なが", "たか", "ひろ", "おも"], "en": "These pants are too long.", "hi": "यह पैंट बहुत ज़्यादा लंबी है।", "fullJp": "このズボンは長すぎます。"}, {"lvl": "N4", "cat": "adj_noun", "kj": "富士山の（　　）を知っていますか。", "hk": "ふじさんの（　　）をしっていますか。", "ansKj": "高さ", "ansHk": "たかさ", "optsKj": ["高さ", "長さ", "大きさ", "重さ"], "optsHk": ["たかさ", "ながさ", "おおきさ", "おもさ"], "en": "Do you know the height of Mt. Fuji?", "hi": "क्या आप माउंट फ़ूजी की ऊँचाई जानते हैं?", "fullJp": "富士山の高さを知っていますか。"}, {"lvl": "N4", "cat": "grammar", "kj": "この薬を（　　）、すぐ治りますよ。", "hk": "このくすりを（　　）、すぐなおりますよ。", "ansKj": "飲めば", "ansHk": "のめば", "optsKj": ["飲めば", "飲むのに", "飲んでも", "飲むなら"], "optsHk": ["のめば", "のむのに", "のんでも", "のむなら"], "en": "If you take this medicine, you'll recover soon.", "hi": "अगर यह दवाई पियोगे तो जल्दी ठीक हो जाओगे।", "fullJp": "この薬を飲めば、すぐ治りますよ。"}, {"lvl": "N4", "cat": "grammar", "kj": "毎日練習して、英語が（　　）ようになりました。", "hk": "まいにちれんしゅうして、えいごが（　　）ようになりました。", "ansKj": "話せる", "ansHk": "はなせる", "optsKj": ["話せる", "話す", "話した", "話そう"], "optsHk": ["はなせる", "はなす", "はなした", "はなそう"], "en": "By practicing daily, I became able to speak English.", "hi": "रोज़ अभ्यास करके मैं अंग्रेज़ी बोलने लगा।", "fullJp": "毎日練習して、英語が話せるようになりました。"}, {"lvl": "N4", "cat": "grammar", "kj": "月曜日だから、銀行は（　　）はずです。", "hk": "げつようびだから、ぎんこうは（　　）はずです。", "ansKj": "開いている", "ansHk": "あいている", "optsKj": ["開いている", "開いて", "開く", "開いた"], "optsHk": ["あいている", "あいて", "あく", "あいた"], "en": "Since today is Monday, the bank should be open.", "hi": "आज सोमवार है, इसलिए बैंक खुला होना चाहिए।", "fullJp": "月曜日だから、銀行は開いているはずです。"}, {"lvl": "N4", "cat": "grammar", "kj": "社長、コーヒーを（　　）か。", "hk": "しゃちょう、コーヒーを（　　）か。", "ansKj": "召し上がります", "ansHk": "めしあがります", "optsKj": ["召し上がります", "いただきます", "まいります", "おります"], "optsHk": ["めしあがります", "いただきます", "まいります", "おります"], "en": "President, would you like some coffee? (Respectful)", "hi": "प्रेसिडेंट साहब, क्या आप कॉफी लेंगे?", "fullJp": "社長、コーヒーを召し上がりますか。"}, {"lvl": "N3", "cat": "particles", "kj": "先生の（　　）、日本語が上手になりました。", "hk": "せんせいの（　　）、にほんごがじょうずになりました。", "ansKj": "おかげで", "ansHk": "おかげで", "optsKj": ["おかげで", "せいで", "わりに", "くせに"], "optsHk": ["おかげで", "せいで", "わりに", "くせに"], "en": "Thanks to my teacher, my Japanese improved.", "hi": "टीचर की बदौलत मेरी जापानी अच्छी हो गई।", "fullJp": "先生のおかげで、日本語が上手になりました。"}, {"lvl": "N3", "cat": "particles", "kj": "電車が遅れた（　　）、会議に間に合わなかった。", "hk": "でんしゃがおくれた（　　）、かいぎにまにあわなかった。", "ansKj": "せいで", "ansHk": "せいで", "optsKj": ["せいで", "おかげで", "ために", "とおりに"], "optsHk": ["せいで", "おかげで", "ために", "とおりに"], "en": "Because the train was delayed, I missed the meeting.", "hi": "ट्रेन लेट होने की वजह से मैं मीटिंग में समय पर नहीं पहुँच सका।", "fullJp": "電車が遅れたせいで、会議に間に合わなかった。"}, {"lvl": "N3", "cat": "particles", "kj": "天気予報（　　）、明日は雪が降るそうだ。", "hk": "てんきよほう（　　）、あしたはゆきがふるそうだ。", "ansKj": "によると", "ansHk": "によると", "optsKj": ["によると", "によって", "について", "に対して"], "optsHk": ["によると", "によって", "について", "にたいして"], "en": "According to the weather forecast, it will snow tomorrow.", "hi": "मौसम के पूर्वानुमान के अनुसार कल बर्फ़ गिरेगी।", "fullJp": "天気予報によると、明日は雪が降るそうだ。"}, {"lvl": "N3", "cat": "verbs", "kj": "空が暗くなって、急に雨が（　　）出した。", "hk": "そらがくらくなって、きゅうにあめが（　　）だした。", "ansKj": "降り", "ansHk": "ふり", "optsKj": ["降り", "吹き", "落ち", "流れ"], "optsHk": ["ふり", "ふき", "おち", "ながれ"], "en": "The sky darkened and it suddenly started raining.", "hi": "आसमान काला हो गया और अचानक बारिश शुरू हो गई।", "fullJp": "空が暗くなって、急に雨が降り出した。"}, {"lvl": "N3", "cat": "verbs", "kj": "42キロのマラソンを最後まで（　　）切った。", "hk": "42キロのマラソンをさいごまで（　　）きった。", "ansKj": "走り", "ansHk": "はしり", "optsKj": ["走り", "歩き", "泳ぎ", "飛び"], "optsHk": ["はしり", "あるき", "およぎ", "とび"], "en": "I managed to run the entire 42km marathon to the finish.", "hi": "मैंने 42 किमी का मैराथन अंत तक दौड़कर पूरा किया।", "fullJp": "42キロのマラソンを最後まで走り切った。"}, {"lvl": "N3", "cat": "verbs", "kj": "傘を持た（　　）、家を出た。", "hk": "かさをもた（　　）、いえをでた。", "ansKj": "ずに", "ansHk": "ずに", "optsKj": ["ずに", "ないで", "ながら", "つつ"], "optsHk": ["ずに", "ないで", "ながら", "つつ"], "en": "I left home without taking an umbrella.", "hi": "मैं बिना छाता लिए घर से निकल गया।", "fullJp": "傘を持たずに、家を出た。"}, {"lvl": "N3", "cat": "adj_noun", "kj": "この部屋は狭い（　　）、家賃が高い。", "hk": "このへやはせまい（　　）、やちんがたかい。", "ansKj": "くせに", "ansHk": "くせに", "optsKj": ["くせに", "おかげで", "ために", "だけに"], "optsHk": ["くせに", "おかげで", "ために", "だけに"], "en": "Even though this room is small, the rent is high.", "hi": "यह कमरा छोटा होने के बावजूद किराया बहुत ज़्यादा है।", "fullJp": "この部屋は狭いくせに、家賃が高い。"}, {"lvl": "N3", "cat": "adj_noun", "kj": "娘は体が弱くて、学校を（　　）がちだ。", "hk": "むすめはからだがよわくて、がっこうを（　　）がちだ。", "ansKj": "休み", "ansHk": "やすみ", "optsKj": ["休み", "遅れ", "忘れ", "迷い"], "optsHk": ["やすみ", "おくれ", "わすれ", "まよい"], "en": "My daughter has a weak body and tends to miss school.", "hi": "मेरी बेटी की सेहत कमज़ोर है, इसलिए वह अक्सर छुट्टी लेती है।", "fullJp": "娘は体が弱くて、学校を休みがちだ。"}, {"lvl": "N3", "cat": "adj_noun", "kj": "このパンは（　　）たてで、とてもおいしい。", "hk": "このパンは（　　）たてで、とてもおいしい。", "ansKj": "焼き", "ansHk": "やき", "optsKj": ["焼き", "作り", "買い", "切り"], "optsHk": ["やき", "つくり", "かい", "きり"], "en": "This bread is freshly baked and delicious.", "hi": "यह ब्रेड अभी-अभी ताज़ा बेक हुई है और बहुत स्वादिष्ट है।", "fullJp": "このパンは焼きたてで、とてもおいしい。"}, {"lvl": "N3", "cat": "grammar", "kj": "借りたお金は必ず返す（　　）だ。", "hk": "かりたおかねはかならずかえす（　　）だ。", "ansKj": "べき", "ansHk": "べき", "optsKj": ["べき", "わけ", "はず", "つもり"], "optsHk": ["べき", "わけ", "はず", "つもり"], "en": "You should definitely return money you borrowed.", "hi": "उधार लिया पैसा ज़रूर लौटाना चाहिए।", "fullJp": "借りたお金は必ず返すべきだ。"}, {"lvl": "N3", "cat": "grammar", "kj": "この本は、読めば読む（　　）おもしろい。", "hk": "このほんは、よめばよむ（　　）おもしろい。", "ansKj": "ほど", "ansHk": "ほど", "optsKj": ["ほど", "だけ", "ばかり", "くらい"], "optsHk": ["ほど", "だけ", "ばかり", "くらい"], "en": "The more I read this book, the more interesting it gets.", "hi": "इस किताब को जितना ज़्यादा पढ़ो, उतनी मज़ेदार लगती है।", "fullJp": "この本は、読めば読むほどおもしろい。"}, {"lvl": "N3", "cat": "grammar", "kj": "彼女は日本人に（　　）。", "hk": "かのじょはにほんじんに（　　）。", "ansKj": "違いない", "ansHk": "ちがいない", "optsKj": ["違いない", "限らない", "すぎない", "ほかならない"], "optsHk": ["ちがいない", "かぎらない", "すぎない", "ほかならない"], "en": "She must be Japanese without a doubt.", "hi": "वह पक्का जापानी ही होगी।", "fullJp": "彼女は日本人に違いない。"}, {"lvl": "N2", "cat": "particles", "kj": "雨（　　）、たくさんの人が参加した。", "hk": "あめ（　　）、たくさんのひとがさんかした。", "ansKj": "にもかかわらず", "ansHk": "にもかかわらず", "optsKj": ["にもかかわらず", "にかかわらず", "にしたがって", "にともなって"], "optsHk": ["にもかかわらず", "にかかわらず", "にしたがって", "にともなって"], "en": "Despite the rain, many people participated.", "hi": "बारिश के बावजूद बहुत से लोगों ने भाग लिया।", "fullJp": "雨にもかかわらず、たくさんの人が参加した。"}, {"lvl": "N2", "cat": "particles", "kj": "年齢（　　）、優秀なら合格できます。", "hk": "ねんれい（　　）、ゆうしゅうならごうかくできます。", "ansKj": "にかかわらず", "ansHk": "にかかわらず", "optsKj": ["にかかわらず", "にもかかわらず", "に応じて", "に沿って"], "optsHk": ["にかかわらず", "にもかかわらず", "におうじて", "にそって"], "en": "Regardless of age, if you are capable you can pass.", "hi": "उम्र चाहे जो हो, काबिल होने पर पास हो सकते हैं।", "fullJp": "年齢にかかわらず、優秀なら合格できます。"}, {"lvl": "N2", "cat": "particles", "kj": "台風が近づく（　　）、雨が強くなってきた。", "hk": "たいふうがちかづく（　　）、あめがつよくなってきた。", "ansKj": "につれて", "ansHk": "につれて", "optsKj": ["につれて", "にかけては", "に反して", "に際して"], "optsHk": ["につれて", "にかけては", "にはんして", "にさいして"], "en": "As the typhoon approached, the rain grew stronger.", "hi": "जैसे-जैसे तूफ़ान करीब आया, बारिश तेज़ होती गई।", "fullJp": "台風が近づくにつれて、雨が強くなってきた。"}, {"lvl": "N2", "cat": "verbs", "kj": "スマホさえ（　　）、現金がなくても買い物ができる。", "hk": "スマホさえ（　　）、げんきんがなくてもかいものができる。", "ansKj": "あれば", "ansHk": "あれば", "optsKj": ["あれば", "なければ", "いれば", "できれば"], "optsHk": ["あれば", "なければ", "いれば", "できれば"], "en": "As long as you have a smartphone, you can shop without cash.", "hi": "बस स्मार्टफोन हो तो बिना कैश के शॉपिंग हो सकती है।", "fullJp": "スマホさえあれば、現金がなくても買い物ができる。"}, {"lvl": "N2", "cat": "verbs", "kj": "もうすぐ試験だから、遊んで（　　）いられない。", "hk": "もうすぐしけんだから、あそんで（　　）いられない。", "ansKj": "は", "ansHk": "は", "optsKj": ["は", "も", "しか", "ばかり"], "optsHk": ["は", "も", "しか", "ばかり"], "en": "Exams are soon, so I can't afford to fool around.", "hi": "परीक्षा नज़दीक है, इसलिए मैं घूमते नहीं रह सकता।", "fullJp": "もうすぐ試験だから、遊んではいられない。"}, {"lvl": "N2", "cat": "adj_noun", "kj": "その映画を（　　）に、日本文化に興味を持った。", "hk": "そのえいがを（　　）に、にほんぶんかにきょうみをもった。", "ansKj": "きっかけ", "ansHk": "きっかけ", "optsKj": ["きっかけ", "はじめ", "もと", "かわり"], "optsHk": ["きっかけ", "はじめ", "もと", "かわり"], "en": "That movie sparked my interest in Japanese culture.", "hi": "उस फिल्म से मेरी जापानी संस्कृति में दिलचस्पी शुरू हुई।", "fullJp": "その映画をきっかけに、日本文化に興味を持った。"}, {"lvl": "N2", "cat": "adj_noun", "kj": "あの店は店員の態度からして（　　）だ。", "hk": "あのみせはてんいんのたいどからして（　　）だ。", "ansKj": "ダメ", "ansHk": "ダメ", "optsKj": ["ダメ", "最高", "丁寧", "親切"], "optsHk": ["ダメ", "さいこう", "ていねい", "しんせつ"], "en": "That shop is terrible starting from the staff's attitude.", "hi": "उस दुकान के कर्मचारियों के रवैये से ही पता चलता है कि दुकान बेकार है।", "fullJp": "あの店は店員の態度からしてダメだ。"}, {"lvl": "N2", "cat": "grammar", "kj": "スケジュールが（　　）、ご連絡いたします。", "hk": "スケジュールが（　　）、ごれんらくいたします。", "ansKj": "決まり次第", "ansHk": "きまりしだい", "optsKj": ["決まり次第", "決まるつつ", "決まったあげく", "決まるばかり"], "optsHk": ["きまりしだい", "きまるつつ", "きまったあげく", "きまるばかり"], "en": "We will contact you as soon as the schedule is decided.", "hi": "शेड्यूल तय होते ही हम आपसे संपर्क करेंगे।", "fullJp": "スケジュールが決まり次第、ご連絡いたします。"}, {"lvl": "N2", "cat": "grammar", "kj": "3時間も待った（　　）、売り切れで買えなかった。", "hk": "3じかんもまった（　　）、うりきれでかえなかった。", "ansKj": "あげく", "ansHk": "あげく", "optsKj": ["あげく", "うちに", "とおりに", "うえで"], "optsHk": ["あげく", "うちに", "とおりに", "うえで"], "en": "After waiting for 3 hours, it was sold out.", "hi": "3 घंटे इंतज़ार करने के बाद आख़िरकार सामान बिक चुका था।", "fullJp": "3時間も待ったあげく、売り切れで買えなかった。"}, {"lvl": "N2", "cat": "grammar", "kj": "高い（　　）、味はあまりよくない。", "hk": "たかい（　　）、あじはあまりよくない。", "ansKj": "わりに", "ansHk": "わりに", "optsKj": ["わりに", "だけに", "ばかりに", "あまり"], "optsHk": ["わりに", "だけに", "ばかりに", "あまり"], "en": "For its high price, the taste isn't very good.", "hi": "महंगा होने के हिसाब से स्वाद कुछ खास नहीं है।", "fullJp": "高いわりに、味はあまりよくない。"}, {"lvl": "N1", "cat": "particles", "kj": "みんなの協力（　　）このプロジェクトの成功です。", "hk": "みんなのきょうりょく（　　）このプロジェクトのせいこうです。", "ansKj": "あっての", "ansHk": "あっての", "optsKj": ["あっての", "ならではの", "ごときの", "ばかりの"], "optsHk": ["あっての", "ならではの", "ごときの", "ばかりの"], "en": "This project's success is only possible thanks to everyone's cooperation.", "hi": "सबके सहयोग के कारण ही यह प्रोजेक्ट सफल हुआ है।", "fullJp": "みんなの協力あってのこのプロジェクトの成功です。"}, {"lvl": "N1", "cat": "particles", "kj": "この地域はコンビニ（　　）、売店すらない。", "hk": "このちいきはコンビニ（　　）、ばいてんすらない。", "ansKj": "はおろか", "ansHk": "はおろか", "optsKj": ["はおろか", "はさておき", "はともかく", "に限らず"], "optsHk": ["はおろか", "はさておき", "はともかく", "にかぎらず"], "en": "This area doesn't even have a kiosk, let alone a convenience store.", "hi": "यहाँ कन्वीनियंस स्टोर तो दूर, छोटी दुकान तक नहीं है।", "fullJp": "この地域はコンビニはおろか、売店すらない。"}, {"lvl": "N1", "cat": "verbs", "kj": "チャイムが（　　）が早いか、教室を飛び出した。", "hk": "チャイムが（　　）がはやいか、きょうしつをとびだした。", "ansKj": "鳴る", "ansHk": "なる", "optsKj": ["鳴る", "鳴った", "鳴り", "鳴って"], "optsHk": ["なる", "なった", "なり", "なって"], "en": "The instant the bell rang, he dashed out of the room.", "hi": "घंटी बजते ही वह तुरंत क्लासरूम से बाहर भाग गया।", "fullJp": "チャイムが鳴るが早いか、教室を飛び出した。"}, {"lvl": "N1", "cat": "verbs", "kj": "不祥事により、社長は辞職を（　　）された。", "hk": "ふしょうじにより、しゃちょうはじしょくを（　　）された。", "ansKj": "余儀なく", "ansHk": "よぎなく", "optsKj": ["余儀なく", "禁じ得なく", "ものともせず", "やむなく"], "optsHk": ["よぎなく", "きんじえなく", "ものともせず", "やむなく"], "en": "Due to the scandal, the president was forced to resign.", "hi": "विवाद के कारण प्रेसिडेंट को इस्तीफ़ा देने पर मजबूर होना पड़ा।", "fullJp": "不祥事により、社長は辞職を余儀なくされた。"}, {"lvl": "N1", "cat": "adj_noun", "kj": "夜中にバイクで走り回るとは、迷惑（　　）行動だ。", "hk": "よなかにバイクではしりまわるとは、めいわく（　　）こうどうだ。", "ansKj": "極まりない", "ansHk": "きわまりない", "optsKj": ["極まりない", "がましい", "じみた", "まみれの"], "optsHk": ["きわまりない", "がましい", "じみた", "まみれの"], "en": "Riding a bike around at midnight is utterly nuisance behavior.", "hi": "आधी रात को बाइक दौड़ाना बेहद परेशान करने वाली हरकत है।", "fullJp": "夜中にバイクで走り回るとは、迷惑極まりない行動だ。"}, {"lvl": "N1", "cat": "adj_noun", "kj": "あのドラマのラストは（　　）を禁じ得ない。", "hk": "あのドラマのラストは（　　）をきんじえない。", "ansKj": "涙", "ansHk": "なみだ", "optsKj": ["涙", "汗", "声", "顔"], "optsHk": ["なみだ", "あせ", "こえ", "かお"], "en": "One cannot hold back tears at the ending of that drama.", "hi": "उस ड्रामा के अंत पर आँसू रोक पाना नामुमकिन है।", "fullJp": "あのドラマのラストは涙を禁じ得ない。"}, {"lvl": "N1", "cat": "grammar", "kj": "日本（　　）伝統文化といえば、茶道です。", "hk": "にほん（　　）でんとうぶんかといえば、さどうです。", "ansKj": "ならではの", "ansHk": "ならではの", "optsKj": ["ならではの", "に即した", "に足る", "に照らした"], "optsHk": ["ならではの", "にそくした", "にたる", "にてらした"], "en": "Speaking of traditional culture unique to Japan, it's tea ceremony.", "hi": "जापान की अनोखी पारंपरिक संस्कृति की बात करें तो चादो है।", "fullJp": "日本ならではの伝統文化といえば、茶道です。"}, {"lvl": "N1", "cat": "grammar", "kj": "厳しい修行（　　）、やっと自分の店を持てた。", "hk": "きびしいしゅぎょう（　　）、やっとじぶんのみせをもてた。", "ansKj": "を経て", "ansHk": "をへて", "optsKj": ["を経て", "を踏まえて", "をよそに", "を限りに"], "optsHk": ["をへて", "をふまえて", "をよそに", "をかぎりに"], "en": "After going through strict training, I finally opened my shop.", "hi": "कठिन प्रशिक्षण से गुज़रने के बाद आख़िरकार मैंने अपनी दुकान खोली।", "fullJp": "厳しい修行を経て、やっと自分の店を持てた。"}];
+
   (function initNihonifyV80ExamEngine() {
     function shuf(arr) {
       const a = arr.slice();
@@ -16464,7 +16784,9 @@
     // -----------------------------------------------------------------------
     let gActiveTab = "rules"; // "rules" | "quiz"
     let gqLevel = "N5";       // "N5".."N1" | "MIXED"
-    let gqMode = "blank";     // "blank" | "pat-to-mean" | "mean-to-pat" | "audio"
+    let gqMode = "blank";     // "blank" | "pat-to-mean" | "mean-to-pat" | "audio" | "sentence"
+    let gqSentCat = "all";    // "all" | "particles" | "verbs" | "adj_noun" | "grammar"
+    let gqUseKanji = true;    // true = Kanji ON (Board style), false = Hiragana Only (Beginner)
     let gqCount = 10;
     let gqQs = [];
     let gqIdx = 0;
@@ -16490,17 +16812,28 @@
       arena.classList.toggle("hidden", gActiveTab !== "quiz");
     }
 
+    function getFilteredSentencePool() {
+      const allS = window.__NIHONIFY_SENTENCE_DATA || [];
+      let pool = gqLevel === "MIXED" ? allS : allS.filter(s => s.lvl === gqLevel);
+      if (gqSentCat !== "all") {
+        const catPool = pool.filter(s => s.cat === gqSentCat);
+        if (catPool.length > 0) pool = catPool;
+      }
+      return pool;
+    }
+
     function renderGrammarQuizSetup() {
       updateGrammarTabUI();
       const arena = document.getElementById("grammarQuizArena");
       if (!arena) return;
       const allG = window.__NIHONIFY_GRAMMAR_DATA || [];
-      const pool = gqLevel === "MIXED" ? allG : allG.filter(g => g.lvl === gqLevel);
+      const isSent = gqMode === "sentence";
+      const pool = isSent ? getFilteredSentencePool() : (gqLevel === "MIXED" ? allG : allG.filter(g => g.lvl === gqLevel));
 
       arena.innerHTML = `
         <div class="space-y-1">
-          <h3 class="text-base font-extrabold text-slate-900">📝 JLPT Grammar Quiz</h3>
-          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> ${gqLevel === "MIXED" ? "Mixed (N5–N1)" : gqLevel} rules · Hard JLPT Options</p>
+          <h3 class="text-base font-extrabold text-slate-900">📝 JLPT Grammar &amp; Sentence Quiz</h3>
+          <p class="text-xs text-slate-500">Testing from <strong>${pool.length}</strong> ${isSent ? "contextual sentences (Particles, Verbs, Adj/Noun, Grammar)" : `${gqLevel === "MIXED" ? "Mixed (N5–N1)" : gqLevel} rules`}</p>
         </div>
 
         <div class="space-y-2">
@@ -16518,17 +16851,48 @@
           <div class="text-xs font-bold text-slate-700">Quiz Mode</div>
           <div class="grid grid-cols-2 gap-2">
             ${[
-              ["blank", "🧩 Fill-in-the-Blank"],
+              ["blank", "🧩 Rule Blank"],
               ["pat-to-mean", "📖 Pattern → Meaning"],
               ["mean-to-pat", "💬 Meaning → Pattern"],
-              ["audio", "🎧 Audio → Pattern"]
+              ["audio", "🎧 Audio → Pattern"],
+              ["sentence", "🗣️ Sentence Context (Mixed)"]
             ].map(([id, lbl]) => `
-              <button data-gqm="${id}" type="button" class="gqm-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+              <button data-gqm="${id}" type="button" class="gqm-btn ${id === "sentence" ? "col-span-2" : ""} py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
                 gqMode === id ? "bg-violet-600 text-white border-violet-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-violet-50"
               }">${lbl}</button>
             `).join("")}
           </div>
         </div>
+
+        ${isSent ? `
+          <div class="p-3 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-2.5">
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-700">Mix Category</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  ["all", "All Mixed"],
+                  ["particles", "Particles (助詞)"],
+                  ["verbs", "Verbs (動詞)"],
+                  ["adj_noun", "Adj & Nouns"],
+                  ["grammar", "Grammar"]
+                ].map(([cid, clbl]) => `
+                  <button data-gqcat="${cid}" type="button" class="gqcat-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold transition ${
+                    gqSentCat === cid ? "bg-violet-600 text-white border-violet-600" : "bg-white text-slate-700 border-slate-200"
+                  }">${clbl}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-violet-200/60">
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">Sentence Script</div>
+                <div class="text-[11px] text-slate-500">Hide Kanji if beginner, turn ON for board style</div>
+              </div>
+              <button id="gqSetupKanjiBtn" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                gqUseKanji ? "bg-indigo-600 text-white border-indigo-600" : "bg-emerald-600 text-white border-emerald-600"
+              }">${gqUseKanji ? "漢字 Kanji: ON" : "ひらがな Hiragana Only"}</button>
+            </div>
+          </div>
+        ` : ""}
 
         <div class="space-y-2">
           <div class="text-xs font-bold text-slate-700">Questions</div>
@@ -16541,16 +16905,41 @@
           </div>
         </div>
 
-        <button id="gqStartBtn" type="button" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm transition">Start Grammar Quiz</button>
+        <button id="gqStartBtn" type="button" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm transition">${isSent ? "Start Sentence Context Test" : "Start Grammar Quiz"}</button>
       `;
 
       arena.querySelectorAll(".gqlvl-btn").forEach(b => b.addEventListener("click", () => { gqLevel = b.dataset.gqlvl; renderGrammarQuizSetup(); }));
       arena.querySelectorAll(".gqm-btn").forEach(b => b.addEventListener("click", () => { gqMode = b.dataset.gqm; renderGrammarQuizSetup(); }));
+      arena.querySelectorAll(".gqcat-btn").forEach(b => b.addEventListener("click", () => { gqSentCat = b.dataset.gqcat; renderGrammarQuizSetup(); }));
       arena.querySelectorAll(".gqc-btn").forEach(b => b.addEventListener("click", () => { gqCount = Number(b.dataset.gqc); renderGrammarQuizSetup(); }));
+      document.getElementById("gqSetupKanjiBtn")?.addEventListener("click", () => { gqUseKanji = !gqUseKanji; renderGrammarQuizSetup(); });
       document.getElementById("gqStartBtn").addEventListener("click", () => startGrammarQuiz(null));
     }
 
     function startGrammarQuiz(customList) {
+      if (gqMode === "sentence") {
+        const basePool = customList ? customList.map(w => w.sent || w) : getFilteredSentencePool();
+        const selected = shuf(basePool).slice(0, Math.min(gqCount, basePool.length));
+        gqQs = selected.map(sent => {
+          const optObjs = sent.optsKj.map((kj, idx) => ({
+            kj,
+            hk: (sent.optsHk && sent.optsHk[idx]) ? sent.optsHk[idx] : kj,
+            isCorrect: kj === sent.ansKj
+          }));
+          return {
+            isSentence: true,
+            sent,
+            options: shuf(optObjs),
+            chosenIdx: -1
+          };
+        });
+        gqIdx = 0;
+        gqScore = 0;
+        gqWrong = [];
+        renderGrammarQuizQ();
+        return;
+      }
+
       const allG = window.__NIHONIFY_GRAMMAR_DATA || [];
       let basePool = customList || (gqLevel === "MIXED" ? allG : allG.filter(g => g.lvl === gqLevel));
       if (gqMode === "blank" && !customList) {
@@ -16573,6 +16962,97 @@
       const arena = document.getElementById("grammarQuizArena");
       const q = gqQs[gqIdx];
       const total = gqQs.length;
+      if (q && q.isSentence) {
+        gqAns = q.chosenIdx >= 0;
+        const s = q.sent;
+        const catMap = { particles: "Particle", verbs: "Verb", adj_noun: "Adj / Noun", grammar: "Grammar" };
+        const sentText = gqUseKanji ? s.kj : s.hk;
+        arena.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+            <span>Question ${gqIdx + 1} / ${total} · <span class="text-violet-600">${s.lvl} ${catMap[s.cat] || s.cat}</span></span>
+            <div class="flex items-center gap-2">
+              <button id="gqKanjiToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${
+                gqUseKanji ? "bg-indigo-600 text-white border-indigo-600" : "bg-emerald-600 text-white border-emerald-600"
+              }">${gqUseKanji ? "漢字 Kanji: ON" : "ひらがな Hiragana"}</button>
+              <span class="text-emerald-600">Score: ${gqScore}</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-violet-600 transition-all" style="width:${Math.round(((gqIdx + 1) / total) * 100)}%"></div>
+          </div>
+          <div class="text-center py-3 space-y-1.5">
+            <div class="text-[11px] uppercase font-extrabold text-violet-600">Complete the Sentence</div>
+            <div id="gqSentPrompt" class="kanji-font text-lg sm:text-xl font-black text-slate-900 leading-relaxed">${esc(sentText)}</div>
+            <div class="text-xs text-slate-600">${esc(s.en)}</div>
+            <div class="text-[11px] text-slate-500">${esc(s.hi)}</div>
+          </div>
+          <div id="gqOpts" class="grid grid-cols-2 gap-2.5"></div>
+          <div id="gqFb" class="${gqAns ? "" : "hidden "}p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div id="gqFbMsg" class="text-xs font-extrabold ${gqAns ? (q.options[q.chosenIdx]?.isCorrect ? "text-emerald-700" : "text-rose-700") : ""}">${
+                gqAns ? (q.options[q.chosenIdx]?.isCorrect ? "✓ Correct!" : `✕ Answer: ${gqUseKanji ? s.ansKj : s.ansHk}`) : ""
+              }</div>
+              <button id="gqFbSpeak" type="button" class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-bold">🔊 Listen</button>
+            </div>
+            <div class="text-xs space-y-0.5 text-slate-700">
+              <div class="kanji-font font-bold text-slate-900">${esc(s.fullJp)}</div>
+              <div class="text-[11px]">${esc(s.en)}</div>
+              <div class="text-[11px] text-slate-500">${esc(s.hi)}</div>
+            </div>
+            <button id="gqNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold">${gqIdx + 1 >= total ? "View Results" : "Next Question →"}</button>
+          </div>
+        `;
+
+        document.getElementById("gqKanjiToggleBtn")?.addEventListener("click", () => {
+          gqUseKanji = !gqUseKanji;
+          renderGrammarQuizQ();
+        });
+
+        const optsBox = document.getElementById("gqOpts");
+        q.options.forEach((opt, oi) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const lbl = gqUseKanji ? opt.kj : opt.hk;
+          let cls = "border-slate-200 bg-slate-50 hover:bg-violet-50 hover:border-violet-300 text-slate-800";
+          let prefix = "";
+          if (gqAns) {
+            btn.disabled = true;
+            if (opt.isCorrect) {
+              cls = "border-emerald-500 bg-emerald-50 text-emerald-900";
+              prefix = "✓ ";
+            } else if (oi === q.chosenIdx) {
+              cls = "border-rose-500 bg-rose-50 text-rose-900";
+              prefix = "✕ ";
+            }
+          }
+          btn.className = `p-3.5 rounded-2xl border-2 ${cls} font-extrabold transition text-center`;
+          btn.innerHTML = `<div class="kanji-font text-base sm:text-lg font-extrabold">${esc(prefix + lbl)}</div>`;
+          btn.addEventListener("click", () => {
+            if (gqAns) return;
+            q.chosenIdx = oi;
+            gqAns = true;
+            if (opt.isCorrect) {
+              if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+              gqScore++;
+            } else {
+              if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+              gqWrong.push({ pattern: s.ansKj, lvl: s.lvl, meaning: s.en, hi: s.hi, exJp: s.fullJp, sent: s });
+            }
+            renderGrammarQuizQ();
+          });
+          optsBox.appendChild(btn);
+        });
+
+        document.getElementById("gqFbSpeak")?.addEventListener("click", () => {
+          if (typeof speakJapanese === "function") speakJapanese(s.fullJp);
+        });
+        document.getElementById("gqNextBtn")?.addEventListener("click", () => {
+          if (gqIdx + 1 < total) { gqIdx++; renderGrammarQuizQ(); }
+          else renderGrammarQuizResults();
+        });
+        return;
+      }
+
       gqAns = false;
       const isPatOpt = gqMode !== "pat-to-mean";
 
