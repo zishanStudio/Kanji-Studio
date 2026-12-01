@@ -153,8 +153,14 @@
     html.dark .bg-emerald-50\/60, html.dark .bg-emerald-50\/70, html.dark .bg-emerald-50, html.dark .bg-emerald-50\/50 { background-color: rgba(16, 185, 129, 0.16) !important; }
     html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.24) !important; }
     html.dark .border-emerald-200, html.dark .border-emerald-200\/80 { border-color: rgba(52, 211, 153, 0.35) !important; }
-    html.dark .bg-amber-50\/60, html.dark .bg-amber-50\/70, html.dark .bg-amber-50, html.dark .bg-amber-50\/50 { background-color: rgba(245, 158, 11, 0.16) !important; }
-    html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.24) !important; }
+    html.dark .bg-amber-50\/60, html.dark .bg-amber-50\/70, html.dark .bg-amber-50\/80, html.dark .bg-amber-50, html.dark .bg-amber-50\/50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+    html.dark .bg-amber-100, html.dark .bg-amber-200\/80 { background-color: rgba(245, 158, 11, 0.24) !important; }
+    html.dark .bg-violet-50, html.dark .bg-violet-50\/70, html.dark .bg-violet-100 { background-color: rgba(139, 92, 246, 0.18) !important; }
+    html.dark .border-violet-200, html.dark .border-violet-200\/60 { border-color: rgba(167, 139, 250, 0.35) !important; }
+    html.dark .text-violet-700, html.dark .text-violet-600 { color: #c4b5fd !important; }
+    html.dark .bg-cyan-50, html.dark .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.18) !important; }
+    html.dark .border-cyan-200 { border-color: rgba(34, 211, 238, 0.35) !important; }
+    html.dark .text-cyan-800, html.dark .text-cyan-700 { color: #67e8f9 !important; }
     html.dark .border-amber-200, html.dark .border-amber-200\/80 { border-color: rgba(251, 191, 36, 0.38) !important; }
     html.dark .bg-rose-50, html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.16) !important; }
     html.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.24) !important; }
@@ -219,11 +225,14 @@
       color: var(--ks-chrome-accent-fg) !important;
     }
     html[data-theme] #appHeader #leftDrawerOpenBtn,
+    html[data-theme] #appHeader #headerSettingsBtn,
     html[data-theme] #appHeader #headerMenuBtn {
       border-color: var(--ks-chrome-btn-border) !important;
       color: var(--ks-chrome-text) !important;
+      background-color: transparent !important;
     }
     html[data-theme] #appHeader #leftDrawerOpenBtn:hover,
+    html[data-theme] #appHeader #headerSettingsBtn:hover,
     html[data-theme] #appHeader #headerMenuBtn:hover {
       background-color: var(--ks-chrome-btn-hover) !important;
     }
@@ -1395,11 +1404,11 @@
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">v8.0 · Official Soon</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">
-            If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
+            If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
           </p>
           <div class="flex items-center gap-2 flex-wrap pt-0.5">
-            <a href="mailto:zishan41965@gmail.com?subject=Nihonify%20Bug%20Report%20(v8.0)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shadow-xs transition">📩 Report Bug to Admin</a>
-            <span class="text-[11px] font-bold text-slate-600">zishan41965@gmail.com</span>
+            <a href="https://instagram.com/itsm.ee5970" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white text-[11px] font-extrabold shadow-xs transition">📸 Message Admin on Instagram</a>
+            <span class="text-[11px] font-extrabold text-pink-700">@itsm.ee5970</span>
           </div>
         </div>
       </div>
@@ -12159,8 +12168,8 @@
               </div>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                 ${hi
-                  ? "यह ऐप कुछ ही दिनों में <strong>Official Launch</strong> होने जा रहा है! अगर आपको ऐप में कहीं भी कोई <strong>Bug, Glitch या कोई गलत Concept / Mistake</strong> दिखे, तो आपको <strong>ज़रूर (Must)</strong> Admin को मैसेज या ईमेल करके बताना चाहिए — और अगर संभव हो, तो उसकी एक छोटी <strong>स्क्रीन-रिकॉर्डिंग वीडियो</strong> भी Admin को भेजें।"
-                  : "Nihonify is going <strong>Official</strong> very soon! If you detect any <strong>bug, glitch, or wrong concept/mistake</strong> anywhere in the app, you <strong>must</strong> contact or message the Admin — and if possible, please record and send a short <strong>video</strong> of the issue."}
+                  ? "यह ऐप कुछ ही दिनों में <strong>Official Launch</strong> होने जा रहा है! अगर आपको ऐप में कहीं भी कोई <strong>Bug, Glitch या कोई गलत Concept / Mistake</strong> दिखे, तो आपको <strong>ज़रूर (Must)</strong> Admin को Instagram पर मैसेज करके बताना चाहिए — और अगर संभव हो, तो उसकी एक छोटी <strong>स्क्रीन-रिकॉर्डिंग वीडियो</strong> भी Admin को भेजें।"
+                  : "Nihonify is going <strong>Official</strong> very soon! If you detect any <strong>bug, glitch, or wrong concept/mistake</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram — and if possible, please record and send a short <strong>video</strong> of the issue."}
               </p>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                 ${hi
@@ -12168,8 +12177,8 @@
                   : "✨ <strong>Fixed in Your Name:</strong> Every valid bug you find will be fixed and credited <strong>in your name</strong> as the contributor who discovered it, and the Admin will personally report back to you once it is fixed so you can test it yourself!"}
               </p>
               <div class="pt-1 flex items-center gap-2 flex-wrap">
-                <a href="mailto:zishan41965@gmail.com?subject=Nihonify%20Bug%20Report%20(v8.0)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition">📩 ${hi ? "Admin को रिपोर्ट करें" : "Contact Admin"}</a>
-                <span class="text-[11px] font-bold text-slate-600">zishan41965@gmail.com</span>
+                <a href="https://instagram.com/itsm.ee5970" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white text-xs font-extrabold shadow-xs transition">📸 ${hi ? "Instagram पर Admin को मैसेज करें" : "Message Admin on Instagram"}</a>
+                <span class="text-[11px] font-extrabold text-pink-700">@itsm.ee5970</span>
               </div>
             </div>
           `;
