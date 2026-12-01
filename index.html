@@ -1142,19 +1142,19 @@
         </button>
       </div>
 
-      <!-- JLPT Mock Exam Shortcut (v8.0 - N5 to N1 + Mixed · Hard Distractors) -->
-      <button id="homeJlptMockBtn" type="button" class="ks-home-card w-full bg-gradient-to-r from-amber-50 via-white to-indigo-50 rounded-2xl border border-amber-200/90 p-3.5 shadow-sm text-left transition flex items-center justify-between gap-3">
+      <!-- JLPT Full Mock Exam Shortcut (v8.0 - N5 to N1 + Mixed · Hard Distractors) -->
+      <button id="homeJlptMockBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-lg shrink-0">🏆</span>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg shrink-0">🏆</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-extrabold text-slate-900">JLPT Mock Exam</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">N5–N1 + Mixed</span>
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Full Mock Exam</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">N5–N1 + Mixed</span>
             </div>
-            <div class="ks-home-muted text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">Timed Kanji + Vocab + Grammar · Real Exam Level</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 truncate">Kanji + Vocab + Grammar · Timed · Hard Mode</div>
           </div>
         </div>
-        <span class="text-xs font-extrabold text-amber-700 shrink-0">Start →</span>
+        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700 shrink-0">Exam ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (v7.0) -->
@@ -7077,7 +7077,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -16397,32 +16397,36 @@
     }
 
     function pickHardKanjiDistractors(target, pool, count) {
-      const lookSet = new Set((typeof KANJI_LOOKALIKES !== "undefined" && KANJI_LOOKALIKES[target.kanji]) ? KANJI_LOOKALIKES[target.kanji] : []);
-      const tStrokes = Number(target.strokes || 0);
-      const candidates = pool.filter(k => k && !k.isKana && k.kanji !== target.kanji && k.meaning !== target.meaning);
+      const tChar = target.char || "";
+      const lookSet = new Set();
+      if (typeof LOOKALIKE_GROUPS !== "undefined" && Array.isArray(LOOKALIKE_GROUPS)) {
+        LOOKALIKE_GROUPS.forEach(grp => {
+          if (grp && Array.isArray(grp.chars) && grp.chars.includes(tChar)) {
+            grp.chars.forEach(c => { if (c !== tChar) lookSet.add(c); });
+          }
+        });
+      }
+      const tMeaningLen = String(target.meaning || "").length;
+      const candidates = pool.filter(k => k && !k.isKana && k.char && k.char !== tChar && k.meaning !== target.meaning);
 
       const scored = candidates.map(k => {
         let score = 0;
         if (k.level === target.level) score += 100;
-        if (lookSet.has(k.kanji)) score += 60; // Visual lookalike!
-        if (tStrokes && k.strokes) {
-          const diff = Math.abs(Number(k.strokes) - tStrokes);
-          if (diff <= 1) score += 20;
-          else if (diff <= 2) score += 10;
-        }
-        score += Math.random() * 14;
+        if (lookSet.has(k.char)) score += 65; // Visual lookalike!
+        if (Math.abs(String(k.meaning || "").length - tMeaningLen) <= 6) score += 12;
+        score += Math.random() * 18;
         return { item: k, score };
       });
       scored.sort((a, b) => b.score - a.score);
 
       const picked = [];
       const seenM = new Set([target.meaning]);
-      const seenK = new Set([target.kanji]);
+      const seenK = new Set([tChar]);
       for (const s of scored) {
         if (picked.length >= count) break;
-        if (seenM.has(s.item.meaning) || seenK.has(s.item.kanji)) continue;
+        if (seenM.has(s.item.meaning) || seenK.has(s.item.char)) continue;
         seenM.add(s.item.meaning);
-        seenK.add(s.item.kanji);
+        seenK.add(s.item.char);
         picked.push(s.item);
       }
       return picked;
@@ -16755,8 +16759,10 @@
 
     function getVocabPool(lvl) {
       const map = window.__NIHONIFY_VOCAB_BY_LVL || {};
-      if (lvl === "MIXED") return [].concat(map.N5 || [], map.N4 || [], map.N3 || [], map.N2 || [], map.N1 || []);
-      return map[lvl] || [];
+      const raw = (lvl === "MIXED")
+        ? [].concat(map.N5 || [], map.N4 || [], map.N3 || [], map.N2 || [], map.N1 || [])
+        : (map[lvl] || []);
+      return raw.filter(w => w && w.jp && w.en && !/[\/／〜~]/.test(w.jp) && !/[\/／〜~]/.test(w.kj || ""));
     }
 
     function getGramPool(lvl) {
@@ -16873,6 +16879,8 @@
       mockSecLeft = retryQuestions ? Math.max(120, retryQuestions.length * 40) : (mockPreset === "full" ? 2400 : (mockPreset === "quick" ? 600 : 1200));
       mockTimerId = setInterval(() => {
         mockSecLeft--;
+        const mockSecEl = document.getElementById("view-jlptmock");
+        if (!mockSecEl || mockSecEl.classList.contains("hidden")) { stopMockTimer(); return; }
         const clk = document.getElementById("mockClockBadge");
         if (clk) {
           clk.textContent = "⏱ " + fmtClock(mockSecLeft);
@@ -16902,10 +16910,10 @@
       let promptHtml = "";
       if (q.sec === "kanji") {
         if (q.mode === "kanji-to-meaning") {
-          const readHint = [q.target.onyomi, q.target.kunyomi].filter(Boolean).join(" · ");
+          const readHint = [q.target.on, q.target.kun].filter(Boolean).join(" · ");
           promptHtml = `
             <div class="text-[11px] uppercase font-bold text-slate-400">Select the meaning of this Kanji (${q.target.level})</div>
-            <div class="kanji-font text-5xl font-black text-slate-900 mt-2">${esc(q.target.kanji)}</div>
+            <div class="kanji-font text-5xl font-black text-slate-900 mt-2">${esc(q.target.char)}</div>
             ${readHint ? `<div class="text-xs font-semibold text-indigo-600 mt-1">${esc(readHint)}</div>` : ""}`;
         } else {
           promptHtml = `
@@ -16959,7 +16967,7 @@
       `;
 
       const optsBox = document.getElementById("mockOpts");
-      const getOptKey = (o) => q.sec === "kanji" ? o.kanji : (q.sec === "vocab" ? (o.jp + "|" + (o.kj || "")) : o.pattern);
+      const getOptKey = (o) => q.sec === "kanji" ? o.char : (q.sec === "vocab" ? (o.jp + "|" + (o.kj || "")) : o.pattern);
       const targetKey = getOptKey(q.target);
 
       q.options.forEach(opt => {
@@ -16969,7 +16977,7 @@
         if (q.sec === "kanji") {
           btn.innerHTML = q.mode === "kanji-to-meaning"
             ? `<div class="text-sm font-bold">${esc(opt.meaning)}</div>`
-            : `<div class="kanji-font text-3xl font-black">${esc(opt.kanji)}</div>`;
+            : `<div class="kanji-font text-3xl font-black">${esc(opt.char)}</div>`;
         } else if (q.sec === "vocab") {
           if (q.mode === "word-to-meaning") {
             btn.innerHTML = `<div class="text-xs sm:text-sm font-bold">${esc(opt.en)}</div>`;
@@ -17009,7 +17017,7 @@
           }
 
           let det = "";
-          if (q.sec === "kanji") det = `${q.target.kanji} — ${q.target.meaning} (${[q.target.onyomi, q.target.kunyomi].filter(Boolean).join(" · ")})`;
+          if (q.sec === "kanji") det = `${q.target.char} — ${q.target.meaning} (${[q.target.on, q.target.kun].filter(Boolean).join(" · ")})`;
           else if (q.sec === "vocab") det = `${q.target.kj ? q.target.kj + " 【" + q.target.jp + "】" : q.target.jp} (${q.target.ro}) — ${q.target.en}`;
           else det = `${q.target.pattern}: ${q.target.meaning} · ${q.target.hi} | ${q.target.exJp}`;
           document.getElementById("mockFbDet").textContent = det;
@@ -17063,7 +17071,7 @@
             <div class="text-xs font-extrabold text-rose-600">Mistake Review (${mockWrong.length})</div>
             <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
               ${mockWrong.map(w => {
-                if (w.sec === "kanji") return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs"><strong class="kanji-font text-base">${esc(w.target.kanji)}</strong> — ${esc(w.target.meaning)}</div>`;
+                if (w.sec === "kanji") return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs"><strong class="kanji-font text-base">${esc(w.target.char)}</strong> — ${esc(w.target.meaning)}</div>`;
                 if (w.sec === "vocab") return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs"><strong class="kanji-font">${esc(w.target.kj || w.target.jp)}</strong> (${esc(w.target.jp)}) — ${esc(w.target.en)}</div>`;
                 return `<div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-200/70 text-xs space-y-0.5"><div class="kanji-font font-extrabold">${esc(w.target.pattern)}</div><div>${esc(w.target.meaning)} · ${esc(w.target.hi)}</div><div class="kanji-font text-[11px] text-slate-600">${esc(w.target.exJp)}</div></div>`;
               }).join("")}
