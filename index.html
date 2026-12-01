@@ -761,7 +761,7 @@
               <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-bold text-slate-900">Achievements &amp; Badges</div>
-                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">15 Study Milestones</div>
+                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">24 Study Milestones</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
@@ -1181,20 +1181,41 @@
         </button>
       </div>
 
-      <!-- Daily Japanese Phrases Shortcut -->
-      <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">💬</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Daily Japanese Phrases</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 shrink-0">NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 truncate">Greetings, Travel, Shopping &amp; N5 · Offline Audio</div>
+      <!-- Daily Phrases & Progress/Badges 2-Card Row (Above Backup & Cloud Sync) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="homePhrasesBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-9 h-9 rounded-xl bg-pink-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">💬</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200">Audio</span>
           </div>
-        </div>
-        <span class="ks-home-soft-btn px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-[11px] font-bold text-pink-700 shrink-0">Open ›</span>
-      </button>
+          <div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Daily Phrases</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">Greetings, Travel &amp; N5 · Spoken Audio</div>
+          </div>
+        </button>
+
+        <button id="homePracticeTrackerBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">📊</span>
+            <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">🏆 0/24</span>
+          </div>
+          <div class="space-y-1.5">
+            <div>
+              <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Progress &amp; Badges</div>
+              <div id="homePracticeTrackerSub" class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">30-Day Heatmap &amp; Study History</div>
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between text-[9px] font-bold text-slate-400">
+                <span>Milestones</span>
+                <span id="homeTrackerProgText" class="text-emerald-600">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="homeTrackerProgBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
 
       <!-- Backup Info Card -->
       <div class="ks-home-card bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -1216,6 +1237,7 @@
           </label>
         </div>
       </div>
+
     </section>
 
     <!-- 2-MINUTE WEEKLY WARM-UP POPUP MODAL -->
@@ -1482,7 +1504,7 @@
       <!-- Main Mode Switcher: Set Progress vs Badges (v7.0) -->
       <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
         <button id="trackerModeSetsBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">📊 Set Progress</button>
-        <button id="trackerModeBadgesBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🏆 Badges (<span id="trackerBadgesCount">0</span>/15)</button>
+        <button id="trackerModeBadgesBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🏆 Badges (<span id="trackerBadgesCount">0</span>/24)</button>
       </div>
 
       <div id="trackerSetsPanel" class="space-y-4">
@@ -6019,6 +6041,7 @@
       return (state.dailyActivity[dateKey] || 0) >= tgt;
     }
 
+    window.computeDailyGoalStats = computeDailyGoalStats;
     function computeDailyGoalStats() {
       const dg = ensureDailyGoalState();
       const target = dg.target;
@@ -12612,6 +12635,7 @@
         state.activeMode = "browse";
         saveState();
         renderActiveView();
+        if (typeof window.render30DayHeatmap === "function") window.render30DayHeatmap();
       }
 
       window.openPracticeTrackerFrom = openPracticeTrackerFrom;
@@ -14347,7 +14371,11 @@
       const hira = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["Hiragana"]) : { w: 0, q: 0, pinkOrRed: 0, total: 71 };
       const kata = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["Katakana"]) : { w: 0, q: 0, pinkOrRed: 0, total: 71 };
       const kanji = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N5", "N4", "N3", "N2", "N1"]) : { w: 0, q: 0, pinkOrRed: 0, total: 2137 };
-      const n5 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N5"]) : { w: 0, q: 0, pinkOrRed: 0, total: 100 };
+      const n5 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N5"]) : { w: 0, q: 0, pinkOrRed: 0, total: 80 };
+      const n4 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N4"]) : { w: 0, q: 0, pinkOrRed: 0, total: 167 };
+      const n3 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N3"]) : { w: 0, q: 0, pinkOrRed: 0, total: 368 };
+      const n2 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N2"]) : { w: 0, q: 0, pinkOrRed: 0, total: 376 };
+      const n1 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N1"]) : { w: 0, q: 0, pinkOrRed: 0, total: 1146 };
       const totalW = hira.w + kata.w + kanji.w;
       const totalQ = hira.q + kata.q + kanji.q;
       const streak = Number((state && (state.bestStreak || state.streak)) || 0);
@@ -14362,14 +14390,23 @@
         { id: "kata_all", icon: "⚡", title: "Katakana Master", desc: "Earn Pink/Red ★ on all 71 Katakana", cur: Math.min(71, kata.pinkOrRed), target: 71 },
         { id: "kanji_25", icon: "漢", title: "Kanji Apprentice", desc: "Earn Pink/Red ★ on 25 Kanji", cur: Math.min(25, kanji.pinkOrRed), target: 25 },
         { id: "n5_hero", icon: "🏯", title: "JLPT N5 Conqueror", desc: "Earn Pink/Red ★ on 80 N5 Kanji", cur: Math.min(80, n5.pinkOrRed), target: 80 },
+        { id: "n4_hero", icon: "⛩️", title: "JLPT N4 Conqueror", desc: "Earn Pink/Red ★ on 167 N4 Kanji", cur: Math.min(167, n4.pinkOrRed), target: 167 },
+        { id: "n3_hero", icon: "🗾", title: "JLPT N3 Master", desc: "Earn Pink/Red ★ on 100 N3 Kanji", cur: Math.min(100, n3.pinkOrRed), target: 100 },
+        { id: "n2_hero", icon: "🎌", title: "JLPT N2 Elite", desc: "Earn Pink/Red ★ on 100 N2 Kanji", cur: Math.min(100, n2.pinkOrRed), target: 100 },
+        { id: "n1_hero", icon: "👑", title: "JLPT N1 Legend", desc: "Earn Pink/Red ★ on 100 N1 Kanji", cur: Math.min(100, n1.pinkOrRed), target: 100 },
+        { id: "kanji_500", icon: "📜", title: "500 Kanji Scholar", desc: "Earn Pink/Red ★ on 500 total Kanji", cur: Math.min(500, kanji.pinkOrRed), target: 500 },
         { id: "ink_100", icon: "✍️", title: "Ink Master", desc: "Complete 100 total Writing reps", cur: Math.min(100, totalW), target: 100 },
+        { id: "ink_500", icon: "🖌️", title: "Calligraphy Pro", desc: "Complete 500 total Writing reps", cur: Math.min(500, totalW), target: 500 },
         { id: "quiz_100", icon: "📝", title: "Quiz Whiz", desc: "Complete 100 total Quiz reps", cur: Math.min(100, totalQ), target: 100 },
         { id: "perfect_quiz", icon: "💯", title: "Perfectionist", desc: "Score 100% in any Multiple-Choice Quiz", cur: Math.min(1, meta.perfectQuiz), target: 1 },
         { id: "sharp_ears", icon: "🎧", title: "Sharp Ears", desc: "Complete a Listening (Audio → Char) Quiz", cur: Math.min(1, meta.listeningQuiz), target: 1 },
         { id: "radical_explorer", icon: "部", title: "Radical Explorer", desc: "Complete a Radicals Quiz", cur: Math.min(1, meta.radicalQuiz), target: 1 },
         { id: "conversationalist", icon: "💬", title: "Conversationalist", desc: "Listen to 10 Daily Japanese Phrases", cur: Math.min(10, meta.phraseListen), target: 10 },
+        { id: "streak_3", icon: "✨", title: "3-Day Spark", desc: "Reach a 3-day study streak", cur: Math.min(3, streak), target: 3 },
         { id: "streak_7", icon: "🔥", title: "7-Day Streak", desc: "Reach a 7-day study streak", cur: Math.min(7, streak), target: 7 },
-        { id: "mock_hero", icon: "🎯", title: "Mock Exam Hero", desc: "Complete a JLPT Timed Mock Test", cur: Math.min(1, mockDone), target: 1 }
+        { id: "streak_30", icon: "🌋", title: "30-Day Unstoppable", desc: "Reach a 30-day study streak", cur: Math.min(30, streak), target: 30 },
+        { id: "mock_hero", icon: "🎯", title: "Mock Exam Hero", desc: "Complete a JLPT Timed Mock Test", cur: Math.min(1, mockDone), target: 1 },
+        { id: "mock_5", icon: "🏆", title: "Mock Exam Veteran", desc: "Complete 5 JLPT Timed Mock Tests", cur: Math.min(5, mockDone), target: 5 }
       ];
     }
 
@@ -14391,12 +14428,18 @@
     }
 
     function updateBadgeCountLabels(unlockedCount) {
+      const total = getBadgeDefinitions().length;
+      const pct = Math.round((unlockedCount / total) * 100);
       const homePill = document.getElementById("homeBadgesCountPill");
-      if (homePill) homePill.textContent = `🏆 ${unlockedCount}/15`;
+      if (homePill) homePill.textContent = `🏆 ${unlockedCount}/${total}`;
       const trkCount = document.getElementById("trackerBadgesCount");
       if (trkCount) trkCount.textContent = String(unlockedCount);
       const drwSub = document.getElementById("drawerBadgesSub");
-      if (drwSub) drwSub.textContent = `${unlockedCount} / 15 Unlocked`;
+      if (drwSub) drwSub.textContent = `${unlockedCount} / ${total} Unlocked`;
+      const bar = document.getElementById("homeTrackerProgBar");
+      if (bar) bar.style.width = `${pct}%`;
+      const pTxt = document.getElementById("homeTrackerProgText");
+      if (pTxt) pTxt.textContent = `${pct}% (${unlockedCount}/${total})`;
     }
 
     function checkAndAwardBadges(silent) {
@@ -15919,9 +15962,11 @@
       }
 
       if (sub) {
-        sub.textContent = `${activeDays}/30 Active Days · ${totalReps30} Total Reps · Best Streak: ${(state && state.bestStreak) || 0}d`;
+        const st = (typeof window.computeDailyGoalStats === "function") ? window.computeDailyGoalStats() : { currentStreak: Number((state && state.streak) || 0), bestStreak: Number((state && state.bestStreak) || 0) };
+        sub.textContent = `🔥 Streak: ${st.currentStreak}d · 🏆 Best: ${st.bestStreak}d · ${activeDays}/30 Active Days · ${totalReps30} Reps`;
       }
     }
+    window.render30DayHeatmap = render30DayHeatmap;
 
     // Hook into renderPracticeTrackerView so Heatmap refreshes automatically
     const prevRenderTracker = window.renderPracticeTrackerView;
