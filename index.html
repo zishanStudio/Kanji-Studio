@@ -7478,6 +7478,10 @@
     }
 
     let _lastViewScrollKey = "";
+    let _savedHomeScrollY = 0;
+    function getCurScrollY() {
+      return window.scrollY || (document.documentElement && document.documentElement.scrollTop) || (document.body && document.body.scrollTop) || 0;
+    }
     function resetPageScrollTop() {
       try {
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -7492,12 +7496,24 @@
     function renderActiveView() {
       const _curViewKey = `${state.activeTab}|${state.activeMode}|${state.activeKanjiLevel || ""}|${state.activeLevel || ""}`;
       const _viewChanged = _curViewKey !== _lastViewScrollKey;
+      const _wasHome = _lastViewScrollKey.startsWith("home|browse|");
+      const _isHome = state.activeTab === "home" && state.activeMode === "browse";
+      if (_viewChanged && _wasHome && !_isHome) {
+        _savedHomeScrollY = getCurScrollY();
+      }
       _lastViewScrollKey = _curViewKey;
       renderLevelTabs();
       renderModeTabs();
       if (_viewChanged) {
-        resetPageScrollTop();
-        requestAnimationFrame(resetPageScrollTop);
+        if (_isHome) {
+          const _targetY = _savedHomeScrollY;
+          requestAnimationFrame(() => {
+            try { window.scrollTo({ top: _targetY, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, _targetY); }
+          });
+        } else {
+          resetPageScrollTop();
+          requestAnimationFrame(resetPageScrollTop);
+        }
       }
       if (state.activeMode === "browse") {
         if (state.activeTab === "home") renderHomePage();
