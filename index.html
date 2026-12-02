@@ -7505,42 +7505,38 @@
     }
 
     let _lastViewScrollKey = "";
-    let _savedHomeScrollY = 0;
+    const _savedViewScrollY = {};
     function getCurScrollY() {
       return window.scrollY || (document.documentElement && document.documentElement.scrollTop) || (document.body && document.body.scrollTop) || 0;
     }
-    function resetPageScrollTop() {
+    function scrollToPosInstant(y) {
+      const top = Math.max(0, Number(y) || 0);
       try {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        window.scrollTo({ top, left: 0, behavior: "instant" });
       } catch (e) {
-        window.scrollTo(0, 0);
+        window.scrollTo(0, top);
       }
-      if (document.documentElement) document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
+      if (document.documentElement) document.documentElement.scrollTop = top;
+      if (document.body) document.body.scrollTop = top;
+    }
+    function resetPageScrollTop() {
+      scrollToPosInstant(0);
     }
     window.resetPageScrollTop = resetPageScrollTop;
 
     function renderActiveView() {
       const _curViewKey = `${state.activeTab}|${state.activeMode}|${state.activeKanjiLevel || ""}|${state.activeLevel || ""}`;
       const _viewChanged = _curViewKey !== _lastViewScrollKey;
-      const _wasHome = _lastViewScrollKey.startsWith("home|browse|");
-      const _isHome = state.activeTab === "home" && state.activeMode === "browse";
-      if (_viewChanged && _wasHome && !_isHome) {
-        _savedHomeScrollY = getCurScrollY();
+      if (_viewChanged && _lastViewScrollKey) {
+        _savedViewScrollY[_lastViewScrollKey] = getCurScrollY();
       }
       _lastViewScrollKey = _curViewKey;
       renderLevelTabs();
       renderModeTabs();
       if (_viewChanged) {
-        if (_isHome) {
-          const _targetY = _savedHomeScrollY;
-          requestAnimationFrame(() => {
-            try { window.scrollTo({ top: _targetY, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, _targetY); }
-          });
-        } else {
-          resetPageScrollTop();
-          requestAnimationFrame(resetPageScrollTop);
-        }
+        const _targetY = _savedViewScrollY[_curViewKey] || 0;
+        scrollToPosInstant(_targetY);
+        requestAnimationFrame(() => scrollToPosInstant(_targetY));
       }
       if (state.activeMode === "browse") {
         if (state.activeTab === "home") renderHomePage();
@@ -9717,20 +9713,28 @@
         }
         if (state.isDesigner && state.unlockAll) {
           state.unlockAll = false;
+          try {
+            localStorage.setItem("nihonify_designer_normal_lock", "1");
+            localStorage.removeItem("nihonify_vip_boot");
+          } catch (e) {}
           saveState();
           applyTheme();
           renderActiveView();
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
-          showToast("Normal lock preview restored.");
+          showToast("Normal Lock Mode ON (stays locked after refresh).");
         } else {
           state.isDesigner = true;
           state.unlockAll = true;
+          try {
+            localStorage.removeItem("nihonify_designer_normal_lock");
+            localStorage.setItem("nihonify_vip_boot", "1");
+          } catch (e) {}
           saveState();
           applyTheme();
           sfx.complete();
           renderActiveView();
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
-          showToast("Designer mode enabled! Check ⋮ → Who's Using.");
+          showToast("Designer Unlock ON! All levels unlocked.");
         }
       });
 
@@ -10433,8 +10437,10 @@
                 showToast(`Welcome, ${prof.fullName}! Starting at ${prof.level}.`);
               }
 
-              // v5.7 + v6.5 Anti-Tamper VIP: Strictly enforce VIP status from Firestore server & sync zero-flash boot hint
-              const serverVip = !!data.vipUnlocked || (state.currentUserEmail === "zishan41965@gmail.com" && state.currentUserVerified);
+              // v5.7 + v6.5 Anti-Tamper VIP: Respect Designer's persistent Normal Lock Mode if enabled
+              let designerNormalLock = false;
+              try { designerNormalLock = localStorage.getItem("nihonify_designer_normal_lock") === "1"; } catch (e) {}
+              const serverVip = designerNormalLock ? false : (!!data.vipUnlocked || (state.currentUserEmail === "zishan41965@gmail.com" && state.currentUserVerified));
               try {
                 if (serverVip) localStorage.setItem("nihonify_vip_boot", "1");
                 else localStorage.removeItem("nihonify_vip_boot");
