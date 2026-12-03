@@ -7634,6 +7634,10 @@
         document.getElementById("rdSetBadge").textContent = state.activeSetLabel;
         renderReadingView();
       }
+      if (_viewChanged) {
+        const _postTargetY = _savedViewScrollY[_curViewKey] || 0;
+        scrollToPosInstant(_postTargetY);
+      }
     }
 
     // =========================================================================
@@ -16479,6 +16483,12 @@
       }
 
       document.getElementById("warmupCloseBtn")?.addEventListener("click", () => {
+        if (document.getElementById("wuOptsGrid") && typeof window.openUniversalTestPause === "function") {
+          window.openUniversalTestPause("2-Minute Daily Warm-Up", () => {
+            if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
+          });
+          return;
+        }
         stopWuTimer();
         modal?.classList.add("hidden");
       });
