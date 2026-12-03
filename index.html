@@ -1302,6 +1302,21 @@
       </div>
     </div>
 
+    <!-- UNIVERSAL TEST PAUSED / FINISH CONFIRMATION MODAL -->
+    <div id="universalTestPauseModal" class="hidden fixed inset-0 z-[130] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-sm p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto">⏸️</div>
+        <div class="space-y-1">
+          <h3 id="utpTitle" class="text-base font-extrabold text-slate-900">Test in Progress</h3>
+          <p id="utpDesc" class="text-xs text-slate-500 leading-relaxed">Do you want to finish now and view your scorecard, or resume the test?</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="utpResumeBtn" type="button" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume</button>
+          <button id="utpFinishBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">Finish &amp; Score</button>
+        </div>
+      </div>
+    </div>
+
     <!-- TAB 2: KANJI LEVEL FOLDERS (N5, N4, N3, N2, N1) -->
     <section id="view-kanji-folders" class="hidden space-y-4">
       <div class="flex items-center justify-between">
@@ -7552,6 +7567,8 @@
       renderLevelTabs();
       renderModeTabs();
       if (_viewChanged) {
+        if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
         const _targetY = _savedViewScrollY[_curViewKey] || 0;
         scrollToPosInstant(_targetY);
         requestAnimationFrame(() => scrollToPosInstant(_targetY));
@@ -11432,13 +11449,26 @@
         }
 
         // 1. Close open utility modals first
-        const modalIds = ["legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
+        const modalIds = ["universalTestPauseModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
         for (const mid of modalIds) {
           const el = document.getElementById(mid);
           if (el && !el.classList.contains("hidden")) {
             el.classList.add("hidden");
             return;
           }
+        }
+
+        // 1b. If 2-Minute Daily Warm-Up Popup is open
+        const wuModal = document.getElementById("warmupModal");
+        if (wuModal && !wuModal.classList.contains("hidden")) {
+          if (document.getElementById("wuOptsGrid") && typeof window.openUniversalTestPause === "function") {
+            window.openUniversalTestPause("2-Minute Daily Warm-Up", () => {
+              if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
+            });
+            return;
+          }
+          document.getElementById("warmupCloseBtn")?.click();
+          return;
         }
 
         // 2. If exit modal is already open, close it
@@ -11465,6 +11495,11 @@
         const mtActiveEl = document.getElementById("mtActivePanel");
         if (state.activeTab === "mocktest" && state.activeMode === "browse" && mtActiveEl && !mtActiveEl.classList.contains("hidden")) {
           if (typeof window.openMockExitConfirm === "function") window.openMockExitConfirm();
+          return;
+        }
+
+        // 4c. Universal Guard for ALL other active Tests / Quizzes / Listening
+        if (typeof window.checkActiveTestAndGuard === "function" && window.checkActiveTestAndGuard()) {
           return;
         }
 
@@ -13310,6 +13345,7 @@
         if (swPad) swPad.setKanji(swCurrentItem.char);
       }
 
+      window._finishActiveSpeedWrite = finishSpeedChallenge;
       function finishSpeedChallenge() {
         stopSpeedTimer();
         sfx.complete();
@@ -16377,6 +16413,7 @@
         });
       }
 
+      window._finishActiveWarmup = () => renderWarmupResults(false);
       function renderWarmupResults(timeUp) {
         stopWuTimer();
         const total = wuQs.length || 1;
@@ -16925,6 +16962,24 @@
       });
       document.getElementById("vq2StartBtn").addEventListener("click", startVocabQuiz2);
     }
+
+    window._finishActiveVocabQuiz = function() {
+      const arenaEl = document.getElementById("vocabQuizArena");
+      if (!arenaEl || !vq2Qs || !vq2Qs.length) return;
+      const total = vq2Qs.length;
+      const pct = Math.round((vq2Score / total) * 100);
+      if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+      arenaEl.innerHTML = `
+        <div class="text-center space-y-3 py-3">
+          <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${pct >= 60 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${pct >= 60 ? "🏆 PASSED (PASS)" : "❌ FAILED (FAIL)"}</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Vocabulary Quiz Complete!</h3>
+          <p class="text-sm font-extrabold ${pct >= 60 ? "text-emerald-600" : "text-rose-600"}">Score: ${vq2Score} / ${total} (${pct}%)</p>
+          <button id="vq2AgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">New Quiz</button>
+        </div>
+      `;
+      document.getElementById("vq2AgainBtn")?.addEventListener("click", renderQuizTabSetup);
+    };
 
     function startVocabQuiz2() {
       const customPool = getCustomVocabPool();
@@ -17703,6 +17758,7 @@
       });
     }
 
+    window._finishActiveGrammarQuiz = renderGrammarQuizResults;
     function renderGrammarQuizResults() {
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("grammarQuizArena");
@@ -18049,6 +18105,7 @@
       });
     }
 
+    window._finishActiveJlptMock = () => renderJlptMockResults(false);
     function renderJlptMockResults(timedOut) {
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("jlptMockArena");
@@ -18435,6 +18492,7 @@
       });
     }
 
+    window._finishActiveListening = renderListeningResults;
     function renderListeningResults() {
       stopListeningAudio();
       const arena = document.getElementById("listeningArena");
@@ -18484,6 +18542,92 @@
       state.activeMode = "browse";
       if (typeof saveState === "function") saveState();
       if (typeof renderActiveView === "function") renderActiveView();
+    });
+  })();
+  </script>
+
+  <script>
+  (function initUniversalTestExitGuard() {
+    let _utpOnFinish = null;
+    const modal = document.getElementById("universalTestPauseModal");
+    const titleEl = document.getElementById("utpTitle");
+    const resumeBtn = document.getElementById("utpResumeBtn");
+    const finishBtn = document.getElementById("utpFinishBtn");
+
+    function openUniversalTestPause(testName, onFinishCb) {
+      if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      _utpOnFinish = onFinishCb;
+      if (titleEl) titleEl.textContent = testName ? `Pause ${testName}?` : "Test in Progress";
+      modal?.classList.remove("hidden");
+    }
+    window.openUniversalTestPause = openUniversalTestPause;
+
+    resumeBtn?.addEventListener("click", () => {
+      modal?.classList.add("hidden");
+      _utpOnFinish = null;
+    });
+
+    finishBtn?.addEventListener("click", () => {
+      const cb = _utpOnFinish;
+      modal?.classList.add("hidden");
+      _utpOnFinish = null;
+      if (typeof cb === "function") cb();
+    });
+
+    function checkActiveTestAndGuard() {
+      if (state.activeMode !== "browse") return false;
+      // 1. JLPT Listening active dialogue
+      if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
+        openUniversalTestPause("Listening Practice", () => {
+          if (typeof window._finishActiveListening === "function") window._finishActiveListening();
+        });
+        return true;
+      }
+      // 2. JLPT Full Mock Exam active question
+      if (state.activeTab === "jlptmock" && document.getElementById("mockOpts")) {
+        openUniversalTestPause("JLPT Mock Exam", () => {
+          if (typeof window._finishActiveJlptMock === "function") window._finishActiveJlptMock();
+        });
+        return true;
+      }
+      // 3. Grammar & Sentence Quiz active question
+      if (state.activeTab === "grammar" && document.getElementById("gqOpts")) {
+        openUniversalTestPause("Grammar Quiz", () => {
+          if (typeof window._finishActiveGrammarQuiz === "function") window._finishActiveGrammarQuiz();
+        });
+        return true;
+      }
+      // 4. Vocabulary Quiz active question
+      if (state.activeTab === "vocabquiz" && document.getElementById("vq2Opts")) {
+        openUniversalTestPause("Vocabulary Quiz", () => {
+          if (typeof window._finishActiveVocabQuiz === "function") window._finishActiveVocabQuiz();
+        });
+        return true;
+      }
+      // 5. Speed Writing active challenge
+      const swActive = document.getElementById("swActivePanel");
+      if (state.activeTab === "speedwrite" && swActive && !swActive.classList.contains("hidden")) {
+        openUniversalTestPause("Speed Writing", () => {
+          if (typeof window._finishActiveSpeedWrite === "function") window._finishActiveSpeedWrite();
+        });
+        return true;
+      }
+      return false;
+    }
+    window.checkActiveTestAndGuard = checkActiveTestAndGuard;
+
+    // Also guard the top "← Home" buttons in capture phase when a test is active
+    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn"].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener("click", (e) => {
+          if (checkActiveTestAndGuard()) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        }, true);
+      }
     });
   })();
   </script>
