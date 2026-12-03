@@ -1294,25 +1294,24 @@
 
     </section>
 
-    <!-- 2-MINUTE WEEKLY WARM-UP POPUP MODAL -->
-    <div id="warmupModal" class="hidden fixed inset-0 z-[115] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
-      <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-sm shrink-0">⚡</span>
-            <div class="min-w-0">
-              <h3 class="text-sm font-extrabold text-slate-900 truncate">2-Minute Daily Warm-Up</h3>
-              <p id="warmupSubBadge" class="text-[11px] font-semibold text-amber-700">10 Questions · 2:00 Timer</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="warmupTimerPill" class="hidden px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">⏱ 02:00</span>
-            <button id="warmupCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+    <!-- 2-MINUTE WEEKLY WARM-UP FULL-PAGE VIEW -->
+    <section id="view-warmup" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="warmupDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">2-Minute Daily Warm-Up <span class="text-amber-500">⚡</span></h2>
+            <p id="warmupSubBadge" class="text-xs text-slate-500 truncate">10 Questions · 2:00 Timer · Weekly Revision</p>
           </div>
         </div>
-        <div id="warmupModalBody" class="p-4 overflow-y-auto space-y-4"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="warmupTimerPill" class="hidden px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">⏱ 02:00</span>
+          <button id="warmupBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+        </div>
       </div>
-    </div>
+
+      <div id="warmupModalBody" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"></div>
+    </section>
 
     <!-- UNIVERSAL TEST PAUSED / FINISH CONFIRMATION MODAL -->
     <div id="universalTestPauseModal" class="hidden fixed inset-0 z-[130] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
@@ -7315,7 +7314,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -7369,6 +7368,8 @@
         document.getElementById("view-jlptmock").classList.remove("hidden");
       } else if (state.activeTab === "listening") {
         document.getElementById("view-listening").classList.remove("hidden");
+      } else if (state.activeTab === "warmup") {
+        document.getElementById("view-warmup").classList.remove("hidden");
       } else if (state.activeTab === "radicals") {
         document.getElementById("view-radicals").classList.remove("hidden");
       } else if (state.activeTab === "customsets") {
@@ -7609,6 +7610,7 @@
         else if (state.activeTab === "vocabquiz" && typeof window.renderVocabQuizSetup === "function") window.renderVocabQuizSetup();
         else if (state.activeTab === "jlptmock" && typeof window.renderJlptMockView === "function") window.renderJlptMockView();
         else if (state.activeTab === "listening" && typeof window.renderListeningView === "function") window.renderListeningView();
+        else if (state.activeTab === "warmup" && typeof window.renderWarmupView === "function") window.renderWarmupView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
@@ -11486,18 +11488,7 @@
           }
         }
 
-        // 1b. If 2-Minute Daily Warm-Up Popup is open
-        const wuModal = document.getElementById("warmupModal");
-        if (wuModal && !wuModal.classList.contains("hidden")) {
-          if (document.getElementById("wuOptsGrid") && typeof window.openUniversalTestPause === "function") {
-            window.openUniversalTestPause("2-Minute Daily Warm-Up", () => {
-              if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
-            });
-            return;
-          }
-          document.getElementById("warmupCloseBtn")?.click();
-          return;
-        }
+
 
         // 2. If exit modal is already open, close it
         if (!exitModal.classList.contains("hidden")) {
@@ -11967,8 +11958,7 @@
           } else if (act === "listening") {
             state.activeTab = "listening";
           } else if (act === "dailywarmup") {
-            document.getElementById("homeDailyWarmupBtn")?.click();
-            return;
+            state.activeTab = "warmup";
           } else if (act === "practice-tracker") {
             if (typeof openPracticeTrackerFrom === "function") {
               openPracticeTrackerFrom("home");
@@ -16387,13 +16377,17 @@
             </div>
             <div class="kanji-font text-6xl font-black text-slate-900 py-1">${escW(q.target.char)}</div>
           </div>
-          <div id="wuOptsGrid" class="grid grid-cols-1 gap-2"></div>
-          <div id="wuFbBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div id="wuOptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div id="wuFbBox" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
             <div class="text-xs">
               <div id="wuFbMsg" class="font-extrabold"></div>
               <div class="text-[11px] text-slate-600 mt-0.5">${escW(q.target.meaning)} · ${escW(readStr(q.target))}</div>
             </div>
             <button id="wuNextBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shrink-0">${wuIdx + 1 >= total ? "Results" : "Next →"}</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <button id="wuPrevBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 ${wuIdx === 0 ? "opacity-40 cursor-not-allowed" : "hover:bg-slate-100"}" ${wuIdx === 0 ? "disabled" : ""}>← Prev</button>
+            <button id="wuSkipBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800 hover:bg-amber-100">${wuIdx + 1 >= total ? "Finish ✓" : "Skip →"}</button>
           </div>
         `;
 
@@ -16435,6 +16429,14 @@
         });
 
         document.getElementById("wuNextBtn")?.addEventListener("click", () => {
+          wuIdx++;
+          if (wuIdx < total) renderWarmupQ();
+          else renderWarmupResults(false);
+        });
+        document.getElementById("wuPrevBtn")?.addEventListener("click", () => {
+          if (wuIdx > 0) { wuIdx--; renderWarmupQ(); }
+        });
+        document.getElementById("wuSkipBtn")?.addEventListener("click", () => {
           wuIdx++;
           if (wuIdx < total) renderWarmupQ();
           else renderWarmupResults(false);
@@ -16482,22 +16484,29 @@
         document.getElementById("wuAgainBtn")?.addEventListener("click", renderWarmupSetup);
       }
 
-      document.getElementById("warmupCloseBtn")?.addEventListener("click", () => {
-        if (document.getElementById("wuOptsGrid") && typeof window.openUniversalTestPause === "function") {
-          window.openUniversalTestPause("2-Minute Daily Warm-Up", () => {
-            if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
-          });
-          return;
-        }
+      window.renderWarmupView = renderWarmupSetup;
+      window.stopWarmupTimer = stopWuTimer;
+
+      document.getElementById("warmupDrawerBtn")?.addEventListener("click", () => {
+        if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
+      });
+      document.getElementById("warmupBackHomeBtn")?.addEventListener("click", () => {
         stopWuTimer();
-        modal?.classList.add("hidden");
+        if (typeof pushUserNav === "function") pushUserNav();
+        state.activeTab = "home";
+        state.activeMode = "browse";
+        if (typeof saveState === "function") saveState();
+        if (typeof renderActiveView === "function") renderActiveView();
       });
 
       const warmupBtn = document.getElementById("homeDailyWarmupBtn");
       if (warmupBtn) {
         warmupBtn.addEventListener("click", () => {
-          renderWarmupSetup();
-          modal?.classList.remove("hidden");
+          if (typeof pushUserNav === "function") pushUserNav();
+          state.activeTab = "warmup";
+          state.activeMode = "browse";
+          if (typeof saveState === "function") saveState();
+          if (typeof renderActiveView === "function") renderActiveView();
         });
       }
     })();
@@ -18639,6 +18648,13 @@
         });
         return true;
       }
+      // 5b. 2-Minute Daily Warm-Up active question
+      if (state.activeTab === "warmup" && document.getElementById("wuOptsGrid")) {
+        openUniversalTestPause("2-Minute Daily Warm-Up", () => {
+          if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
+        });
+        return true;
+      }
       // 5. Speed Writing active challenge
       const swActive = document.getElementById("swActivePanel");
       if (state.activeTab === "speedwrite" && swActive && !swActive.classList.contains("hidden")) {
@@ -18652,7 +18668,7 @@
     window.checkActiveTestAndGuard = checkActiveTestAndGuard;
 
     // Also guard the top "← Home" buttons in capture phase when a test is active
-    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn"].forEach(btnId => {
+    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn", "warmupBackHomeBtn"].forEach(btnId => {
       const btn = document.getElementById(btnId);
       if (btn) {
         btn.addEventListener("click", (e) => {
