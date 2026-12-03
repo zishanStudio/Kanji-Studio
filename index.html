@@ -37,20 +37,28 @@
       try {
         var html = document.documentElement;
         html.classList.add("ks-booting");
+        var bootColors = null;
+        try {
+          var bcRaw = localStorage.getItem("nihonify_boot_colors");
+          if (bcRaw) bootColors = JSON.parse(bcRaw);
+        } catch (e) {}
         var raw = localStorage.getItem("kanji_studio_state_v1");
-        if (raw) {
-          var st = JSON.parse(raw);
-          if (st && st.darkMode) {
-            html.classList.add("ks-pre-dark");
-            html.style.backgroundColor = "#09090b";
-            var mt = document.querySelector('meta[name="theme-color"]');
-            if (mt) mt.setAttribute("content", "#18181b");
-          }
+        var st = raw ? JSON.parse(raw) : null;
+        var isDark = (bootColors && typeof bootColors.dark === "boolean") ? bootColors.dark : !!(st && st.darkMode);
+        if (isDark) {
+          html.classList.add("dark", "ks-pre-dark");
         }
+        var bgCol = (bootColors && bootColors.bg) ? bootColors.bg : (isDark ? "#121214" : "#f8fafc");
+        html.style.backgroundColor = bgCol;
+        if (st && st.theme) html.setAttribute("data-theme", st.theme);
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt && bootColors && bootColors.chrome) mt.setAttribute("content", bootColors.chrome);
+        else if (mt && isDark) mt.setAttribute("content", "#18181b");
         if (localStorage.getItem("nihonify_auth_ok") !== "1") {
           html.classList.add("ks-auth-locked");
         }
-        setTimeout(function () { html.classList.remove("ks-booting"); }, 1500);
+        // Fail-safe reveal (4s) only if JS somehow stalls; normal boot reveals right after renderActiveView()
+        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); }, 4000);
       } catch (e) {}
     })();
   </script>
@@ -67,8 +75,12 @@
       background-color: #09090b !important;
       color: #f8fafc !important;
     }
+    body {
+      transition: opacity 0.18s ease-out;
+    }
     html.ks-booting body {
       opacity: 0 !important;
+      transition: none !important;
     }
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
@@ -5984,6 +5996,11 @@
       const tStudy = getThemeObj(st.study);
 
       root.classList.toggle("dark", state.darkMode);
+      try {
+        const _bcBg = state.darkMode ? "#121214" : (getComputedStyle(document.body).backgroundColor || "#f8fafc");
+        const _bcChrome = state.darkMode ? "#18181b" : (getComputedStyle(root).getPropertyValue("--ks-chrome-accent").trim() || "#4f46e5");
+        localStorage.setItem("nihonify_boot_colors", JSON.stringify({ bg: _bcBg, chrome: _bcChrome, dark: !!state.darkMode }));
+      } catch (e) {}
       root.dataset.theme = tChrome.id;
 
       // Top Header, Bottom Nav & Footer (chrome)
@@ -6030,6 +6047,13 @@
 
       const lbl = document.getElementById("themeToggleLabel");
       if (lbl) lbl.textContent = state.darkMode ? "☀️ Light Mode" : "🌙 Dark Mode";
+      requestAnimationFrame(() => {
+        try {
+          const _bg = getComputedStyle(document.body).backgroundColor || (state.darkMode ? "#121214" : "#f8fafc");
+          const _ch = getComputedStyle(root).getPropertyValue("--ks-chrome-bg").trim() || (state.darkMode ? "#18181b" : "#4f46e5");
+          localStorage.setItem("nihonify_boot_colors", JSON.stringify({ bg: _bg, chrome: _ch, dark: !!state.darkMode }));
+        } catch (e) {}
+      });
       const sLbl = document.getElementById("soundToggleLabel");
       if (sLbl) sLbl.textContent = state.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
       const DESIGNER_ACCOUNT_EMAIL = "zishan41965@gmail.com";
