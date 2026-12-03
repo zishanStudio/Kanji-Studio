@@ -1313,6 +1313,23 @@
       <div id="warmupModalBody" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"></div>
     </section>
 
+    <!-- TEST ATTEMPT REVIEW FOLDER VIEW (Past Attempts Q&A Breakdown) -->
+    <section id="view-attempt-review" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="arBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Back</button>
+          <div class="min-w-0">
+            <h2 id="arTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Attempt Review</h2>
+            <p id="arSub" class="text-xs text-slate-500 truncate">Question-by-question breakdown</p>
+          </div>
+        </div>
+        <span id="arPassPill" class="px-2.5 py-1 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-700 shrink-0">PASS</span>
+      </div>
+
+      <div id="arSummaryCard" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3"></div>
+      <div id="arItemsList" class="space-y-2.5"></div>
+    </section>
+
     <!-- UNIVERSAL TEST PAUSED / FINISH CONFIRMATION MODAL -->
     <div id="universalTestPauseModal" class="hidden fixed inset-0 z-[130] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-sm p-5 shadow-2xl space-y-4 text-center">
@@ -7314,7 +7331,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -7370,6 +7387,8 @@
         document.getElementById("view-listening").classList.remove("hidden");
       } else if (state.activeTab === "warmup") {
         document.getElementById("view-warmup").classList.remove("hidden");
+      } else if (state.activeTab === "attempt-review") {
+        document.getElementById("view-attempt-review").classList.remove("hidden");
       } else if (state.activeTab === "radicals") {
         document.getElementById("view-radicals").classList.remove("hidden");
       } else if (state.activeTab === "customsets") {
@@ -7611,6 +7630,7 @@
         else if (state.activeTab === "jlptmock" && typeof window.renderJlptMockView === "function") window.renderJlptMockView();
         else if (state.activeTab === "listening" && typeof window.renderListeningView === "function") window.renderListeningView();
         else if (state.activeTab === "warmup" && typeof window.renderWarmupView === "function") window.renderWarmupView();
+        else if (state.activeTab === "attempt-review" && typeof window.renderAttemptReviewView === "function") window.renderAttemptReviewView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
@@ -10344,7 +10364,7 @@
                 }
               });
               state.mockHistory.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-              state.mockHistory = state.mockHistory.slice(0, 20);
+              state.mockHistory = state.mockHistory.slice(0, 10);
             }
             if ((cloud.updatedAt || 0) > (state.updatedAt || 0)) {
               if (typeof cloud.theme === "string" && cloud.theme && cloud.theme !== state.theme) {
@@ -11535,6 +11555,11 @@
         }
         if (state.activeTab === "settings-themes" || state.activeTab === "settings-mascot") {
           state.activeTab = "settings";
+          renderActiveView();
+          return;
+        }
+        if (state.activeTab === "attempt-review") {
+          state.activeTab = window._attemptReviewReturnTab || "home";
           renderActiveView();
           return;
         }
@@ -13582,9 +13607,10 @@
         card.classList.remove("hidden");
         if (totEl) totEl.textContent = `${hist.length} test${hist.length === 1 ? "" : "s"}`;
         list.innerHTML = "";
-        hist.slice(0, 5).forEach(h => {
-          const row = document.createElement("div");
-          row.className = "flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-100 text-xs";
+        hist.slice(0, 10).forEach(h => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-100 hover:border-indigo-200 text-xs transition";
           const dStr = h.ts ? new Date(h.ts).toLocaleDateString() : "";
           row.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
@@ -13594,8 +13620,25 @@
                 <div class="text-[10px] text-slate-400">${dStr}</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${h.passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${h.passed ? "PASS" : "FAIL"}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${h.passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${h.passed ? "PASS" : "FAIL"}</span>
+              <span class="text-slate-400 font-bold">›</span>
+            </div>
           `;
+          row.addEventListener("click", () => {
+            if (typeof window.openAttemptReviewObj === "function") {
+              window.openAttemptReviewObj({
+                title: "Kanji Timed Mock Test",
+                label: h.level,
+                score: h.score,
+                total: h.total,
+                pct: h.pct,
+                passed: h.passed,
+                items: h.items || [],
+                ts: h.ts
+              }, "mocktest", "Kanji Timed Mock Test");
+            }
+          });
           list.appendChild(row);
         });
       }
@@ -14083,7 +14126,15 @@
           state.mockBest[mt.level] = { pct, score, total, passed, date: Date.now() };
         }
         if (!Array.isArray(state.mockHistory)) state.mockHistory = [];
-        state.mockHistory.unshift({ level: mt.level, score, total, pct, passed, timeSpent, ts: Date.now() });
+        const _mtLogItems = mt.questions.map(q => ({
+          q: q.promptMain,
+          sub: q.sectionTitle,
+          chosen: q.chosenIdx >= 0 && q.options[q.chosenIdx] ? q.options[q.chosenIdx].label : "Skipped",
+          correct: q.options[q.correctIdx] ? q.options[q.correctIdx].label : "—",
+          ok: q.chosenIdx === q.correctIdx,
+          note: `${q.target.char} · ${q.target.meaning} (${cleanReadingDisplay(q.target)})`
+        }));
+        state.mockHistory.unshift({ level: mt.level, score, total, pct, passed, timeSpent, items: _mtLogItems, ts: Date.now() });
         state.mockHistory = state.mockHistory.slice(0, 20);
         saveState();
         updateMockSubtitles();
@@ -16183,10 +16234,201 @@
     }
 
     // -----------------------------------------------------------------------
+    // 3B. UNIFIED 10-RECORD TEST HISTORY (FIFO: max 10 per test)
+    // -----------------------------------------------------------------------
+    const TEST_HIST_KEY = "nihonify_test_history_v1";
+    let _testHistMem = {};
+    function loadAllTestHistory() {
+      try {
+        const raw = localStorage.getItem(TEST_HIST_KEY);
+        if (raw) { _testHistMem = JSON.parse(raw) || {}; return _testHistMem; }
+      } catch (e) {}
+      return _testHistMem;
+    }
+    function recordTestHistory(testKey, entry) {
+      const all = loadAllTestHistory();
+      const arr = Array.isArray(all[testKey]) ? all[testKey] : [];
+      arr.unshift({
+        title: entry.title || "",
+        label: entry.label || "",
+        score: Number(entry.score || 0),
+        total: Number(entry.total || 0),
+        pct: Number(entry.pct || 0),
+        passed: !!entry.passed,
+        items: Array.isArray(entry.items) ? entry.items.slice(0, 60) : [],
+        ts: Date.now()
+      });
+      all[testKey] = arr.slice(0, 10); // Keep latest 10; 11th drops oldest
+      _testHistMem = all;
+      try { localStorage.setItem(TEST_HIST_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+    window.recordTestHistory = recordTestHistory;
+
+    window._attemptReviewData = null;
+    window._attemptReviewReturnTab = "home";
+    let _arFilter = "all"; // all | wrong | right
+
+    function openAttemptReviewObj(record, returnTab, fallbackTitle) {
+      window._attemptReviewData = Object.assign({ title: fallbackTitle || "Test Attempt" }, record || {});
+      window._attemptReviewReturnTab = returnTab || state.activeTab || "home";
+      _arFilter = "all";
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "attempt-review";
+      state.activeMode = "browse";
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
+    }
+    window.openAttemptReviewObj = openAttemptReviewObj;
+
+    window.openAttemptReviewByKey = function(testKey, idx, returnTab, title) {
+      const all = loadAllTestHistory();
+      const arr = Array.isArray(all[testKey]) ? all[testKey] : [];
+      const rec = arr[Number(idx)];
+      if (!rec) return;
+      openAttemptReviewObj(rec, returnTab, title);
+    };
+
+    function renderAttemptReviewView() {
+      const rec = window._attemptReviewData;
+      const sumEl = document.getElementById("arSummaryCard");
+      const listEl = document.getElementById("arItemsList");
+      const titleEl = document.getElementById("arTitle");
+      const subEl = document.getElementById("arSub");
+      const pillEl = document.getElementById("arPassPill");
+      if (!rec || !sumEl || !listEl) return;
+
+      const escH = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const dStr = rec.ts ? new Date(rec.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      if (titleEl) titleEl.textContent = rec.title ? `${rec.title}${rec.label ? " · " + rec.label : ""}` : `Attempt Review${rec.label ? " · " + rec.label : ""}`;
+      if (subEl) subEl.textContent = dStr ? `Taken on ${dStr}` : "Question-by-question breakdown";
+      if (pillEl) {
+        pillEl.textContent = rec.passed ? "PASS" : "FAIL";
+        pillEl.className = rec.passed
+          ? "px-2.5 py-1 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-700 shrink-0"
+          : "px-2.5 py-1 rounded-full text-xs font-black uppercase bg-rose-100 text-rose-700 shrink-0";
+      }
+
+      const items = Array.isArray(rec.items) ? rec.items : [];
+      const rightCount = items.filter(x => x.ok).length;
+      const wrongCount = items.length - rightCount;
+
+      sumEl.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Score Summary</div>
+            <div class="text-2xl font-black ${rec.passed ? "text-emerald-600" : "text-rose-600"} mt-0.5">${rec.pct}% <span class="text-sm font-bold text-slate-500">(${rec.score} / ${rec.total})</span></div>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">✓ ${rightCount}</span>
+            <span class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">✕ ${wrongCount}</span>
+          </div>
+        </div>
+        ${items.length ? `
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            ${[["all", `All (${items.length})`], ["wrong", `❌ Wrong (${wrongCount})`], ["right", `✓ Correct (${rightCount})`]].map(([fid, flbl]) => `
+              <button type="button" data-arf="${fid}" class="ar-filter-btn py-2 rounded-xl border text-xs font-extrabold transition ${
+                _arFilter === fid ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+              }">${flbl}</button>
+            `).join("")}
+          </div>
+        ` : ""}
+      `;
+      sumEl.querySelectorAll(".ar-filter-btn").forEach(b => b.addEventListener("click", () => {
+        _arFilter = b.dataset.arf;
+        renderAttemptReviewView();
+      }));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">Detailed Q&amp;A breakdown is recorded for all tests completed after this update. Take a new test to inspect every right &amp; wrong answer here!</div>`;
+        return;
+      }
+
+      const filtered = items.map((it, i) => ({ ...it, num: i + 1 })).filter(it => {
+        if (_arFilter === "wrong") return !it.ok;
+        if (_arFilter === "right") return !!it.ok;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs font-bold text-slate-500">${_arFilter === "wrong" ? "🎉 Zero mistakes in this attempt!" : "No correct answers in this filter."}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => `
+        <div class="bg-white rounded-2xl border ${it.ok ? "border-emerald-200" : "border-rose-200"} p-3.5 shadow-2xs space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Q${it.num}${it.sub ? " · " + escH(it.sub) : ""}</div>
+              <div class="kanji-font text-base sm:text-lg font-black text-slate-900 mt-0.5 break-words">${escH(it.q)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${it.ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${it.ok ? "✓ RIGHT" : "✕ WRONG"}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            <div class="px-2.5 py-1.5 rounded-xl ${it.ok ? "bg-emerald-50 border border-emerald-200 text-emerald-800" : "bg-rose-50 border border-rose-200 text-rose-800"}">
+              <span class="text-[10px] font-bold uppercase opacity-75 block">Your Answer</span>
+              <span class="kanji-font font-extrabold">${escH(it.chosen || "Skipped")}</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-900">
+              <span class="text-[10px] font-bold uppercase opacity-75 block">Correct Answer</span>
+              <span class="kanji-font font-extrabold">${escH(it.correct)}</span>
+            </div>
+          </div>
+          ${it.note ? `<div class="text-[11px] text-slate-500 pt-0.5">${escH(it.note)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+    window.renderAttemptReviewView = renderAttemptReviewView;
+
+    document.getElementById("arBackBtn")?.addEventListener("click", () => {
+      state.activeTab = window._attemptReviewReturnTab || "home";
+      state.activeMode = "browse";
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+
+    function renderTestHistoryHtml(testKey, title, returnTab) {
+      const all = loadAllTestHistory();
+      const arr = Array.isArray(all[testKey]) ? all[testKey] : [];
+      if (!arr.length) return "";
+      const escH = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const rTab = returnTab || testKey;
+      return `
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${escH(title || "Recent Attempts")}</div>
+            <span class="text-[11px] font-bold text-indigo-600">${arr.length} / 10 · Tap to review</span>
+          </div>
+          <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+            ${arr.map((h, idx) => {
+              const dStr = h.ts ? new Date(h.ts).toLocaleDateString() : "";
+              return `
+                <button type="button" onclick="window.openAttemptReviewByKey('${escH(testKey)}', ${idx}, '${escH(rTab)}', '${escH(title || "Test Attempt")}')" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-100 hover:border-indigo-200 text-xs transition">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${h.label ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 font-extrabold text-[10px] shrink-0">${escH(h.label)}</span>` : ""}
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-800 truncate">${h.score}/${h.total} (${h.pct}%)</div>
+                      <div class="text-[10px] text-slate-400">${dStr}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${h.passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${h.passed ? "PASS" : "FAIL"}</span>
+                    <span class="text-slate-400 font-bold">›</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+    window.renderTestHistoryHtml = renderTestHistoryHtml;
+
+    // -----------------------------------------------------------------------
     // 4. 2-MINUTE DAILY WARM-UP POPUP (Weekly Studied + Weak 10-Q Timed Test)
     // -----------------------------------------------------------------------
     (function initWeeklyWarmupPopup() {
       let wuTimer = null;
+      let wuAutoNextTimer = null;
       let wuSec = 120;
       let wuMode = "mixed"; // mixed | meaning | reading
       let wuQs = [];
@@ -16202,6 +16444,7 @@
 
       function stopWuTimer() {
         if (wuTimer) { clearInterval(wuTimer); wuTimer = null; }
+        if (wuAutoNextTimer) { clearTimeout(wuAutoNextTimer); wuAutoNextTimer = null; }
       }
       function fmtSec(s) {
         const m = Math.floor(Math.max(0, s) / 60);
@@ -16315,6 +16558,7 @@
           <button id="warmupStartBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
             ⚡ Start 2-Min Warm-Up (10 Qs)
           </button>
+          ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("warmup", "Recent Warm-Up Attempts") : ""}
         `;
         body.querySelectorAll(".wum-btn").forEach(b => b.addEventListener("click", () => { wuMode = b.dataset.wum; renderWarmupSetup(); }));
         document.getElementById("warmupStartBtn")?.addEventListener("click", () => startWarmupRun(null));
@@ -16378,16 +16622,15 @@
             <div class="kanji-font text-6xl font-black text-slate-900 py-1">${escW(q.target.char)}</div>
           </div>
           <div id="wuOptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          <div id="wuFbBox" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div id="wuFbBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
             <div class="text-xs">
               <div id="wuFbMsg" class="font-extrabold"></div>
               <div class="text-[11px] text-slate-600 mt-0.5">${escW(q.target.meaning)} · ${escW(readStr(q.target))}</div>
             </div>
-            <button id="wuNextBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shrink-0">${wuIdx + 1 >= total ? "Results" : "Next →"}</button>
+            <span class="text-[10px] font-extrabold text-amber-600 shrink-0">Next in 1s…</span>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-            <button id="wuPrevBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 ${wuIdx === 0 ? "opacity-40 cursor-not-allowed" : "hover:bg-slate-100"}" ${wuIdx === 0 ? "disabled" : ""}>← Prev</button>
-            <button id="wuSkipBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800 hover:bg-amber-100">${wuIdx + 1 >= total ? "Finish ✓" : "Skip →"}</button>
+          <div class="flex items-center justify-end pt-1 border-t border-slate-100">
+            <button id="wuSkipBtn" type="button" class="px-4 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs font-extrabold text-amber-800 hover:bg-amber-100 transition">${wuIdx + 1 >= total ? "Finish ✓" : "Skip →"}</button>
           </div>
         `;
 
@@ -16402,6 +16645,8 @@
             if (wuAns) return;
             wuAns = true;
             grid.querySelectorAll("button").forEach(b => b.disabled = true);
+            q.chosenLabel = opt.label;
+            q.isOk = !!opt.isCorrect;
             if (opt.isCorrect) {
               wuScore++;
               if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
@@ -16424,19 +16669,19 @@
               document.getElementById("wuFbMsg").className = "font-extrabold text-rose-700";
             }
             document.getElementById("wuFbBox").classList.remove("hidden");
+            if (wuAutoNextTimer) clearTimeout(wuAutoNextTimer);
+            wuAutoNextTimer = setTimeout(() => {
+              wuAutoNextTimer = null;
+              wuIdx++;
+              if (wuIdx < total) renderWarmupQ();
+              else renderWarmupResults(false);
+            }, 950);
           });
           grid.appendChild(btn);
         });
 
-        document.getElementById("wuNextBtn")?.addEventListener("click", () => {
-          wuIdx++;
-          if (wuIdx < total) renderWarmupQ();
-          else renderWarmupResults(false);
-        });
-        document.getElementById("wuPrevBtn")?.addEventListener("click", () => {
-          if (wuIdx > 0) { wuIdx--; renderWarmupQ(); }
-        });
         document.getElementById("wuSkipBtn")?.addEventListener("click", () => {
+          if (wuAutoNextTimer) { clearTimeout(wuAutoNextTimer); wuAutoNextTimer = null; }
           wuIdx++;
           if (wuIdx < total) renderWarmupQ();
           else renderWarmupResults(false);
@@ -16449,6 +16694,17 @@
         const total = wuQs.length || 1;
         const pct = Math.round((wuScore / total) * 100);
         const passed = pct >= 60;
+        if (typeof window.recordTestHistory === "function") {
+          const _wuItems = wuQs.map(q => ({
+            q: q.target.char,
+            sub: `${q.target.level} · ${q.qType === "reading" ? "Reading" : "Meaning"}`,
+            chosen: q.chosenLabel || "Skipped",
+            correct: q.qType === "reading" ? readStr(q.target) : (q.target.meaning || "—"),
+            ok: !!q.isOk,
+            note: `${q.target.meaning} · ${readStr(q.target)}`
+          }));
+          window.recordTestHistory("warmup", { title: "2-Minute Daily Warm-Up", label: wuMode.toUpperCase(), score: wuScore, total, pct, passed, items: _wuItems });
+        }
         if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
         if (subBadge) subBadge.textContent = timeUp ? "Time's Up!" : "Warm-Up Complete";
 
@@ -16991,6 +17247,7 @@
           </div>
         </div>
         <button id="vq2StartBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm shadow-sm transition">Start Vocabulary Quiz</button>
+        ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("vocabquiz", "Recent Vocab Quiz Attempts") : ""}
       `;
       arenaEl.querySelectorAll(".vq2m-btn").forEach(b => b.addEventListener("click", () => { vq2Mode = b.dataset.vq2m; renderQuizTabSetup(); }));
       arenaEl.querySelectorAll(".vq2c-btn").forEach(b => b.addEventListener("click", () => { vq2Count = Number(b.dataset.vq2c); renderQuizTabSetup(); }));
@@ -17104,6 +17361,8 @@
           if (vq2Ans) return;
           vq2Ans = true;
           const ok = opt.jp === q.target.jp;
+          q.chosenLabel = isWordOpt ? (opt.kj ? `${opt.jp} (${opt.kj})` : opt.jp) : opt.en;
+          q.isOk = ok;
           optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
           const markBtn = (b, mark, cls) => {
             b.className = `p-3.5 rounded-2xl border-2 ${cls} font-extrabold text-center ${isWordOpt ? "py-3.5" : "text-sm"}`;
@@ -17144,6 +17403,17 @@
         } else {
           if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
           const pct = Math.round((vq2Score / total) * 100);
+          if (typeof window.recordTestHistory === "function") {
+            const _vqItems = vq2Qs.map(q => ({
+              q: vq2Mode === "meaning-to-word" ? q.target.en : (q.target.kj ? `${q.target.jp} (${q.target.kj})` : q.target.jp),
+              sub: vq2Mode,
+              chosen: q.chosenLabel || "Skipped",
+              correct: vq2Mode === "word-to-meaning" ? q.target.en : (q.target.kj ? `${q.target.jp} (${q.target.kj})` : q.target.jp),
+              ok: !!q.isOk,
+              note: `${q.target.jp} — ${q.target.en}`
+            }));
+            window.recordTestHistory("vocabquiz", { title: "Vocabulary Quiz", label: vqCustomSelected.size > 0 ? "Custom" : vLevel, score: vq2Score, total, pct, passed: pct >= 60, items: _vqItems });
+          }
           arenaEl.innerHTML = `
             <div class="text-center space-y-3 py-3">
               <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
@@ -17540,6 +17810,7 @@
         </div>
 
         <button id="gqStartBtn" type="button" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm transition">${isSent ? "Start Sentence Context Test" : "Start Grammar Quiz"}</button>
+        ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("grammarquiz", "Recent Grammar Quiz Attempts", "grammar") : ""}
       `;
 
       arena.querySelectorAll(".gqlvl-btn").forEach(b => b.addEventListener("click", () => { gqLevel = b.dataset.gqlvl; renderGrammarQuizSetup(); }));
@@ -17765,6 +18036,8 @@
           if (gqAns) return;
           gqAns = true;
           const ok = opt.pattern === q.target.pattern;
+          q.chosenLabel = isPatOpt ? opt.pattern : opt.meaning;
+          q.isOk = ok;
           optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
           const styleBtn = (b, mark, cls) => {
             b.className = `p-3.5 rounded-2xl border-2 ${cls} font-extrabold text-center`;
@@ -17805,8 +18078,32 @@
     function renderGrammarQuizResults() {
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("grammarQuizArena");
-      const total = gqQs.length;
+      const total = gqQs.length || 1;
       const pct = Math.round((gqScore / total) * 100);
+      if (typeof window.recordTestHistory === "function") {
+        const _gqItems = gqQs.map(q => {
+          if (q.isSentence) {
+            const chosenOpt = q.chosenIdx >= 0 && q.options[q.chosenIdx] ? q.options[q.chosenIdx].kj : "Skipped";
+            return {
+              q: q.sent.kj,
+              sub: `${q.sent.lvl} · Sentence`,
+              chosen: chosenOpt,
+              correct: q.sent.ansKj,
+              ok: q.chosenIdx >= 0 && q.options[q.chosenIdx] && q.options[q.chosenIdx].isCorrect,
+              note: `${q.sent.fullJp} — ${q.sent.en}`
+            };
+          }
+          return {
+            q: gqMode === "blank" && q.blankInfo && q.blankInfo.hasBlank ? q.blankInfo.blanked : (gqMode === "pat-to-mean" ? q.target.pattern : q.target.meaning),
+            sub: `${q.target.lvl} · Grammar`,
+            chosen: q.chosenLabel || "Skipped",
+            correct: gqMode === "pat-to-mean" ? q.target.meaning : q.target.pattern,
+            ok: !!q.isOk,
+            note: `${q.target.pattern} — ${q.target.meaning}`
+          };
+        });
+        window.recordTestHistory("grammarquiz", { title: "Grammar & Sentence Quiz", label: gqMode === "sentence" ? `${gqLevel} Sent` : gqLevel, score: gqScore, total, pct, passed: pct >= 60, items: _gqItems });
+      }
       arena.innerHTML = `
         <div class="text-center space-y-2 py-2">
           <div class="text-4xl">${pct >= 60 ? "🎉" : "💪"}</div>
@@ -17939,6 +18236,7 @@
         </div>
 
         <button id="mockStartBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 to-indigo-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">Start ${mockLevel === "MIXED" ? "Mixed JLPT" : "JLPT " + mockLevel} Mock Exam →</button>
+        ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("jlptmock", "Recent JLPT Mock Attempts") : ""}
       `;
 
       arena.querySelectorAll(".mlvl-btn").forEach(b => b.addEventListener("click", () => { mockLevel = b.dataset.mlvl; renderJlptMockSetup(); }));
@@ -18107,6 +18405,8 @@
 
         btn.addEventListener("click", () => {
           if (mockAns) return;
+          q.chosenLabel = q.sec === "kanji" ? (q.mode === "kanji-to-meaning" ? opt.meaning : opt.char) : (q.sec === "vocab" ? (q.mode === "word-to-meaning" ? opt.en : (opt.kj || opt.jp)) : opt.pattern);
+          q.isOk = (getOptKey(opt) === targetKey);
           mockAns = true;
           const ok = getOptKey(opt) === targetKey;
           optsBox.querySelectorAll("button").forEach(b => b.disabled = true);
@@ -18156,6 +18456,21 @@
       const tot = mockSecScores.kanji[1] + mockSecScores.vocab[1] + mockSecScores.grammar[1];
       const pct = tot ? Math.round((got / tot) * 100) : 0;
       const passed = pct >= 60;
+      if (typeof window.recordTestHistory === "function") {
+        const _jmItems = mockQs.map(q => {
+          const qTxt = q.sec === "kanji" ? (q.mode === "kanji-to-meaning" ? q.target.char : q.target.meaning) : (q.sec === "vocab" ? (q.mode === "word-to-meaning" ? (q.target.kj || q.target.jp) : q.target.en) : (q.blankInfo && q.blankInfo.hasBlank ? q.blankInfo.blanked : q.target.meaning));
+          const cTxt = q.sec === "kanji" ? (q.mode === "kanji-to-meaning" ? q.target.meaning : q.target.char) : (q.sec === "vocab" ? (q.mode === "word-to-meaning" ? q.target.en : (q.target.kj || q.target.jp)) : q.target.pattern);
+          return {
+            q: qTxt,
+            sub: `${q.sec.toUpperCase()} · ${q.target.level || q.target.lvl || mockLevel}`,
+            chosen: q.chosenLabel || "Skipped",
+            correct: cTxt,
+            ok: !!q.isOk,
+            note: q.sec === "kanji" ? `${q.target.char} — ${q.target.meaning}` : (q.sec === "vocab" ? `${q.target.jp} — ${q.target.en}` : `${q.target.pattern} — ${q.target.meaning}`)
+          };
+        });
+        window.recordTestHistory("jlptmock", { title: "JLPT Full Mock Exam", label: mockLevel, score: got, total: tot, pct, passed, items: _jmItems });
+      }
 
       const secRow = (label, pair, color) => {
         if (!pair[1]) return "";
@@ -18380,6 +18695,7 @@
         </div>
 
         <button id="lsStartBtn" type="button" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm transition">🎧 Start Listening Practice</button>
+        ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("listening", "Recent Listening Attempts") : ""}
       `;
 
       arena.querySelectorAll(".lslvl-btn").forEach(b => b.addEventListener("click", () => { lsLevel = b.dataset.lslvl; renderListeningSetup(); }));
@@ -18542,6 +18858,17 @@
       if (!arena) return;
       const total = lsQs.length || 1;
       const pct = Math.round((lsScore / total) * 100);
+      if (typeof window.recordTestHistory === "function") {
+        const _lsItems = lsQs.map(q => ({
+          q: `${q.item.qKj} (${q.item.qEn})`,
+          sub: `${q.item.lvl} · ${q.item.topic}`,
+          chosen: q.chosenIdx >= 0 && q.item.opts[q.chosenIdx] ? `${q.item.opts[q.chosenIdx].kj} (${q.item.opts[q.chosenIdx].en})` : "Skipped",
+          correct: `${q.item.opts[q.item.ans].kj} (${q.item.opts[q.item.ans].en})`,
+          ok: q.chosenIdx === q.item.ans,
+          note: q.item.expHi || q.item.expEn
+        }));
+        window.recordTestHistory("listening", { title: "JLPT Listening", label: lsLevel, score: lsScore, total, pct, passed: pct >= 60, items: _lsItems });
+      }
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
 
       arena.innerHTML = `
