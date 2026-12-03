@@ -159,6 +159,7 @@
     html.dark .border-violet-200, html.dark .border-violet-200\/60 { border-color: rgba(167, 139, 250, 0.35) !important; }
     html.dark .text-violet-700, html.dark .text-violet-600 { color: #c4b5fd !important; }
     html.dark .bg-cyan-50, html.dark .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.18) !important; }
+    html.dark #vfCardBox { background-color: #1e293b !important; border-color: rgba(34, 211, 238, 0.4) !important; }
     html.dark .border-cyan-200 { border-color: rgba(34, 211, 238, 0.35) !important; }
     html.dark .text-cyan-800, html.dark .text-cyan-700 { color: #67e8f9 !important; }
     html.dark .border-amber-200, html.dark .border-amber-200\/80 { border-color: rgba(251, 191, 36, 0.38) !important; }
@@ -636,6 +637,23 @@
     html.dark .user-detail-box { background: #0f172a; border-color: #334155; color: #e2e8f0; }
   </style>
   <script src="strokes-data.js" defer></script>
+  <script>
+    (function() {
+      try {
+        var raw = localStorage.getItem("kanji_studio_state_v1");
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && p.darkMode) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.backgroundColor = "#121214";
+          }
+          if (p && p.theme) {
+            document.documentElement.setAttribute("data-theme", p.theme);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1803,7 +1821,7 @@
           </button>
         </div>
         <div class="relative">
-          <input id="radSearchInput" type="text" placeholder="Search radical, meaning, Japanese name, or stroke count..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input id="radSearchInput" type="text" placeholder="Search radical, meaning, or strokes..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500" />
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           <button id="radClearSearchBtn" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
         </div>
@@ -2494,15 +2512,15 @@
 
         <!-- Sub-header: 1/10 | Sound / Set | Stroke Status -->
         <div class="flex items-center justify-between gap-2 px-1">
-          <span id="wcCounter" class="text-xs font-bold text-slate-600">1 / 10</span>
-          <div class="flex items-center gap-1.5">
-            <button id="wcModeCycleBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold shadow-sm transition" title="Switch Writing Prompt Mode">
+          <span id="wcCounter" class="text-xs font-bold text-slate-600 shrink-0">1 / 10</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="wcModeCycleBtn" type="button" class="hidden px-2 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold shadow-sm transition shrink-0" title="Switch Writing Prompt Mode">
               Mode: All
             </button>
-            <button id="wcShowExamplesBtn" type="button" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] font-semibold shadow-sm transition">
-              Show Examples
+            <button id="wcShowExamplesBtn" type="button" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] font-semibold shadow-sm transition shrink-0">
+              Examples
             </button>
-            <button id="wcSpeakBtn" type="button" class="w-7 h-7 rounded-full bg-white border border-slate-200 text-indigo-600 hover:bg-slate-50 inline-flex items-center justify-center shadow-sm transition" title="Listen">
+            <button id="wcSpeakBtn" type="button" class="w-7 h-7 rounded-full bg-white border border-slate-200 text-indigo-600 hover:bg-slate-50 inline-flex items-center justify-center shadow-sm transition shrink-0" title="Listen">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
             </button>
             <span id="wcSetBadge" class="hidden">N5 · Set 1</span>
@@ -7088,9 +7106,9 @@
           ensureFxLoop();
 
           if (wrongAttempts === 1) {
-            setStatusBanner(`✗ Wrong stroke (1/3) — Try stroke ${confirmedCount + 1} again.`, "error");
+            setStatusBanner(`✗ Wrong (1/3) · Try again`, "error");
           } else if (wrongAttempts === 2) {
-            setStatusBanner(`✗ Wrong stroke (2/3) — One more try before hint!`, "error");
+            setStatusBanner(`✗ Wrong (2/3) · Last try!`, "error");
           } else {
             setStatusBanner(`💡 Follow the grey stroke guide (${confirmedCount + 1} of ${targetStrokes.length})`, "warn");
             startHintAnim();
@@ -8662,7 +8680,7 @@
       const exBox = document.getElementById("wcExamplesBox");
       if (exBtn) {
         exBtn.classList.toggle("hidden", !!k.isKana);
-        exBtn.textContent = "Show Examples";
+        exBtn.textContent = "Examples";
       }
       if (exBox) {
         exBox.classList.add("hidden");
@@ -8782,8 +8800,7 @@
 
       let tier = "best";
       if (mistakes === 0) tier = "best";
-      else if (mistakes === 1) tier = "good";
-      else tier = "bad";
+      else tier = "good";
 
       const idx = emojiCycleCount[tier] % 2;
       emojiCycleCount[tier]++;
@@ -9229,6 +9246,7 @@
         const wKey = state.activeSetKey || state.activeSetLabel;
         if (!state.writingStats[wKey]) state.writingStats[wKey] = { lastStudied: Date.now(), writings: 0, correctStrokes: 0, wrongStrokes: 0 };
         if (ev === "correct") {
+          hideWritingMascot();
           wcCorrect++;
           state.writingStats[wKey].correctStrokes++;
           state.writingStats[wKey].lastStudied = Date.now();
@@ -9636,7 +9654,7 @@
         const box = document.getElementById("wcExamplesBox");
         if (!box.classList.contains("hidden")) {
           box.classList.add("hidden");
-          btn.textContent = "Show Examples";
+          btn.textContent = "Examples";
           return;
         }
         btn.textContent = "Hide Examples";
@@ -10081,14 +10099,22 @@
           let cloudSyncTimer = null;
           let cloudSyncInFlight = false;
 
+          let cloudBadgeResetTimer = null;
           function setCloudSyncBadge(status, label) {
             const badge = document.getElementById("cloudSyncBadge");
             if (!badge) return;
+            if (cloudBadgeResetTimer) { clearTimeout(cloudBadgeResetTimer); cloudBadgeResetTimer = null; }
             badge.textContent = label;
             if (status === "synced") {
               badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700";
             } else if (status === "syncing") {
               badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700";
+              cloudBadgeResetTimer = setTimeout(() => {
+                if (badge.textContent.includes("Saving") || badge.textContent.includes("Syncing")) {
+                  const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                  setCloudSyncBadge(navigator.onLine ? "synced" : "offline", navigator.onLine ? `☁️ Synced · ${t}` : "☁️ Offline (Saved Locally)");
+                }
+              }, 8000);
             } else {
               badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500";
             }
