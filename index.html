@@ -792,7 +792,7 @@
               <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🏆</span>
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-bold text-slate-900">Achievements &amp; Badges</div>
-                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">24 Study Milestones</div>
+                <div id="drawerBadgesSub" class="text-[11px] text-slate-500">230 Study Milestones</div>
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
@@ -1251,12 +1251,12 @@
         <button id="homeBadgesBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-1.5">
             <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🏆</span>
-            <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">0/24</span>
+            <span id="homeBadgesCountPill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 shrink-0">0/230</span>
           </div>
           <div class="space-y-1.5">
             <div>
               <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Badges</div>
-              <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">24 Study Milestones</div>
+              <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">230 Study Milestones</div>
             </div>
             <div class="space-y-0.5">
               <div class="flex items-center justify-between text-[9px] font-bold text-slate-400">
@@ -1471,9 +1471,9 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Achievement Badges</h3>
-                <span id="settingsBadgesPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">0/24</span>
+                <span id="settingsBadgesPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">0/230</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">24 Study Milestones · Track unlocked rewards</p>
+              <p class="text-xs text-slate-500 mt-0.5">230 Study Milestones · Track unlocked rewards</p>
             </div>
           </div>
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
@@ -1604,7 +1604,7 @@
       <!-- Separated: Mode Switcher Hidden so Practice Progress & Badges act as 2 independent pages -->
       <div id="trackerModeSwitcherBar" class="hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
         <button id="trackerModeSetsBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">📊 Set Progress</button>
-        <button id="trackerModeBadgesBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🏆 Badges (<span id="trackerBadgesCount">0</span>/24)</button>
+        <button id="trackerModeBadgesBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🏆 Badges (<span id="trackerBadgesCount">0</span>/230)</button>
       </div>
 
       <div id="trackerSetsPanel" class="space-y-4">
@@ -1638,9 +1638,10 @@
         <div id="trackerSetsList" class="space-y-3"></div>
       </div>
 
-      <!-- Achievement Badges Panel (v7.0) -->
+      <!-- Achievement Badges Panel (230 Milestones + Category Filters) -->
       <div id="trackerBadgesPanel" class="hidden space-y-3">
         <div id="badgesSummaryBanner" class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200 p-4 flex items-center justify-between gap-3"></div>
+        <div id="badgesFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
         <div id="badgesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
@@ -2977,17 +2978,86 @@
     </div>
   </div>
 
-  <!-- Reset Confirmation Modal -->
-  <div id="resetConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl font-bold">🗑️</div>
-      <div>
-        <h3 class="text-base font-bold text-slate-900">Do you want to reset all?</h3>
-        <p class="text-xs text-slate-500 mt-1">All your study progress, favorites, and study time will be cleared permanently.</p>
+  <!-- Selective Reset Progress Modal -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">🗑️</span>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-slate-900 truncate">Reset Progress</h3>
+            <p class="text-[11px] text-slate-500 truncate">Choose exactly what you want to reset</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="resetSelectAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-extrabold hover:bg-rose-100">All</button>
+          <button id="resetClearAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-extrabold hover:bg-slate-200">None</button>
+        </div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="resetCancelBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">No</button>
-        <button id="resetConfirmYesBtn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white shadow-sm transition">Yes, Reset</button>
+
+      <div id="resetOptionsList" class="p-4 overflow-y-auto space-y-2 text-left">
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="stars" checked class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">⭐ Stars, Progress &amp; Practice Counts</div>
+            <div class="text-[10px] text-slate-500">Hiragana, Katakana &amp; Kanji stars, Favorites, Set W/Q counts</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="srs" checked class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🧠 Smart SRS Queue (Hard &amp; Review)</div>
+            <div class="text-[10px] text-slate-500">Clears Weak/Hard cards &amp; Daily Warm-Up study queue</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="streak" checked class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🔥 30-Day Heatmap, Streak &amp; Study Time</div>
+            <div class="text-[10px] text-slate-500">Clears daily activity, current/best streak &amp; total study timer</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="tests" checked class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🎯 All Test History &amp; Speed Writing Best</div>
+            <div class="text-[10px] text-slate-500">Mock Exams, Warm-Up, Grammar, Vocab, Listening &amp; Speed Writing</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="badges" checked class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🏆 230 Achievement Badges</div>
+            <div class="text-[10px] text-slate-500">Resets all unlocked milestones &amp; lifetime badge counters</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="customsets" class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🗂️ Custom Sets &amp; Doubt List</div>
+            <div class="text-[10px] text-slate-500">Clears your personal Kanji folders &amp; saved Doubt List</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-rose-300 transition">
+          <input type="checkbox" value="theme" class="reset-opt-cb mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">🎨 Theme &amp; Dark Mode</div>
+            <div class="text-[10px] text-slate-500">Resets appearance back to Default Indigo (Light Mode)</div>
+          </div>
+        </label>
+
+        <p class="text-[10px] text-slate-400 text-center pt-1">🔒 Your Login Account &amp; VIP access always stay safe.</p>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 grid grid-cols-2 gap-2.5">
+        <button id="resetCancelBtn" type="button" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">Cancel</button>
+        <button id="resetConfirmYesBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white shadow-sm transition">Reset Selected (5)</button>
       </div>
     </div>
   </div>
@@ -7633,7 +7703,7 @@
         else if (state.activeTab === "attempt-review" && typeof window.renderAttemptReviewView === "function") window.renderAttemptReviewView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
-        else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") window.renderLookalikesView();
+        else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") { window.renderLookalikesView(); if (typeof window.recordBadgeEvent === "function") window.recordBadgeEvent("lookalikeStudy"); }
         else if (state.activeTab === "speedwrite" && typeof window.renderSpeedWriteSetup === "function") window.renderSpeedWriteSetup();
         else if (state.activeTab === "mocktest" && typeof window.renderMockTestSetup === "function") window.renderMockTestSetup();
         else if (state.activeTab === "kanji" && !state.activeKanjiLevel) renderKanjiFolders();
@@ -7654,7 +7724,7 @@
         openWritingPreStart();
       } else if (state.activeMode === "reading") {
         document.getElementById("rdSetBadge").textContent = state.activeSetLabel;
-        renderReadingView();
+        renderReadingView(); if (typeof window.recordBadgeEvent === "function") window.recordBadgeEvent("readingStudy");
       }
       if (_viewChanged) {
         const _postTargetY = _savedViewScrollY[_curViewKey] || 0;
@@ -9887,23 +9957,76 @@
       resetModal.addEventListener("click", (e) => {
         if (e.target.id === "resetConfirmModal") resetModal.classList.add("hidden");
       });
+      function updateResetBtnCount() {
+        const cbs = [...document.querySelectorAll(".reset-opt-cb")];
+        const cnt = cbs.filter(c => c.checked).length;
+        const yesBtn = document.getElementById("resetConfirmYesBtn");
+        if (yesBtn) {
+          yesBtn.textContent = cnt > 0 ? `Reset Selected (${cnt})` : "Select items";
+          yesBtn.disabled = cnt === 0;
+          yesBtn.classList.toggle("opacity-50", cnt === 0);
+        }
+      }
+      document.querySelectorAll(".reset-opt-cb").forEach(cb => cb.addEventListener("change", updateResetBtnCount));
+      document.getElementById("resetSelectAllBtn")?.addEventListener("click", () => {
+        document.querySelectorAll(".reset-opt-cb").forEach(cb => { cb.checked = true; });
+        updateResetBtnCount();
+      });
+      document.getElementById("resetClearAllBtn")?.addEventListener("click", () => {
+        document.querySelectorAll(".reset-opt-cb").forEach(cb => { cb.checked = false; });
+        updateResetBtnCount();
+      });
+
       document.getElementById("resetConfirmYesBtn").addEventListener("click", () => {
+        const picked = new Set([...document.querySelectorAll(".reset-opt-cb")].filter(c => c.checked).map(c => c.value));
+        if (!picked.size) return;
         resetModal.classList.add("hidden");
-        state.progress = {};
-        state.favorites = {};
-        state.setStats = {};
-        state.dailyActivity = {};
-        state.dailyGoal = { target: (state.dailyGoal && state.dailyGoal.target) || 10, bestStreak: 0, goalCompletedDates: {} };
-        state.lastStudiedSet = null;
-        state.writingStats = {};
-        state.practiceCounts = {};
-        state.mockBest = {};
-        state.mockHistory = [];
+
+        if (picked.has("stars")) {
+          state.progress = {};
+          state.favorites = {};
+          state.setStats = {};
+          state.lastStudiedSet = null;
+          state.writingStats = {};
+          state.practiceCounts = {};
+        }
+        if (picked.has("srs")) {
+          state.srs = {};
+        }
+        if (picked.has("streak")) {
+          state.dailyActivity = {};
+          state.dailyGoal = { target: (state.dailyGoal && state.dailyGoal.target) || 10, bestStreak: 0, goalCompletedDates: {} };
+          state.streak = 0;
+          state.bestStreak = 0;
+          state.totalStudySeconds = 0;
+        }
+        if (picked.has("tests")) {
+          state.mockBest = {};
+          state.mockHistory = [];
+          state.speedBest = {};
+          if (typeof window.clearAllTestHistory === "function") window.clearAllTestHistory();
+        }
+        if (picked.has("badges")) {
+          if (typeof window.resetAllBadgesMeta === "function") window.resetAllBadgesMeta();
+        }
+        if (picked.has("customsets")) {
+          state.customSets = [];
+          state.doubtList = [];
+        }
+        if (picked.has("theme")) {
+          state.darkMode = false;
+          state.theme = "indigo";
+          state.sectionThemes = {};
+          try { localStorage.removeItem("nihonify_boot_colors"); } catch (e) {}
+          applyTheme();
+        }
+
         saveState();
+        if (typeof window.checkAndAwardBadges === "function") window.checkAndAwardBadges(true);
         renderGlobalProgress();
         renderLevelTabs();
         renderActiveView();
-        showToast("All progress reset.");
+        showToast(`Reset complete (${picked.size} section${picked.size > 1 ? "s" : ""} cleared).`);
       });
 
       // PWA Service Worker & Static Manifest Registration (works on Netlify + PWABuilder)
@@ -13392,6 +13515,7 @@
       function finishSpeedChallenge() {
         stopSpeedTimer();
         sfx.complete();
+        if (typeof window.recordBadgeEvent === "function") window.recordBadgeEvent("speedRuns");
         const key = `${swPool}_${swDuration}`;
         if (!state.speedBest) state.speedBest = {};
         const prevBest = state.speedBest[key] || 0;
@@ -14138,6 +14262,11 @@
         state.mockHistory = state.mockHistory.slice(0, 20);
         saveState();
         updateMockSubtitles();
+        if (typeof window.recordBadgeEvent === "function") {
+          window.recordBadgeEvent("mockTaken");
+          if (passed) window.recordBadgeEvent("mockPassed");
+          if (pct === 100 && total > 0) window.recordBadgeEvent("perfectQuiz");
+        }
 
         if (passed) sfx.complete();
         else sfx.wrong();
@@ -14590,66 +14719,227 @@
     // 2. ACHIEVEMENT BADGES (15 Milestones inside Practice Progress Tracker)
     // -----------------------------------------------------------------------
     const BADGE_STORE_KEY = "nihonify_badges_v1";
+    let _badgeMemCache = null;
     function loadBadgeMeta() {
+      const defaults = {
+        unlocked: [],
+        perfectQuiz: 0,
+        listeningQuiz: 0,
+        radicalQuiz: 0,
+        phraseListen: 0,
+        lookalikeStudy: 0,
+        readingStudy: 0,
+        speedRuns: 0,
+        mockTaken: 0, mockPassed: 0,
+        jlptmockTaken: 0, jlptmockPassed: 0,
+        grammarquizTaken: 0, grammarquizPassed: 0,
+        vocabquizTaken: 0, vocabquizPassed: 0,
+        listeningTaken: 0, listeningPassed: 0,
+        warmupTaken: 0
+      };
       try {
         const raw = localStorage.getItem(BADGE_STORE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
-          perfectQuiz: Number(parsed.perfectQuiz || 0),
-          listeningQuiz: Number(parsed.listeningQuiz || 0),
-          radicalQuiz: Number(parsed.radicalQuiz || 0),
-          phraseListen: Number(parsed.phraseListen || 0)
-        };
-      } catch (e) {
-        return { unlocked: [], perfectQuiz: 0, listeningQuiz: 0, radicalQuiz: 0, phraseListen: 0 };
-      }
+        if (raw) {
+          const parsed = JSON.parse(raw) || {};
+          const merged = Object.assign({}, defaults, parsed);
+          merged.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : [];
+          _badgeMemCache = merged;
+          return merged;
+        }
+      } catch (e) {}
+      if (!_badgeMemCache) _badgeMemCache = defaults;
+      return _badgeMemCache;
     }
     function saveBadgeMeta(meta) {
+      _badgeMemCache = meta;
       try { localStorage.setItem(BADGE_STORE_KEY, JSON.stringify(meta)); } catch (e) {}
+    }
+    window.resetAllBadgesMeta = function() {
+      _badgeMemCache = null;
+      try { localStorage.removeItem(BADGE_STORE_KEY); } catch (e) {}
+      loadBadgeMeta();
+    };
+
+    function countLevelStats(lvl) {
+      const items = (typeof ALL_KANJI !== "undefined") ? ALL_KANJI.filter(k => k.level === lvl) : [];
+      let pink = 0, red = 0, w = 0, q = 0;
+      items.forEach(k => {
+        const pc = (state && state.practiceCounts && state.practiceCounts[k.char]) || { write: 0, quiz: 0 };
+        w += pc.write || 0;
+        q += pc.quiz || 0;
+        const st = typeof getStatus === "function" ? getStatus(k.char) : "unseen";
+        if (st === "seen" || st === "known") pink++;
+        if (st === "known") red++;
+      });
+      return { items, pink, red, w, q, total: items.length };
+    }
+
+    function countSetPink(lvl, setIndexZeroBased, isKana) {
+      const chunks = (typeof getTrackerSetChunks === "function") ? getTrackerSetChunks(lvl) : [];
+      const sc = chunks[setIndexZeroBased];
+      if (!sc || !sc.chunk || !sc.chunk.length) return { done: 0, total: 10 };
+      let done = 0;
+      sc.chunk.forEach(k => {
+        const st = typeof getStatus === "function" ? getStatus(k.char) : "unseen";
+        if (st === "seen" || st === "known") done++;
+      });
+      return { done, total: sc.chunk.length };
     }
 
     function getBadgeDefinitions() {
-      const hira = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["Hiragana"]) : { w: 0, q: 0, pinkOrRed: 0, total: 71 };
-      const kata = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["Katakana"]) : { w: 0, q: 0, pinkOrRed: 0, total: 71 };
-      const kanji = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N5", "N4", "N3", "N2", "N1"]) : { w: 0, q: 0, pinkOrRed: 0, total: 2137 };
-      const n5 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N5"]) : { w: 0, q: 0, pinkOrRed: 0, total: 80 };
-      const n4 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N4"]) : { w: 0, q: 0, pinkOrRed: 0, total: 167 };
-      const n3 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N3"]) : { w: 0, q: 0, pinkOrRed: 0, total: 368 };
-      const n2 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N2"]) : { w: 0, q: 0, pinkOrRed: 0, total: 376 };
-      const n1 = typeof window.computeSectionPracticeTotals === "function" ? window.computeSectionPracticeTotals(["N1"]) : { w: 0, q: 0, pinkOrRed: 0, total: 1146 };
-      const totalW = hira.w + kata.w + kanji.w;
-      const totalQ = hira.q + kata.q + kanji.q;
-      const streak = Number((state && (state.bestStreak || state.streak)) || 0);
-      const mockDone = (state && state.mockHistory && state.mockHistory.length) ? state.mockHistory.length : 0;
-      const meta = loadBadgeMeta();
+      const hira = countLevelStats("Hiragana");
+      const kata = countLevelStats("Katakana");
+      const n5 = countLevelStats("N5");
+      const n4 = countLevelStats("N4");
+      const n3 = countLevelStats("N3");
+      const n2 = countLevelStats("N2");
+      const n1 = countLevelStats("N1");
 
-      return [
-        { id: "first_step", icon: "🌱", title: "First Step", desc: "Complete your first Writing or Quiz rep", cur: Math.min(1, totalW + totalQ), target: 1 },
-        { id: "hira_10", icon: "あ", title: "Hiragana Starter", desc: "Earn Pink/Red ★ on 10 Hiragana", cur: Math.min(10, hira.pinkOrRed), target: 10 },
-        { id: "hira_all", icon: "🌸", title: "Hiragana Master", desc: "Earn Pink/Red ★ on all 71 Hiragana", cur: Math.min(71, hira.pinkOrRed), target: 71 },
-        { id: "kata_10", icon: "ア", title: "Katakana Starter", desc: "Earn Pink/Red ★ on 10 Katakana", cur: Math.min(10, kata.pinkOrRed), target: 10 },
-        { id: "kata_all", icon: "⚡", title: "Katakana Master", desc: "Earn Pink/Red ★ on all 71 Katakana", cur: Math.min(71, kata.pinkOrRed), target: 71 },
-        { id: "kanji_25", icon: "漢", title: "Kanji Apprentice", desc: "Earn Pink/Red ★ on 25 Kanji", cur: Math.min(25, kanji.pinkOrRed), target: 25 },
-        { id: "n5_hero", icon: "🏯", title: "JLPT N5 Conqueror", desc: "Earn Pink/Red ★ on 80 N5 Kanji", cur: Math.min(80, n5.pinkOrRed), target: 80 },
-        { id: "n4_hero", icon: "⛩️", title: "JLPT N4 Conqueror", desc: "Earn Pink/Red ★ on 167 N4 Kanji", cur: Math.min(167, n4.pinkOrRed), target: 167 },
-        { id: "n3_hero", icon: "🗾", title: "JLPT N3 Master", desc: "Earn Pink/Red ★ on 100 N3 Kanji", cur: Math.min(100, n3.pinkOrRed), target: 100 },
-        { id: "n2_hero", icon: "🎌", title: "JLPT N2 Elite", desc: "Earn Pink/Red ★ on 100 N2 Kanji", cur: Math.min(100, n2.pinkOrRed), target: 100 },
-        { id: "n1_hero", icon: "👑", title: "JLPT N1 Legend", desc: "Earn Pink/Red ★ on 100 N1 Kanji", cur: Math.min(100, n1.pinkOrRed), target: 100 },
-        { id: "kanji_500", icon: "📜", title: "500 Kanji Scholar", desc: "Earn Pink/Red ★ on 500 total Kanji", cur: Math.min(500, kanji.pinkOrRed), target: 500 },
-        { id: "ink_100", icon: "✍️", title: "Ink Master", desc: "Complete 100 total Writing reps", cur: Math.min(100, totalW), target: 100 },
-        { id: "ink_500", icon: "🖌️", title: "Calligraphy Pro", desc: "Complete 500 total Writing reps", cur: Math.min(500, totalW), target: 500 },
-        { id: "quiz_100", icon: "📝", title: "Quiz Whiz", desc: "Complete 100 total Quiz reps", cur: Math.min(100, totalQ), target: 100 },
-        { id: "perfect_quiz", icon: "💯", title: "Perfectionist", desc: "Score 100% in any Multiple-Choice Quiz", cur: Math.min(1, meta.perfectQuiz), target: 1 },
-        { id: "sharp_ears", icon: "🎧", title: "Sharp Ears", desc: "Complete a Listening (Audio → Char) Quiz", cur: Math.min(1, meta.listeningQuiz), target: 1 },
-        { id: "radical_explorer", icon: "部", title: "Radical Explorer", desc: "Complete a Radicals Quiz", cur: Math.min(1, meta.radicalQuiz), target: 1 },
-        { id: "conversationalist", icon: "💬", title: "Conversationalist", desc: "Listen to 10 Daily Japanese Phrases", cur: Math.min(10, meta.phraseListen), target: 10 },
-        { id: "streak_3", icon: "✨", title: "3-Day Spark", desc: "Reach a 3-day study streak", cur: Math.min(3, streak), target: 3 },
-        { id: "streak_7", icon: "🔥", title: "7-Day Streak", desc: "Reach a 7-day study streak", cur: Math.min(7, streak), target: 7 },
-        { id: "streak_30", icon: "🌋", title: "30-Day Unstoppable", desc: "Reach a 30-day study streak", cur: Math.min(30, streak), target: 30 },
-        { id: "mock_hero", icon: "🎯", title: "Mock Exam Hero", desc: "Complete a JLPT Timed Mock Test", cur: Math.min(1, mockDone), target: 1 },
-        { id: "mock_5", icon: "🏆", title: "Mock Exam Veteran", desc: "Complete 5 JLPT Timed Mock Tests", cur: Math.min(5, mockDone), target: 5 }
-      ];
+      const totalKanjiPink = n5.pink + n4.pink + n3.pink + n2.pink + n1.pink;
+      const totalKanjiRed = n5.red + n4.red + n3.red + n2.red + n1.red;
+      const totalAllPink = hira.pink + kata.pink + totalKanjiPink;
+      const totalAllRed = hira.red + kata.red + totalKanjiRed;
+      const totalW = hira.w + kata.w + n5.w + n4.w + n3.w + n2.w + n1.w;
+      const totalQ = hira.q + kata.q + n5.q + n4.q + n3.q + n2.q + n1.q;
+
+      const dgStats = (typeof window.computeDailyGoalStats === "function") ? window.computeDailyGoalStats() : { currentStreak: 0, bestStreak: 0 };
+      const streak = Math.max(Number(dgStats.bestStreak || 0), Number(dgStats.currentStreak || 0), Number((state && (state.bestStreak || state.streak)) || 0));
+      const activeDays = Object.values((state && state.dailyActivity) || {}).filter(v => Number(v) > 0).length;
+      const customSetsCount = Array.isArray(state && state.customSets) ? state.customSets.length : 0;
+
+      const speedBestObj = (state && state.speedBest) || {};
+      const speedMax = Object.values(speedBestObj).reduce((mx, v) => Math.max(mx, Number(v || 0)), 0);
+
+      const histMock = Array.isArray(state && state.mockHistory) ? state.mockHistory : [];
+      const meta = loadBadgeMeta();
+      const mockTaken = Math.max(Number(meta.mockTaken || 0), histMock.length);
+      const mockPassed = Math.max(Number(meta.mockPassed || 0), histMock.filter(h => h.passed).length);
+
+      const defs = [];
+      const add = (id, cat, icon, title, desc, cur, target) => {
+        defs.push({ id, cat, icon, title, desc, cur: Math.min(target, Math.max(0, Number(cur || 0))), target });
+      };
+
+      // 1. HIRAGANA MASTERY (15)
+      for (let i = 0; i < 7; i++) {
+        const s = countSetPink("Hiragana", i, true);
+        add(`hira_set_${i + 1}`, "kana", "あ", `Hiragana Set ${i + 1}`, `Complete Hiragana Set ${i + 1} (Pink ★)`, s.done, s.total);
+      }
+      [[10, "Hiragana Starter"], [25, "Hiragana Learner"], [50, "Hiragana Pro"], [71, "Hiragana Complete"]].forEach(([t, nm]) =>
+        add(`hira_p_${t}`, "kana", "🌸", nm, `Earn Pink ★ on ${t} Hiragana`, hira.pink, t));
+      [[10, "Hiragana Red I"], [25, "Hiragana Red II"], [50, "Hiragana Red III"], [71, "Hiragana Grandmaster"]].forEach(([t, nm]) =>
+        add(`hira_r_${t}`, "kana", "💮", nm, `Earn Red ★ (Mastered) on ${t} Hiragana`, hira.red, t));
+
+      // 2. KATAKANA MASTERY (15)
+      for (let i = 0; i < 7; i++) {
+        const s = countSetPink("Katakana", i, true);
+        add(`kata_set_${i + 1}`, "kana", "ア", `Katakana Set ${i + 1}`, `Complete Katakana Set ${i + 1} (Pink ★)`, s.done, s.total);
+      }
+      [[10, "Katakana Starter"], [25, "Katakana Learner"], [50, "Katakana Pro"], [71, "Katakana Complete"]].forEach(([t, nm]) =>
+        add(`kata_p_${t}`, "kana", "⚡", nm, `Earn Pink ★ on ${t} Katakana`, kata.pink, t));
+      [[10, "Katakana Red I"], [25, "Katakana Red II"], [50, "Katakana Red III"], [71, "Katakana Grandmaster"]].forEach(([t, nm]) =>
+        add(`kata_r_${t}`, "kana", "🔥", nm, `Earn Red ★ (Mastered) on ${t} Katakana`, kata.red, t));
+
+      // 3. JLPT KANJI SETS & LEVELS (65)
+      for (let i = 0; i < 8; i++) {
+        const s = countSetPink("N5", i, false);
+        add(`n5_set_${i + 1}`, "kanji", "漢", `N5 Set ${i + 1} Clear`, `Complete JLPT N5 Set ${i + 1} (Pink ★)`, s.done, s.total);
+      }
+      add("n5_hero", "kanji", "🏯", "JLPT N5 Conqueror", "Complete all 80 JLPT N5 Kanji (Pink ★)", n5.pink, 80);
+
+      for (let i = 0; i < 17; i++) {
+        const s = countSetPink("N4", i, false);
+        add(`n4_set_${i + 1}`, "kanji", "字", `N4 Set ${i + 1} Clear`, `Complete JLPT N4 Set ${i + 1} (Pink ★)`, s.done, s.total);
+      }
+      add("n4_hero", "kanji", "⛩️", "JLPT N4 Conqueror", "Complete all 167 JLPT N4 Kanji (Pink ★)", n4.pink, 167);
+
+      [1, 5, 10, 15, 20, 25, 30, 37].forEach(sn => {
+        const s = countSetPink("N3", sn - 1, false);
+        add(`n3_set_${sn}`, "kanji", "🗾", `N3 Set ${sn} Clear`, `Complete JLPT N3 Set ${sn} (Pink ★)`, s.done, s.total);
+      });
+      add("n3_hero", "kanji", "🗾", "JLPT N3 Master", "Complete all 368 JLPT N3 Kanji (Pink ★)", n3.pink, 368);
+
+      [1, 5, 10, 15, 20, 25, 30, 38].forEach(sn => {
+        const s = countSetPink("N2", sn - 1, false);
+        add(`n2_set_${sn}`, "kanji", "🎌", `N2 Set ${sn} Clear`, `Complete JLPT N2 Set ${sn} (Pink ★)`, s.done, s.total);
+      });
+      add("n2_hero", "kanji", "🎌", "JLPT N2 Elite", "Complete all 376 JLPT N2 Kanji (Pink ★)", n2.pink, 376);
+
+      [1, 10, 25, 50, 75, 100, 115].forEach(sn => {
+        const s = countSetPink("N1", sn - 1, false);
+        add(`n1_set_${sn}`, "kanji", "👑", `N1 Set ${sn} Clear`, `Complete JLPT N1 Set ${sn} (Pink ★)`, s.done, s.total);
+      });
+      add("n1_hero", "kanji", "👑", "JLPT N1 Legend", "Complete all 1,146 JLPT N1 Kanji (Pink ★)", n1.pink, 1146);
+
+      [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2137].forEach(t =>
+        add(`kanji_tot_${t}`, "kanji", "📜", `${t} Kanji Learned`, `Earn Pink ★ on ${t} total Kanji`, totalKanjiPink, t));
+
+      // 4. PINK★ & RED★ STAR COLLECTOR (20)
+      [10, 25, 50, 100, 150, 250, 400, 600, 1000, 1500, 2000].forEach(t =>
+        add(`star_pink_${t}`, "stars", "⭐", `${t} Pink Stars`, `Collect ${t} Pink ★ across Kana & Kanji`, totalAllPink, t));
+      [10, 25, 50, 100, 250, 500, 1000, 1500, 2279].forEach(t =>
+        add(`star_red_${t}`, "stars", "🌟", `${t} Red Stars`, `Master (Red ★) ${t} total characters`, totalAllRed, t));
+
+      // 5. WRITING, QUIZ & SPEED PRACTICE (30)
+      [1, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000].forEach(t =>
+        add(`write_rep_${t}`, "practice", "✍️", t === 1 ? "First Stroke" : `${t} Writings`, `Complete ${t} total Writing reps`, totalW, t));
+      [1, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000].forEach(t =>
+        add(`quiz_rep_${t}`, "practice", "📝", t === 1 ? "First Quiz Rep" : `${t} Quiz Reps`, `Complete ${t} total Quiz reps`, totalQ, t));
+      [1, 5, 10, 25, 50].forEach(t =>
+        add(`speed_run_${t}`, "practice", "⚡", `Speed Runner ×${t}`, `Finish ${t} Speed Writing challenge${t > 1 ? "s" : ""}`, meta.speedRuns, t));
+      [5, 10, 15, 20, 30].forEach(t =>
+        add(`speed_best_${t}`, "practice", "🏎️", `Speed ${t} Kanji`, `Write ${t}+ characters in a single Speed Challenge`, speedMax, t));
+
+      // 6. STREAKS & CONSISTENCY (20)
+      [1, 3, 5, 7, 10, 14, 21, 28, 30, 45, 60, 90, 100, 180, 365].forEach(d =>
+        add(`streak_${d}`, "streaks", d >= 30 ? "🌋" : "🔥", `${d}-Day Streak`, `Maintain a ${d}-day daily study streak`, streak, d));
+      [7, 30, 60, 100, 200].forEach(d =>
+        add(`active_days_${d}`, "streaks", "📅", `${d} Study Days`, `Practice on ${d} total active days`, activeDays, d));
+
+      // 7. ALL 6 TESTS — TAKEN & PASSED (45)
+      [1, 5, 10, 25, 50, 100].forEach(t =>
+        add(`kmt_take_${t}`, "tests", "🎯", `Kanji Mock ×${t}`, `Complete ${t} Kanji Timed Mock Test${t > 1 ? "s" : ""}`, mockTaken, t));
+      [1, 3, 5, 10, 25].forEach(t =>
+        add(`kmt_pass_${t}`, "tests", "🏅", `Kanji Mock Pass ×${t}`, `Pass (60%+) ${t} Kanji Timed Mock Test${t > 1 ? "s" : ""}`, mockPassed, t));
+
+      [1, 5, 10, 25, 50].forEach(t =>
+        add(`jfm_take_${t}`, "tests", "🏆", `JLPT Full Mock ×${t}`, `Complete ${t} JLPT Full Mock Exam${t > 1 ? "s" : ""}`, meta.jlptmockTaken, t));
+      [1, 3, 5, 10].forEach(t =>
+        add(`jfm_pass_${t}`, "tests", "🥇", `JLPT Full Pass ×${t}`, `Pass (60%+) ${t} JLPT Full Mock Exam${t > 1 ? "s" : ""}`, meta.jlptmockPassed, t));
+
+      [1, 5, 10, 25].forEach(t =>
+        add(`gram_take_${t}`, "tests", "📖", `Grammar Quiz ×${t}`, `Complete ${t} Grammar / Sentence Quiz${t > 1 ? "zes" : ""}`, meta.grammarquizTaken, t));
+      [1, 3, 5, 10].forEach(t =>
+        add(`gram_pass_${t}`, "tests", "✅", `Grammar Pass ×${t}`, `Pass (60%+) ${t} Grammar / Sentence Quiz${t > 1 ? "zes" : ""}`, meta.grammarquizPassed, t));
+
+      [1, 5, 10, 25].forEach(t =>
+        add(`voc_take_${t}`, "tests", "🧩", `Vocab Quiz ×${t}`, `Complete ${t} Vocabulary Quiz${t > 1 ? "zes" : ""}`, meta.vocabquizTaken, t));
+      [1, 3, 5, 10].forEach(t =>
+        add(`voc_pass_${t}`, "tests", "💠", `Vocab Pass ×${t}`, `Pass (60%+) ${t} Vocabulary Quiz${t > 1 ? "zes" : ""}`, meta.vocabquizPassed, t));
+
+      [1, 5, 10].forEach(t =>
+        add(`ls_take_${t}`, "tests", "🎧", `Listening ×${t}`, `Complete ${t} JLPT Listening session${t > 1 ? "s" : ""}`, meta.listeningTaken, t));
+      [1, 3, 5].forEach(t =>
+        add(`ls_pass_${t}`, "tests", "🎵", `Listening Pass ×${t}`, `Pass (60%+) ${t} JLPT Listening session${t > 1 ? "s" : ""}`, meta.listeningPassed, t));
+
+      [1, 7, 30].forEach(t =>
+        add(`wu_take_${t}`, "tests", "⚡", `Warm-Up ×${t}`, `Finish ${t} Daily 2-Min Warm-Up${t > 1 ? "s" : ""}`, meta.warmupTaken, t));
+
+      // 8. SPECIAL & EXPLORER (20)
+      [1, 5, 10, 25].forEach(t =>
+        add(`perf_${t}`, "special", "💯", `Perfectionist ×${t}`, `Score 100% in any quiz or exam ${t} time${t > 1 ? "s" : ""}`, meta.perfectQuiz, t));
+      [1, 5, 10].forEach(t =>
+        add(`rad_q_${t}`, "special", "部", `Radical Scholar ×${t}`, `Complete ${t} Radicals Quiz${t > 1 ? "zes" : ""}`, meta.radicalQuiz, t));
+      [10, 25, 50, 100].forEach(t =>
+        add(`phr_l_${t}`, "special", "💬", `Phrase Listener ×${t}`, `Listen to ${t} Daily Japanese Phrases`, meta.phraseListen, t));
+      [1, 3, 5].forEach(t =>
+        add(`cset_${t}`, "special", "🗂️", `Folder Architect ×${t}`, `Create ${t} Custom Study Set${t > 1 ? "s" : ""}`, customSetsCount, t));
+      [1, 5, 10].forEach(t =>
+        add(`look_${t}`, "special", "似", `Eagle Eye ×${t}`, `Review Look-Alike Kanji ${t} time${t > 1 ? "s" : ""}`, meta.lookalikeStudy, t));
+      [1, 10, 50].forEach(t =>
+        add(`read_${t}`, "special", "📚", `Sentence Reader ×${t}`, `Practice Reading Mode ${t} time${t > 1 ? "s" : ""}`, meta.readingStudy, t));
+
+      return defs;
     }
 
     let badgeToastTimer = null;
@@ -14669,8 +14959,8 @@
       }, 3200);
     }
 
-    function updateBadgeCountLabels(unlockedCount) {
-      const total = getBadgeDefinitions().length;
+    function updateBadgeCountLabels(unlockedCount, totalCount) {
+      const total = totalCount || getBadgeDefinitions().length;
       const pct = Math.round((unlockedCount / total) * 100);
       const homePill = document.getElementById("homeBadgesCountPill");
       if (homePill) homePill.textContent = `${unlockedCount}/${total}`;
@@ -14689,6 +14979,8 @@
     function checkAndAwardBadges(silent) {
       const meta = loadBadgeMeta();
       const defs = getBadgeDefinitions();
+      const validIds = new Set(defs.map(d => d.id));
+      meta.unlocked = meta.unlocked.filter(id => validIds.has(id));
       let newlyUnlocked = null;
       defs.forEach(b => {
         if (b.cur >= b.target && !meta.unlocked.includes(b.id)) {
@@ -14697,7 +14989,7 @@
         }
       });
       saveBadgeMeta(meta);
-      updateBadgeCountLabels(meta.unlocked.length);
+      updateBadgeCountLabels(meta.unlocked.length, defs.length);
       if (newlyUnlocked && !silent) {
         showBadgeToast(newlyUnlocked.icon, newlyUnlocked.title);
       }
@@ -14707,35 +14999,73 @@
 
     function recordBadgeEvent(eventKey) {
       const meta = loadBadgeMeta();
-      meta[eventKey] = (meta[eventKey] || 0) + 1;
+      meta[eventKey] = (Number(meta[eventKey]) || 0) + 1;
       saveBadgeMeta(meta);
       checkAndAwardBadges(false);
     }
     window.recordBadgeEvent = recordBadgeEvent;
 
     let trackerActiveSubMode = "sets"; // "sets" | "badges"
+    let badgeActiveCat = "all"; // all | unlocked | kana | kanji | stars | practice | streaks | tests | special
+
     function renderBadgesPanel() {
       const { defs, meta } = checkAndAwardBadges(true);
       const banner = document.getElementById("badgesSummaryBanner");
+      const filterBar = document.getElementById("badgesFilterBar");
       const grid = document.getElementById("badgesGrid");
       if (!banner || !grid) return;
 
-      const unlockedCount = meta.unlocked.length;
+      const unlockedSet = new Set(meta.unlocked);
+      const unlockedCount = unlockedSet.size;
       const pct = Math.round((unlockedCount / defs.length) * 100);
       banner.innerHTML = `
         <div>
           <div class="text-sm font-extrabold text-amber-900">🏆 ${unlockedCount} / ${defs.length} Badges Unlocked</div>
-          <div class="text-[11px] font-medium text-amber-700 mt-0.5">Keep practicing Writing, Quiz, Radicals &amp; Phrases to unlock all!</div>
+          <div class="text-[11px] font-medium text-amber-700 mt-0.5">Every set, streak, star &amp; test unlocks new milestones!</div>
         </div>
         <div class="text-xl font-black text-amber-600 shrink-0">${pct}%</div>
       `;
 
-      grid.innerHTML = defs.map(b => {
-        const done = meta.unlocked.includes(b.id) || b.cur >= b.target;
+      if (filterBar) {
+        const cats = [
+          ["all", `All (${defs.length})`],
+          ["unlocked", `✓ Unlocked (${unlockedCount})`],
+          ["kana", "🌸 Kana"],
+          ["kanji", "🏯 Kanji"],
+          ["stars", "⭐ Stars"],
+          ["practice", "✍️ Practice"],
+          ["streaks", "🔥 Streaks"],
+          ["tests", "🎯 Tests"],
+          ["special", "🌟 Special"]
+        ];
+        filterBar.innerHTML = cats.map(([cid, clbl]) => `
+          <button type="button" data-bcat="${cid}" class="bcat-btn px-3 py-1.5 rounded-xl border text-[11px] font-extrabold shrink-0 transition ${
+            badgeActiveCat === cid ? "bg-amber-500 text-white border-amber-500 shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50"
+          }">${clbl}</button>
+        `).join("");
+        filterBar.querySelectorAll(".bcat-btn").forEach(b => b.addEventListener("click", () => {
+          badgeActiveCat = b.dataset.bcat;
+          renderBadgesPanel();
+        }));
+      }
+
+      const shown = defs.filter(b => {
+        if (badgeActiveCat === "all") return true;
+        if (badgeActiveCat === "unlocked") return unlockedSet.has(b.id) || b.cur >= b.target;
+        return b.cat === badgeActiveCat;
+      });
+
+      if (!shown.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-bold text-slate-500">No badges unlocked in this filter yet — keep practicing! 💪</div>`;
+        return;
+      }
+
+      grid.innerHTML = shown.map(b => {
+        const done = unlockedSet.has(b.id) || b.cur >= b.target;
         const barPct = Math.min(100, Math.round((b.cur / b.target) * 100));
         return `
           <div class="rounded-2xl border p-3.5 flex items-start gap-3 transition ${
-            done ? "bg-amber-50/70 border-amber-300 shadow-xs" : "bg-white border-slate-200 opacity-85"
+            done ? "bg-amber-50/70 border-amber-300 shadow-xs" : "bg-white border-slate-200 opacity-90"
           }">
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 ${
               done ? "bg-amber-400/25 border border-amber-300" : "bg-slate-100 grayscale"
@@ -14771,7 +15101,7 @@
         setsPanel.classList.add("hidden");
         badgesPanel.classList.remove("hidden");
         if (hTitle) hTitle.innerHTML = 'Achievement Badges <span class="text-amber-500 text-xs font-extrabold">🏆</span>';
-        if (hSub) hSub.textContent = "24 Study Milestones · Track unlocked rewards";
+        if (hSub) hSub.textContent = "230 Study Milestones · Track unlocked rewards";
         badgesBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition";
         setsBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
         renderBadgesPanel();
@@ -16261,8 +16591,32 @@
       all[testKey] = arr.slice(0, 10); // Keep latest 10; 11th drops oldest
       _testHistMem = all;
       try { localStorage.setItem(TEST_HIST_KEY, JSON.stringify(all)); } catch (e) {}
+      if (typeof window.recordBadgeEvent === "function") {
+        if (testKey === "jlptmock") {
+          window.recordBadgeEvent("jlptmockTaken");
+          if (entry.passed) window.recordBadgeEvent("jlptmockPassed");
+        } else if (testKey === "grammarquiz") {
+          window.recordBadgeEvent("grammarquizTaken");
+          if (entry.passed) window.recordBadgeEvent("grammarquizPassed");
+        } else if (testKey === "vocabquiz") {
+          window.recordBadgeEvent("vocabquizTaken");
+          if (entry.passed) window.recordBadgeEvent("vocabquizPassed");
+        } else if (testKey === "listening") {
+          window.recordBadgeEvent("listeningTaken");
+          if (entry.passed) window.recordBadgeEvent("listeningPassed");
+        } else if (testKey === "warmup") {
+          window.recordBadgeEvent("warmupTaken");
+        }
+        if (Number(entry.pct) === 100 && Number(entry.total) > 0) {
+          window.recordBadgeEvent("perfectQuiz");
+        }
+      }
     }
     window.recordTestHistory = recordTestHistory;
+    window.clearAllTestHistory = function() {
+      _testHistMem = {};
+      try { localStorage.removeItem(TEST_HIST_KEY); } catch (e) {}
+    };
 
     window._attemptReviewData = null;
     window._attemptReviewReturnTab = "home";
@@ -16520,11 +16874,12 @@
         if (timerPill) timerPill.classList.add("hidden");
         if (subBadge) subBadge.textContent = "10 Questions · 2:00 Timer";
         const info = gatherWeeklyPool();
+        const isFresh = info.studiedCount === 0;
         const sourceLine = info.weeklyCount > 0
           ? `Found <strong>${info.weeklyCount}</strong> items from your last 7 days (+ ${Math.max(0, info.studiedCount - info.weeklyCount)} earlier studied).`
           : (info.studiedCount > 0
             ? `Found <strong>${info.studiedCount}</strong> studied items from your progress.`
-            : `No weekly history yet — loaded <strong>10 starter N5 Kanji</strong> so you can warm up right away!`);
+            : `<strong>You haven't started any practice, quiz, or test yet!</strong> Practice a few characters first so Warm-Up can revise what you studied — or try a 10-Kanji N5 Starter Warm-Up below.`);
 
         body.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
@@ -16555,12 +16910,29 @@
               `).join("")}
             </div>
           </div>
-          <button id="warmupStartBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
-            ⚡ Start 2-Min Warm-Up (10 Qs)
-          </button>
+          ${isFresh ? `
+            <button id="warmupGoStudyBtn" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition">
+              📚 Start Practicing First →
+            </button>
+            <button id="warmupStartBtn" type="button" class="w-full py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-xs transition">
+              ⚡ Or Try 10 Starter N5 Kanji Anyway
+            </button>
+          ` : `
+            <button id="warmupStartBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
+              ⚡ Start 2-Min Warm-Up (10 Qs)
+            </button>
+          `}
           ${typeof window.renderTestHistoryHtml === "function" ? window.renderTestHistoryHtml("warmup", "Recent Warm-Up Attempts") : ""}
         `;
         body.querySelectorAll(".wum-btn").forEach(b => b.addEventListener("click", () => { wuMode = b.dataset.wum; renderWarmupSetup(); }));
+        document.getElementById("warmupGoStudyBtn")?.addEventListener("click", () => {
+          if (typeof pushUserNav === "function") pushUserNav();
+          state.activeTab = "kanji";
+          state.activeKanjiLevel = null;
+          state.activeMode = "browse";
+          if (typeof saveState === "function") saveState();
+          if (typeof renderActiveView === "function") renderActiveView();
+        });
         document.getElementById("warmupStartBtn")?.addEventListener("click", () => startWarmupRun(null));
       }
 
