@@ -715,6 +715,9 @@
             <button id="unlockAllMenuBtn" class="hidden w-full px-4 py-2.5 text-left text-xs font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center justify-between transition">
               <span id="unlockAllMenuLabel">🔓 Designer / Unlock</span>
             </button>
+            <button id="strictStudentMenuBtn" class="hidden w-full px-4 py-2.5 text-left text-xs font-semibold text-amber-700 hover:bg-amber-50 flex items-center justify-between transition">
+              <span id="strictStudentMenuLabel">🛡️ Strict Student: OFF</span>
+            </button>
             <button id="designerUsersMenuBtn" class="hidden w-full px-4 py-2.5 text-left text-xs font-semibold text-emerald-600 hover:bg-emerald-50 flex items-center justify-between transition">
               <span>👥 Who's Using (Users)</span>
             </button>
@@ -6147,8 +6150,13 @@
       const uBtn = document.getElementById("unlockAllMenuBtn");
       const uLbl = document.getElementById("unlockAllMenuLabel");
       // v5.5 Zero Plaintext Passwords: Designer access locked strictly to Firebase-verified zishan41965@gmail.com
+      const isStrict = (typeof window.isStrictStudentMode === "function") ? window.isStrictStudentMode() : false;
       if (uBtn) uBtn.classList.toggle("hidden", !isVerifiedDesigner);
       if (uLbl) uLbl.textContent = (state.isDesigner && state.unlockAll) ? "🔒 Lock Back (Normal)" : "🔓 Designer / Unlock";
+      const stBtn = document.getElementById("strictStudentMenuBtn");
+      const stLbl = document.getElementById("strictStudentMenuLabel");
+      if (stBtn) stBtn.classList.toggle("hidden", !isVerifiedDesigner);
+      if (stLbl) stLbl.textContent = isStrict ? "🛡️ Strict Student: ON" : "🛡️ Strict Student: OFF";
       const dBtn = document.getElementById("designerUsersMenuBtn");
       if (dBtn) dBtn.classList.toggle("hidden", !(isVerifiedDesigner && state.isDesigner));
     }
@@ -8325,7 +8333,7 @@
       favBtn.className = `p-1.5 rounded-lg hover:bg-slate-200 text-lg leading-none transition ${isFav ? "text-amber-500" : "text-slate-400"}`;
 
       const st = getStatus(char);
-      const isAdmin = !!state.isDesigner;
+      const isAdmin = !!state.isDesigner && !(typeof window.isStrictStudentMode === "function" && window.isStrictStudentMode());
       const canSeen = isAdmin || st === "seen" || st === "known" || (pc.write >= th.seenW && pc.quiz >= th.seenQ);
       const canKnown = isAdmin || st === "known" || (pc.write >= th.knownW && pc.quiz >= th.knownQ);
       document.querySelectorAll(".mstatus-btn").forEach(btn => {
@@ -9657,7 +9665,7 @@
           const curSt = getStatus(ch);
           const pc = state.practiceCounts[ch] || { write: 0, quiz: 0 };
           const th = getStarThresholds(ch);
-          if (!state.isDesigner) {
+          if (!state.isDesigner || (typeof window.isStrictStudentMode === "function" && window.isStrictStudentMode())) {
             if (targetStatus === "seen" && curSt !== "seen" && curSt !== "known" && !(pc.write >= th.seenW && pc.quiz >= th.seenQ)) {
               showToast(`🔒 Reach ${th.seenW} Writing + ${th.seenQ} Quiz (now ${pc.write}W + ${pc.quiz}Q) to unlock Pink ★!`);
               return;
@@ -9882,6 +9890,7 @@
           state.unlockAll = true;
           try {
             localStorage.removeItem("nihonify_designer_normal_lock");
+            localStorage.removeItem("nihonify_designer_strict_mode");
             localStorage.setItem("nihonify_vip_boot", "1");
           } catch (e) {}
           saveState();
@@ -9891,6 +9900,31 @@
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
           showToast("Designer Unlock ON! All levels unlocked.");
         }
+      });
+
+      window.isStrictStudentMode = function() {
+        try { return localStorage.getItem("nihonify_designer_strict_mode") === "1"; } catch (e) { return false; }
+      };
+      document.getElementById("strictStudentMenuBtn")?.addEventListener("click", () => {
+        menuDrop.classList.add("hidden");
+        const isVerifiedDesigner = (String(state.currentUserEmail || "").trim().toLowerCase() === "zishan41965@gmail.com") && !!state.currentUserVerified;
+        if (!isVerifiedDesigner) return;
+        const nextStrict = !window.isStrictStudentMode();
+        try {
+          if (nextStrict) {
+            localStorage.setItem("nihonify_designer_strict_mode", "1");
+            localStorage.setItem("nihonify_designer_normal_lock", "1");
+            localStorage.removeItem("nihonify_vip_boot");
+          } else {
+            localStorage.removeItem("nihonify_designer_strict_mode");
+          }
+        } catch (e) {}
+        if (nextStrict) state.unlockAll = false;
+        saveState();
+        applyTheme();
+        renderActiveView();
+        if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
+        showToast(nextStrict ? "🛡️ Strict Student Mode ON — 100% normal user locks active!" : "🔓 Strict Student Mode OFF — Designer shortcuts restored.");
       });
 
       ["unlockCloseBtn", "unlockCancelBtn"].forEach(id => {
