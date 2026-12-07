@@ -12780,18 +12780,24 @@
       // Tag base entry at index 0 WITHOUT calling pushState on load (no un-gestured entry).
       initHistoryBase();
 
+      let ksExitAttemptTs = 0;
+
       // Arm the exit guard ONLY on a real user gesture so Chrome's History Manipulation Intervention never skips it.
-      document.addEventListener("pointerdown", () => {
-        if (ksAllowExit) return;
+      function rearmNavGuardOnGesture() {
+        if (ksAllowExit) {
+          // If the user stayed in the app (e.g. Android PWA blocked window.close() or they returned),
+          // re-arm navigation guard automatically on their next interaction so Exit/Back never breaks.
+          if (Date.now() - ksExitAttemptTs < 450) return;
+          ksAllowExit = false;
+        }
         ensureNavGuard();
-      }, { capture: true, passive: true });
-      document.addEventListener("keydown", () => {
-        if (ksAllowExit) return;
-        ensureNavGuard();
-      }, { capture: true, passive: true });
+      }
+      document.addEventListener("pointerdown", rearmNavGuardOnGesture, { capture: true, passive: true });
+      document.addEventListener("keydown", rearmNavGuardOnGesture, { capture: true, passive: true });
 
       const exitModal = document.getElementById("exitConfirmModal");
       function closeExitModalAndRearm() {
+        ksAllowExit = false;
         exitModal.classList.add("hidden");
         ensureNavGuard();
       }
@@ -12802,6 +12808,7 @@
       document.getElementById("exitYesBtn").addEventListener("click", () => {
         exitModal.classList.add("hidden");
         ksAllowExit = true;
+        ksExitAttemptTs = Date.now();
         try { window.close(); } catch (e) {}
         if (ksCurrentIdx > 0) {
           try { history.go(-ksCurrentIdx); } catch (e) {}
@@ -12809,12 +12816,18 @@
           try { history.back(); } catch (e) {}
         }
         // In Android standalone PWA, Chrome blocks JS window.close().
-        // Keep ksAllowExit = true so one native Back press exits immediately without re-trapping.
+        // Keep ksAllowExit = true briefly so an immediate native Back exits,
+        // then auto-reset if the user stays in the app so the Exit button never locks out.
         setTimeout(() => {
-          if (!document.hidden) {
+          if (!document.hidden && ksAllowExit) {
             showToast("Press Back once more to close Nihonify.");
           }
         }, 350);
+        setTimeout(() => {
+          if (!document.hidden && ksAllowExit) {
+            ksAllowExit = false;
+          }
+        }, 2500);
       });
 
       function handleStepBack() {
