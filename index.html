@@ -2395,91 +2395,229 @@
       </div>
     </section>
 
-    <!-- MODE 3: QUIZ -->
-    <section id="view-quiz" class="hidden max-w-xl mx-auto space-y-4">
+    <!-- MODE 3: QUIZ (Pro Kanji Study-Grade Multiple Choice) -->
+    <section id="view-quiz" class="hidden max-w-xl mx-auto space-y-3">
       <div class="flex items-center justify-between">
         <button id="quizBackTopBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">← Back to Sets</button>
         <span id="quizSetBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">N5 · Set 1</span>
       </div>
+
       <!-- Quiz Setup -->
-      <div id="quizSetup" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Multiple-Choice Quiz</h2>
-          <p id="quizSetupSub" class="text-xs text-slate-500 mt-0.5">Test your recognition of readings and meanings for <span id="quizLevelLabel" class="font-bold text-indigo-600">JLPT N5</span>.</p>
+      <div id="quizSetup" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Multiple-Choice Quiz</h2>
+            <p id="quizSetupSub" class="text-xs text-slate-500 mt-0.5">Test your recognition of readings and meanings for <span id="quizLevelLabel" class="font-bold text-indigo-600">JLPT N5</span>.</p>
+          </div>
         </div>
 
-        <div class="space-y-3">
+        <!-- Set Stats Strip (Kanji Study style) -->
+        <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quiz Type</label>
+            <div id="quizStatLastStudied" class="text-sm font-extrabold text-slate-900">Never</div>
+            <div class="text-[10px] font-semibold text-slate-500">Last Studied</div>
+          </div>
+          <div class="border-x border-slate-200/80">
+            <div id="quizStatTotal" class="text-sm font-extrabold text-indigo-600">0</div>
+            <div class="text-[10px] font-semibold text-slate-500">Quizzes</div>
+          </div>
+          <div>
+            <div id="quizStatAccuracy" class="text-sm font-extrabold text-emerald-600">—</div>
+            <div class="text-[10px] font-semibold text-slate-500">Accuracy</div>
+          </div>
+        </div>
+
+        <!-- Saved Session Resume Banner -->
+        <div id="quizResumeBanner" class="hidden flex items-center justify-between gap-2 p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <div class="text-xs">
+            <div class="font-extrabold text-indigo-900">Saved Quiz Session</div>
+            <div id="quizResumeMeta" class="text-[11px] text-indigo-700">Question 4 / 10 paused</div>
+          </div>
+          <button id="quizResumeSavedBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume</button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Quiz Type</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="quizTypeGroup">
-              <button data-qtype="kanji-to-meaning" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Kanji → Meaning</button>
-              <button data-qtype="meaning-to-kanji" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Meaning → Kanji</button>
-              <button data-qtype="kanji-to-reading" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Kanji → Reading</button>
-              <button data-qtype="audio-to-char" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">🎧 Listening (Audio → Kanji)</button>
+              <button data-qtype="meaning-to-kanji" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-left">Info → Kanji (8 Grid)</button>
+              <button data-qtype="kanji-to-meaning" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-left">Kanji → Meaning (6 Grid)</button>
+              <button data-qtype="kanji-to-reading" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-left">Kanji → Readings (Kana Chips)</button>
+              <button data-qtype="example-to-kanji" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-left">Example → Kanji (〇月)</button>
+              <button data-qtype="audio-to-char" class="qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-left sm:col-span-2">🎧 Listening (Audio → Kanji)</button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Number of Questions</label>
+          <!-- Displayed Content Clues (for Info -> Kanji & Kanji -> Meaning) -->
+          <div id="quizContentOptionsBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Displayed Content</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizShowOnCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>On-Readings (音)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizShowKunCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Kun-Readings (訓)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizShowMeaningCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Meanings</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Smart Study Options -->
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Smart Quiz Behavior</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizHideAnswersCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Tap to Reveal</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizAdaptiveTimerCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Adaptive Timer (10s→2s)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizPauseOnFailCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Pause on Fail</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="quizPrioritizeWeakCb" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
+                <span>Prioritize Weakest</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label class="text-xs font-bold text-slate-700">Questions</label>
             <div class="flex items-center gap-2" id="quizCountGroup">
-              <button data-qcount="10" class="qcount-btn px-4 py-2 rounded-xl border text-xs font-semibold transition">10</button>
-              <button data-qcount="20" class="qcount-btn px-4 py-2 rounded-xl border text-xs font-semibold transition">20</button>
-              <button data-qcount="30" class="qcount-btn px-4 py-2 rounded-xl border text-xs font-semibold transition">30</button>
+              <button data-qcount="10" class="qcount-btn px-4 py-1.5 rounded-xl border text-xs font-semibold transition">10</button>
+              <button data-qcount="20" class="qcount-btn px-4 py-1.5 rounded-xl border text-xs font-semibold transition">20</button>
+              <button data-qcount="30" class="qcount-btn px-4 py-1.5 rounded-xl border text-xs font-semibold transition">30</button>
             </div>
           </div>
         </div>
 
-        <button id="startQuizBtn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
-          Start Quiz
+        <button id="startQuizBtn" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition">
+          ▶ Start Quiz
         </button>
       </div>
 
-      <!-- Quiz Active -->
-      <div id="quizActive" class="hidden bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
-          <span id="quizProgressText">Question 1 of 10</span>
-          <span class="text-emerald-600" id="quizScoreText">Score: 0</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+      <!-- Quiz Active (Full-height flex layout: ZERO empty wasted space at bottom!) -->
+      <div id="quizActive" class="hidden bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm min-h-[calc(100dvh-118px)] flex flex-col justify-between">
+        <!-- Top Status Bar -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ <span id="quizLiveRight">0</span></span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">✕ <span id="quizLiveWrong">0</span></span>
+              <span id="quizSessionClock" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">0:00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="quizScoreText" class="hidden">Score: 0</span>
+              <button id="quizPauseIconBtn" type="button" title="Pause Quiz" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center transition">⏸</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+            <span id="quizProgressText">1 / 10</span>
+            <button id="quizShowExamplesBtn" type="button" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 text-[11px] font-bold transition">Show Examples</button>
+            <span id="quizAdaptiveTimerText" class="font-mono text-xs font-extrabold text-indigo-600">0.0 / 10.0s</span>
+          </div>
+
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-100" style="width: 100%"></div>
+          </div>
+
+          <!-- Inline Examples Peek Drawer -->
+          <div id="quizExamplesBox" class="hidden p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1 text-left"></div>
         </div>
 
-        <div class="relative py-4 text-center">
+        <!-- Middle Prompt Arena (Mascot stays in EXACT original position!) -->
+        <div class="relative flex-1 flex flex-col items-center justify-center py-4 text-center">
           <div id="quizMascotBox" class="hidden absolute -top-2 right-0 flex flex-col items-center pointer-events-none select-none z-10">
             <img id="quizMascotImg" src="" alt="Mascot" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom" />
             <span id="quizMascotPill" class="-mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold text-white bg-indigo-600 shadow-sm kanji-font whitespace-nowrap">頑張れ!</span>
           </div>
-          <div id="quizPromptLabel" class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-2">What does this kanji mean?</div>
+          <div id="quizPromptLabel" class="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-2">What does this kanji mean?</div>
           <div id="quizPromptMain" class="kanji-font text-6xl sm:text-7xl font-bold text-slate-900">日</div>
+          <!-- Sub-prompt / Reading count badges / Post-answer reveal -->
+          <div id="quizPromptSub" class="mt-2.5 min-h-[28px] flex flex-wrap items-center justify-center gap-1.5"></div>
+          <div id="quizPostReveal" class="hidden mt-2 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 max-w-sm"></div>
         </div>
 
-        <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Options populated by JS -->
-        </div>
+        <!-- Bottom Thumb-Friendly Answer Dock -->
+        <div class="mt-auto space-y-2.5 pt-2">
+          <!-- Tap to Reveal Overlay Button -->
+          <button id="quizTapRevealBtn" type="button" class="hidden w-full py-10 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-indigo-50/60 hover:border-indigo-300 text-sm font-bold text-slate-500 transition flex flex-col items-center justify-center gap-1">
+            <span>Tap to reveal</span>
+            <span class="text-[11px] font-medium text-slate-400">Think first, then tap to show choices</span>
+          </button>
 
-        <div id="quizFeedback" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div class="text-xs">
-            <span id="quizFeedbackMsg" class="font-bold"></span>
-            <div id="quizFeedbackDetail" class="text-slate-600 mt-0.5"></div>
+          <div id="quizOptions" class="grid grid-cols-2 gap-2">
+            <!-- Options populated by JS (4x2 Kanji, 2x3 Meanings, or 5x2 Kana Chips) -->
           </div>
-          <button id="quizNextBtn" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition whitespace-nowrap">Next →</button>
+
+          <button id="quizDontKnowBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-extrabold text-slate-600 tracking-wide transition">DO NOT KNOW</button>
+
+          <div id="quizFeedback" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="text-xs text-left min-w-0">
+              <span id="quizFeedbackMsg" class="font-bold block truncate"></span>
+              <div id="quizFeedbackDetail" class="text-[11px] text-slate-600 mt-0.5 truncate"></div>
+            </div>
+            <button id="quizNextBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 transition whitespace-nowrap shadow-sm">Next →</button>
+          </div>
         </div>
       </div>
 
-      <!-- Quiz Summary -->
-      <div id="quizSummary" class="hidden bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl font-bold">✓</div>
-        <div>
-          <h3 class="text-xl font-bold text-slate-900">Quiz Complete!</h3>
-          <p class="text-sm text-slate-600 mt-1">You scored <span id="quizFinalScore" class="font-bold text-indigo-600">8 / 10</span> (<span id="quizFinalPct">80%</span>)</p>
+      <!-- Quiz Summary (Kanji Study-Style Per-Kanji Accuracy & Circle Row List) -->
+      <div id="quizSummary" class="hidden bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+        <!-- Top Score Bar -->
+        <div class="flex items-center justify-between text-xs font-bold pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ <span id="quizSumRight">0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">✕ <span id="quizSumWrong">0</span></span>
+            <span id="quizSumTime" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-mono">0:00</span>
+          </div>
+          <span id="quizSumAvgResp" class="text-[11px] font-semibold text-slate-500">Avg: 0.0s</span>
         </div>
-        <div id="quizMissedBox" class="hidden text-left bg-rose-50 border border-rose-100 rounded-2xl p-3.5 space-y-2">
-          <div id="quizMissedTitle" class="text-xs font-bold text-rose-700">Missed Kanji to Review:</div>
+
+        <!-- 3-Column Grade Hero -->
+        <div class="grid grid-cols-3 items-center text-center py-1">
+          <div>
+            <div id="quizFinalScore" class="text-xl font-extrabold text-slate-900">10</div>
+            <div class="text-[11px] font-semibold text-slate-500">Quizzes</div>
+          </div>
+          <div class="flex flex-col items-center justify-center">
+            <div id="quizGradeRingWrap" class="relative w-16 h-16 flex items-center justify-center">
+              <!-- SVG grade ring injected by JS -->
+            </div>
+          </div>
+          <div>
+            <div id="quizFinalPct" class="text-xl font-extrabold text-indigo-600">80%</div>
+            <div class="text-[11px] font-semibold text-slate-500">Accuracy</div>
+          </div>
+        </div>
+
+        <!-- Per-Kanji Row Breakdown (Green/Red Circle + Readings + Circular Accuracy Ring + Delta) -->
+        <div id="quizResultRows" class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5 text-left"></div>
+
+        <!-- Hidden legacy missed box kept for compatibility -->
+        <div id="quizMissedBox" class="hidden text-left bg-rose-50 border border-rose-100 rounded-2xl p-3 space-y-2">
+          <div id="quizMissedTitle" class="text-xs font-bold text-rose-700">Missed to Review:</div>
           <div id="quizMissedList" class="flex flex-wrap gap-2"></div>
         </div>
-        <div class="flex gap-2.5 pt-2">
-          <button id="quizRetryBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700 hover:bg-slate-50 transition">New Quiz</button>
-          <button id="quizBackBrowseBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 font-semibold text-sm text-white hover:bg-indigo-700 transition">Back to Grid</button>
+
+        <!-- Bottom Action Bar (Kanji Study: BACK | FINISH | REPEAT + Retry Mistakes) -->
+        <div class="space-y-2 pt-1">
+          <button id="quizRetryMistakesBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition">🔁 Retry Missed Only</button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="quizRetryBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-extrabold text-xs text-slate-700 transition">BACK</button>
+            <button id="quizBackBrowseBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-extrabold text-xs text-white shadow-sm transition">FINISH</button>
+            <button id="quizRepeatNowBtn" type="button" class="py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 font-extrabold text-xs text-indigo-700 transition">REPEAT</button>
+          </div>
         </div>
       </div>
     </section>
@@ -3288,14 +3426,20 @@
     </div>
   </div>
 
-  <!-- Quiz Paused Modal -->
+  <!-- Quiz Paused Modal (Kanji Study Style Stats + Save Session) -->
   <div id="quizPausedModal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 text-center space-y-4">
-      <h3 class="text-base font-bold text-slate-900">Quiz Paused</h3>
-      <p class="text-xs text-slate-500">Do you want to finish this quiz or resume?</p>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="quizPauseFinishBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">FINISH</button>
-        <button id="quizPauseResumeBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-sm transition">RESUME</button>
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900 text-center">Session Paused</h3>
+      <div class="space-y-2 text-xs bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">Quizzes</span><span id="qpStatQuizzes" class="font-extrabold text-slate-900">0</span></div>
+        <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">Accuracy</span><span id="qpStatAcc" class="font-extrabold text-emerald-600">0%</span></div>
+        <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">Average response time</span><span id="qpStatAvgResp" class="font-extrabold text-indigo-600">0.00s</span></div>
+        <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">Session time</span><span id="qpStatClock" class="font-extrabold text-slate-700 font-mono">0:00</span></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button id="quizPauseFinishBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-extrabold text-slate-700 transition">FINISH</button>
+        <button id="quizPauseSaveBtn" type="button" class="py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[11px] font-extrabold text-indigo-700 transition">SAVE</button>
+        <button id="quizPauseResumeBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-[11px] font-extrabold text-white shadow-sm transition">RESUME</button>
       </div>
     </div>
   </div>
@@ -8617,9 +8761,225 @@
     }
 
     // =========================================================================
-    // MODE 3: MULTIPLE-CHOICE QUIZ
+    // MODE 3: PRO MULTIPLE-CHOICE QUIZ (Kanji Study-Grade Engine)
     // =========================================================================
+    const MCQ_STATS_KEY = "nihonify_mcq_stats_v1";
+    const MCQ_PREFS_KEY = "nihonify_mcq_prefs_v1";
+    const MCQ_SAVED_SESSION_KEY = "nihonify_mcq_saved_v1";
+    let _mcqStatsMem = { chars: {}, sets: {} };
+    let _mcqPrefsMem = { showOn: true, showKun: true, showMeaning: true, hideAnswers: true, adaptiveTimer: true, pauseOnFail: true, prioritizeWeak: true };
+    let _mcqSavedMem = null;
+
+    function loadMcqStats() {
+      try {
+        const raw = localStorage.getItem(MCQ_STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            _mcqStatsMem = { chars: parsed.chars || {}, sets: parsed.sets || {} };
+            return _mcqStatsMem;
+          }
+        }
+      } catch (_) {}
+      return _mcqStatsMem;
+    }
+    function saveMcqStats(data) {
+      _mcqStatsMem = data;
+      try { localStorage.setItem(MCQ_STATS_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+    function loadMcqPrefs() {
+      try {
+        const raw = localStorage.getItem(MCQ_PREFS_KEY);
+        if (raw) {
+          _mcqPrefsMem = Object.assign({}, _mcqPrefsMem, JSON.parse(raw));
+        }
+      } catch (_) {}
+      return _mcqPrefsMem;
+    }
+    function saveMcqPrefs(prefs) {
+      _mcqPrefsMem = Object.assign({}, _mcqPrefsMem, prefs);
+      try { localStorage.setItem(MCQ_PREFS_KEY, JSON.stringify(_mcqPrefsMem)); } catch (_) {}
+    }
+    function getCharMcqStat(ch) {
+      const db = loadMcqStats();
+      if (!db.chars[ch]) db.chars[ch] = { limitSec: 10.0, attempts: 0, correct: 0, lastStudied: 0 };
+      return db.chars[ch];
+    }
+    function getCurrentQuizSetKey() {
+      return `${state.activeLevel || "N5"}|${state.activeSetIndex != null ? state.activeSetIndex : -1}`;
+    }
+    function formatRelativeDays(ts) {
+      if (!ts) return "Never";
+      const diffMs = Date.now() - ts;
+      const days = Math.floor(diffMs / 86400000);
+      if (days <= 0) return "Today";
+      if (days === 1) return "1d ago";
+      return `${days}d ago`;
+    }
+    function formatClockMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+    function splitKanjiReading(str) {
+      const s = String(str || "").trim();
+      if (!s || s === "—") return { romaji: "", kana: [] };
+      let kanaRaw = "";
+      let romaji = s;
+      if (s.endsWith(")")) {
+        let depth = 0, openIdx = -1;
+        for (let i = s.length - 1; i >= 0; i--) {
+          if (s[i] === ")") depth++;
+          else if (s[i] === "(") { depth--; if (depth === 0) { openIdx = i; break; } }
+        }
+        if (openIdx >= 0) {
+          romaji = s.slice(0, openIdx).trim();
+          kanaRaw = s.slice(openIdx + 1, s.length - 1).trim();
+        }
+      }
+      const kana = kanaRaw
+        ? kanaRaw.split(",").map(x => x.trim()).filter(Boolean)
+        : [];
+      return { romaji, kana };
+    }
+    function cleanKanaChip(s) {
+      return String(s || "").replace(/[()\-・\s]/g, "").trim();
+    }
+
+    // Build instant offline vocab example index for Show Examples & Example -> Kanji
+    let _offlineExampleIndex = null;
+    function getOfflineExamplesForChar(ch) {
+      if (!_offlineExampleIndex) {
+        _offlineExampleIndex = Object.create(null);
+        const sources = [];
+        try { if (typeof N5_VOCAB_LESSONS !== "undefined") sources.push(...N5_VOCAB_LESSONS); } catch (_) {}
+        try { if (typeof N4_VOCAB_LESSONS !== "undefined") sources.push(...N4_VOCAB_LESSONS); } catch (_) {}
+        try { if (typeof N3_VOCAB_LESSONS !== "undefined") sources.push(...N3_VOCAB_LESSONS); } catch (_) {}
+        try { if (typeof N2_VOCAB_LESSONS !== "undefined") sources.push(...N2_VOCAB_LESSONS); } catch (_) {}
+        try { if (typeof N1_VOCAB_LESSONS !== "undefined") sources.push(...N1_VOCAB_LESSONS); } catch (_) {}
+        for (let i = 0; i < sources.length; i++) {
+          const words = sources[i] && sources[i].words;
+          if (!Array.isArray(words)) continue;
+          for (let j = 0; j < words.length; j++) {
+            const w = words[j];
+            const kana = w[0] || "";
+            const meaning = w[2] || "";
+            const written = w[4] || "";
+            if (!written || !kana || written.length < 2) continue;
+            const seenInWord = new Set();
+            for (const c of written) {
+              if (c >= "\u4e00" && c <= "\u9fff" && !seenInWord.has(c)) {
+                seenInWord.add(c);
+                if (!_offlineExampleIndex[c]) _offlineExampleIndex[c] = [];
+                if (_offlineExampleIndex[c].length < 8) {
+                  _offlineExampleIndex[c].push({ written, pronounced: kana, meaning });
+                }
+              }
+            }
+          }
+        }
+      }
+      return _offlineExampleIndex[ch] || [];
+    }
+
+    // Active quiz runtime timers & state
+    let _quizTickInterval = null;
+    let _quizAutoNextTimer = null;
+    let _quizSessionStartTs = 0;
+    let _quizSessionElapsedBeforePause = 0;
+    let _quizQStartTs = 0;
+    let _quizQElapsedBeforePause = 0;
+    let _quizIsPaused = false;
+    let _quizRevealed = false;
+    let _quizReadingSelected = new Set();
+
+    function stopQuizTimers() {
+      if (_quizTickInterval) { clearInterval(_quizTickInterval); _quizTickInterval = null; }
+      if (_quizAutoNextTimer) { clearTimeout(_quizAutoNextTimer); _quizAutoNextTimer = null; }
+    }
+
+    function getQuizSessionElapsedSec() {
+      if (_quizIsPaused || !_quizSessionStartTs) return _quizSessionElapsedBeforePause;
+      return _quizSessionElapsedBeforePause + (performance.now() - _quizSessionStartTs) / 1000;
+    }
+    function getQuizQuestionElapsedSec() {
+      if (!_quizRevealed || _quizIsPaused || !_quizQStartTs) return _quizQElapsedBeforePause;
+      return _quizQElapsedBeforePause + (performance.now() - _quizQStartTs) / 1000;
+    }
+
+    function pauseQuizSession() {
+      if (_quizIsPaused) return;
+      _quizSessionElapsedBeforePause = getQuizSessionElapsedSec();
+      _quizQElapsedBeforePause = getQuizQuestionElapsedSec();
+      _quizIsPaused = true;
+      stopQuizTimers();
+      // Populate rich Pause Modal stats
+      const answered = (state.quizHistory || []).length;
+      const right = state.quizScore || 0;
+      const acc = answered > 0 ? Math.round((right / answered) * 100) : 0;
+      const avgResp = answered > 0
+        ? (state.quizHistory.reduce((s, r) => s + (r.respSec || 0), 0) / answered).toFixed(2)
+        : "0.00";
+      const qEl = document.getElementById("qpStatQuizzes");
+      const aEl = document.getElementById("qpStatAcc");
+      const rEl = document.getElementById("qpStatAvgResp");
+      const cEl = document.getElementById("qpStatClock");
+      if (qEl) qEl.textContent = String(answered);
+      if (aEl) aEl.textContent = `${acc}%`;
+      if (rEl) rEl.textContent = `${avgResp}s`;
+      if (cEl) cEl.textContent = formatClockMMSS(_quizSessionElapsedBeforePause);
+      document.getElementById("quizPausedModal").classList.remove("hidden");
+    }
+
+    function resumeQuizSession() {
+      document.getElementById("quizPausedModal").classList.add("hidden");
+      if (!_quizIsPaused) return;
+      _quizIsPaused = false;
+      _quizSessionStartTs = performance.now();
+      if (_quizRevealed && !state.quizAnswered) {
+        _quizQStartTs = performance.now();
+      }
+      startQuizTickLoop();
+      pushUserNav();
+    }
+
+    function saveAndExitQuizSession() {
+      const payload = {
+        setKey: getCurrentQuizSetKey(),
+        quizType: state.quizType,
+        quizIdx: state.quizIdx,
+        quizScore: state.quizScore,
+        quizWrong: state.quizWrong || 0,
+        elapsedSec: _quizSessionElapsedBeforePause,
+        questionChars: (state.quizQuestions || []).map(q => q.target.char),
+        history: state.quizHistory || [],
+        savedAt: Date.now()
+      };
+      _mcqSavedMem = payload;
+      try { localStorage.setItem(MCQ_SAVED_SESSION_KEY, JSON.stringify(payload)); } catch (_) {}
+      stopQuizTimers();
+      _quizIsPaused = false;
+      document.getElementById("quizPausedModal").classList.add("hidden");
+      showToast("Session saved! Resume anytime from Quiz Setup.");
+      renderQuizSetup();
+    }
+
+    function loadSavedQuizSession() {
+      try {
+        const raw = localStorage.getItem(MCQ_SAVED_SESSION_KEY);
+        if (raw) _mcqSavedMem = JSON.parse(raw);
+      } catch (_) {}
+      return _mcqSavedMem;
+    }
+    function clearSavedQuizSession() {
+      _mcqSavedMem = null;
+      try { localStorage.removeItem(MCQ_SAVED_SESSION_KEY); } catch (_) {}
+    }
+
     function renderQuizSetup() {
+      stopQuizTimers();
+      _quizIsPaused = false;
       document.getElementById("quizSetup").classList.remove("hidden");
       document.getElementById("quizActive").classList.add("hidden");
       document.getElementById("quizSummary").classList.add("hidden");
@@ -8633,9 +8993,49 @@
       const hasKanji = pool.some(k => !k.isKana);
       const isMixed = hasKana && hasKanji;
 
-      if (isPureKana && state.quizType === "kanji-to-reading") {
+      if (isPureKana && (state.quizType === "kanji-to-reading" || state.quizType === "example-to-kanji")) {
         state.quizType = "kanji-to-meaning";
       }
+
+      // Sync Set Stats Strip
+      const statsDb = loadMcqStats();
+      const sStat = statsDb.sets[getCurrentQuizSetKey()] || { lastStudied: 0, quizzes: 0, correct: 0, total: 0 };
+      const lsEl = document.getElementById("quizStatLastStudied");
+      const totEl = document.getElementById("quizStatTotal");
+      const accEl = document.getElementById("quizStatAccuracy");
+      if (lsEl) lsEl.textContent = formatRelativeDays(sStat.lastStudied);
+      if (totEl) totEl.textContent = String(sStat.quizzes || 0);
+      if (accEl) accEl.textContent = sStat.total > 0 ? `${Math.round((sStat.correct / sStat.total) * 100)}%` : "—";
+
+      // Sync Saved Session Resume Banner
+      const saved = loadSavedQuizSession();
+      const resBanner = document.getElementById("quizResumeBanner");
+      const resMeta = document.getElementById("quizResumeMeta");
+      if (resBanner) {
+        if (saved && saved.setKey === getCurrentQuizSetKey() && Array.isArray(saved.questionChars) && saved.quizIdx < saved.questionChars.length) {
+          resBanner.classList.remove("hidden");
+          if (resMeta) resMeta.textContent = `Question ${saved.quizIdx + 1} / ${saved.questionChars.length} · ✓${saved.quizScore || 0} ✕${saved.quizWrong || 0}`;
+        } else {
+          resBanner.classList.add("hidden");
+        }
+      }
+
+      // Sync Checkboxes from saved prefs
+      const prefs = loadMcqPrefs();
+      const syncCb = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+      syncCb("quizShowOnCb", prefs.showOn);
+      syncCb("quizShowKunCb", prefs.showKun);
+      syncCb("quizShowMeaningCb", prefs.showMeaning);
+      syncCb("quizHideAnswersCb", prefs.hideAnswers);
+      syncCb("quizAdaptiveTimerCb", prefs.adaptiveTimer);
+      syncCb("quizPauseOnFailCb", prefs.pauseOnFail);
+      syncCb("quizPrioritizeWeakCb", prefs.prioritizeWeak);
+
+      const contentBox = document.getElementById("quizContentOptionsBox");
+      if (contentBox) {
+        contentBox.classList.toggle("hidden", isPureKana || state.quizType === "audio-to-char" || state.quizType === "example-to-kanji");
+      }
+
       const subEl = document.getElementById("quizSetupSub");
       if (subEl) {
         if (isMixed) {
@@ -8647,42 +9047,39 @@
           subEl.innerHTML = `Test your recognition of readings and meanings for <span id="quizLevelLabel" class="font-bold text-indigo-600">${lvlLabel}</span>.`;
         }
       }
-      const qGroup = document.getElementById("quizTypeGroup");
-      if (qGroup) {
-        qGroup.className = isPureKana ? "grid grid-cols-1 sm:grid-cols-3 gap-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2";
-      }
 
       document.querySelectorAll(".qtype-btn").forEach(btn => {
         const qt = btn.dataset.qtype;
+        const hideForKana = isPureKana && (qt === "kanji-to-reading" || qt === "example-to-kanji");
         if (isPureKana) {
-          if (qt === "kanji-to-meaning") btn.textContent = `${kanaName} → Romaji`;
-          else if (qt === "meaning-to-kanji") btn.textContent = `Romaji → ${kanaName}`;
+          if (qt === "kanji-to-meaning") btn.textContent = `${kanaName} → Romaji (6 Grid)`;
+          else if (qt === "meaning-to-kanji") btn.textContent = `Romaji → ${kanaName} (8 Grid)`;
           else if (qt === "audio-to-char") btn.textContent = `🎧 Listening (Audio → ${kanaName})`;
-          btn.classList.toggle("hidden", qt === "kanji-to-reading");
         } else if (isMixed) {
-          if (qt === "kanji-to-meaning") btn.textContent = "Character → Meaning / Sound";
-          else if (qt === "meaning-to-kanji") btn.textContent = "Meaning / Sound → Character";
-          else if (qt === "kanji-to-reading") btn.textContent = "Character → Reading";
+          if (qt === "meaning-to-kanji") btn.textContent = "Info → Character (8 Grid)";
+          else if (qt === "kanji-to-meaning") btn.textContent = "Character → Meaning (6 Grid)";
+          else if (qt === "kanji-to-reading") btn.textContent = "Character → Readings (Kana)";
+          else if (qt === "example-to-kanji") btn.textContent = "Example → Kanji (〇月)";
           else if (qt === "audio-to-char") btn.textContent = "🎧 Listening (Audio → Character)";
-          btn.classList.remove("hidden");
         } else {
-          if (qt === "kanji-to-meaning") btn.textContent = "Kanji → Meaning";
-          else if (qt === "meaning-to-kanji") btn.textContent = "Meaning → Kanji";
-          else if (qt === "kanji-to-reading") btn.textContent = "Kanji → Reading";
+          if (qt === "meaning-to-kanji") btn.textContent = "Info → Kanji (8 Grid)";
+          else if (qt === "kanji-to-meaning") btn.textContent = "Kanji → Meaning (6 Grid)";
+          else if (qt === "kanji-to-reading") btn.textContent = "Kanji → Readings (Kana Chips)";
+          else if (qt === "example-to-kanji") btn.textContent = "Example → Kanji (〇月)";
           else if (qt === "audio-to-char") btn.textContent = "🎧 Listening (Audio → Kanji)";
-          btn.classList.remove("hidden");
         }
         const active = qt === state.quizType;
-        btn.className = `qtype-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${
-          (isPureKana && qt === "kanji-to-reading") ? "hidden " : ""
+        const spanCls = qt === "audio-to-char" ? " sm:col-span-2" : "";
+        btn.className = `qtype-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition text-left${spanCls} ${
+          hideForKana ? "hidden " : ""
         }${
-          active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+          active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
         }`;
       });
       document.querySelectorAll(".qcount-btn").forEach(btn => {
         const active = Number(btn.dataset.qcount) === state.quizCount;
-        btn.className = `qcount-btn px-4 py-2 rounded-xl border text-xs font-semibold transition ${
-          active ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+        btn.className = `qcount-btn px-4 py-1.5 rounded-xl border text-xs font-bold transition ${
+          active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
         }`;
       });
     }
@@ -8696,34 +9093,134 @@
       return a;
     }
 
-    function startQuiz() {
-      pushUserNav();
-      const pool = getActiveStudyPool();
-      const count = Math.min(state.quizCount, pool.length);
-      const selected = shuffle(pool).slice(0, count);
+    function readMcqPrefsFromUI() {
+      const getCb = (id, def) => { const el = document.getElementById(id); return el ? !!el.checked : def; };
+      let showOn = getCb("quizShowOnCb", true);
+      let showKun = getCb("quizShowKunCb", true);
+      let showMeaning = getCb("quizShowMeaningCb", true);
+      if (!showOn && !showKun && !showMeaning) showMeaning = true;
+      const prefs = {
+        showOn,
+        showKun,
+        showMeaning,
+        hideAnswers: getCb("quizHideAnswersCb", true),
+        adaptiveTimer: getCb("quizAdaptiveTimerCb", true),
+        pauseOnFail: getCb("quizPauseOnFailCb", true),
+        prioritizeWeak: getCb("quizPrioritizeWeakCb", true)
+      };
+      saveMcqPrefs(prefs);
+      return prefs;
+    }
 
-      state.quizQuestions = selected.map(target => {
-        // v7.1: Match distractors strictly to each question's own script/level (Kanji gets Kanji, Hiragana gets Hiragana, Katakana gets Katakana)
-        let sameTypePool = ALL_KANJI.filter(k => k.level === target.level && k.char !== target.char);
-        if (sameTypePool.length < 3) {
-          sameTypePool = ALL_KANJI.filter(k => Boolean(k.isKana) === Boolean(target.isKana) && k.char !== target.char);
-        }
-        const usedMeanings = new Set([String(target.meaning || "").toLowerCase()]);
-        const distractors = [];
+    function buildQuizQuestionObj(target, qType) {
+      let sameTypePool = ALL_KANJI.filter(k => k.level === target.level && k.char !== target.char);
+      if (sameTypePool.length < 10) {
+        sameTypePool = ALL_KANJI.filter(k => Boolean(k.isKana) === Boolean(target.isKana) && k.char !== target.char);
+      }
+
+      // 8 options (4x2 grid) for Kanji pick modes; 6 options (2x3 grid) for Meaning pick
+      const needTotal = (qType === "kanji-to-meaning") ? 6 : 8;
+      const usedMeanings = new Set([String(target.meaning || "").toLowerCase()]);
+      const distractors = [];
+      for (const cand of shuffle(sameTypePool)) {
+        if (distractors.length >= needTotal - 1) break;
+        const mKey = String(cand.meaning || "").toLowerCase();
+        if (qType === "kanji-to-meaning" && usedMeanings.has(mKey)) continue;
+        usedMeanings.add(mKey);
+        distractors.push(cand);
+      }
+      const options = shuffle([target, ...distractors]);
+
+      // Build Reading Chips for Kanji -> Readings (5 Katakana On'yomi + 5 Hiragana Kun'yomi)
+      let readingChips = null;
+      if (qType === "kanji-to-reading" && !target.isKana) {
+        const onTarget = splitKanjiReading(target.on).kana.map(cleanKanaChip).filter(Boolean);
+        const kunTarget = splitKanjiReading(target.kun).kana.map(cleanKanaChip).filter(Boolean);
+        const targetOnSet = new Set(onTarget.slice(0, 3));
+        const targetKunSet = new Set(kunTarget.slice(0, 3));
+
+        const onPool = [];
+        const kunPool = [];
         for (const cand of shuffle(sameTypePool)) {
-          if (distractors.length >= 3) break;
-          const mKey = String(cand.meaning || "").toLowerCase();
-          if (usedMeanings.has(mKey)) continue;
-          usedMeanings.add(mKey);
-          distractors.push(cand);
+          if (onPool.length < 10) {
+            splitKanjiReading(cand.on).kana.map(cleanKanaChip).filter(Boolean).forEach(r => {
+              if (!targetOnSet.has(r) && !onPool.includes(r)) onPool.push(r);
+            });
+          }
+          if (kunPool.length < 10) {
+            splitKanjiReading(cand.kun).kana.map(cleanKanaChip).filter(Boolean).forEach(r => {
+              if (!targetKunSet.has(r) && !kunPool.includes(r)) kunPool.push(r);
+            });
+          }
+          if (onPool.length >= 8 && kunPool.length >= 8) break;
         }
-        const options = shuffle([target, ...distractors]);
-        return { target, options };
-      });
-      state.quizIdx = 0;
-      state.quizScore = 0;
+        const onRow = shuffle([...Array.from(targetOnSet), ...onPool.slice(0, Math.max(0, 5 - targetOnSet.size))]).slice(0, 5);
+        const kunRow = shuffle([...Array.from(targetKunSet), ...kunPool.slice(0, Math.max(0, 5 - targetKunSet.size))]).slice(0, 5);
+        readingChips = {
+          onTarget: Array.from(targetOnSet),
+          kunTarget: Array.from(targetKunSet),
+          onRow,
+          kunRow
+        };
+      }
+
+      // Pick offline compound word for Example -> Kanji
+      let exampleWord = null;
+      if (qType === "example-to-kanji") {
+        const exList = getOfflineExamplesForChar(target.char);
+        if (exList.length) {
+          exampleWord = exList[Math.floor(Math.random() * Math.min(4, exList.length))];
+        }
+      }
+
+      const stat = getCharMcqStat(target.char);
+      return {
+        target,
+        options,
+        readingChips,
+        exampleWord,
+        limitSec: stat.limitSec || 10.0
+      };
+    }
+
+    function startQuiz(customPool, resumeData) {
+      stopQuizTimers();
+      pushUserNav();
+      const prefs = readMcqPrefsFromUI();
+      const qType = (resumeData && resumeData.quizType) ? resumeData.quizType : state.quizType;
+      state.quizType = qType;
+
+      let selected = [];
+      if (resumeData && Array.isArray(resumeData.questionChars)) {
+        selected = resumeData.questionChars.map(ch => ALL_KANJI.find(k => k.char === ch)).filter(Boolean);
+      } else {
+        const basePool = Array.isArray(customPool) && customPool.length ? customPool : getActiveStudyPool();
+        const count = Math.min(state.quizCount, basePool.length);
+        if (prefs.prioritizeWeak) {
+          const scored = basePool.map(k => {
+            const st = getCharMcqStat(k.char);
+            const acc = st.attempts > 0 ? (st.correct / st.attempts) : -0.5;
+            return { k, score: acc + (Math.random() * 0.35) };
+          });
+          scored.sort((a, b) => a.score - b.score);
+          selected = shuffle(scored.slice(0, count).map(x => x.k));
+        } else {
+          selected = shuffle(basePool).slice(0, count);
+        }
+      }
+
+      state.quizQuestions = selected.map(t => buildQuizQuestionObj(t, qType));
+      state.quizIdx = resumeData ? (resumeData.quizIdx || 0) : 0;
+      state.quizScore = resumeData ? (resumeData.quizScore || 0) : 0;
+      state.quizWrong = resumeData ? (resumeData.quizWrong || 0) : 0;
       state.quizMissed = [];
+      state.quizHistory = resumeData && Array.isArray(resumeData.history) ? resumeData.history.slice() : [];
       state.quizAnswered = false;
+      clearSavedQuizSession();
+
+      _quizIsPaused = false;
+      _quizSessionElapsedBeforePause = resumeData ? (resumeData.elapsedSec || 0) : 0;
+      _quizSessionStartTs = performance.now();
 
       document.getElementById("quizSetup").classList.add("hidden");
       document.getElementById("quizSummary").classList.add("hidden");
@@ -8731,70 +9228,251 @@
       renderQuizQuestion();
     }
 
+    function startQuizTickLoop() {
+      if (_quizTickInterval) clearInterval(_quizTickInterval);
+      _quizTickInterval = setInterval(() => {
+        if (_quizIsPaused) return;
+        const clockEl = document.getElementById("quizSessionClock");
+        if (clockEl) clockEl.textContent = formatClockMMSS(getQuizSessionElapsedSec());
+
+        const q = state.quizQuestions && state.quizQuestions[state.quizIdx];
+        if (!q || state.quizAnswered) return;
+        const prefs = loadMcqPrefs();
+        const timerTextEl = document.getElementById("quizAdaptiveTimerText");
+        const barEl = document.getElementById("quizProgressBar");
+
+        if (!prefs.adaptiveTimer) {
+          if (timerTextEl) timerTextEl.textContent = "Timer OFF";
+          return;
+        }
+        const elapsed = getQuizQuestionElapsedSec();
+        const limit = q.limitSec || 10.0;
+        const clamped = Math.min(limit, elapsed);
+        if (timerTextEl) {
+          timerTextEl.textContent = `${clamped.toFixed(1)} / ${limit.toFixed(1)}s`;
+          const ratio = clamped / limit;
+          timerTextEl.className = ratio >= 0.8
+            ? "font-mono text-xs font-extrabold text-rose-600"
+            : (ratio >= 0.55 ? "font-mono text-xs font-extrabold text-amber-600" : "font-mono text-xs font-extrabold text-indigo-600");
+        }
+        if (barEl && _quizRevealed) {
+          const pctLeft = Math.max(0, Math.min(100, (1 - (clamped / limit)) * 100));
+          barEl.style.width = `${pctLeft.toFixed(1)}%`;
+          barEl.className = pctLeft <= 20
+            ? "h-full bg-rose-500 transition-all duration-100"
+            : (pctLeft <= 45 ? "h-full bg-amber-500 transition-all duration-100" : "h-full bg-indigo-600 transition-all duration-100");
+        }
+        if (_quizRevealed && elapsed >= limit) {
+          handleQuizTimeout();
+        }
+      }, 100);
+    }
+
     function renderQuizQuestion() {
+      if (_quizAutoNextTimer) { clearTimeout(_quizAutoNextTimer); _quizAutoNextTimer = null; }
       const q = state.quizQuestions[state.quizIdx];
       const total = state.quizQuestions.length;
+      const prefs = loadMcqPrefs();
       state.quizAnswered = false;
+      _quizReadingSelected = new Set();
+      _quizQElapsedBeforePause = 0;
+      _quizQStartTs = 0;
 
-      document.getElementById("quizProgressText").textContent = `Question ${state.quizIdx + 1} of ${total}`;
+      // Hide answers first if Tap-to-Reveal is enabled
+      _quizRevealed = !prefs.hideAnswers;
+
+      document.getElementById("quizProgressText").textContent = `${state.quizIdx + 1} / ${total}`;
       document.getElementById("quizScoreText").textContent = `Score: ${state.quizScore}`;
-      document.getElementById("quizProgressBar").style.width = `${Math.round(((state.quizIdx + 1) / total) * 100)}%`;
+      const lr = document.getElementById("quizLiveRight"); if (lr) lr.textContent = String(state.quizScore);
+      const lw = document.getElementById("quizLiveWrong"); if (lw) lw.textContent = String(state.quizWrong || 0);
+      const barEl = document.getElementById("quizProgressBar");
+      if (barEl) {
+        barEl.style.width = prefs.adaptiveTimer ? "100%" : `${Math.round(((state.quizIdx + 1) / total) * 100)}%`;
+        barEl.className = "h-full bg-indigo-600 transition-all duration-100";
+      }
+      const timerTextEl = document.getElementById("quizAdaptiveTimerText");
+      if (timerTextEl) {
+        timerTextEl.textContent = prefs.adaptiveTimer ? `0.0 / ${(q.limitSec || 10).toFixed(1)}s` : "Timer OFF";
+        timerTextEl.className = "font-mono text-xs font-extrabold text-indigo-600";
+      }
+
       document.getElementById("quizFeedback").classList.add("hidden");
+      const exBox = document.getElementById("quizExamplesBox");
+      const exBtn = document.getElementById("quizShowExamplesBtn");
+      if (exBox) { exBox.classList.add("hidden"); exBox.innerHTML = ""; }
+      if (exBtn) {
+        exBtn.textContent = "Show Examples";
+        exBtn.classList.toggle("hidden", !!q.target.isKana);
+      }
+      const postRev = document.getElementById("quizPostReveal");
+      if (postRev) { postRev.classList.add("hidden"); postRev.innerHTML = ""; }
+      const promptSub = document.getElementById("quizPromptSub");
+      if (promptSub) promptSub.innerHTML = "";
+      const _qmb = document.getElementById("quizMascotBox"); if (_qmb) _qmb.classList.add("hidden");
 
       const promptLabel = document.getElementById("quizPromptLabel");
       const promptMain = document.getElementById("quizPromptMain");
       const isKanaTarget = !!q.target.isKana;
+      const onP = splitKanjiReading(q.target.on);
+      const kunP = splitKanjiReading(q.target.kun);
+
       if (state.quizType === "kanji-to-meaning") {
-        promptLabel.textContent = isKanaTarget ? `Which sound is this ${q.target.level}?` : "What does this kanji mean?";
+        promptLabel.textContent = isKanaTarget ? `Which sound is this ${q.target.level}?` : "Kanji → Meaning";
         promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900 flex items-center justify-center";
         if (typeof window.renderSmoothCharInto === "function") {
-          window.renderSmoothCharInto(promptMain, q.target.char, 96, 5.0, false);
+          window.renderSmoothCharInto(promptMain, q.target.char, 108, 4.8, false);
         } else {
           promptMain.textContent = q.target.char;
         }
       } else if (state.quizType === "meaning-to-kanji") {
-        promptLabel.textContent = isKanaTarget ? `Select the ${q.target.level} for this sound:` : "Select the kanji for this meaning:";
-        promptMain.textContent = q.target.meaning;
-        promptMain.className = "text-xl sm:text-2xl font-bold text-slate-900 px-2";
+        promptLabel.textContent = isKanaTarget ? `Select the ${q.target.level} for this sound:` : "Info → Kanji";
+        if (isKanaTarget) {
+          promptMain.textContent = q.target.meaning;
+          promptMain.className = "text-2xl sm:text-3xl font-extrabold text-slate-900 px-2";
+        } else {
+          const pills = [];
+          if (prefs.showOn) {
+            onP.kana.slice(0, 3).forEach(r => pills.push(`<span class="kanji-font px-3 py-1 rounded-xl bg-teal-600 text-white text-base font-extrabold shadow-sm">${r}</span>`));
+          }
+          if (prefs.showKun) {
+            kunP.kana.slice(0, 3).forEach(r => pills.push(`<span class="kanji-font px-3 py-1 rounded-xl bg-slate-700 text-white text-base font-extrabold shadow-sm">${r}</span>`));
+          }
+          if (pills.length) {
+            promptMain.className = "flex flex-wrap items-center justify-center gap-2 px-2";
+            promptMain.innerHTML = pills.join("");
+            if (prefs.showMeaning && promptSub) {
+              promptSub.innerHTML = `<span class="text-base font-bold text-slate-700">${q.target.meaning}</span>`;
+            }
+          } else {
+            promptMain.textContent = q.target.meaning;
+            promptMain.className = "text-xl sm:text-2xl font-extrabold text-slate-900 px-2";
+          }
+        }
+      } else if (state.quizType === "example-to-kanji") {
+        promptLabel.textContent = "Example → Kanji";
+        if (q.exampleWord) {
+          const masked = q.exampleWord.written.split(q.target.char).join('<span class="text-teal-600 font-extrabold">〇</span>');
+          promptMain.className = "flex flex-col items-center justify-center gap-1";
+          promptMain.innerHTML = `
+            <div class="text-xs font-bold text-slate-500 kanji-font">${q.exampleWord.pronounced}</div>
+            <div class="flex items-center gap-2.5">
+              <span class="kanji-font text-4xl sm:text-5xl font-bold text-slate-900 tracking-wide">${masked}</span>
+              <button id="quizExSpeakBtn" type="button" class="w-9 h-9 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center text-base transition">🔊</button>
+            </div>`;
+          const spBtn = document.getElementById("quizExSpeakBtn");
+          if (spBtn) spBtn.addEventListener("click", () => speakJapanese(q.exampleWord.pronounced));
+          setTimeout(() => speakJapanese(q.exampleWord.pronounced), 80);
+        } else {
+          // Graceful fallback if character has no compound in vocab bank
+          promptMain.textContent = q.target.meaning;
+          promptMain.className = "text-xl sm:text-2xl font-extrabold text-slate-900 px-2";
+        }
       } else if (state.quizType === "audio-to-char") {
-        promptLabel.textContent = isKanaTarget ? `Listen & pick the matching ${q.target.level}:` : "Listen & pick the matching Kanji:";
+        promptLabel.textContent = isKanaTarget ? `Listen & pick the matching ${q.target.level}:` : "Listening · Audio → Kanji";
         promptMain.className = "flex flex-col items-center justify-center gap-1.5 py-1";
         promptMain.innerHTML = `<button id="quizListenReplayBtn" type="button" class="inline-flex items-center gap-2.5 px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-base shadow-md transition">
           <span class="text-2xl">🔊</span><span>Play Audio</span>
         </button><span class="text-[11px] font-semibold text-slate-400">Tap anytime to replay</span>`;
         const replayBtn = document.getElementById("quizListenReplayBtn");
-        const speakText = isKanaTarget ? q.target.char : ((q.target.kun && q.target.kun !== "—") ? q.target.kun.split(",")[0].split("·")[0].trim() : (q.target.on && q.target.on !== "—" ? q.target.on.split(",")[0].trim() : q.target.char));
+        const speakText = isKanaTarget ? q.target.char : (extractFirstKana(q.target.kun) || extractFirstKana(q.target.on) || q.target.char);
         if (replayBtn) replayBtn.addEventListener("click", () => speakJapanese(speakText || q.target.char));
         setTimeout(() => speakJapanese(speakText || q.target.char), 80);
       } else {
-        promptLabel.textContent = isKanaTarget ? `Which sound matches this ${q.target.level}?` : "Which reading matches this kanji?";
+        // Kanji -> Readings (Multi-select Kana Chips!)
+        promptLabel.textContent = "Kanji → Readings";
         promptMain.className = "kanji-font text-6xl sm:text-7xl font-bold text-slate-900 flex items-center justify-center";
         if (typeof window.renderSmoothCharInto === "function") {
-          window.renderSmoothCharInto(promptMain, q.target.char, 96, 5.0, false);
+          window.renderSmoothCharInto(promptMain, q.target.char, 102, 4.8, false);
         } else {
           promptMain.textContent = q.target.char;
         }
+        if (promptSub && q.readingChips) {
+          const onN = q.readingChips.onTarget.length;
+          const kunN = q.readingChips.kunTarget.length;
+          promptSub.innerHTML = `
+            ${prefs.showMeaning ? `<div class="w-full text-xs font-bold text-slate-600 mb-1">${q.target.meaning}</div>` : ""}
+            <span id="quizRemOnBadge" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-extrabold kanji-font">音読み: ${onN}</span>
+            <span id="quizRemKunBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-extrabold kanji-font">訓読み: ${kunN}</span>`;
+        }
       }
 
+      // Render Options Grid
       const optsContainer = document.getElementById("quizOptions");
+      const tapBtn = document.getElementById("quizTapRevealBtn");
+      const dkBtn = document.getElementById("quizDontKnowBtn");
       optsContainer.innerHTML = "";
-      const _qmb = document.getElementById("quizMascotBox"); if (_qmb) _qmb.classList.add("hidden");
-      q.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.dataset.optChar = opt.char;
-        btn.className = "quiz-opt-btn p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-sm font-semibold text-slate-800 transition text-center";
-        if (state.quizType === "kanji-to-meaning") {
-          btn.textContent = opt.meaning;
-        } else if (state.quizType === "meaning-to-kanji" || state.quizType === "audio-to-char") {
+
+      if (state.quizType === "kanji-to-reading" && q.readingChips) {
+        // 5x2 Kana Chips grid!
+        optsContainer.className = "grid grid-cols-5 gap-1.5";
+        const renderChip = (label, isOn) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.readingChip = label;
+          btn.dataset.chipKind = isOn ? "on" : "kun";
+          btn.className = `quiz-opt-btn kanji-font py-2.5 px-1 rounded-xl border text-xs sm:text-sm font-extrabold transition text-center truncate ${
+            isOn
+              ? "bg-teal-50/70 border-teal-200 text-teal-900 hover:bg-teal-100"
+              : "bg-slate-100 border-slate-200 text-slate-800 hover:bg-indigo-50 hover:border-indigo-300"
+          }`;
+          btn.textContent = label;
+          btn.addEventListener("click", () => handleReadingChipTap(label, isOn, btn));
+          optsContainer.appendChild(btn);
+        };
+        q.readingChips.onRow.forEach(r => renderChip(r, true));
+        q.readingChips.kunRow.forEach(r => renderChip(r, false));
+      } else if (state.quizType === "kanji-to-meaning") {
+        // 2x3 Meaning Grid (6 options)
+        optsContainer.className = "grid grid-cols-2 gap-2";
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.optChar = opt.char;
+          btn.className = "quiz-opt-btn py-3.5 px-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs sm:text-sm font-bold text-slate-800 transition text-center leading-snug min-h-[56px] flex items-center justify-center";
+          const shortM = String(opt.meaning || "").split(",").slice(0, 2).join(", ").trim();
+          btn.textContent = shortM || opt.meaning;
+          btn.addEventListener("click", () => handleQuizAnswer(opt.char, btn));
+          optsContainer.appendChild(btn);
+        });
+      } else {
+        // 4x2 Kanji Grid (8 options — Kanji Study signature!)
+        optsContainer.className = "grid grid-cols-4 gap-2";
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.optChar = opt.char;
+          btn.className = "quiz-opt-btn kanji-font aspect-square rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-3xl sm:text-4xl font-bold text-slate-900 transition flex items-center justify-center shadow-xs active:scale-95";
           btn.textContent = opt.char;
-          btn.className += " kanji-font text-3xl py-4";
-        } else {
-          const r = opt.on !== "—" ? opt.on : opt.kun;
-          btn.textContent = r;
-        }
-        btn.addEventListener("click", () => handleQuizAnswer(opt.char, btn));
-        optsContainer.appendChild(btn);
-      });
+          btn.addEventListener("click", () => handleQuizAnswer(opt.char, btn));
+          optsContainer.appendChild(btn);
+        });
+      }
+
+      if (_quizRevealed) {
+        if (tapBtn) tapBtn.classList.add("hidden");
+        optsContainer.classList.remove("hidden");
+        if (dkBtn) dkBtn.classList.toggle("hidden", !(state.quizType === "kanji-to-reading" && q.readingChips));
+        _quizQStartTs = performance.now();
+      } else {
+        optsContainer.classList.add("hidden");
+        if (dkBtn) dkBtn.classList.add("hidden");
+        if (tapBtn) tapBtn.classList.remove("hidden");
+      }
+
+      startQuizTickLoop();
+    }
+
+    function revealQuizChoicesNow() {
+      if (_quizRevealed || state.quizAnswered) return;
+      _quizRevealed = true;
+      _quizQStartTs = performance.now();
+      const tapBtn = document.getElementById("quizTapRevealBtn");
+      const optsContainer = document.getElementById("quizOptions");
+      const dkBtn = document.getElementById("quizDontKnowBtn");
+      const q = state.quizQuestions[state.quizIdx];
+      if (tapBtn) tapBtn.classList.add("hidden");
+      if (optsContainer) optsContainer.classList.remove("hidden");
+      if (dkBtn) dkBtn.classList.toggle("hidden", !(state.quizType === "kanji-to-reading" && q && q.readingChips));
     }
 
     function showQuizMascot(mood) {
@@ -8832,15 +9510,41 @@
       box.classList.remove("hidden");
     }
 
-    function handleQuizAnswer(chosenChar, btnEl) {
+    function finalizeQuizQuestion(isCorrect, isTimeout, respSec) {
       if (state.quizAnswered) return;
       state.quizAnswered = true;
       const q = state.quizQuestions[state.quizIdx];
-      const isCorrect = chosenChar === q.target.char;
-      const extraSize = (state.quizType === "meaning-to-kanji" || state.quizType === "audio-to-char") ? " kanji-font text-3xl py-4" : " text-sm";
+      const prefs = loadMcqPrefs();
+      const dkBtn = document.getElementById("quizDontKnowBtn");
+      if (dkBtn) dkBtn.classList.add("hidden");
 
-      document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
-        b.disabled = true;
+      // Update Per-Character Adaptive Timer & Lifetime Accuracy
+      const db = loadMcqStats();
+      if (!db.chars[q.target.char]) db.chars[q.target.char] = { limitSec: 10.0, attempts: 0, correct: 0, lastStudied: 0 };
+      const st = db.chars[q.target.char];
+      const prevAcc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : null;
+      st.attempts += 1;
+      if (isCorrect) {
+        st.correct += 1;
+        // Adaptive timer shrinks step-by-step down to 2.0s after ~10 corrects
+        st.limitSec = Math.max(2.0, +( (st.limitSec || 10.0) - 0.8 ).toFixed(1));
+      } else {
+        // Adaptive timer expands on mistake or timeout (e.g. 10s -> 11s, max 15s)
+        st.limitSec = Math.min(15.0, +( (st.limitSec || 10.0) + 1.0 ).toFixed(1));
+      }
+      st.lastStudied = Date.now();
+      const newAcc = Math.round((st.correct / st.attempts) * 100);
+      const deltaAcc = prevAcc === null ? 0 : (newAcc - prevAcc);
+      saveMcqStats(db);
+
+      state.quizHistory.push({
+        char: q.target.char,
+        ok: !!isCorrect,
+        timeout: !!isTimeout,
+        respSec: Number((respSec || 0).toFixed(2)),
+        accPct: newAcc,
+        deltaPct: deltaAcc,
+        newLimit: st.limitSec
       });
 
       if (isCorrect) {
@@ -8848,69 +9552,246 @@
         state.quizScore++;
         recordPracticeAndAutoStar(q.target.char, "quiz");
         recordSrsResult(q.target.char, true);
-        btnEl.className = `quiz-opt-btn p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-center${extraSize}`;
-        btnEl.textContent = "✓ " + btnEl.textContent;
-        document.getElementById("quizFeedbackMsg").textContent = "Correct!";
-        document.getElementById("quizFeedbackMsg").className = "font-bold text-emerald-700";
         showQuizMascot("best");
       } else {
         sfx.wrong();
+        state.quizWrong = (state.quizWrong || 0) + 1;
         state.quizMissed.push(q.target);
         recordSrsResult(q.target.char, false);
-        btnEl.className = `quiz-opt-btn p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-center${extraSize}`;
-        btnEl.textContent = "✕ " + btnEl.textContent;
-        // Highlight the true correct option in bright Green!
-        document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
-          if (b.dataset.optChar === q.target.char) {
-            b.className = `quiz-opt-btn p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-center${extraSize}`;
-            b.textContent = "✓ " + b.textContent;
-          }
-        });
-        document.getElementById("quizFeedbackMsg").textContent = `Incorrect — Correct: ${q.target.char} (Marked Hard for SRS)`;
-        document.getElementById("quizFeedbackMsg").className = "font-bold text-rose-700";
         showQuizMascot("bad");
       }
 
-      document.getElementById("quizFeedbackDetail").textContent = `${q.target.char}: ${q.target.meaning} (${q.target.on})`;
-      document.getElementById("quizFeedback").classList.remove("hidden");
+      const lr = document.getElementById("quizLiveRight"); if (lr) lr.textContent = String(state.quizScore);
+      const lw = document.getElementById("quizLiveWrong"); if (lw) lw.textContent = String(state.quizWrong || 0);
       document.getElementById("quizScoreText").textContent = `Score: ${state.quizScore}`;
-      document.getElementById("quizNextBtn").textContent = state.quizIdx + 1 >= state.quizQuestions.length ? "See Results" : "Next →";
+
+      // Show clean inline post-answer reveal under prompt
+      const postRev = document.getElementById("quizPostReveal");
+      if (postRev) {
+        const onK = splitKanjiReading(q.target.on).kana;
+        const kunK = splitKanjiReading(q.target.kun).kana;
+        const chips = [
+          ...onK.slice(0, 2).map(r => `<span class="kanji-font px-1.5 py-0.5 rounded bg-teal-600 text-white text-[11px] font-bold">${r}</span>`),
+          ...kunK.slice(0, 2).map(r => `<span class="kanji-font px-1.5 py-0.5 rounded bg-slate-700 text-white text-[11px] font-bold">${r}</span>`)
+        ].join(" ");
+        const exLine = (state.quizType === "example-to-kanji" && q.exampleWord)
+          ? `<div class="text-sm font-extrabold text-indigo-700 kanji-font mb-1">${q.exampleWord.written} (${q.exampleWord.pronounced}) — ${q.exampleWord.meaning}</div>`
+          : "";
+        postRev.innerHTML = `${exLine}<div class="flex flex-wrap items-center justify-center gap-1.5">${chips}</div><div class="mt-1 font-bold text-slate-800">${q.target.char}: ${q.target.meaning}</div>`;
+        postRev.classList.remove("hidden");
+      }
+
+      const msgEl = document.getElementById("quizFeedbackMsg");
+      const detEl = document.getElementById("quizFeedbackDetail");
+      const nextBtn = document.getElementById("quizNextBtn");
+      if (msgEl) {
+        msgEl.textContent = isCorrect
+          ? `✓ Correct! (${(respSec || 0).toFixed(1)}s · Next timer: ${st.limitSec.toFixed(1)}s)`
+          : (isTimeout ? `⏱ Time's up! Next timer: ${st.limitSec.toFixed(1)}s` : `✕ Incorrect · Next timer: ${st.limitSec.toFixed(1)}s`);
+        msgEl.className = isCorrect ? "font-extrabold text-emerald-700 block truncate" : "font-extrabold text-rose-700 block truncate";
+      }
+      if (detEl) detEl.textContent = `${q.target.char} — ${q.target.meaning}`;
+      if (nextBtn) nextBtn.textContent = state.quizIdx + 1 >= state.quizQuestions.length ? "See Results" : "Next →";
+      document.getElementById("quizFeedback").classList.remove("hidden");
+
+      // Auto-advance smoothly on Correct (and on fail if Pause on Fail is OFF)
+      if (isCorrect || !prefs.pauseOnFail) {
+        _quizAutoNextTimer = setTimeout(() => {
+          if (!state.quizAnswered || _quizIsPaused) return;
+          state.quizIdx++;
+          if (state.quizIdx >= state.quizQuestions.length) showQuizSummary();
+          else renderQuizQuestion();
+        }, isCorrect ? 650 : 1200);
+      }
+    }
+
+    function handleQuizTimeout() {
+      if (state.quizAnswered) return;
+      const q = state.quizQuestions[state.quizIdx];
+      document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.optChar === q.target.char) {
+          b.classList.add("!bg-emerald-100", "!border-emerald-500", "!text-emerald-900", "ring-2", "ring-emerald-400");
+        } else if (b.dataset.readingChip && q.readingChips) {
+          const allT = [...q.readingChips.onTarget, ...q.readingChips.kunTarget];
+          if (allT.includes(b.dataset.readingChip)) {
+            b.classList.add("!bg-emerald-600", "!border-emerald-600", "!text-white");
+          }
+        } else {
+          b.classList.add("opacity-50");
+        }
+      });
+      finalizeQuizQuestion(false, true, q.limitSec || 10.0);
+    }
+
+    function handleReadingChipTap(label, isOn, btnEl) {
+      if (state.quizAnswered) return;
+      const q = state.quizQuestions[state.quizIdx];
+      if (!q || !q.readingChips) return;
+      const targetList = isOn ? q.readingChips.onTarget : q.readingChips.kunTarget;
+      const key = `${isOn ? "on" : "kun"}:${label}`;
+      if (_quizReadingSelected.has(key)) return;
+
+      if (targetList.includes(label)) {
+        _quizReadingSelected.add(key);
+        sfx.strokeOk && sfx.strokeOk();
+        btnEl.className = "quiz-opt-btn kanji-font py-2.5 px-1 rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white text-xs sm:text-sm font-extrabold text-center truncate shadow-sm";
+        // Update remaining counters
+        const remOn = q.readingChips.onTarget.filter(r => !_quizReadingSelected.has(`on:${r}`)).length;
+        const remKun = q.readingChips.kunTarget.filter(r => !_quizReadingSelected.has(`kun:${r}`)).length;
+        const ob = document.getElementById("quizRemOnBadge"); if (ob) ob.textContent = `音読み: ${remOn}`;
+        const kb = document.getElementById("quizRemKunBadge"); if (kb) kb.textContent = `訓読み: ${remKun}`;
+        if (remOn === 0 && remKun === 0) {
+          const resp = getQuizQuestionElapsedSec();
+          document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => { b.disabled = true; });
+          finalizeQuizQuestion(true, false, resp);
+        }
+      } else {
+        const resp = getQuizQuestionElapsedSec();
+        btnEl.className = "quiz-opt-btn kanji-font py-2.5 px-1 rounded-xl border-2 border-rose-500 bg-rose-600 text-white text-xs sm:text-sm font-extrabold text-center truncate";
+        document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
+          b.disabled = true;
+          const rk = b.dataset.readingChip;
+          const kind = b.dataset.chipKind;
+          const isT = (kind === "on" ? q.readingChips.onTarget : q.readingChips.kunTarget).includes(rk);
+          if (isT) b.className = "quiz-opt-btn kanji-font py-2.5 px-1 rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white text-xs sm:text-sm font-extrabold text-center truncate";
+        });
+        finalizeQuizQuestion(false, false, resp);
+      }
+    }
+
+    function handleQuizAnswer(chosenChar, btnEl) {
+      if (state.quizAnswered) return;
+      const resp = getQuizQuestionElapsedSec();
+      const q = state.quizQuestions[state.quizIdx];
+      const isCorrect = chosenChar === q.target.char;
+
+      document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.optChar === q.target.char) {
+          b.classList.add("!bg-emerald-100", "!border-emerald-500", "!text-emerald-900", "ring-2", "ring-emerald-400");
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.add("!bg-rose-100", "!border-rose-500", "!text-rose-900", "ring-2", "ring-rose-400");
+        } else {
+          b.classList.add("opacity-45");
+        }
+      });
+
+      finalizeQuizQuestion(isCorrect, false, resp);
     }
 
     function showQuizSummary() {
+      stopQuizTimers();
+      _quizIsPaused = false;
       sfx.complete();
       document.getElementById("quizActive").classList.add("hidden");
       document.getElementById("quizSummary").classList.remove("hidden");
+
       const total = state.quizQuestions.length;
-      document.getElementById("quizFinalScore").textContent = `${state.quizScore} / ${total}`;
-      document.getElementById("quizFinalPct").textContent = `${Math.round((state.quizScore / total) * 100)}%`;
+      const right = state.quizScore || 0;
+      const wrong = Math.max(0, total - right);
+      const pct = total > 0 ? Math.round((right / total) * 100) : 0;
+      const elapsed = getQuizSessionElapsedSec();
+      const avgResp = (state.quizHistory && state.quizHistory.length)
+        ? (state.quizHistory.reduce((s, r) => s + (r.respSec || 0), 0) / state.quizHistory.length).toFixed(1)
+        : "0.0";
+
+      // Update Set-level lifetime stats
+      const db = loadMcqStats();
+      const sk = getCurrentQuizSetKey();
+      if (!db.sets[sk]) db.sets[sk] = { lastStudied: 0, quizzes: 0, correct: 0, total: 0 };
+      db.sets[sk].lastStudied = Date.now();
+      db.sets[sk].quizzes += 1;
+      db.sets[sk].correct += right;
+      db.sets[sk].total += total;
+      saveMcqStats(db);
+
+      const sr = document.getElementById("quizSumRight"); if (sr) sr.textContent = String(right);
+      const sw = document.getElementById("quizSumWrong"); if (sw) sw.textContent = String(wrong);
+      const st = document.getElementById("quizSumTime"); if (st) st.textContent = formatClockMMSS(elapsed);
+      const sa = document.getElementById("quizSumAvgResp"); if (sa) sa.textContent = `Avg: ${avgResp}s`;
+      document.getElementById("quizFinalScore").textContent = `${right} / ${total}`;
+      document.getElementById("quizFinalPct").textContent = `${pct}%`;
+
+      // Grade Circular Ring (S / A / B / C / D / F)
+      const grade = pct >= 95 ? "S" : (pct >= 85 ? "A" : (pct >= 75 ? "B" : (pct >= 60 ? "C" : (pct >= 50 ? "D" : "F"))));
+      const ringCol = pct >= 75 ? "#10b981" : (pct >= 60 ? "#f59e0b" : "#f43f5e");
+      const r = 26, circ = 2 * Math.PI * r;
+      const dash = (pct / 100) * circ;
+      const gradeWrap = document.getElementById("quizGradeRingWrap");
+      if (gradeWrap) {
+        gradeWrap.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-16 h-16 -rotate-90">
+            <circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="5"/>
+            <circle cx="32" cy="32" r="${r}" fill="none" stroke="${ringCol}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"/>
+          </svg>
+          <span class="absolute text-xl font-extrabold" style="color:${ringCol}">${grade}</span>`;
+      }
+
+      // Per-Kanji Row Cards (Kanji Study Style: Green/Red Circle + Readings + Circular Accuracy Ring + Delta)
+      const rowsEl = document.getElementById("quizResultRows");
+      if (rowsEl) {
+        rowsEl.innerHTML = "";
+        (state.quizHistory || []).forEach((item, idx) => {
+          const kObj = ALL_KANJI.find(x => x.char === item.char);
+          const onK = kObj ? splitKanjiReading(kObj.on).kana.slice(0, 2) : [];
+          const kunK = kObj ? splitKanjiReading(kObj.kun).kana.slice(0, 2) : [];
+          const pillsHtml = [
+            ...onK.map(x => `<span class="kanji-font px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-bold">${x}</span>`),
+            ...kunK.map(x => `<span class="kanji-font px-1.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold">${x}</span>`)
+          ].join("");
+          const cr = 18, cCirc = 2 * Math.PI * cr, cDash = ((item.accPct || 0) / 100) * cCirc;
+          const accStroke = item.accPct >= 75 ? "#10b981" : (item.accPct >= 50 ? "#f59e0b" : "#f43f5e");
+          const deltaStr = item.deltaPct > 0 ? `+${item.deltaPct}%` : (item.deltaPct < 0 ? `${item.deltaPct}%` : "");
+          const deltaCol = item.deltaPct > 0 ? "text-emerald-600" : "text-rose-500";
+          const stStatus = (typeof state.status === "object" && state.status[item.char]) ? state.status[item.char] : "";
+          const starCol = stStatus === "known" ? "text-rose-500" : (stStatus === "seen" ? "text-pink-400" : "text-amber-400");
+
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition text-left";
+          row.innerHTML = `
+            <div class="relative shrink-0">
+              <span class="absolute -top-1.5 -left-1 text-[9px] font-bold text-slate-400">${idx + 1}</span>
+              <div class="w-12 h-12 rounded-full flex items-center justify-center kanji-font text-2xl font-bold shadow-xs ${
+                item.ok
+                  ? "bg-emerald-100 text-emerald-800 border-2 border-emerald-400"
+                  : "bg-rose-100 text-rose-800 border-2 border-rose-400"
+              }">${item.char}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1">${pillsHtml || `<span class="text-xs font-bold text-slate-700">${kObj ? kObj.meaning : ""}</span>`}</div>
+              <div class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">${kObj ? kObj.meaning : ""} · <span class="font-mono">${item.timeout ? "Timeout" : item.respSec + "s"}</span></div>
+            </div>
+            <div class="relative shrink-0 flex items-center gap-1">
+              <div class="relative w-11 h-11 flex items-center justify-center">
+                <svg viewBox="0 0 44 44" class="w-11 h-11 -rotate-90">
+                  <circle cx="22" cy="22" r="${cr}" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.5"/>
+                  <circle cx="22" cy="22" r="${cr}" fill="none" stroke="${accStroke}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${cDash.toFixed(1)} ${cCirc.toFixed(1)}"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                  <span class="text-[10px] font-extrabold text-slate-800">${item.accPct}%</span>
+                  ${deltaStr ? `<span class="text-[8px] font-extrabold ${deltaCol}">${deltaStr}</span>` : ""}
+                </div>
+              </div>
+              <span class="text-xs ${starCol}">★</span>
+            </div>`;
+          row.addEventListener("click", () => openKanjiModal(item.char));
+          rowsEl.appendChild(row);
+        });
+      }
+
+      const retryMissedBtn = document.getElementById("quizRetryMistakesBtn");
+      if (retryMissedBtn) {
+        retryMissedBtn.classList.toggle("hidden", !(state.quizMissed && state.quizMissed.length > 0));
+      }
+
       if (typeof window.recordBadgeEvent === "function") {
         if (total > 0 && state.quizScore === total) window.recordBadgeEvent("perfectQuiz");
         if (state.quizType === "audio-to-char") window.recordBadgeEvent("listeningQuiz");
         window.checkAndAwardBadges && window.checkAndAwardBadges();
       }
-
-      const missedBox = document.getElementById("quizMissedBox");
-      const missedList = document.getElementById("quizMissedList");
-      if (state.quizMissed.length > 0) {
-        const missedTitleEl = document.getElementById("quizMissedTitle");
-        if (missedTitleEl) {
-          const isKanaLvl = state.activeLevel === "Hiragana" || state.activeLevel === "Katakana";
-          missedTitleEl.textContent = isKanaLvl ? `Missed ${state.activeLevel} to Review:` : "Missed Kanji to Review:";
-        }
-        missedBox.classList.remove("hidden");
-        missedList.innerHTML = "";
-        state.quizMissed.forEach(m => {
-          const b = document.createElement("button");
-          b.className = "kanji-font px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 font-bold text-base hover:bg-rose-100 transition";
-          b.textContent = m.char;
-          b.title = m.meaning;
-          b.addEventListener("click", () => openKanjiModal(m.char));
-          missedList.appendChild(b);
-        });
-      } else {
-        missedBox.classList.add("hidden");
-      }
+      document.getElementById("quizMissedBox").classList.add("hidden");
     }
 
     // =========================================================================
@@ -9768,20 +10649,28 @@
       document.getElementById("quizBackTopBtn").addEventListener("click", () => {
         const qActive = document.getElementById("quizActive");
         if (qActive && !qActive.classList.contains("hidden")) {
-          document.getElementById("quizPausedModal").classList.remove("hidden");
+          pauseQuizSession();
         } else {
+          stopQuizTimers();
           state.activeMode = "browse";
           renderActiveView();
         }
       });
-      document.getElementById("quizPauseResumeBtn").addEventListener("click", () => {
-        document.getElementById("quizPausedModal").classList.add("hidden");
-        pushUserNav();
-      });
+      const _qPauseIcon = document.getElementById("quizPauseIconBtn");
+      if (_qPauseIcon) _qPauseIcon.addEventListener("click", pauseQuizSession);
+      document.getElementById("quizPauseResumeBtn").addEventListener("click", resumeQuizSession);
+      const _qPauseSave = document.getElementById("quizPauseSaveBtn");
+      if (_qPauseSave) _qPauseSave.addEventListener("click", saveAndExitQuizSession);
       document.getElementById("quizPauseFinishBtn").addEventListener("click", () => {
+        stopQuizTimers();
+        _quizIsPaused = false;
         document.getElementById("quizPausedModal").classList.add("hidden");
-        state.activeMode = "browse";
-        renderActiveView();
+        if (state.quizHistory && state.quizHistory.length > 0) {
+          showQuizSummary();
+        } else {
+          state.activeMode = "browse";
+          renderActiveView();
+        }
       });
 
       ["svBackBtn", "fcBackBtn", "rdBackBtn"].forEach(id => {
@@ -9999,14 +10888,68 @@
           renderQuizSetup();
         });
       });
-      document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
+      document.getElementById("startQuizBtn").addEventListener("click", () => startQuiz());
+      const _qTapRev = document.getElementById("quizTapRevealBtn");
+      if (_qTapRev) _qTapRev.addEventListener("click", revealQuizChoicesNow);
+      const _qResSaved = document.getElementById("quizResumeSavedBtn");
+      if (_qResSaved) _qResSaved.addEventListener("click", () => {
+        const saved = loadSavedQuizSession();
+        if (saved) startQuiz(null, saved);
+      });
+      const _qDontKnow = document.getElementById("quizDontKnowBtn");
+      if (_qDontKnow) _qDontKnow.addEventListener("click", () => {
+        if (state.quizAnswered) return;
+        const q = state.quizQuestions[state.quizIdx];
+        const resp = getQuizQuestionElapsedSec();
+        document.querySelectorAll("#quizOptions .quiz-opt-btn").forEach(b => {
+          b.disabled = true;
+          if (q && q.readingChips) {
+            const rk = b.dataset.readingChip;
+            const kind = b.dataset.chipKind;
+            const isT = (kind === "on" ? q.readingChips.onTarget : q.readingChips.kunTarget).includes(rk);
+            if (isT) b.className = "quiz-opt-btn kanji-font py-2.5 px-1 rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white text-xs sm:text-sm font-extrabold text-center truncate";
+          }
+        });
+        finalizeQuizQuestion(false, false, resp);
+      });
+      const _qShowExBtn = document.getElementById("quizShowExamplesBtn");
+      if (_qShowExBtn) _qShowExBtn.addEventListener("click", () => {
+        const box = document.getElementById("quizExamplesBox");
+        if (!box) return;
+        if (!box.classList.contains("hidden")) {
+          box.classList.add("hidden");
+          _qShowExBtn.textContent = "Show Examples";
+          return;
+        }
+        const q = state.quizQuestions && state.quizQuestions[state.quizIdx];
+        if (!q) return;
+        const exList = getOfflineExamplesForChar(q.target.char).slice(0, 3);
+        _qShowExBtn.textContent = "Hide Examples";
+        box.classList.remove("hidden");
+        if (!exList.length) {
+          box.innerHTML = `<div class="text-slate-400 text-center">No offline example words for this kanji yet.</div>`;
+        } else {
+          box.innerHTML = exList.map(w => {
+            const masked = w.written.split(q.target.char).join("〇");
+            return `<div class="flex items-center justify-between gap-2 py-0.5"><span class="kanji-font font-bold text-slate-800">${masked} <span class="text-slate-500 font-normal">(${w.pronounced})</span></span><span class="text-slate-600 truncate">${w.meaning}</span></div>`;
+          }).join("");
+        }
+      });
       document.getElementById("quizNextBtn").addEventListener("click", () => {
+        if (_quizAutoNextTimer) { clearTimeout(_quizAutoNextTimer); _quizAutoNextTimer = null; }
         state.quizIdx++;
         if (state.quizIdx >= state.quizQuestions.length) showQuizSummary();
         else renderQuizQuestion();
       });
       document.getElementById("quizRetryBtn").addEventListener("click", renderQuizSetup);
+      const _qRepNow = document.getElementById("quizRepeatNowBtn");
+      if (_qRepNow) _qRepNow.addEventListener("click", () => startQuiz());
+      const _qRetryMiss = document.getElementById("quizRetryMistakesBtn");
+      if (_qRetryMiss) _qRetryMiss.addEventListener("click", () => {
+        if (state.quizMissed && state.quizMissed.length) startQuiz(state.quizMissed.slice());
+      });
       document.getElementById("quizBackBrowseBtn").addEventListener("click", () => {
+        stopQuizTimers();
         state.activeMode = "browse";
         renderActiveView();
       });
