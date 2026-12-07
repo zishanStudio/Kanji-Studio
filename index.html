@@ -6769,10 +6769,18 @@
       let freeStrokes = [];
       let currentStroke = [];
       let redrawQueued = false;
+      let cachedRect = null;
 
-      // v4.1 Visual Effect States (Auto-Snap, Red Flash, Teal Complete Glow)
+      // Offscreen static layer cache for confirmed/freehand strokes (zero re-stroke overhead while drawing)
+      const staticLayer = document.createElement("canvas");
+      staticLayer.width = canvas.width;
+      staticLayer.height = canvas.height;
+      const staticCtx = staticLayer.getContext("2d");
+      let staticCacheKey = "";
+
+      // v4.1+ Visual Effect States (Multi-Stroke Smooth Morph, Red Flash, Teal Complete Glow)
       let wrongFlash = null;     // { pts, startTs, duration }
-      let snapAnim = null;       // { fromPts, toPts, strokeIdx, startTs, duration }
+      let activeSnaps = [];      // [{ fromPts, toPts, strokeIdx, startTs, duration }]
       let completeGlow = null;   // { startTs, duration }
       let fxAnimId = null;
       let padFlashTimer = null;
@@ -6840,8 +6848,9 @@
           fxAnimId = null;
         }
         wrongFlash = null;
-        snapAnim = null;
+        activeSnaps = [];
         completeGlow = null;
+        staticCacheKey = "";
         triggerPadBoxClass(null, 0);
       }
 
@@ -6852,8 +6861,10 @@
           if (wrongFlash && ts - wrongFlash.startTs < wrongFlash.duration) active = true;
           else wrongFlash = null;
 
-          if (snapAnim && ts - snapAnim.startTs < snapAnim.duration) active = true;
-          else snapAnim = null;
+          if (activeSnaps.length > 0) {
+            activeSnaps = activeSnaps.filter(s => (ts - s.startTs) < s.duration);
+            if (activeSnaps.length > 0) active = true;
+          }
 
           if (completeGlow && ts - completeGlow.startTs < completeGlow.duration) active = true;
           else if (completeGlow && ts - completeGlow.startTs >= completeGlow.duration) completeGlow = null;
@@ -6946,70 +6957,215 @@
       }
 
       function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = LOGICAL_SIZE / rect.width;
-        const scaleY = LOGICAL_SIZE / rect.height;
+        const rect = cachedRect || canvas.getBoundingClientRect();
+        const w = rect.width || LOGICAL_SIZE;
+        const h = rect.height || LOGICAL_SIZE;
+        const rawP = (typeof e.pressure === "number" && e.pressure > 0 && Math.abs(e.pressure - 0.5) > 0.001) ? e.pressure : -1;
         return {
-          x: (e.clientX - rect.left) * scaleX,
-          y: (e.clientY - rect.top) * scaleY
+          x: (e.clientX - rect.left) * (LOGICAL_SIZE / w),
+          y: (e.clientY - rect.top) * (LOGICAL_SIZE / h),
+          t: (typeof e.timeStamp === "number" && e.timeStamp > 0) ? e.timeStamp : performance.now(),
+          p: rawP
         };
       }
 
-      function drawPointPath(pts, color, width, alpha, glowColor, glowBlur) {
-        if (pts.length < 1) return;
-        ctx.save();
-        if (typeof alpha === "number") ctx.globalAlpha = alpha;
+      // Smooth tapered Japanese calligraphy (fude) polygon stroke renderer
+      function renderCalligraphyOn(targetCtx, pts, color, width, alpha, glowColor, glowBlur, isLiveUser) {
+        if (!pts || pts.length < 1) return;
+        targetCtx.save();
+        if (typeof alpha === "number") targetCtx.globalAlpha = alpha;
         if (glowColor && glowBlur) {
-          ctx.shadowColor = glowColor;
-          ctx.shadowBlur = glowBlur;
+          targetCtx.shadowColor = glowColor;
+          targetCtx.shadowBlur = glowBlur;
         }
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
+        targetCtx.fillStyle = color;
+
         if (pts.length === 1) {
-          ctx.lineTo(pts[0].x + 0.01, pts[0].y + 0.01);
-        } else if (pts.length === 2) {
-          ctx.lineTo(pts[1].x, pts[1].y);
+          targetCtx.beginPath();
+          targetCtx.arc(pts[0].x, pts[0].y, width * 0.52, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          return;
+        }
+
+        // Subdivide spine with quadratic midpoint smoothing so curves stay silky
+        const spine = [pts[0]];
+        if (pts.length === 2) {
+          spine.push({
+            x: (pts[0].x + pts[1].x) * 0.5,
+            y: (pts[0].y + pts[1].y) * 0.5,
+            t: (pts[0].t != null && pts[1].t != null) ? (pts[0].t + pts[1].t) * 0.5 : undefined,
+            p: (pts[0].p != null && pts[0].p >= 0 && pts[1].p != null && pts[1].p >= 0) ? (pts[0].p + pts[1].p) * 0.5 : -1
+          });
+          spine.push(pts[1]);
         } else {
           for (let i = 1; i < pts.length - 1; i++) {
-            const midX = (pts[i].x + pts[i + 1].x) / 2;
-            const midY = (pts[i].y + pts[i + 1].y) / 2;
-            ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            const prev = pts[i - 1];
+            const curr = pts[i];
+            const next = pts[i + 1];
+            const m1x = (prev.x + curr.x) * 0.5;
+            const m1y = (prev.y + curr.y) * 0.5;
+            const m2x = (curr.x + next.x) * 0.5;
+            const m2y = (curr.y + next.y) * 0.5;
+            // Midpoint of quadratic bezier (m1 -> curr -> m2) at t=0.5
+            const qx = 0.25 * m1x + 0.5 * curr.x + 0.25 * m2x;
+            const qy = 0.25 * m1y + 0.5 * curr.y + 0.25 * m2y;
+            spine.push({ x: qx, y: qy, t: curr.t, p: curr.p });
           }
-          const last = pts[pts.length - 1];
-          ctx.lineTo(last.x, last.y);
+          spine.push(pts[pts.length - 1]);
         }
-        ctx.stroke();
-        ctx.restore();
+
+        const n = spine.length;
+        const cumLen = new Float64Array(n);
+        for (let i = 1; i < n; i++) {
+          const dx = spine[i].x - spine[i - 1].x;
+          const dy = spine[i].y - spine[i - 1].y;
+          cumLen[i] = cumLen[i - 1] + Math.hypot(dx, dy);
+        }
+        const totalLen = cumLen[n - 1];
+        if (totalLen < 0.5) {
+          targetCtx.beginPath();
+          targetCtx.arc(spine[0].x, spine[0].y, width * 0.52, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          return;
+        }
+
+        const baseR = width * 0.52;
+        const radii = new Float64Array(n);
+        let smoothVelMult = 1.0;
+
+        for (let i = 0; i < n; i++) {
+          const u = cumLen[i] / totalLen;
+          let mult = 1.0;
+
+          if (isLiveUser && spine[i].t != null && i > 0 && spine[i - 1].t != null) {
+            const dt = Math.max(1, spine[i].t - spine[i - 1].t);
+            const seg = cumLen[i] - cumLen[i - 1];
+            const vel = seg / dt; // logical px per ms
+            const vNorm = Math.min(1, Math.max(0, (vel - 0.14) / 1.45));
+            const targetVelMult = 1.08 - vNorm * 0.30; // 1.08 slow -> 0.78 fast
+            smoothVelMult = smoothVelMult * 0.72 + targetVelMult * 0.28;
+            mult = smoothVelMult;
+            if (spine[i].p != null && spine[i].p >= 0) {
+              const pMult = 0.68 + Math.min(1, spine[i].p) * 0.52;
+              mult = mult * 0.62 + pMult * 0.38;
+            }
+            // Subtle brush entry press & natural tip taper
+            if (u < 0.08) mult *= (0.88 + (u / 0.08) * 0.18);
+            else if (u > 0.86) mult *= (1.0 - ((u - 0.86) / 0.14) * 0.42);
+          } else {
+            // Classic Japanese brush profile for confirmed/snapped KanjiVG strokes
+            if (u < 0.12) {
+              const t = u / 0.12;
+              mult = 0.86 + Math.sin(t * Math.PI * 0.5) * 0.24; // gentle entry press (0.86 -> 1.10)
+            } else if (u <= 0.80) {
+              const t = (u - 0.12) / 0.68;
+              mult = 1.06 - Math.sin(t * Math.PI) * 0.12; // subtle organic waist
+            } else {
+              const t = (u - 0.80) / 0.20;
+              mult = 1.04 * (1 - t * t * 0.56); // smooth harai tail taper down to ~0.46
+            }
+          }
+          radii[i] = Math.max(1.4, baseR * mult);
+        }
+
+        // Compute averaged perpendicular normals
+        const leftX = new Float64Array(n);
+        const leftY = new Float64Array(n);
+        const rightX = new Float64Array(n);
+        const rightY = new Float64Array(n);
+        let lastNx = 0, lastNy = -1;
+
+        for (let i = 0; i < n; i++) {
+          let tx = 0, ty = 0;
+          if (i === 0) {
+            tx = spine[1].x - spine[0].x;
+            ty = spine[1].y - spine[0].y;
+          } else if (i === n - 1) {
+            tx = spine[n - 1].x - spine[n - 2].x;
+            ty = spine[n - 1].y - spine[n - 2].y;
+          } else {
+            const dx1 = spine[i].x - spine[i - 1].x;
+            const dy1 = spine[i].y - spine[i - 1].y;
+            const l1 = Math.hypot(dx1, dy1) || 1;
+            const dx2 = spine[i + 1].x - spine[i].x;
+            const dy2 = spine[i + 1].y - spine[i].y;
+            const l2 = Math.hypot(dx2, dy2) || 1;
+            tx = (dx1 / l1) + (dx2 / l2);
+            ty = (dy1 / l1) + (dy2 / l2);
+          }
+          const tLen = Math.hypot(tx, ty);
+          let nx, ny;
+          if (tLen > 0.0001) {
+            nx = -ty / tLen;
+            ny = tx / tLen;
+            lastNx = nx;
+            lastNy = ny;
+          } else {
+            nx = lastNx;
+            ny = lastNy;
+          }
+          const r = radii[i];
+          leftX[i] = spine[i].x + nx * r;
+          leftY[i] = spine[i].y + ny * r;
+          rightX[i] = spine[i].x - nx * r;
+          rightY[i] = spine[i].y - ny * r;
+        }
+
+        const startAngle = Math.atan2(leftY[0] - spine[0].y, leftX[0] - spine[0].x);
+        const endAngle = Math.atan2(rightY[n - 1] - spine[n - 1].y, rightX[n - 1] - spine[n - 1].x);
+
+        targetCtx.beginPath();
+        // Start rounded brush head
+        targetCtx.arc(spine[0].x, spine[0].y, radii[0], startAngle + Math.PI, startAngle, false);
+        // Left contour
+        for (let i = 1; i < n; i++) {
+          targetCtx.lineTo(leftX[i], leftY[i]);
+        }
+        // End rounded brush tail
+        targetCtx.arc(spine[n - 1].x, spine[n - 1].y, radii[n - 1], endAngle + Math.PI, endAngle, false);
+        // Right contour back to start
+        for (let i = n - 2; i >= 0; i--) {
+          targetCtx.lineTo(rightX[i], rightY[i]);
+        }
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+      window.__drawCalligraphyStroke = renderCalligraphyOn;
+
+      function drawPointPath(pts, color, width, alpha, glowColor, glowBlur, isLiveUser) {
+        renderCalligraphyOn(ctx, pts, color, width, alpha, glowColor, glowBlur, !!isLiveUser);
       }
 
-      // v4.1: Crisp vector KanjiVG stroke renderer using native Path2D(d)
-      function drawKanjiVGStroke(strokeObj, toCanvas, color, width, glowColor, glowBlur) {
-        if (typeof Path2D !== "undefined" && strokeObj.d) {
+      // v8.0+: Smooth tapered calligraphy renderer for KanjiVG reference strokes
+      function drawKanjiVGStrokeOn(targetCtx, strokeObj, toCanvas, color, width, glowColor, glowBlur, flatGuide) {
+        if (flatGuide && typeof Path2D !== "undefined" && strokeObj.d) {
           if (!strokeObj._path2d) {
             try { strokeObj._path2d = new Path2D(strokeObj.d); } catch (e) { strokeObj._path2d = null; }
           }
           if (strokeObj._path2d) {
-            ctx.save();
-            ctx.scale(toCanvas, toCanvas);
-            if (glowColor && glowBlur) {
-              ctx.shadowColor = glowColor;
-              ctx.shadowBlur = glowBlur;
-            }
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.strokeStyle = color;
-            ctx.lineWidth = width / toCanvas;
-            ctx.stroke(strokeObj._path2d);
-            ctx.restore();
+            targetCtx.save();
+            targetCtx.scale(toCanvas, toCanvas);
+            targetCtx.lineCap = "round";
+            targetCtx.lineJoin = "round";
+            targetCtx.strokeStyle = color;
+            targetCtx.lineWidth = width / toCanvas;
+            targetCtx.stroke(strokeObj._path2d);
+            targetCtx.restore();
             return;
           }
         }
-        const pts = strokeObj.points.map(p => ({ x: p.x * toCanvas, y: p.y * toCanvas }));
-        drawPointPath(pts, color, width, 1, glowColor, glowBlur);
+        if (!strokeObj._scaledPts || strokeObj._scaledTo !== toCanvas) {
+          strokeObj._scaledPts = strokeObj.points.map(p => ({ x: p.x * toCanvas, y: p.y * toCanvas }));
+          strokeObj._scaledTo = toCanvas;
+        }
+        renderCalligraphyOn(targetCtx, strokeObj._scaledPts, color, width, 1, glowColor, glowBlur, false);
+      }
+
+      function drawKanjiVGStroke(strokeObj, toCanvas, color, width, glowColor, glowBlur, flatGuide) {
+        drawKanjiVGStrokeOn(ctx, strokeObj, toCanvas, color, width, glowColor, glowBlur, flatGuide);
       }
 
       function redraw(nowTs) {
@@ -7040,33 +7196,50 @@
           return;
         }
 
-        // 1. Confirmed strokes (clean KanjiVG vector auto-snap + teal completion glow)
+        // 1. Confirmed strokes (offscreen layer cached when idle + smooth multi-stroke morph)
         if (guidedEnabled && targetStrokes) {
           const isComplete = confirmedCount >= targetStrokes.length;
           let glowFactor = 0;
           if (isComplete && completeGlow) {
             const prog = Math.min(1, (ts - completeGlow.startTs) / completeGlow.duration);
-            glowFactor = Math.sin(prog * Math.PI); // smooth rise & settle
+            glowFactor = Math.sin(prog * Math.PI);
           }
           const confirmedColor = isComplete ? "#14b8a6" : inkColor;
           const confirmedGlowCol = isComplete ? `rgba(20, 184, 166, ${(0.35 + glowFactor * 0.5).toFixed(2)})` : null;
           const confirmedGlowBlur = isComplete ? (8 + glowFactor * 16) : 0;
 
-          for (let i = 0; i < confirmedCount; i++) {
-            // If this stroke is currently auto-snapping, morph smoothly from user path to KanjiVG path
-            if (snapAnim && snapAnim.strokeIdx === i) {
-              const rawT = Math.min(1, (ts - snapAnim.startTs) / snapAnim.duration);
-              const easeT = 1 - Math.pow(1 - rawT, 3); // ease-out cubic
-              const morphed = [];
-              for (let k = 0; k < snapAnim.fromPts.length; k++) {
-                morphed.push({
-                  x: snapAnim.fromPts[k].x + (snapAnim.toPts[k].x - snapAnim.fromPts[k].x) * easeT,
-                  y: snapAnim.fromPts[k].y + (snapAnim.toPts[k].y - snapAnim.fromPts[k].y) * easeT
-                });
+          if (activeSnaps.length === 0 && !completeGlow) {
+            const key = `g|${targetChar}|${confirmedCount}|${isComplete ? 1 : 0}|${state.darkMode ? 1 : 0}`;
+            if (staticCacheKey !== key) {
+              staticCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+              staticCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+              for (let i = 0; i < confirmedCount; i++) {
+                drawKanjiVGStrokeOn(staticCtx, targetStrokes[i], toCanvas, confirmedColor, STROKE_WIDTH, confirmedGlowCol, confirmedGlowBlur, false);
               }
-              drawPointPath(morphed, confirmedColor, STROKE_WIDTH, 1, confirmedGlowCol, confirmedGlowBlur);
-            } else {
-              drawKanjiVGStroke(targetStrokes[i], toCanvas, confirmedColor, STROKE_WIDTH, confirmedGlowCol, confirmedGlowBlur);
+              staticCacheKey = key;
+            }
+            ctx.drawImage(staticLayer, 0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+          } else {
+            const snapMap = new Map();
+            for (let s = 0; s < activeSnaps.length; s++) {
+              snapMap.set(activeSnaps[s].strokeIdx, activeSnaps[s]);
+            }
+            for (let i = 0; i < confirmedCount; i++) {
+              const snap = snapMap.get(i);
+              if (snap) {
+                const rawT = Math.min(1, (ts - snap.startTs) / snap.duration);
+                const easeT = 1 - Math.pow(1 - rawT, 3); // ease-out cubic
+                const morphed = [];
+                for (let k = 0; k < snap.fromPts.length; k++) {
+                  morphed.push({
+                    x: snap.fromPts[k].x + (snap.toPts[k].x - snap.fromPts[k].x) * easeT,
+                    y: snap.fromPts[k].y + (snap.toPts[k].y - snap.fromPts[k].y) * easeT
+                  });
+                }
+                drawPointPath(morphed, confirmedColor, STROKE_WIDTH, 1, confirmedGlowCol, confirmedGlowBlur, false);
+              } else {
+                drawKanjiVGStroke(targetStrokes[i], toCanvas, confirmedColor, STROKE_WIDTH, confirmedGlowCol, confirmedGlowBlur, false);
+              }
             }
           }
 
@@ -7079,13 +7252,10 @@
             const dotCol = state.darkMode ? "rgba(226, 232, 240, 0.78)" : "rgba(71, 85, 105, 0.72)";
             const ringCol = state.darkMode ? "rgba(203, 213, 225, 0.40)" : "rgba(100, 116, 139, 0.36)";
 
-            // Subtle full-stroke grey ghost base track (vector crisp)
-            drawKanjiVGStroke(curRef, toCanvas, trackCol, STROKE_WIDTH + 1);
+            drawKanjiVGStroke(curRef, toCanvas, trackCol, STROKE_WIDTH + 1, null, 0, true);
 
-            // Soft fade-out at end of each cycle (1.05 -> 1.45)
             const fadeAlpha = hintProgress <= 1.05 ? 1 : Math.max(0, 1 - (hintProgress - 1.05) / 0.40);
 
-            // Subtle start-point ring indicator
             ctx.save();
             ctx.globalAlpha = 0.85;
             ctx.strokeStyle = ringCol;
@@ -7099,7 +7269,6 @@
             ctx.fill();
             ctx.restore();
 
-            // Smooth eased stroke-by-stroke ghost sweep with sub-segment interpolation
             const rawFrac = Math.min(1, hintProgress);
             const eased = rawFrac < 0.5
               ? 2 * rawFrac * rawFrac
@@ -7118,7 +7287,7 @@
             }
 
             if (fadeAlpha > 0.01) {
-              drawPointPath(partialPts, sweepCol, STROKE_WIDTH, fadeAlpha);
+              drawPointPath(partialPts, sweepCol, STROKE_WIDTH, fadeAlpha, null, 0, false);
               ctx.save();
               ctx.globalAlpha = fadeAlpha;
               ctx.fillStyle = dotCol;
@@ -7129,20 +7298,27 @@
             }
           }
         } else {
-          // Freehand strokes
-          freeStrokes.forEach(s => drawPointPath(s, inkColor, STROKE_WIDTH));
+          // Freehand strokes (offscreen layer cached)
+          const fKey = `f|${freeStrokes.length}|${state.darkMode ? 1 : 0}`;
+          if (staticCacheKey !== fKey) {
+            staticCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            staticCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+            freeStrokes.forEach(s => renderCalligraphyOn(staticCtx, s, inkColor, STROKE_WIDTH, 1, null, 0, true));
+            staticCacheKey = fKey;
+          }
+          ctx.drawImage(staticLayer, 0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
         }
 
         // 3. Wrong stroke animated red flash (smooth fade out)
         if (wrongFlash) {
           const prog = Math.min(1, (ts - wrongFlash.startTs) / wrongFlash.duration);
           const alpha = Math.max(0, 1 - Math.pow(prog, 1.5));
-          drawPointPath(wrongFlash.pts, "#f43f5e", STROKE_WIDTH, alpha, "rgba(244, 63, 94, 0.55)", 12 * alpha);
+          drawPointPath(wrongFlash.pts, "#f43f5e", STROKE_WIDTH, alpha, "rgba(244, 63, 94, 0.55)", 12 * alpha, true);
         }
 
-        // 4. Active stroke being drawn right now
+        // 4. Active stroke being drawn right now (zero-lag tapered calligraphy ink)
         if (drawing && currentStroke.length > 0) {
-          drawPointPath(currentStroke, inkColor, STROKE_WIDTH);
+          drawPointPath(currentStroke, inkColor, STROKE_WIDTH, 1, null, 0, true);
         }
       }
 
@@ -7152,7 +7328,10 @@
           stopHintAnim();
           updateGuidedStatusBanner();
         }
-        canvas.setPointerCapture(e.pointerId);
+        cachedRect = canvas.getBoundingClientRect();
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
         drawing = true;
         currentStroke = [getPos(e)];
         scheduleRedraw();
@@ -7164,10 +7343,22 @@
         const evs = (typeof e.getCoalescedEvents === "function") ? e.getCoalescedEvents() : [e];
         const list = evs && evs.length ? evs : [e];
         for (let i = 0; i < list.length; i++) {
-          const pt = getPos(list[i]);
+          const rawPt = getPos(list[i]);
           const prev = currentStroke[currentStroke.length - 1];
-          if (!prev || dist(prev, pt) >= 1.2) {
-            currentStroke.push(pt);
+          if (!prev) {
+            currentStroke.push(rawPt);
+          } else {
+            const d = dist(prev, rawPt);
+            if (d >= 0.9) {
+              // Velocity-adaptive EMA low-pass smoothing (eliminates micro-jitter, keeps sharp turns crisp)
+              const alpha = d > 10 ? 0.72 : (d > 4 ? 0.58 : 0.46);
+              currentStroke.push({
+                x: prev.x + (rawPt.x - prev.x) * alpha,
+                y: prev.y + (rawPt.y - prev.y) * alpha,
+                t: rawPt.t,
+                p: rawPt.p
+              });
+            }
           }
         }
         scheduleRedraw();
@@ -7176,14 +7367,18 @@
       function endStroke(e) {
         if (!drawing) return;
         drawing = false;
+        cachedRect = null;
         if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
-          canvas.releasePointerCapture(e.pointerId);
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         }
         const drawn = currentStroke.slice();
         currentStroke = [];
 
         if (!guidedEnabled || !targetStrokes) {
-          if (drawn.length > 1) freeStrokes.push(drawn);
+          if (drawn.length > 1) {
+            freeStrokes.push(drawn);
+            staticCacheKey = "";
+          }
           redraw();
           return;
         }
@@ -7204,13 +7399,14 @@
           const toCanvas = LOGICAL_SIZE / 109;
           const fromResampled = resamplePoints(drawn, SAMPLE_N).points;
           const toCanvasPts = targetStrokes[snappedIdx].points.map(p => ({ x: p.x * toCanvas, y: p.y * toCanvas }));
-          snapAnim = {
+          activeSnaps.push({
             fromPts: fromResampled,
             toPts: toCanvasPts,
             strokeIdx: snappedIdx,
             startTs: performance.now(),
-            duration: 190
-          };
+            duration: 210
+          });
+          staticCacheKey = "";
 
           confirmedCount++;
           wrongAttempts = 0;
@@ -8747,11 +8943,34 @@
 
       const meaningEl = document.getElementById("wcMeaning");
       const pillsEl = document.getElementById("wcReadingPills");
-      const stripParens = (s) => String(s || "").replace(/\([^)]*\)/g, "").trim();
-      const rawOnKana = (k.on.match(/\(([^)]+)\)/) || [])[1] || "";
-      const rawKunKana = (k.kun.match(/\(([^)]+)\)/) || [])[1] || "";
-      const romajiOn = k.on && k.on !== "—" ? stripParens(k.on) : "";
-      const romajiKun = k.kun && k.kun !== "—" ? stripParens(k.kun) : "";
+      const splitReadingParts = (s) => {
+        const str = String(s || "").trim();
+        if (!str || str === "—") return { romaji: "", kana: "" };
+        if (str.endsWith(")")) {
+          let depth = 0;
+          let openIdx = -1;
+          for (let i = str.length - 1; i >= 0; i--) {
+            if (str[i] === ")") depth++;
+            else if (str[i] === "(") {
+              depth--;
+              if (depth === 0) { openIdx = i; break; }
+            }
+          }
+          if (openIdx >= 0) {
+            return {
+              romaji: str.slice(0, openIdx).trim(),
+              kana: str.slice(openIdx + 1, str.length - 1).trim()
+            };
+          }
+        }
+        return { romaji: str, kana: "" };
+      };
+      const parsedOn = splitReadingParts(k.on);
+      const parsedKun = splitReadingParts(k.kun);
+      const rawOnKana = parsedOn.kana;
+      const rawKunKana = parsedKun.kana;
+      const romajiOn = parsedOn.romaji;
+      const romajiKun = parsedKun.romaji;
 
       if (pillsEl) pillsEl.innerHTML = "";
       if (k.isKana) {
@@ -9124,11 +9343,23 @@
 
     function extractFirstKana(readingStr) {
       if (!readingStr || readingStr === "—") return "";
-      const m = readingStr.match(/\(([^)]+)\)/);
-      if (m && m[1]) {
-        return m[1].split(",")[0].replace(/[()\-]/g, "").trim();
+      const str = String(readingStr).trim();
+      if (str.endsWith(")")) {
+        let depth = 0;
+        let openIdx = -1;
+        for (let i = str.length - 1; i >= 0; i--) {
+          if (str[i] === ")") depth++;
+          else if (str[i] === "(") {
+            depth--;
+            if (depth === 0) { openIdx = i; break; }
+          }
+        }
+        if (openIdx >= 0) {
+          const inner = str.slice(openIdx + 1, str.length - 1);
+          return inner.split(",")[0].replace(/[()\-]/g, "").trim();
+        }
       }
-      return readingStr.split(",")[0].trim();
+      return str.split(",")[0].replace(/[()\-]/g, "").trim();
     }
 
     function escapeHtml(s) {
@@ -15467,7 +15698,7 @@
             <div class="h-full w-px border-l border-dashed border-slate-200"></div>
           </div>
           <div id="rwGuideChar" class="absolute inset-0 pointer-events-none flex items-center justify-center kanji-font text-[180px] leading-none font-bold text-slate-200/80 ${rwShowGuide ? "" : "hidden"}"></div>
-          <canvas id="rwCanvas" width="260" height="260" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
+          <canvas id="rwCanvas" width="260" height="260" class="draw-canvas relative z-10 w-full h-full cursor-crosshair"></canvas>
         </div>
         <div class="flex items-center justify-between gap-2">
           <button id="rwClearBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Clear</button>
@@ -15493,31 +15724,74 @@
       }
       const canvas = document.getElementById("rwCanvas");
       const ctx = canvas.getContext("2d");
-      ctx.lineWidth = 10;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "#1e293b";
+      const RW_SIZE = 260;
+      const RW_DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(RW_SIZE * RW_DPR);
+      canvas.height = Math.round(RW_SIZE * RW_DPR);
+      const rwStrokes = [];
+      let rwCurrent = [];
       let drawing = false;
+      let rwRect = null;
+      let rwQueued = false;
       const getPos = e => {
-        const rect = canvas.getBoundingClientRect();
-        return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
+        const rect = rwRect || canvas.getBoundingClientRect();
+        const rawP = (typeof e.pressure === "number" && e.pressure > 0 && Math.abs(e.pressure - 0.5) > 0.001) ? e.pressure : -1;
+        return {
+          x: (e.clientX - rect.left) * (RW_SIZE / (rect.width || RW_SIZE)),
+          y: (e.clientY - rect.top) * (RW_SIZE / (rect.height || RW_SIZE)),
+          t: (typeof e.timeStamp === "number" && e.timeStamp > 0) ? e.timeStamp : performance.now(),
+          p: rawP
+        };
       };
+      const rwRedraw = () => {
+        rwQueued = false;
+        ctx.setTransform(RW_DPR, 0, 0, RW_DPR, 0, 0);
+        ctx.clearRect(0, 0, RW_SIZE, RW_SIZE);
+        const ink = (typeof state !== "undefined" && state.darkMode) ? "#f8fafc" : "#1e293b";
+        const drawFn = window.__drawCalligraphyStroke;
+        if (typeof drawFn === "function") {
+          rwStrokes.forEach(s => drawFn(ctx, s, ink, 11, 1, null, 0, true));
+          if (rwCurrent.length) drawFn(ctx, rwCurrent, ink, 11, 1, null, 0, true);
+        }
+      };
+      const rwSchedule = () => { if (!rwQueued) { rwQueued = true; requestAnimationFrame(rwRedraw); } };
       canvas.addEventListener("pointerdown", e => {
+        e.preventDefault();
         drawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
+        rwRect = canvas.getBoundingClientRect();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        rwCurrent = [getPos(e)];
+        rwSchedule();
       });
       canvas.addEventListener("pointermove", e => {
         if (!drawing) return;
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
+        e.preventDefault();
+        const evs = (typeof e.getCoalescedEvents === "function") ? e.getCoalescedEvents() : [e];
+        const list = evs && evs.length ? evs : [e];
+        for (let i = 0; i < list.length; i++) {
+          const pt = getPos(list[i]);
+          const prev = rwCurrent[rwCurrent.length - 1];
+          if (!prev) rwCurrent.push(pt);
+          else {
+            const d = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+            if (d >= 0.9) {
+              const a = d > 10 ? 0.72 : (d > 4 ? 0.58 : 0.46);
+              rwCurrent.push({ x: prev.x + (pt.x - prev.x) * a, y: prev.y + (pt.y - prev.y) * a, t: pt.t, p: pt.p });
+            }
+          }
+        }
+        rwSchedule();
       });
-      canvas.addEventListener("pointerup", () => { drawing = false; });
-      canvas.addEventListener("pointercancel", () => { drawing = false; });
-      document.getElementById("rwClearBtn").addEventListener("click", () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+      const endRw = e => {
+        if (!drawing) return;
+        drawing = false;
+        rwRect = null;
+        if (rwCurrent.length) { rwStrokes.push(rwCurrent.slice()); rwCurrent = []; }
+        rwRedraw();
+      };
+      canvas.addEventListener("pointerup", endRw);
+      canvas.addEventListener("pointercancel", endRw);
+      document.getElementById("rwClearBtn").addEventListener("click", () => { rwStrokes.length = 0; rwCurrent = []; rwRedraw(); });
     }
 
     const rQuizBtn = document.getElementById("radOpenQuizBtn");
