@@ -58,13 +58,13 @@
           html.classList.add("ks-auth-locked");
         }
         // Fail-safe reveal (4s) only if JS somehow stalls; normal boot reveals right after renderActiveView()
-        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); }, 4000);
+        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); }, 15000);
       } catch (e) {}
     })();
   </script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,9 +78,15 @@
     body {
       transition: opacity 0.18s ease-out;
     }
-    html.ks-booting body {
+    html.ks-booting body > *:not(#ksBootSplash) {
       opacity: 0 !important;
+      visibility: hidden !important;
       transition: none !important;
+    }
+    html:not(.ks-booting) #ksBootSplash {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease-out;
     }
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
@@ -648,7 +654,7 @@
     html.dark .ob-pill { background: #1e293b; color: #cbd5e1; border-color: #334155; }
     html.dark .user-detail-box { background: #0f172a; border-color: #334155; color: #e2e8f0; }
   </style>
-  <script src="strokes-data.js" defer></script>
+  <script src="strokes-data.js" async></script>
   <script>
     (function() {
       try {
@@ -668,6 +674,10 @@
   </script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:inherit;">
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;box-shadow:0 12px 30px rgba(79,70,229,0.28);">漢</div>
+    <div style="font-size:13px;font-weight:700;opacity:0.65;letter-spacing:0.04em;">Nihonify</div>
+  </div>
 
   <!-- Top Header -->
   <header id="appHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -16192,6 +16202,7 @@
       renderLevelTabs();
       renderActiveView();
       document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
+      setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 220);
       document.documentElement.style.backgroundColor = "";
     });
   </script>
