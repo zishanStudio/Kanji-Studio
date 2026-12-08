@@ -1274,6 +1274,21 @@
         </button>
       </div>
 
+      <!-- Saved Sessions Folder Bar (Resume Writing, Quiz, Grammar, Vocab, Listening) -->
+      <button id="homeSavedSessionsBtn" type="button" class="ks-home-card w-full bg-white rounded-3xl border border-slate-200 p-4 shadow-sm hover:border-indigo-300 transition text-left flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center text-xl shrink-0">📂</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="ks-home-title text-sm font-extrabold text-slate-900">Saved Sessions</span>
+              <span id="homeSavedCountPill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500">0 saved</span>
+            </div>
+            <div id="homeSavedSub" class="ks-home-muted text-[11px] text-slate-500 truncate mt-0.5">Resume saved Writing, Quiz, Grammar, Vocab &amp; Listening</div>
+          </div>
+        </div>
+        <span class="text-slate-400 font-bold text-lg shrink-0">→</span>
+      </button>
+
       <!-- Backup Info Card -->
       <div class="ks-home-card bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1316,6 +1331,23 @@
       <div id="warmupModalBody" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"></div>
     </section>
 
+    <!-- SAVED SESSIONS FOLDER VIEW (Resume Writing, Quiz, Grammar, Vocab, Listening) -->
+    <section id="view-saved-sessions" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="savedSessBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 shadow-sm shrink-0">← Home</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">📂 Saved Sessions</h2>
+            <p class="text-xs text-slate-500 truncate">Pick up right where you paused</p>
+          </div>
+        </div>
+        <button id="savedSessClearAllBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-extrabold hover:bg-rose-100 transition shrink-0">Clear All</button>
+      </div>
+
+      <div id="savedSessFilterTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="savedSessList" class="space-y-2.5"></div>
+    </section>
+
     <!-- TEST ATTEMPT REVIEW FOLDER VIEW (Past Attempts Q&A Breakdown) -->
     <section id="view-attempt-review" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
@@ -1341,8 +1373,9 @@
           <h3 id="utpTitle" class="text-base font-extrabold text-slate-900">Test in Progress</h3>
           <p id="utpDesc" class="text-xs text-slate-500 leading-relaxed">Do you want to finish now and view your scorecard, or resume the test?</p>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <div id="utpBtnGrid" class="grid grid-cols-2 gap-2 pt-1">
           <button id="utpResumeBtn" type="button" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume</button>
+          <button id="utpSaveBtn" type="button" class="hidden py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold shadow-sm transition">💾 Save</button>
           <button id="utpFinishBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">Finish &amp; Score</button>
         </div>
       </div>
@@ -2633,6 +2666,15 @@
             <span class="w-12"></span>
           </div>
 
+          <!-- Saved Writing Session Resume Banner -->
+          <div id="wcResumeBanner" class="hidden flex items-center justify-between gap-2 p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs">
+              <div class="font-extrabold text-indigo-900">Saved Writing Session</div>
+              <div id="wcResumeMeta" class="text-[11px] text-indigo-700">Character 3 / 10 paused</div>
+            </div>
+            <button id="wcResumeSavedBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume</button>
+          </div>
+
           <!-- 3-Column Stats Bar -->
           <div class="grid grid-cols-3 gap-2 text-center bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
             <div>
@@ -3097,14 +3139,14 @@
         <button data-pick="quiz" class="study-pick-btn w-full p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 flex items-center gap-3.5 text-left transition">
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">✓</div>
           <div>
-            <div class="text-sm font-bold text-slate-900">Multiple-Choice Quiz</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-bold text-slate-900">Multiple-Choice Quiz</span><span id="spQuizSavedPill" class="hidden px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">📌 Saved</span></div>
             <div class="text-xs text-slate-500">Test your recognition with instant feedback</div>
           </div>
         </button>
         <button data-pick="writing" class="study-pick-btn w-full p-4 rounded-2xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 flex items-center gap-3.5 text-left transition">
           <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shrink-0">✍️</div>
           <div>
-            <div class="text-sm font-bold text-slate-900">Writing Challenge</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-bold text-slate-900">Writing Challenge</span><span id="spWcSavedPill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">📌 Saved</span></div>
             <div class="text-xs text-slate-500">Draw each character with live stroke checking</div>
           </div>
         </button>
@@ -3214,9 +3256,10 @@
         <div class="flex justify-between text-slate-600"><span>Hints</span><span id="wcPauseHints" class="font-bold text-slate-900">0</span></div>
         <div class="flex justify-between text-slate-600 border-t border-slate-100 pt-2"><span>Accuracy</span><span id="wcPauseAcc" class="font-bold text-indigo-600">0%</span></div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="wcPauseFinishBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">FINISH</button>
-        <button id="wcPauseResumeBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-sm transition">RESUME</button>
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button id="wcPauseFinishBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-extrabold text-slate-700 transition">FINISH</button>
+        <button id="wcPauseSaveBtn" type="button" class="py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[11px] font-extrabold text-indigo-700 transition">SAVE</button>
+        <button id="wcPauseResumeBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-[11px] font-extrabold text-white shadow-sm transition">RESUME</button>
       </div>
     </div>
   </div>
@@ -7749,7 +7792,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -7783,6 +7826,8 @@
 
       if (state.activeTab === "home") {
         document.getElementById("view-home").classList.remove("hidden");
+      } else if (state.activeTab === "saved-sessions") {
+        document.getElementById("view-saved-sessions").classList.remove("hidden");
       } else if (state.activeTab === "settings") {
         document.getElementById("view-settings").classList.remove("hidden");
       } else if (state.activeTab === "settings-themes") {
@@ -7878,6 +7923,9 @@
       saveState();
       document.getElementById("studyPickerTitle").textContent = `Study ${label}`;
       document.getElementById("studyPickerSub").textContent = `${chars.length} Characters selected`;
+      if (window.NihonifySavedSessions && typeof window.NihonifySavedSessions.syncStudyPicker === "function") {
+        window.NihonifySavedSessions.syncStudyPicker(setKey || label);
+      }
       document.getElementById("studyPickerModal").classList.remove("hidden");
     }
 
@@ -7997,6 +8045,7 @@
       document.getElementById("homeHiraCount").textContent = `${hiraList.filter(k => getStatus(k.char) === "known").length} / ${hiraList.length}`;
       document.getElementById("homeKataCount").textContent = `${kataList.filter(k => getStatus(k.char) === "known").length} / ${kataList.length}`;
       document.getElementById("homeKanjiCount").textContent = `${kanjiList.filter(k => getStatus(k.char) === "known").length} / ${kanjiList.length}`;
+      if (window.NihonifySavedSessions && typeof window.NihonifySavedSessions.refreshHomeBadge === "function") window.NihonifySavedSessions.refreshHomeBadge();
     }
 
     let _lastViewScrollKey = "";
@@ -8049,6 +8098,7 @@
         else if (state.activeTab === "listening" && typeof window.renderListeningView === "function") window.renderListeningView();
         else if (state.activeTab === "warmup" && typeof window.renderWarmupView === "function") window.renderWarmupView();
         else if (state.activeTab === "attempt-review" && typeof window.renderAttemptReviewView === "function") window.renderAttemptReviewView();
+        else if (state.activeTab === "saved-sessions" && typeof window.renderSavedSessionsView === "function") window.renderSavedSessionsView();
         else if (state.activeTab === "radicals" && typeof window.renderRadicalsView === "function") window.renderRadicalsView();
         else if (state.activeTab === "customsets" && typeof window.renderCustomSetsView === "function") window.renderCustomSetsView();
         else if (state.activeTab === "lookalikes" && typeof window.renderLookalikesView === "function") { window.renderLookalikesView(); if (typeof window.recordBadgeEvent === "function") window.recordBadgeEvent("lookalikeStudy"); }
@@ -8958,6 +9008,27 @@
       };
       _mcqSavedMem = payload;
       try { localStorage.setItem(MCQ_SAVED_SESSION_KEY, JSON.stringify(payload)); } catch (_) {}
+      if (window.NihonifySavedSessions) {
+        const tot = Math.max(1, payload.questionChars.length);
+        const done = Math.min(tot, payload.quizIdx);
+        window.NihonifySavedSessions.upsert({
+          id: `quiz:${state.activeSetKey || state.activeSetLabel || payload.setKey}`,
+          type: "quiz",
+          setKey: state.activeSetKey || state.activeSetLabel || payload.setKey,
+          title: state.activeSetLabel || `${state.activeLevel} Set`,
+          subtitle: `Multiple-Choice (${state.quizType})`,
+          progressText: `Q ${done + 1} / ${tot} · ✓${payload.quizScore || 0} ✕${payload.quizWrong || 0}`,
+          pct: Math.round((done / tot) * 100),
+          savedAt: Date.now(),
+          payload: Object.assign({}, payload, {
+            activeLevel: state.activeLevel,
+            activeSetIndex: state.activeSetIndex,
+            activeSetKey: state.activeSetKey,
+            activeSetLabel: state.activeSetLabel,
+            activeSetChars: state.activeSetChars ? state.activeSetChars.slice() : null
+          })
+        });
+      }
       stopQuizTimers();
       _quizIsPaused = false;
       document.getElementById("quizPausedModal").classList.add("hidden");
@@ -8975,6 +9046,10 @@
     function clearSavedQuizSession() {
       _mcqSavedMem = null;
       try { localStorage.removeItem(MCQ_SAVED_SESSION_KEY); } catch (_) {}
+      if (window.NihonifySavedSessions) {
+        const sk = state.activeSetKey || state.activeSetLabel || getCurrentQuizSetKey();
+        window.NihonifySavedSessions.remove(`quiz:${sk}`);
+      }
     }
 
     function renderQuizSetup() {
@@ -10023,6 +10098,18 @@
       document.getElementById("wcPreSetTitle").textContent = state.activeSetLabel;
       document.getElementById("wcPreCountBadge").textContent = `${pool.length} ${isKana ? "Chars" : "Kanji"}`;
       document.getElementById("wcPreKanjiModeCard").classList.toggle("hidden", isKana);
+      const wcResBanner = document.getElementById("wcResumeBanner");
+      const wcResMeta = document.getElementById("wcResumeMeta");
+      if (wcResBanner && window.NihonifySavedSessions) {
+        const wKey = state.activeSetKey || state.activeSetLabel;
+        const wSaved = window.NihonifySavedSessions.findForSet("writing", wKey);
+        if (wSaved) {
+          wcResBanner.classList.remove("hidden");
+          if (wcResMeta) wcResMeta.textContent = `${wSaved.progressText} paused`;
+        } else {
+          wcResBanner.classList.add("hidden");
+        }
+      }
 
       const key = state.activeSetKey || state.activeSetLabel;
       const st = state.writingStats[key];
@@ -10594,6 +10681,82 @@
         document.getElementById("wcPausedModal").classList.add("hidden");
         openWritingPreStart();
       });
+      document.getElementById("wcPauseSaveBtn")?.addEventListener("click", () => {
+        document.getElementById("wcPausedModal").classList.add("hidden");
+        const pool = getActiveStudyPool();
+        const tot = Math.max(1, pool.length);
+        const wKey = state.activeSetKey || state.activeSetLabel || `${state.activeLevel}|${state.activeSetIndex}`;
+        const done = Math.min(tot, state.wcIndex || 0);
+        if (window.NihonifySavedSessions) {
+          window.NihonifySavedSessions.upsert({
+            id: `writing:${wKey}`,
+            type: "writing",
+            setKey: wKey,
+            title: state.activeSetLabel || `${state.activeLevel} Set`,
+            subtitle: `Writing Challenge (${state.wcPromptMode || "all"})`,
+            progressText: `Char ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+            pct: Math.round((done / tot) * 100),
+            savedAt: Date.now(),
+            payload: {
+              activeLevel: state.activeLevel,
+              activeSetIndex: state.activeSetIndex,
+              activeSetKey: state.activeSetKey,
+              activeSetLabel: state.activeSetLabel,
+              activeSetChars: state.activeSetChars ? state.activeSetChars.slice() : null,
+              wcIndex: state.wcIndex || 0,
+              wcPromptMode: state.wcPromptMode || "all",
+              wcSessionWritings: typeof wcSessionWritings === "number" ? wcSessionWritings : 0,
+              wcSessionStrokes: typeof wcSessionStrokes === "number" ? wcSessionStrokes : 0,
+              wcSessionMistakes: typeof wcSessionMistakes === "number" ? wcSessionMistakes : 0,
+              wcSessionHints: typeof wcSessionHints === "number" ? wcSessionHints : 0
+            }
+          });
+        }
+        showToast("Writing session saved! Resume anytime from Saved Sessions.");
+        openWritingPreStart();
+      });
+      document.getElementById("wcResumeSavedBtn")?.addEventListener("click", () => {
+        const wKey = state.activeSetKey || state.activeSetLabel;
+        const s = window.NihonifySavedSessions && window.NihonifySavedSessions.findForSet("writing", wKey);
+        if (s && typeof window._resumeSavedWriting === "function") window._resumeSavedWriting(s);
+      });
+      window._resumeSavedWriting = function(sess) {
+        if (!sess || !sess.payload) return;
+        const p = sess.payload;
+        if (p.activeLevel) state.activeLevel = p.activeLevel;
+        if (p.activeSetIndex !== undefined) state.activeSetIndex = p.activeSetIndex;
+        state.activeSetKey = p.activeSetKey || null;
+        if (p.activeSetLabel) state.activeSetLabel = p.activeSetLabel;
+        if (Array.isArray(p.activeSetChars)) state.activeSetChars = p.activeSetChars.slice();
+        state.wcIndex = p.wcIndex || 0;
+        if (p.wcPromptMode) state.wcPromptMode = p.wcPromptMode;
+        if (typeof wcSessionWritings === "number") wcSessionWritings = p.wcSessionWritings || 0;
+        if (typeof wcSessionStrokes === "number") wcSessionStrokes = p.wcSessionStrokes || 0;
+        if (typeof wcSessionMistakes === "number") wcSessionMistakes = p.wcSessionMistakes || 0;
+        if (typeof wcSessionHints === "number") wcSessionHints = p.wcSessionHints || 0;
+        if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+        state.activeMode = "writing";
+        renderModeTabs();
+        document.getElementById("wcPreStartScreen").classList.add("hidden");
+        const sumEl = document.getElementById("wcSummaryScreen");
+        if (sumEl) sumEl.classList.add("hidden");
+        document.getElementById("wcActiveSession").classList.remove("hidden");
+        renderWritingChallenge();
+      };
+      window._resumeSavedMcq = function(sess) {
+        if (!sess || !sess.payload) return;
+        const p = sess.payload;
+        if (p.activeLevel) state.activeLevel = p.activeLevel;
+        if (p.activeSetIndex !== undefined) state.activeSetIndex = p.activeSetIndex;
+        state.activeSetKey = p.activeSetKey || null;
+        if (p.activeSetLabel) state.activeSetLabel = p.activeSetLabel;
+        if (Array.isArray(p.activeSetChars)) state.activeSetChars = p.activeSetChars.slice();
+        if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+        state.activeMode = "quiz";
+        renderModeTabs();
+        document.getElementById("quizSetBadge").textContent = state.activeSetLabel || `${state.activeLevel} Set`;
+        startQuiz(null, p);
+      };
       document.getElementById("modalStrokeCheckToggle").addEventListener("change", (e) => {
         if (modalPad) modalPad.setGuided(e.target.checked);
       });
@@ -18899,6 +19062,44 @@
       document.getElementById("vq2StartBtn").addEventListener("click", startVocabQuiz2);
     }
 
+    window._saveActiveVocabQuiz = function() {
+      if (!vq2Qs || !vq2Qs.length || !window.NihonifySavedSessions) return;
+      const tot = vq2Qs.length;
+      const done = Math.min(tot, vq2Idx);
+      const label = (vqCustomSelected && vqCustomSelected.size > 0)
+        ? `Vocab Custom (${vqCustomSelected.size} Lessons)`
+        : `Vocab ${vLevel || "N5"} · Lesson ${vLesson || 1}`;
+      window.NihonifySavedSessions.upsert({
+        id: `vocab:${vLevel || "N5"}:${vLesson || "custom"}`,
+        type: "vocab",
+        setKey: `${vLevel || "N5"}:${vLesson || "custom"}`,
+        title: label,
+        subtitle: `Vocabulary Quiz · Score: ${vq2Score}`,
+        progressText: `Q ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { vq2Qs, vq2Idx, vq2Score, vq2Mode, vLevel, vLesson }
+      });
+      if (typeof showToast === "function") showToast("Vocab quiz saved! Resume anytime from Saved Sessions.");
+      renderQuizTabSetup();
+    };
+    window._resumeSavedVocabQuiz = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.vq2Qs)) return;
+      const p = sess.payload;
+      vq2Qs = p.vq2Qs;
+      vq2Idx = p.vq2Idx || 0;
+      vq2Score = p.vq2Score || 0;
+      if (p.vq2Mode) vq2Mode = p.vq2Mode;
+      if (p.vLevel) vLevel = p.vLevel;
+      if (p.vLesson) vLesson = p.vLesson;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "vocabquiz";
+      state.activeMode = "browse";
+      renderModeTabs();
+      vTab = "quiz";
+      renderVocabStudio();
+      renderVocabQuiz2Q();
+    };
     window._finishActiveVocabQuiz = function() {
       const arenaEl = document.getElementById("vocabQuizArena");
       if (!arenaEl || !vq2Qs || !vq2Qs.length) return;
@@ -19711,6 +19912,41 @@
     }
 
     window._finishActiveGrammarQuiz = renderGrammarQuizResults;
+    window._saveActiveGrammarQuiz = function() {
+      if (!gqQs || !gqQs.length || !window.NihonifySavedSessions) return;
+      const tot = gqQs.length;
+      const done = Math.min(tot, gqIdx);
+      const isSent = !!(gqQs[0] && gqQs[0].isSentence);
+      window.NihonifySavedSessions.upsert({
+        id: `grammar:${gqLevel || "MIXED"}:${isSent ? "sentence" : "rules"}`,
+        type: "grammar",
+        setKey: `${gqLevel || "MIXED"}:${isSent ? "sentence" : "rules"}`,
+        title: isSent ? `Sentence Context (${gqLevel || "ALL"})` : `Grammar Quiz (${gqLevel || "ALL"})`,
+        subtitle: `JLPT Grammar · Score: ${gqScore}`,
+        progressText: `Q ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { gqQs, gqIdx, gqScore, gqLevel, gqUseKanji }
+      });
+      if (typeof showToast === "function") showToast("Grammar quiz saved! Resume anytime from Saved Sessions.");
+      renderGrammarQuizSetup();
+    };
+    window._resumeSavedGrammarQuiz = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.gqQs)) return;
+      const p = sess.payload;
+      gqQs = p.gqQs;
+      gqIdx = p.gqIdx || 0;
+      gqScore = p.gqScore || 0;
+      if (p.gqLevel) gqLevel = p.gqLevel;
+      if (typeof p.gqUseKanji === "boolean") gqUseKanji = p.gqUseKanji;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "grammar";
+      state.activeMode = "browse";
+      renderModeTabs();
+      gTab = "quiz";
+      renderGrammarView();
+      renderGrammarQuizQ();
+    };
     function renderGrammarQuizResults() {
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("grammarQuizArena");
@@ -20488,6 +20724,40 @@
     }
 
     window._finishActiveListening = renderListeningResults;
+    window._saveActiveListening = function() {
+      stopListeningAudio();
+      if (!lsQs || !lsQs.length || !window.NihonifySavedSessions) return;
+      const tot = lsQs.length;
+      const done = Math.min(tot, lsIdx);
+      window.NihonifySavedSessions.upsert({
+        id: `listening:${lsLevel || "MIXED"}`,
+        type: "listening",
+        setKey: `${lsLevel || "MIXED"}`,
+        title: `JLPT Listening (${lsLevel || "MIXED"})`,
+        subtitle: `Listening Practice · Score: ${lsScore}`,
+        progressText: `Dialogue ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { lsQs, lsIdx, lsScore, lsLevel, lsUseKanji, lsRate }
+      });
+      if (typeof showToast === "function") showToast("Listening session saved! Resume anytime from Saved Sessions.");
+      renderListeningSetup();
+    };
+    window._resumeSavedListening = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.lsQs)) return;
+      const p = sess.payload;
+      lsQs = p.lsQs;
+      lsIdx = p.lsIdx || 0;
+      lsScore = p.lsScore || 0;
+      if (p.lsLevel) lsLevel = p.lsLevel;
+      if (typeof p.lsUseKanji === "boolean") lsUseKanji = p.lsUseKanji;
+      if (p.lsRate) lsRate = p.lsRate;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "listening";
+      state.activeMode = "browse";
+      renderModeTabs();
+      renderListeningQ();
+    };
     function renderListeningResults() {
       stopListeningAudio();
       const arena = document.getElementById("listeningArena");
@@ -20555,16 +20825,22 @@
   <script>
   (function initUniversalTestExitGuard() {
     let _utpOnFinish = null;
+    let _utpOnSave = null;
     const modal = document.getElementById("universalTestPauseModal");
     const titleEl = document.getElementById("utpTitle");
     const resumeBtn = document.getElementById("utpResumeBtn");
+    const saveBtn = document.getElementById("utpSaveBtn");
     const finishBtn = document.getElementById("utpFinishBtn");
+    const btnGrid = document.getElementById("utpBtnGrid");
 
-    function openUniversalTestPause(testName, onFinishCb) {
+    function openUniversalTestPause(testName, onFinishCb, onSaveCb) {
       if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
       try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
       _utpOnFinish = onFinishCb;
+      _utpOnSave = typeof onSaveCb === "function" ? onSaveCb : null;
       if (titleEl) titleEl.textContent = testName ? `Pause ${testName}?` : "Test in Progress";
+      if (saveBtn) saveBtn.classList.toggle("hidden", !_utpOnSave);
+      if (btnGrid) btnGrid.className = _utpOnSave ? "grid grid-cols-3 gap-2 pt-1" : "grid grid-cols-2 gap-2.5 pt-1";
       modal?.classList.remove("hidden");
     }
     window.openUniversalTestPause = openUniversalTestPause;
@@ -20572,42 +20848,58 @@
     resumeBtn?.addEventListener("click", () => {
       modal?.classList.add("hidden");
       _utpOnFinish = null;
+      _utpOnSave = null;
+    });
+
+    saveBtn?.addEventListener("click", () => {
+      const cb = _utpOnSave;
+      modal?.classList.add("hidden");
+      _utpOnFinish = null;
+      _utpOnSave = null;
+      if (typeof cb === "function") cb();
     });
 
     finishBtn?.addEventListener("click", () => {
       const cb = _utpOnFinish;
       modal?.classList.add("hidden");
       _utpOnFinish = null;
+      _utpOnSave = null;
       if (typeof cb === "function") cb();
     });
 
     function checkActiveTestAndGuard() {
       if (state.activeMode !== "browse") return false;
-      // 1. JLPT Listening active dialogue
+      // 1. JLPT Listening active dialogue (SAVE enabled)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         openUniversalTestPause("Listening Practice", () => {
           if (typeof window._finishActiveListening === "function") window._finishActiveListening();
+        }, () => {
+          if (typeof window._saveActiveListening === "function") window._saveActiveListening();
         });
         return true;
       }
-      // 2. JLPT Full Mock Exam active question
+      // 2. JLPT Full Mock Exam active question (NO Save)
       if (state.activeTab === "jlptmock" && document.getElementById("mockOpts")) {
         openUniversalTestPause("JLPT Mock Exam", () => {
           if (typeof window._finishActiveJlptMock === "function") window._finishActiveJlptMock();
-        });
+        }, null);
         return true;
       }
-      // 3. Grammar & Sentence Quiz active question
+      // 3. Grammar & Sentence Quiz active question (SAVE enabled)
       if (state.activeTab === "grammar" && document.getElementById("gqOpts")) {
         openUniversalTestPause("Grammar Quiz", () => {
           if (typeof window._finishActiveGrammarQuiz === "function") window._finishActiveGrammarQuiz();
+        }, () => {
+          if (typeof window._saveActiveGrammarQuiz === "function") window._saveActiveGrammarQuiz();
         });
         return true;
       }
-      // 4. Vocabulary Quiz active question
+      // 4. Vocabulary Quiz active question (SAVE enabled)
       if (state.activeTab === "vocabquiz" && document.getElementById("vq2Opts")) {
         openUniversalTestPause("Vocabulary Quiz", () => {
           if (typeof window._finishActiveVocabQuiz === "function") window._finishActiveVocabQuiz();
+        }, () => {
+          if (typeof window._saveActiveVocabQuiz === "function") window._saveActiveVocabQuiz();
         });
         return true;
       }
@@ -20669,6 +20961,231 @@
         }, 250);
       });
     } catch (_) {}
+  })();
+  </script>
+
+  <!-- NIHONIFY UNIFIED SAVED SESSIONS VAULT (Writing, Quiz, Grammar, Vocab, Listening) -->
+  <script>
+  (function initNihonifySavedSessionsVault() {
+    const STORAGE_KEY = "nihonify_saved_sessions_v1";
+    let _memList = [];
+    let _activeFilter = "all";
+
+    function loadAll() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            _memList = parsed;
+            return _memList;
+          }
+        }
+      } catch (_) {}
+      return _memList;
+    }
+
+    function persist(list) {
+      _memList = list;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+      refreshHomeBadge();
+    }
+
+    function upsert(item) {
+      if (!item || !item.id) return;
+      const list = loadAll().filter(x => x.id !== item.id);
+      list.unshift(item);
+      persist(list.slice(0, 30));
+    }
+
+    function remove(id) {
+      const list = loadAll().filter(x => x.id !== id);
+      persist(list);
+    }
+
+    function clearAll() {
+      persist([]);
+    }
+
+    function findForSet(type, setKey) {
+      if (!setKey) return null;
+      return loadAll().find(x => x.type === type && (x.setKey === setKey || x.title === setKey)) || null;
+    }
+
+    function formatAgo(ts) {
+      if (!ts) return "Just now";
+      const diff = Math.max(0, Date.now() - ts);
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "Just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function refreshHomeBadge() {
+      const list = loadAll();
+      const pill = document.getElementById("homeSavedCountPill");
+      const sub = document.getElementById("homeSavedSub");
+      if (pill) {
+        if (list.length > 0) {
+          pill.textContent = `${list.length} saved`;
+          pill.className = "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white";
+        } else {
+          pill.textContent = "0 saved";
+          pill.className = "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500";
+        }
+      }
+      if (sub) {
+        if (list.length > 0) {
+          const latest = list[0];
+          sub.textContent = `Latest: ${latest.title} · ${latest.progressText}`;
+        } else {
+          sub.textContent = "Resume saved Writing, Quiz, Grammar, Vocab & Listening";
+        }
+      }
+    }
+
+    function syncStudyPicker(setKey) {
+      const qPill = document.getElementById("spQuizSavedPill");
+      const wPill = document.getElementById("spWcSavedPill");
+      const qSaved = findForSet("quiz", setKey);
+      const wSaved = findForSet("writing", setKey);
+      if (qPill) {
+        if (qSaved) {
+          qPill.textContent = `📌 Saved · ${qSaved.progressText.split("·")[0].trim()}`;
+          qPill.classList.remove("hidden");
+        } else {
+          qPill.classList.add("hidden");
+        }
+      }
+      if (wPill) {
+        if (wSaved) {
+          wPill.textContent = `📌 Saved · ${wSaved.progressText.split("(")[0].trim()}`;
+          wPill.classList.remove("hidden");
+        } else {
+          wPill.classList.add("hidden");
+        }
+      }
+    }
+
+    const TYPE_META = {
+      writing: { icon: "✍️", label: "Writing", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+      quiz: { icon: "✅", label: "Quiz", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+      grammar: { icon: "📘", label: "Grammar", cls: "bg-violet-100 text-violet-800 border-violet-200" },
+      vocab: { icon: "📚", label: "Vocab", cls: "bg-cyan-100 text-cyan-800 border-cyan-200" },
+      listening: { icon: "🎧", label: "Listening", cls: "bg-sky-100 text-sky-800 border-sky-200" }
+    };
+
+    function resumeSession(sess) {
+      if (!sess) return;
+      if (sess.type === "writing" && typeof window._resumeSavedWriting === "function") {
+        window._resumeSavedWriting(sess);
+      } else if (sess.type === "quiz" && typeof window._resumeSavedMcq === "function") {
+        window._resumeSavedMcq(sess);
+      } else if (sess.type === "grammar" && typeof window._resumeSavedGrammarQuiz === "function") {
+        window._resumeSavedGrammarQuiz(sess);
+      } else if (sess.type === "vocab" && typeof window._resumeSavedVocabQuiz === "function") {
+        window._resumeSavedVocabQuiz(sess);
+      } else if (sess.type === "listening" && typeof window._resumeSavedListening === "function") {
+        window._resumeSavedListening(sess);
+      }
+    }
+
+    function renderSavedSessionsView() {
+      const all = loadAll();
+      const tabsEl = document.getElementById("savedSessFilterTabs");
+      const listEl = document.getElementById("savedSessList");
+      const clearBtn = document.getElementById("savedSessClearAllBtn");
+      if (!tabsEl || !listEl) return;
+      if (clearBtn) clearBtn.classList.toggle("hidden", all.length === 0);
+
+      const filters = [
+        { id: "all", label: `All (${all.length})` },
+        { id: "writing", label: `✍️ Writing (${all.filter(x => x.type === "writing").length})` },
+        { id: "quiz", label: `✅ Quiz (${all.filter(x => x.type === "quiz").length})` },
+        { id: "grammar", label: `📘 Grammar (${all.filter(x => x.type === "grammar").length})` },
+        { id: "vocab", label: `📚 Vocab (${all.filter(x => x.type === "vocab").length})` },
+        { id: "listening", label: `🎧 Listening (${all.filter(x => x.type === "listening").length})` }
+      ];
+      tabsEl.innerHTML = "";
+      filters.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition ${
+          _activeFilter === f.id
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        }`;
+        b.textContent = f.label;
+        b.addEventListener("click", () => { _activeFilter = f.id; renderSavedSessionsView(); });
+        tabsEl.appendChild(b);
+      });
+
+      const shown = _activeFilter === "all" ? all : all.filter(x => x.type === _activeFilter);
+      listEl.innerHTML = "";
+      if (!shown.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-2 shadow-sm">
+            <div class="text-3xl">📂</div>
+            <div class="text-sm font-extrabold text-slate-800">No saved sessions here</div>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">Tap <b>SAVE</b> while pausing any Writing Challenge, Multiple-Choice, Grammar, Vocab, or Listening quiz to pick up right where you left off.</p>
+          </div>`;
+        return;
+      }
+
+      shown.forEach(item => {
+        const meta = TYPE_META[item.type] || TYPE_META.quiz;
+        const pct = Math.max(0, Math.min(100, Number(item.pct) || 0));
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${meta.cls}">${meta.icon} ${meta.label}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${formatAgo(item.savedAt)}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 truncate">${item.title}</div>
+              <div class="text-xs text-slate-500 truncate">${item.subtitle} · <span class="font-bold text-indigo-600">${item.progressText}</span></div>
+            </div>
+            <button type="button" data-del-sess="${item.id}" title="Delete Saved Session" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs shrink-0 transition">🗑</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <button type="button" data-res-sess="${item.id}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">▶ Resume</button>
+          </div>`;
+        card.querySelector(`[data-res-sess="${item.id}"]`)?.addEventListener("click", () => resumeSession(item));
+        card.querySelector(`[data-del-sess="${item.id}"]`)?.addEventListener("click", () => {
+          remove(item.id);
+          renderSavedSessionsView();
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("homeSavedSessionsBtn")?.addEventListener("click", () => {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "saved-sessions";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("savedSessBackBtn")?.addEventListener("click", () => {
+      state.activeTab = "home";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("savedSessClearAllBtn")?.addEventListener("click", () => {
+      clearAll();
+      renderSavedSessionsView();
+    });
+
+    window.renderSavedSessionsView = renderSavedSessionsView;
+    window.NihonifySavedSessions = { list: loadAll, upsert, remove, clearAll, findForSet, refreshHomeBadge, syncStudyPicker };
+    setTimeout(refreshHomeBadge, 150);
   })();
   </script>
 </body>
