@@ -22082,8 +22082,9 @@
 
     // Wire Progress Tracker Streak Share Button (includes BOTH Seen Kanji & Known Kanji!)
     document.getElementById("trackerShareStreakBtn")?.addEventListener("click", () => {
-      const streak = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().streak : 0) || 0;
-      const best = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().bestStreak : 0) || 0;
+      const _dgStats = (typeof window.computeDailyGoalStats === "function") ? window.computeDailyGoalStats() : null;
+      const streak = (_dgStats && typeof _dgStats.currentStreak === "number") ? _dgStats.currentStreak : 0;
+      const best = (_dgStats && typeof _dgStats.bestStreak === "number") ? _dgStats.bestStreak : ((typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().bestStreak : 0) || 0);
       const seenCnt = (typeof ALL_KANJI !== "undefined" && typeof getStatus === "function")
         ? ALL_KANJI.filter(k => !k.isKana && (getStatus(k.char) === "seen" || getStatus(k.char) === "known")).length
         : 0;
