@@ -3479,7 +3479,10 @@
           <h3 class="text-sm font-bold text-slate-900">👥 Designer Panel</h3>
           <p id="usersCountSub" class="text-[11px] text-slate-500">Loading users from Firebase...</p>
         </div>
-        <button id="usersModalCloseBtn" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+        <div class="flex items-center gap-1.5">
+          <button id="usersModalRefreshBtn" type="button" title="Refresh Live Users" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold transition">🔄 Refresh</button>
+          <button id="usersModalCloseBtn" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+        </div>
       </div>
       <!-- Panel Tabs -->
       <div class="px-4 pt-3 pb-2 border-b border-slate-100 bg-white flex items-center gap-2">
@@ -8138,6 +8141,7 @@
         const _targetY = _savedViewScrollY[_curViewKey] || 0;
         scrollToPosInstant(_targetY);
         requestAnimationFrame(() => scrollToPosInstant(_targetY));
+        if (typeof window.pingStudyActivityIfChanged === "function") window.pingStudyActivityIfChanged();
       }
       if (state.activeMode === "browse") {
         if (state.activeTab === "home") renderHomePage();
@@ -11979,9 +11983,12 @@
             try {
               const docRef = fbDb.collection("users").doc(activeCloudUid);
               const payload = buildCloudPayload();
+              const _actNow = (typeof window.getNihonifyCurrentActivity === "function") ? window.getNihonifyCurrentActivity() : "Home Screen";
               await docRef.set({
                 cloudState: payload,
                 cloudUpdatedAt: Date.now(),
+                lastActiveMs: Date.now(),
+                currentActivity: _actNow,
                 lastActive: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
               const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -11994,6 +12001,82 @@
               cloudSyncInFlight = false;
             }
           }
+
+          function getNihonifyCurrentActivity() {
+            const tab = state.activeTab || "home";
+            const mode = state.activeMode || "browse";
+            const lbl = state.activeSetLabel || state.activeLevel || "";
+            if (mode === "writing") return `Writing Challenge · ${lbl}`;
+            if (mode === "quiz") return `Multiple-Choice Quiz · ${lbl}`;
+            if (mode === "flashcards") return `Flashcards · ${lbl}`;
+            if (mode === "reading") return `Reading Practice · ${lbl}`;
+            if (mode === "setview") return `Studying Set · ${lbl}`;
+            if (mode === "detail") return `Kanji Detail · ${lbl}`;
+            const map = {
+              home: "Home Screen",
+              kanji: state.activeKanjiLevel ? `JLPT ${state.activeKanjiLevel} Sets` : "Kanji Levels",
+              Hiragana: "Hiragana Sets",
+              Katakana: "Katakana Sets",
+              grammar: "JLPT Grammar",
+              vocabquiz: "JLPT Vocabulary",
+              listening: "JLPT Listening",
+              phrases: "Daily Phrases",
+              warmup: "2-Min Warm-Up",
+              mocktest: "Kanji Mock Test",
+              jlptmock: "JLPT Full Mock Exam",
+              speedwrite: "Speed Writing",
+              radicals: "Radicals Studio",
+              lookalikes: "Look-Alike Kanji",
+              "practice-tracker": "Progress & Badges",
+              "saved-sessions": "Saved Sessions",
+              settings: "Settings"
+            };
+            return map[tab] || "Studying Nihonify";
+          }
+          window.getNihonifyCurrentActivity = getNihonifyCurrentActivity;
+
+          // 2-Minute (120,000ms) Smart Presence Heartbeat (ONLY while app is visible & signed in)
+          let _lastPresencePingMs = 0;
+          async function sendPresenceHeartbeat(force) {
+            if (!fbDb || !activeCloudUid) return;
+            if (document.visibilityState !== "visible") return;
+            const now = Date.now();
+            if (!force && (now - _lastPresencePingMs) < 115000) return;
+            _lastPresencePingMs = now;
+            try {
+              await fbDb.collection("users").doc(activeCloudUid).set({
+                lastActiveMs: now,
+                currentActivity: getNihonifyCurrentActivity(),
+                lastActive: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            } catch (_) {}
+          }
+          let _lastStudyPingMs = 0;
+          let _lastSentStudyAct = "";
+          window.pingStudyActivityIfChanged = function() {
+            if (!fbDb || !activeCloudUid || document.visibilityState !== "visible") return;
+            const tab = state.activeTab || "home";
+            const mode = state.activeMode || "browse";
+            // Ignore non-study / idle screens (Home, Settings, Saved Sessions, Tracker, About)
+            const idleTabs = new Set(["home", "settings", "settings-themes", "settings-mascot", "saved-sessions", "practice-tracker", "attempt-review", "aboutjp"]);
+            if (mode === "browse" && idleTabs.has(tab)) return;
+            const act = getNihonifyCurrentActivity();
+            const now = Date.now();
+            if (act === _lastSentStudyAct && (now - _lastStudyPingMs) < 115000) return;
+            if ((now - _lastStudyPingMs) < 15000) return;
+            _lastStudyPingMs = now;
+            _lastPresencePingMs = now;
+            _lastSentStudyAct = act;
+            fbDb.collection("users").doc(activeCloudUid).set({
+              lastActiveMs: now,
+              currentActivity: act,
+              lastActive: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          };
+          setInterval(() => { sendPresenceHeartbeat(false); }, 120000);
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") sendPresenceHeartbeat(false);
+          });
 
           window.scheduleCloudSync = function() {
             if (!fbDb || !activeCloudUid) return;
@@ -12779,6 +12862,84 @@
       document.getElementById("usersModalCloseBtn").addEventListener("click", () => usersModal.classList.add("hidden"));
       usersModal.addEventListener("click", (e) => { if (e.target.id === "usersAdminModal") usersModal.classList.add("hidden"); });
 
+      document.getElementById("usersModalRefreshBtn")?.addEventListener("click", () => {
+        if (typeof loadDesignerUsersList === "function") loadDesignerUsersList();
+      });
+
+      function computeUserProgressSnapshot(u) {
+        const cs = (u && u.cloudState && typeof u.cloudState === "object") ? u.cloudState : {};
+        const prog = (cs.progress && typeof cs.progress === "object") ? cs.progress : {};
+        const isVip = !!u.vipUnlocked;
+        let seenKanji = 0, knownKanji = 0, seenKana = 0, knownKana = 0;
+        ALL_KANJI.forEach(k => {
+          const st = prog[k.char];
+          if (k.isKana) {
+            if (st === "seen" || st === "known") seenKana++;
+            if (st === "known") knownKana++;
+          } else {
+            if (st === "seen" || st === "known") seenKanji++;
+            if (st === "known") knownKanji++;
+          }
+        });
+        const setStats = (cs.setStats && typeof cs.setStats === "object") ? cs.setStats : {};
+        const totalSec = Object.values(setStats).reduce((acc, s) => acc + (s && s.seconds ? Number(s.seconds) : 0), 0);
+        const dg = (cs.dailyGoal && typeof cs.dailyGoal === "object") ? cs.dailyGoal : {};
+        const bestStreak = Number(dg.bestStreak) || 0;
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const dailyAct = (cs.dailyActivity && typeof cs.dailyActivity === "object") ? cs.dailyActivity : {};
+        const todayCount = Number(dailyAct[todayKey]) || 0;
+
+        // Compute unlocked sets per level (Hira, Kata, N5..N1)
+        const levels = ["Hiragana", "Katakana", "N5", "N4", "N3", "N2", "N1"];
+        const lvlUnlockedMap = {};
+        const setSummary = [];
+        levels.forEach((lv, lIdx) => {
+          const items = ALL_KANJI.filter(k => k.level === lv);
+          const totalSets = Math.ceil(items.length / 10);
+          let levelOpen = true;
+          if (!isVip && lIdx >= 3) { // N4..N1 require previous level all seen/known
+            const prevLv = levels[lIdx - 1];
+            const prevItems = ALL_KANJI.filter(k => k.level === prevLv);
+            levelOpen = prevItems.length > 0 && prevItems.every(k => prog[k.char] === "seen" || prog[k.char] === "known");
+          }
+          lvlUnlockedMap[lv] = levelOpen;
+          let openSets = 0;
+          if (isVip) {
+            openSets = totalSets;
+          } else if (levelOpen) {
+            openSets = 1;
+            for (let s = 1; s < totalSets; s++) {
+              const prevChunk = items.slice((s - 1) * 10, s * 10);
+              if (prevChunk.every(k => prog[k.char] === "seen" || prog[k.char] === "known")) openSets++;
+              else break;
+            }
+          }
+          const shortLv = lv === "Hiragana" ? "Hira" : (lv === "Katakana" ? "Kata" : lv);
+          setSummary.push({ lv: shortLv, openSets, totalSets, levelOpen: isVip || levelOpen });
+        });
+
+        return { seenKanji, knownKanji, seenKana, knownKana, totalSec, bestStreak, todayCount, setSummary };
+      }
+
+      function formatLastSeenInfo(u) {
+        let ms = Number(u.lastActiveMs) || 0;
+        if (!ms && u.lastActive && typeof u.lastActive.toMillis === "function") ms = u.lastActive.toMillis();
+        else if (!ms && u.lastActive && u.lastActive.seconds) ms = u.lastActive.seconds * 1000;
+        else if (!ms && u.cloudUpdatedAt) ms = Number(u.cloudUpdatedAt) || 0;
+        if (!ms) return { isOnline: false, ms: 0, label: "No activity yet", timeStr: "—" };
+        const diff = Math.max(0, Date.now() - ms);
+        const isOnline = diff <= 180000; // within 3 min (covers 2-min heartbeat)
+        const d = new Date(ms);
+        const timeStr = d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        if (isOnline) return { isOnline: true, ms, label: "Online Now", timeStr };
+        const mins = Math.floor(diff / 60000);
+        if (mins < 60) return { isOnline: false, ms, label: `${mins}m ago`, timeStr };
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return { isOnline: false, ms, label: `${hrs}h ago`, timeStr };
+        const days = Math.floor(hrs / 24);
+        return { isOnline: false, ms, label: `${days}d ago`, timeStr };
+      }
+
       async function loadDesignerUsersList() {
         const listEl = document.getElementById("usersAdminList");
         const subEl = document.getElementById("usersCountSub");
@@ -12791,13 +12952,19 @@
           const snap = await fbDb.collection("users").get();
           const users = [];
           snap.forEach(doc => users.push(doc.data()));
-          subEl.textContent = `${users.length} registered user${users.length === 1 ? "" : "s"}`;
+          const onlineCount = users.filter(u => formatLastSeenInfo(u).isOnline).length;
+          subEl.textContent = `${users.length} user${users.length === 1 ? "" : "s"} · 🟢 ${onlineCount} online now`;
           listEl.innerHTML = "";
           if (!users.length) {
             listEl.innerHTML = '<div class="text-slate-400 text-center py-4">No users found yet.</div>';
             return;
           }
+          // Sort: Online first, then most recently active
           users.sort((a, b) => {
+            const la = formatLastSeenInfo(a);
+            const lb = formatLastSeenInfo(b);
+            if (la.isOnline !== lb.isOnline) return lb.isOnline ? 1 : -1;
+            if (lb.ms !== la.ms) return lb.ms - la.ms;
             const ta = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds : 0;
             const tb = (b.createdAt && b.createdAt.seconds) ? b.createdAt.seconds : 0;
             return tb - ta;
@@ -12809,18 +12976,37 @@
             const joinDate = (u.createdAt && typeof u.createdAt.toDate === "function")
               ? u.createdAt.toDate().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
               : "—";
+            const presence = formatLastSeenInfo(u);
+            const progSnap = computeUserProgressSnapshot(u);
+            const actLabel = escHtmlStr(u.currentActivity || "—");
+            const studyTimeTxt = (typeof formatStudyTime === "function" ? formatStudyTime(progSnap.totalSec) : `${progSnap.totalSec}s`) || "0s";
+            const setsBadgesHtml = progSnap.setSummary.map(s => {
+              if (!s.levelOpen) {
+                return `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-bold">${s.lv}: 🔒</span>`;
+              }
+              return `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">${s.lv}: ${s.openSets}/${s.totalSets} 🔓</span>`;
+            }).join("");
+
             const row = document.createElement("div");
             row.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2";
             row.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <button type="button" class="user-info-toggle min-w-0 flex-1 text-left group">
                   <div class="font-bold text-slate-900 truncate flex items-center gap-1 flex-wrap">
+                    <span class="inline-block w-2 h-2 rounded-full shrink-0 ${presence.isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}"></span>
                     <span class="group-hover:text-indigo-600 transition">${escHtmlStr(p.fullName || u.name || "User")}</span>
+                    ${presence.isOnline
+                      ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold">ONLINE</span>'
+                      : `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold">${escHtmlStr(presence.label)}</span>`
+                    }
                     ${isVip ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">VIP</span>' : ""}
                     ${isBlocked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Removed</span>' : ""}
                     <span class="user-chev text-[10px] text-indigo-500 font-semibold ml-0.5">▾ Details</span>
                   </div>
-                  <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}${p.level ? ` · ${escHtmlStr(p.level)}` : ""}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}</div>
+                  <div class="text-[10px] font-semibold ${presence.isOnline ? "text-emerald-700" : "text-slate-500"} truncate mt-0.5">
+                    📍 ${actLabel} · ⏱ ${studyTimeTxt} · ★ ${progSnap.seenKanji} Seen / ${progSnap.knownKanji} Known
+                  </div>
                 </button>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button class="toggle-vip-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
@@ -12835,18 +13021,43 @@
                   </button>
                 </div>
               </div>
-              <div class="user-detail-box hidden rounded-xl bg-white border border-slate-200 p-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-                <div><span class="text-slate-400">Name:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.fullName || u.name || "—")}</span></div>
-                <div><span class="text-slate-400">Age:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.age || "—")}</span></div>
-                <div class="col-span-2"><span class="text-slate-400">Email:</span> <span class="font-semibold text-slate-800 break-all">${escHtmlStr(u.email || "—")}</span></div>
-                <div class="col-span-2"><span class="text-slate-400">City / Country:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.location || "—")}</span></div>
-                <div><span class="text-slate-400">Profession:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.profession || "—")}</span></div>
-                <div><span class="text-slate-400">Level:</span> <span class="font-semibold text-indigo-600">${escHtmlStr(p.level || "—")}</span></div>
-                <div><span class="text-slate-400">Main Goal:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.goal || "—")}</span></div>
-                <div><span class="text-slate-400">Daily Time:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.studyTime || "—")}</span></div>
-                ${p.favoriteAnime ? `<div class="col-span-2"><span class="text-slate-400">Favorite Anime:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.favoriteAnime)}</span></div>` : ""}
-                <div><span class="text-slate-400">Heard Via:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.referral || "—")}</span></div>
-                <div><span class="text-slate-400">Joined:</span> <span class="font-semibold text-slate-800">${escHtmlStr(joinDate)}</span></div>
+              <div class="user-detail-box hidden rounded-xl bg-white border border-slate-200 p-3 space-y-2.5 text-[11px]">
+                <!-- Live Progress Summary -->
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                  <div class="p-1.5 rounded-xl bg-pink-50 border border-pink-100">
+                    <div class="font-extrabold text-pink-600 text-xs">${progSnap.seenKanji}</div>
+                    <div class="text-[9px] text-slate-500 font-bold">Seen ★</div>
+                  </div>
+                  <div class="p-1.5 rounded-xl bg-rose-50 border border-rose-100">
+                    <div class="font-extrabold text-rose-600 text-xs">${progSnap.knownKanji}</div>
+                    <div class="text-[9px] text-slate-500 font-bold">Known ★</div>
+                  </div>
+                  <div class="p-1.5 rounded-xl bg-indigo-50 border border-indigo-100">
+                    <div class="font-extrabold text-indigo-700 text-xs">${studyTimeTxt}</div>
+                    <div class="text-[9px] text-slate-500 font-bold">Study Time</div>
+                  </div>
+                  <div class="p-1.5 rounded-xl bg-amber-50 border border-amber-100">
+                    <div class="font-extrabold text-amber-700 text-xs">${progSnap.todayCount} / 🔥${progSnap.bestStreak}d</div>
+                    <div class="text-[9px] text-slate-500 font-bold">Today/Best</div>
+                  </div>
+                </div>
+                <!-- Unlocked / Locked Sets -->
+                <div class="space-y-1">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Unlocked Sets (🔓 Open / 🔒 Locked)</div>
+                  <div class="flex flex-wrap gap-1">${setsBadgesHtml}</div>
+                </div>
+                <!-- Last Activity & Profile -->
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1 pt-1.5 border-t border-slate-100">
+                  <div class="col-span-2"><span class="text-slate-400">Last Active:</span> <span class="font-bold text-slate-800">${escHtmlStr(presence.timeStr)} (${escHtmlStr(presence.label)})</span></div>
+                  <div class="col-span-2"><span class="text-slate-400">Activity:</span> <span class="font-bold text-indigo-700">${actLabel}</span></div>
+                  <div><span class="text-slate-400">Name:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.fullName || u.name || "—")}</span></div>
+                  <div><span class="text-slate-400">Age:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.age || "—")}</span></div>
+                  <div class="col-span-2"><span class="text-slate-400">City / Country:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.cityCountry || "—")}</span></div>
+                  <div><span class="text-slate-400">Profession:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.profession || "—")}</span></div>
+                  <div><span class="text-slate-400">Target:</span> <span class="font-semibold text-indigo-600">${escHtmlStr(p.level || "—")}</span></div>
+                  <div><span class="text-slate-400">Joined:</span> <span class="font-semibold text-slate-800">${escHtmlStr(joinDate)}</span></div>
+                  <div><span class="text-slate-400">Kana ★:</span> <span class="font-semibold text-slate-800">${progSnap.seenKana} Seen · ${progSnap.knownKana} Known</span></div>
+                </div>
               </div>
             `;
             const detailBox = row.querySelector(".user-detail-box");
