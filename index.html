@@ -1289,24 +1289,16 @@
         <span class="text-slate-400 font-bold text-lg shrink-0">→</span>
       </button>
 
-      <!-- Backup Info Card -->
+      <!-- Cloud Sync Card -->
       <div class="ks-home-card bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2 flex-wrap"><h4 class="ks-home-label text-xs font-bold uppercase tracking-wider text-slate-500">Backup &amp; Cloud Sync</h4><span id="cloudSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">☁️ Connecting…</span></div>
+          <div class="flex items-center gap-2 flex-wrap"><h4 class="ks-home-label text-xs font-bold uppercase tracking-wider text-slate-400">Cloud Sync</h4><span id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">☁️ Local</span></div>
           <p class="ks-home-muted text-xs text-slate-600 mt-0.5">
             Total Study Time: <span id="totalStudyTimeText" class="ks-home-title font-bold text-slate-900">0s</span>
-            &nbsp;·&nbsp; Last Backup: <span id="lastBackupText" class="ks-home-title font-semibold text-slate-700">Never</span>
           </p>
         </div>
         <div class="flex items-center flex-wrap gap-2">
-          <button id="syncCloudNowBtn" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 transition">☁️ Sync Now</button>
-          <button id="exportBackupBtn" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-            Export Backup
-          </button>
-          <label class="ks-home-soft-btn px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 cursor-pointer transition">
-            Import Backup
-            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
-          </label>
+          <button id="syncCloudNowBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold text-emerald-700 transition">☁️ Sync Cloud Now</button>
         </div>
       </div>
 
@@ -11589,66 +11581,7 @@
       }
 
       // Export & Import Backup
-      document.getElementById("exportBackupBtn").addEventListener("click", () => {
-        state.lastBackup = Date.now();
-        saveState();
-        renderDashboardCards();
-        const payload = JSON.stringify({
-          app: "Nihonify",
-          exportedAt: new Date().toISOString(),
-          progress: state.progress,
-          favorites: state.favorites,
-          setStats: state.setStats,
-          dailyActivity: state.dailyActivity,
-          dailyGoal: state.dailyGoal
-        }, null, 2);
-        const blob = new Blob([payload], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "nihonify_backup.json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast("Backup downloaded!");
-      });
-
-      document.getElementById("importBackupInput").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(reader.result);
-            if (!data || typeof data !== "object" || !data.progress) {
-              showToast("Invalid backup file.");
-              return;
-            }
-            state.progress = data.progress || {};
-            state.favorites = data.favorites || {};
-            state.setStats = data.setStats || {};
-            state.dailyActivity = data.dailyActivity || {};
-            if (data.dailyGoal && typeof data.dailyGoal === "object") {
-              state.dailyGoal = {
-                target: Math.max(1, Math.min(200, Number(data.dailyGoal.target) || 10)),
-                bestStreak: Math.max(0, Number(data.dailyGoal.bestStreak) || 0),
-                goalCompletedDates: (data.dailyGoal.goalCompletedDates && typeof data.dailyGoal.goalCompletedDates === "object") ? data.dailyGoal.goalCompletedDates : {}
-              };
-            }
-            state.lastBackup = Date.now();
-            saveState();
-            renderGlobalProgress();
-            renderLevelTabs();
-            renderActiveView();
-            showToast("Backup restored successfully!");
-          } catch (err) {
-            showToast("Could not read backup file.");
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = "";
-      });
+      // Local JSON Export/Import removed (Firebase Cloud Sync handles secure backup)
 
       // Theme toggle & Study Timer
       applyTheme();
