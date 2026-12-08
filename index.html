@@ -1682,14 +1682,14 @@
       </div>
     </section>
 
-    <!-- DAILY JAPANESE PHRASES VIEW (v7.0 - 100% Built-in Offline) -->
+    <!-- DAILY JAPANESE PHRASES VIEW (N5–N1 + Offline Audio + Built-in Quiz) -->
     <section id="view-phrases" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="phrasesDrawerBtn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">Daily Japanese Phrases <span class="text-pink-600 text-xs font-extrabold">💬</span></h2>
-            <p class="text-xs text-slate-500">Essential N5 Expressions · 1-Tap Offline Audio</p>
+            <p class="text-xs text-slate-500">JLPT N5–N1 Expressions · 1-Tap Offline Audio &amp; Quiz</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -1698,7 +1698,15 @@
         </div>
       </div>
 
-      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+      <!-- Mode Switch: Browse Phrases | Phrase Quiz -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+        <button id="phrasesModeBrowseBtn" type="button" class="py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shadow-xs transition">💬 Browse Phrases</button>
+        <button id="phrasesModeQuizBtn" type="button" class="py-2 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-extrabold transition">🎯 Phrase Quiz</button>
+      </div>
+
+      <!-- Browse Controls -->
+      <div id="phrasesBrowseControls" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <div id="phrasesLevelTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div id="phrasesCatTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div class="relative">
           <input id="phrasesSearchInput" type="text" placeholder="Search English, Hindi, Romaji, or Japanese phrase..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500" />
@@ -1708,6 +1716,9 @@
       </div>
 
       <div id="phrasesListContainer" class="space-y-2.5"></div>
+
+      <!-- Phrase Quiz Arena -->
+      <div id="phrasesQuizArena" class="hidden bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4"></div>
     </section>
 
     <!-- JLPT GRAMMAR GUIDE VIEW (v7.6 - N5 to N1 Framework, 100% Built-in Offline) -->
@@ -15974,29 +15985,349 @@
       { cat: "numbers", jp: "百・千・万", romaji: "Hyaku (100), Sen (1,000), Man (10,000)", en: "100 · 1,000 · 10,000", hi: "सौ · हज़ार · दस हज़ार" },
       { cat: "numbers", jp: "今何時ですか", romaji: "Ima nanji desu ka?", en: "What time is it now?", hi: "अभी कितने बजे हैं?" },
       { cat: "numbers", jp: "今日・明日・昨日", romaji: "Kyou / Ashita / Kinou", en: "Today · Tomorrow · Yesterday", hi: "आज · कल (आने वाला) · कल (बीता हुआ)" },
-      { cat: "numbers", jp: "毎日勉強します", romaji: "Mainichi benkyou shimasu", en: "I study every day", hi: "मैं रोज़ पढ़ाई करता हूँ" }
-    ];
+      { cat: "numbers", jp: "毎日勉強します", romaji: "Mainichi benkyou shimasu", en: "I study every day", hi: "मैं रोज़ पढ़ाई करता हूँ" },
 
+      // ==================== JLPT N4 (Travel, Shopping, Health & Everyday) ====================
+      { lvl: "N4", cat: "travel", jp: "クレジットカードは使えますか", romaji: "Kurejitto kaado wa tsukaemasu ka?", en: "Can I use a credit card?", hi: "क्या मैं क्रेडिट कार्ड इस्तेमाल कर सकता हूँ?" },
+      { lvl: "N4", cat: "travel", jp: "試着してもいいですか", romaji: "Shichaku shite mo ii desu ka?", en: "May I try this on?", hi: "क्या मैं इसे पहनकर देख सकता हूँ?" },
+      { lvl: "N4", cat: "travel", jp: "予約をしています", romaji: "Yoyaku o shite imasu", en: "I have a reservation", hi: "मेरी बुकिंग / रिज़र्वेशन है" },
+      { lvl: "N4", cat: "travel", jp: "道を教えていただけますか", romaji: "Michi o oshiete itadakemasu ka?", en: "Could you tell me the way?", hi: "क्या आप मुझे रास्ता बता सकते हैं?" },
+      { lvl: "N4", cat: "travel", jp: "ここで写真を撮ってもいいですか", romaji: "Koko de shashin o totte mo ii desu ka?", en: "May I take a photo here?", hi: "क्या मैं यहाँ फोटो खींच सकता हूँ?" },
+      { lvl: "N4", cat: "travel", jp: "おすすめは何ですか", romaji: "Osusume wa nan desu ka?", en: "What do you recommend?", hi: "आप क्या खाने/लेने की सलाह देंगे?" },
+      { lvl: "N4", cat: "travel", jp: "持ち帰りできますか", romaji: "Mochikaeri dekimasu ka?", en: "Can I get this to go (takeout)?", hi: "क्या मैं इसे पैक करवा कर ले जा सकता हूँ?" },
+      { lvl: "N4", cat: "daily", jp: "具合が悪いです", romaji: "Guai ga warui desu", en: "I'm not feeling well", hi: "मेरी तबीयत ठीक नहीं लग रही" },
+      { lvl: "N4", cat: "daily", jp: "頭が痛いです", romaji: "Atama ga itai desu", en: "I have a headache", hi: "मेरे सिर में दर्द है" },
+      { lvl: "N4", cat: "daily", jp: "病院はどこですか", romaji: "Byouin wa doko desu ka?", en: "Where is the hospital?", hi: "अस्पताल कहाँ है?" },
+      { lvl: "N4", cat: "daily", jp: "週末は何をする予定ですか", romaji: "Shuumatsu wa nani o suru yotei desu ka?", en: "What are your plans for the weekend?", hi: "वीकेंड पर आपका क्या प्लान है?" },
+      { lvl: "N4", cat: "daily", jp: "一緒に昼ごはんを食べませんか", romaji: "Issho ni hirugohan o tabemasen ka?", en: "Won't you have lunch together?", hi: "क्या हम साथ में लंच करें?" },
+      { lvl: "N4", cat: "daily", jp: "遅れてすみません", romaji: "Okurete sumimasen", en: "I'm sorry for being late", hi: "देर से आने के लिए माफ़ कीजिए" },
+      { lvl: "N4", cat: "daily", jp: "すぐ戻ります", romaji: "Sugu modorimasu", en: "I'll be right back", hi: "मैं अभी वापस आता हूँ" },
+      { lvl: "N4", cat: "daily", jp: "楽しみですね", romaji: "Tanoshimi desu ne", en: "I'm looking forward to it!", hi: "मैं इसके लिए बहुत उत्साहित हूँ!" },
+      { lvl: "N4", cat: "polite", jp: "お先に失礼します", romaji: "Osaki ni shitsurei shimasu", en: "Excuse me for leaving before you", hi: "माफ़ कीजिए, मैं पहले निकल रहा हूँ" },
+      { lvl: "N4", cat: "polite", jp: "気をつけて帰ってください", romaji: "Ki o tsukete kaette kudasai", en: "Please get home safely", hi: "ध्यान से घर जाइएगा" },
+      { lvl: "N4", cat: "polite", jp: "久しぶりですね", romaji: "Hisashiburi desu ne", en: "Long time no see!", hi: "बहुत दिनों बाद मिले!" },
+      { lvl: "N4", cat: "polite", jp: "お邪魔します", romaji: "Ojama shimasu", en: "Excuse me for intruding (entering a home)", hi: "अंदर आने की इजाज़त (किसी के घर जाने पर)" },
+      { lvl: "N4", cat: "numbers", jp: "どのくらいかかりますか", romaji: "Dono kurai kakarimasu ka?", en: "How long does it take?", hi: "इसमें कितना समय लगेगा?" },
+
+      // ==================== JLPT N3 (Opinions, Feelings & Workplace Talk) ====================
+      { lvl: "N3", cat: "daily", jp: "私の意見では、これが一番いいと思います", romaji: "Watashi no iken de wa, kore ga ichiban ii to omoimasu", en: "In my opinion, I think this is the best", hi: "मेरी राय में, यह सबसे अच्छा है" },
+      { lvl: "N3", cat: "daily", jp: "なるほど、そういうことですか", romaji: "Naruhodo, sou iu koto desu ka", en: "I see, so that's how it is", hi: "अच्छा, तो यह बात है!" },
+      { lvl: "N3", cat: "daily", jp: "ちょっと考えさせてください", romaji: "Chotto kangaesasete kudasai", en: "Please let me think about it for a bit", hi: "कृपया मुझे थोड़ा सोचने दीजिए" },
+      { lvl: "N3", cat: "daily", jp: "しょうがないですね", romaji: "Shouganai desu ne", en: "It can't be helped", hi: "क्या कर सकते हैं / कोई चारा नहीं" },
+      { lvl: "N3", cat: "daily", jp: "本当に助かりました", romaji: "Hontou ni tasukarimashita", en: "You really saved me / That helped a lot", hi: "आपने सच में बहुत बड़ी मदद की" },
+      { lvl: "N3", cat: "daily", jp: "気が合いますね", romaji: "Ki ga aimasu ne", en: "We get along really well", hi: "हमारी सोच बहुत मिलती है" },
+      { lvl: "N3", cat: "daily", jp: "念のため確認しましょう", romaji: "Nen no tame kakunin shimashou", en: "Let's double-check just in case", hi: "एहतियात के तौर पर एक बार फिर जाँच लेते हैं" },
+      { lvl: "N3", cat: "daily", jp: "おかげさまで元気です", romaji: "Okagesama de genki desu", en: "Thanks to you, I'm doing well", hi: "आपकी दुआ से मैं बिल्कुल ठीक हूँ" },
+      { lvl: "N3", cat: "daily", jp: "実は相談したいことがあります", romaji: "Jitsu wa soudan shitai koto ga arimasu", en: "Actually, there's something I want to consult you about", hi: "असल में मुझे आपसे एक सलाह लेनी है" },
+      { lvl: "N3", cat: "daily", jp: "無理しないでくださいね", romaji: "Muri shinaide kudasai ne", en: "Please don't overdo it", hi: "कृपया खुद पर ज़्यादा ज़ोर मत डालिए" },
+      { lvl: "N3", cat: "work", jp: "確認してから連絡します", romaji: "Kakunin shite kara renraku shimasu", en: "I will check and get back to you", hi: "मैं चेक करके आपको सूचित करूँगा" },
+      { lvl: "N3", cat: "work", jp: "締切はいつですか", romaji: "Shimekiri wa itsu desu ka?", en: "When is the deadline?", hi: "आखिरी तारीख (डेडलाइन) कब है?" },
+      { lvl: "N3", cat: "work", jp: "もう一度説明していただけますか", romaji: "Mou ichido setsumei shite itadakemasu ka?", en: "Could you explain that one more time?", hi: "क्या आप इसे एक बार फिर समझा सकते हैं?" },
+      { lvl: "N3", cat: "work", jp: "お忙しいところすみません", romaji: "Oisogashii tokoro sumimasen", en: "Sorry to bother you while you're busy", hi: "आपके व्यस्त समय में परेशान करने के लिए माफ़ी" },
+      { lvl: "N3", cat: "work", jp: "準備ができました", romaji: "Junbi ga dekimashita", en: "Everything is ready", hi: "सब तैयारी हो गई है" },
+      { lvl: "N3", cat: "work", jp: "問題ありません", romaji: "Mondai arimasen", en: "No problem at all", hi: "कोई समस्या नहीं है" },
+      { lvl: "N3", cat: "polite", jp: "ご心配なく", romaji: "Go-shinpai naku", en: "Please don't worry", hi: "बिल्कुल चिंता मत कीजिए" },
+      { lvl: "N3", cat: "polite", jp: "お待たせしました", romaji: "Omatase shimashita", en: "Sorry to have kept you waiting", hi: "इंतज़ार कराने के लिए माफ़ कीजिए" },
+      { lvl: "N3", cat: "polite", jp: "ご迷惑をおかけしてすみません", romaji: "Go-meiwaku o okake shite sumimasen", en: "I'm sorry for causing you trouble", hi: "आपको हुई असुविधा के लिए क्षमा चाहता हूँ" },
+      { lvl: "N3", cat: "travel", jp: "乗り換えはどこですか", romaji: "Norikae wa doko desu ka?", en: "Where do I transfer trains?", hi: "ट्रेन कहाँ बदलनी है?" },
+
+      // ==================== JLPT N2 (Formal Business & Keigo 敬語) ====================
+      { lvl: "N2", cat: "work", jp: "いつもお世話になっております", romaji: "Itsumo osewa ni natte orimasu", en: "Thank you for your continued support (business greeting)", hi: "आपके निरंतर सहयोग के लिए धन्यवाद (बिज़नेस अभिवादन)" },
+      { lvl: "N2", cat: "work", jp: "かしこまりました", romaji: "Kashikomarimashita", en: "Certainly / Understood (very polite)", hi: "जी बिल्कुल, समझ गया (अत्यंत विनम्र)" },
+      { lvl: "N2", cat: "work", jp: "少々お待ちいただけますでしょうか", romaji: "Shoushou omachi itadakemasu deshou ka?", en: "Could you please wait a moment? (keigo)", hi: "क्या आप कृपया थोड़ी देर प्रतीक्षा करेंगे?" },
+      { lvl: "N2", cat: "work", jp: "ご確認のほどよろしくお願いいたします", romaji: "Go-kakunin no hodo yoroshiku onegai itashimasu", en: "Please kindly check and confirm", hi: "कृपया इसकी जाँच और पुष्टि करने का कष्ट करें" },
+      { lvl: "N2", cat: "work", jp: "申し訳ございません", romaji: "Moushiwake gozaimasen", en: "I sincerely apologize (formal)", hi: "मैं हृदय से क्षमा प्रार्थी हूँ (औपचारिक)" },
+      { lvl: "N2", cat: "work", jp: "おっしゃる通りです", romaji: "Ossharu toori desu", en: "It is just as you say (respectful)", hi: "आप बिल्कुल सही कह रहे हैं (सम्मानजनक)" },
+      { lvl: "N2", cat: "work", jp: "検討させていただきます", romaji: "Kentou sasete itadakimasu", en: "Allow me to consider it carefully", hi: "मुझे इस पर विचार करने की अनुमति दें" },
+      { lvl: "N2", cat: "work", jp: "ご都合はいかがでしょうか", romaji: "Go-tsugou wa ikaga deshou ka?", en: "How is your schedule / availability?", hi: "आपकी सुविधा / समय कैसा रहेगा?" },
+      { lvl: "N2", cat: "work", jp: "お時間いただきありがとうございます", romaji: "Ojikan itadaki arigatou gozaimasu", en: "Thank you very much for taking the time", hi: "अपना कीमती समय देने के लिए बहुत धन्यवाद" },
+      { lvl: "N2", cat: "work", jp: "引き続きよろしくお願いいたします", romaji: "Hikitsuzuki yoroshiku onegai itashimasu", en: "I look forward to working with you going forward", hi: "आगे भी आपके सहयोग की अपेक्षा है" },
+      { lvl: "N2", cat: "work", jp: "承知いたしました", romaji: "Shouchi itashimashita", en: "Acknowledged / Understood (humble)", hi: "जी, मैंने नोट कर लिया / समझ गया" },
+      { lvl: "N2", cat: "work", jp: "恐れ入りますが", romaji: "Osoreirimasu ga", en: "I'm terribly sorry to trouble you, but...", hi: "क्षमा कीजिएगा, कष्ट के लिए माफ़ी, लेकिन..." },
+      { lvl: "N2", cat: "work", jp: "ご指摘ありがとうございます", romaji: "Go-shiteki arigatou gozaimasu", en: "Thank you for pointing that out", hi: "इस ओर ध्यान दिलाने के लिए धन्यवाद" },
+      { lvl: "N2", cat: "work", jp: "詳細を添付いたしました", romaji: "Shousai o tenpu itashimashita", en: "I have attached the details", hi: "मैंने विवरण संलग्न (अटैच) कर दिए हैं" },
+      { lvl: "N2", cat: "polite", jp: "お気遣いありがとうございます", romaji: "Okizukai arigatou gozaimasu", en: "Thank you for your thoughtfulness", hi: "आपकी इस चिंता और संवेदनशीलता के लिए धन्यवाद" },
+      { lvl: "N2", cat: "polite", jp: "ご無沙汰しております", romaji: "Go-busata shite orimasu", en: "It has been a long time since I last contacted you", hi: "आपसे संपर्क किए काफी समय हो गया है" },
+      { lvl: "N2", cat: "polite", jp: "お体にお気をつけください", romaji: "Okarada ni oki o tsuke kudasai", en: "Please take good care of your health", hi: "कृपया अपने स्वास्थ्य का विशेष ध्यान रखें" },
+      { lvl: "N2", cat: "daily", jp: "一概には言えません", romaji: "Ichigai ni wa iemasen", en: "You can't generalize / It depends", hi: "इसे एक ही नज़रिए से नहीं कहा जा सकता" },
+      { lvl: "N2", cat: "daily", jp: "話が噛み合わない", romaji: "Hanashi ga kamiawanai", en: "We're not on the same page", hi: "हमारी बात का तालमेल नहीं बैठ रहा" },
+      { lvl: "N2", cat: "daily", jp: "期待に応えられるように頑張ります", romaji: "Kitai ni kotaerareru you ni ganbarimasu", en: "I'll do my best to live up to expectations", hi: "मैं उम्मीदों पर खरा उतरने की पूरी कोशिश करूँगा" },
+
+      // ==================== JLPT N1 (Idioms 慣用句 & Advanced Native Expressions) ====================
+      { lvl: "N1", cat: "idioms", jp: "七転び八起き", romaji: "Nanakorobi yaoki", en: "Fall seven times, stand up eight (never give up)", hi: "सात बार गिरो, आठवीं बार उठो (कभी हार मत मानो)" },
+      { lvl: "N1", cat: "idioms", jp: "一期一会", romaji: "Ichigo ichie", en: "Once-in-a-lifetime encounter (treasure every meeting)", hi: "जीवन में एक बार होने वाली मुलाकात (हर पल को सँजोएँ)" },
+      { lvl: "N1", cat: "idioms", jp: "猿も木から落ちる", romaji: "Saru mo ki kara ochiru", en: "Even monkeys fall from trees (everyone makes mistakes)", hi: "बंदर भी पेड़ से गिर सकता है (गलती किसी से भी हो सकती है)" },
+      { lvl: "N1", cat: "idioms", jp: "継続は力なり", romaji: "Keizoku wa chikara nari", en: "Continuity is power (consistency brings strength)", hi: "निरंतरता ही शक्ति है" },
+      { lvl: "N1", cat: "idioms", jp: "百聞は一見に如かず", romaji: "Hyakubun wa ikken ni shikazu", en: "Seeing once is better than hearing a hundred times", hi: "सौ बार सुनने से एक बार देखना बेहतर है" },
+      { lvl: "N1", cat: "idioms", jp: "石の上にも三年", romaji: "Ishi no ue ni mo sannen", en: "Three years on a stone (perseverance pays off)", hi: "पत्थर पर भी तीन साल (धैर्य का फल मीठा होता है)" },
+      { lvl: "N1", cat: "idioms", jp: "塵も積もれば山となる", romaji: "Chiri mo tsumoreba yama to naru", en: "Even dust piled up becomes a mountain", hi: "बूँद-बूँद से घड़ा भरता है" },
+      { lvl: "N1", cat: "idioms", jp: "急がば回れ", romaji: "Isogaba maware", en: "Make haste slowly (take the safe route)", hi: "जल्दी है तो सुरक्षित रास्ता चुनो (जल्दबाज़ी से बचो)" },
+      { lvl: "N1", cat: "idioms", jp: "雨降って地固まる", romaji: "Ame futte ji katamaru", en: "After rain, the ground hardens (adversity strengthens)", hi: "मुश्किलों के बाद नींव और मज़बूत होती है" },
+      { lvl: "N1", cat: "idioms", jp: "十人十色", romaji: "Juunin toiro", en: "Ten people, ten colors (everyone is unique)", hi: "दस लोग, दस रंग (हर इंसान अलग होता है)" },
+      { lvl: "N1", cat: "idioms", jp: "自業自得", romaji: "Jigou jitoku", en: "You reap what you sow", hi: "जैसी करनी वैसी भरनी" },
+      { lvl: "N1", cat: "idioms", jp: "一石二鳥", romaji: "Isseki nichou", en: "Kill two birds with one stone", hi: "एक पंथ दो काज" },
+      { lvl: "N1", cat: "idioms", jp: "目から鱗が落ちる", romaji: "Me kara uroko ga ochiru", en: "A sudden eye-opening realization", hi: "आँखें खुल जाना / अचानक सच्चाई समझ आना" },
+      { lvl: "N1", cat: "idioms", jp: "背に腹は代えられない", romaji: "Se ni hara wa kaerarenai", en: "Necessity knows no law (you must prioritize what's vital)", hi: "मजबूरी में बड़ा त्याग करना ही पड़ता है" },
+      { lvl: "N1", cat: "work", jp: "ご多忙の折、恐縮ですが", romaji: "Go-tabou no ori, kyoushuku desu ga", en: "I feel humbled troubling you during such a busy period", hi: "आपके अत्यधिक व्यस्त समय में कष्ट देने हेतु क्षमाप्रार्थी हूँ" },
+      { lvl: "N1", cat: "work", jp: "何卒よろしくお願いいたします", romaji: "Nanitozo yoroshiku onegai itashimasu", en: "I humbly ask for your kind favor (highest formality)", hi: "कृपया मेरी विनम्र प्रार्थना स्वीकार करें (सर्वोच्च औपचारिक)" },
+      { lvl: "N1", cat: "work", jp: "微力ながら尽力いたします", romaji: "Biryoku nagara jinryoku itashimasu", en: "Though my ability is modest, I will give my utmost", hi: "मेरी क्षमता सीमित है, फिर भी मैं पूरा प्रयास करूँगा" },
+      { lvl: "N1", cat: "work", jp: "お目にかかれて光栄です", romaji: "Ome ni kakarete kouei desu", en: "It is an honor to meet you", hi: "आपसे मिलकर अत्यंत सम्मानित महसूस कर रहा हूँ" },
+      { lvl: "N1", cat: "work", jp: "善処いたします", romaji: "Zensho itashimasu", en: "We will handle the matter appropriately", hi: "हम इस विषय पर उचित कार्यवाही करेंगे" },
+      { lvl: "N1", cat: "work", jp: "万全を期して臨みます", romaji: "Banzen o kishite nozomimasu", en: "I will approach this with thorough preparation", hi: "मैं पूरी और पुख्ता तैयारी के साथ इसका सामना करूँगा" }
+    ];
+    // Tag all original 46 phrases as N5
+    DAILY_PHRASES_DATA.forEach(p => { if (!p.lvl) p.lvl = "N5"; });
+
+    const PHRASE_LEVELS = ["ALL", "N5", "N4", "N3", "N2", "N1"];
     const PHRASE_CATS = [
       { id: "all", label: "✨ All" },
       { id: "greetings", label: "👋 Greetings" },
       { id: "polite", label: "🙏 Polite" },
       { id: "daily", label: "🗣️ Daily Talk" },
       { id: "travel", label: "🍜 Food & Travel" },
-      { id: "numbers", label: "🔢 Numbers & Time" }
+      { id: "work", label: "💼 Work & Keigo" },
+      { id: "idioms", label: "🌸 Idioms" },
+      { id: "numbers", label: "🔢 Numbers" }
     ];
 
+    let activePhraseMode = "browse"; // "browse" | "quiz"
+    let activePhraseLvl = "ALL";
     let activePhraseCat = "all";
     let phraseSearchQ = "";
     let phraseShowHindi = true;
 
+    // Phrase Quiz state
+    let pqLevel = "ALL";
+    let pqMode = "jp-to-en"; // "jp-to-en" | "en-to-jp" | "audio-to-en"
+    let pqCount = 10;
+    let pqQs = [];
+    let pqIdx = 0;
+    let pqScore = 0;
+    let pqMissed = [];
+    let pqAnswered = false;
+
+    function syncPhraseModeUI() {
+      const bBtn = document.getElementById("phrasesModeBrowseBtn");
+      const qBtn = document.getElementById("phrasesModeQuizBtn");
+      const ctrl = document.getElementById("phrasesBrowseControls");
+      const list = document.getElementById("phrasesListContainer");
+      const arena = document.getElementById("phrasesQuizArena");
+      const isQuiz = activePhraseMode === "quiz";
+      if (bBtn) bBtn.className = !isQuiz ? "py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shadow-xs transition" : "py-2 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-extrabold transition";
+      if (qBtn) qBtn.className = isQuiz ? "py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shadow-xs transition" : "py-2 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-extrabold transition";
+      if (ctrl) ctrl.classList.toggle("hidden", isQuiz);
+      if (list) list.classList.toggle("hidden", isQuiz);
+      if (arena) arena.classList.toggle("hidden", !isQuiz);
+    }
+
+    function renderPhraseQuizSetup() {
+      const arena = document.getElementById("phrasesQuizArena");
+      if (!arena) return;
+      const poolCnt = (pqLevel === "ALL" ? DAILY_PHRASES_DATA : DAILY_PHRASES_DATA.filter(p => p.lvl === pqLevel)).length;
+      arena.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🎯 Daily Phrases Quiz</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Test real-life Japanese expressions (${poolCnt} phrases available)</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">JLPT Level</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${PHRASE_LEVELS.map(lv => `<button type="button" data-pqlvl="${lv}" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                pqLevel === lv ? "bg-pink-600 text-white border-pink-600 shadow-xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }">${lv === "ALL" ? "All (N5–N1)" : lv}</button>`).join("")}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Quiz Mode</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" data-pqmode="jp-to-en" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${pqMode === "jp-to-en" ? "bg-pink-600 text-white border-pink-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Japanese → Meaning</button>
+              <button type="button" data-pqmode="en-to-jp" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${pqMode === "en-to-jp" ? "bg-pink-600 text-white border-pink-600" : "bg-slate-50 text-slate-700 border-slate-200"}">Meaning → Japanese</button>
+              <button type="button" data-pqmode="audio-to-en" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${pqMode === "audio-to-en" ? "bg-pink-600 text-white border-pink-600" : "bg-slate-50 text-slate-700 border-slate-200"}">🎧 Audio → Meaning</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">Questions</label>
+            <div class="flex items-center gap-2">
+              ${[10, 20].map(c => `<button type="button" data-pqcnt="${c}" class="px-4 py-1.5 rounded-xl border text-xs font-bold transition ${pqCount === c ? "bg-pink-600 text-white border-pink-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${c}</button>`).join("")}
+            </div>
+          </div>
+          <button id="pqStartBtn" type="button" class="w-full py-3 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-sm shadow-md transition">▶ Start Phrase Quiz</button>
+        </div>`;
+      arena.querySelectorAll("[data-pqlvl]").forEach(b => b.addEventListener("click", () => { pqLevel = b.dataset.pqlvl; renderPhraseQuizSetup(); }));
+      arena.querySelectorAll("[data-pqmode]").forEach(b => b.addEventListener("click", () => { pqMode = b.dataset.pqmode; renderPhraseQuizSetup(); }));
+      arena.querySelectorAll("[data-pqcnt]").forEach(b => b.addEventListener("click", () => { pqCount = Number(b.dataset.pqcnt); renderPhraseQuizSetup(); }));
+      arena.querySelector("#pqStartBtn")?.addEventListener("click", () => startPhraseQuiz());
+    }
+
+    function startPhraseQuiz(customItems) {
+      const shuf = (a) => { const c = a.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+      const pool = Array.isArray(customItems) && customItems.length
+        ? customItems
+        : (pqLevel === "ALL" ? DAILY_PHRASES_DATA : DAILY_PHRASES_DATA.filter(p => p.lvl === pqLevel));
+      const picked = shuf(pool).slice(0, Math.min(pqCount, pool.length));
+      pqQs = picked.map(target => {
+        const others = shuf(DAILY_PHRASES_DATA.filter(x => x.jp !== target.jp)).slice(0, 3);
+        return { target, options: shuf([target, ...others]) };
+      });
+      pqIdx = 0;
+      pqScore = 0;
+      pqMissed = [];
+      pqAnswered = false;
+      renderPhraseQuizQ();
+    }
+
+    function renderPhraseQuizQ() {
+      const arena = document.getElementById("phrasesQuizArena");
+      const q = pqQs[pqIdx];
+      if (!arena || !q) { renderPhraseQuizResults(); return; }
+      pqAnswered = false;
+      const total = pqQs.length;
+      const t = q.target;
+      const speakClean = t.jp.replace(/[・\/…]/g, " ");
+
+      let promptHtml = "";
+      if (pqMode === "jp-to-en") {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-bold text-slate-400">What does this phrase mean?</div>
+          <div class="kanji-font text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 leading-snug">${t.jp}</div>
+          <button id="pqSpeakBtn" type="button" class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 text-xs font-extrabold hover:bg-pink-100 transition">🔊 Listen</button>`;
+      } else if (pqMode === "en-to-jp") {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-bold text-slate-400">Pick the matching Japanese phrase:</div>
+          <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">${t.en}</div>
+          ${phraseShowHindi ? `<div class="text-xs font-semibold text-pink-600 mt-0.5">${t.hi}</div>` : ""}`;
+      } else {
+        promptHtml = `
+          <div class="text-[11px] uppercase font-bold text-slate-400">Listen &amp; pick the meaning:</div>
+          <button id="pqSpeakBtn" type="button" class="mt-2 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white text-sm font-extrabold shadow-md transition">🔊 Play Audio</button>`;
+      }
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Question ${pqIdx + 1} / ${total} · <span class="text-pink-600">${t.lvl}</span></span>
+          <span class="text-emerald-600">Score: ${pqScore}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-pink-600 transition-all" style="width:${Math.round(((pqIdx + 1) / total) * 100)}%"></div>
+        </div>
+        <div class="text-center py-3">${promptHtml}</div>
+        <div id="pqOpts" class="grid grid-cols-1 gap-2"></div>
+        <div id="pqFb" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="text-xs min-w-0">
+            <div id="pqFbMsg" class="font-extrabold"></div>
+            <div id="pqFbDet" class="text-[11px] text-slate-600 mt-0.5"></div>
+          </div>
+          <button id="pqNextBtn" type="button" class="px-4 py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shrink-0">Next →</button>
+        </div>`;
+
+      arena.querySelector("#pqSpeakBtn")?.addEventListener("click", () => {
+        if (typeof speakJapanese === "function") speakJapanese(speakClean);
+      });
+      if (pqMode === "audio-to-en") {
+        setTimeout(() => { if (typeof speakJapanese === "function") speakJapanese(speakClean); }, 80);
+      }
+
+      const optsBox = arena.querySelector("#pqOpts");
+      q.options.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-pink-50 hover:border-pink-300 text-left transition";
+        b.innerHTML = pqMode === "en-to-jp"
+          ? `<div class="kanji-font text-sm sm:text-base font-extrabold text-slate-900">${opt.jp}</div><div class="text-[11px] font-semibold text-slate-500">${opt.romaji}</div>`
+          : `<div class="text-xs sm:text-sm font-bold text-slate-900">${opt.en}</div>${phraseShowHindi ? `<div class="text-[11px] text-slate-500">${opt.hi}</div>` : ""}`;
+        b.addEventListener("click", () => {
+          if (pqAnswered) return;
+          pqAnswered = true;
+          const ok = opt.jp === t.jp;
+          optsBox.querySelectorAll("button").forEach(btn => { btn.disabled = true; });
+          if (ok) {
+            pqScore++;
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            b.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left";
+          } else {
+            pqMissed.push(t);
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            b.className = "p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left";
+            optsBox.querySelectorAll("button").forEach((btn, idx) => {
+              if (q.options[idx].jp === t.jp) btn.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left";
+            });
+          }
+          const fbMsg = arena.querySelector("#pqFbMsg");
+          const fbDet = arena.querySelector("#pqFbDet");
+          if (fbMsg) { fbMsg.textContent = ok ? "✓ Correct!" : "✕ Incorrect"; fbMsg.className = ok ? "font-extrabold text-emerald-700" : "font-extrabold text-rose-700"; }
+          if (fbDet) fbDet.textContent = `${t.jp} (${t.romaji}) — ${t.en}`;
+          arena.querySelector("#pqNextBtn").textContent = pqIdx + 1 >= total ? "See Results" : "Next →";
+          arena.querySelector("#pqFb").classList.remove("hidden");
+        });
+        optsBox.appendChild(b);
+      });
+
+      arena.querySelector("#pqNextBtn")?.addEventListener("click", () => {
+        pqIdx++;
+        if (pqIdx >= total) renderPhraseQuizResults();
+        else renderPhraseQuizQ();
+      });
+    }
+
+    function renderPhraseQuizResults() {
+      const arena = document.getElementById("phrasesQuizArena");
+      if (!arena) return;
+      if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
+      const total = pqQs.length || 1;
+      const pct = Math.round((pqScore / total) * 100);
+      const passed = pct >= 60;
+      arena.innerHTML = `
+        <div class="text-center space-y-3 py-2">
+          <div class="text-4xl">${passed ? "🏆" : "💪"}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black ${passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${passed ? "PASSED (PASS)" : "FAILED (FAIL)"}</div>
+          <h3 class="text-lg font-extrabold text-slate-900">Phrase Quiz Complete!</h3>
+          <p class="text-sm font-extrabold ${passed ? "text-emerald-600" : "text-rose-600"}">Score: ${pqScore} / ${total} (${pct}%)</p>
+          ${pqMissed.length ? `
+            <div class="text-left bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-700">Missed Phrases (${pqMissed.length}):</div>
+              ${pqMissed.map(m => `<div class="text-xs"><span class="kanji-font font-bold text-slate-900">${m.jp}</span> — <span class="text-slate-600">${m.en}</span></div>`).join("")}
+            </div>` : ""}
+          <div class="flex gap-2 pt-1">
+            ${pqMissed.length ? `<button id="pqRetryMissBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🔁 Retry Mistakes</button>` : ""}
+            <button id="pqNewBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-pink-600 text-white text-xs font-extrabold">New Quiz</button>
+          </div>
+        </div>`;
+      arena.querySelector("#pqRetryMissBtn")?.addEventListener("click", () => startPhraseQuiz(pqMissed.slice()));
+      arena.querySelector("#pqNewBtn")?.addEventListener("click", renderPhraseQuizSetup);
+    }
+
     function renderPhrasesView() {
+      syncPhraseModeUI();
+      const langBtn = document.getElementById("phrasesLangToggleBtn");
+      if (langBtn) langBtn.textContent = phraseShowHindi ? "EN + हिन्दी" : "EN Only";
+
+      if (activePhraseMode === "quiz") {
+        const arena = document.getElementById("phrasesQuizArena");
+        if (arena && !arena.innerHTML.trim()) renderPhraseQuizSetup();
+        return;
+      }
+
+      const lvlBox = document.getElementById("phrasesLevelTabs");
       const catBox = document.getElementById("phrasesCatTabs");
       const listBox = document.getElementById("phrasesListContainer");
-      const langBtn = document.getElementById("phrasesLangToggleBtn");
       if (!catBox || !listBox) return;
 
-      if (langBtn) langBtn.textContent = phraseShowHindi ? "EN + हिन्दी" : "EN Only";
+      if (lvlBox) {
+        lvlBox.innerHTML = PHRASE_LEVELS.map(lv => {
+          const active = lv === activePhraseLvl;
+          const cnt = lv === "ALL" ? DAILY_PHRASES_DATA.length : DAILY_PHRASES_DATA.filter(x => x.lvl === lv).length;
+          return `<button data-plvl="${lv}" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold border shrink-0 transition ${
+            active ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+          }">${lv === "ALL" ? `All (${cnt})` : `${lv} (${cnt})`}</button>`;
+        }).join("");
+        lvlBox.querySelectorAll("[data-plvl]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activePhraseLvl = btn.dataset.plvl;
+            renderPhrasesView();
+          });
+        });
+      }
 
       catBox.innerHTML = PHRASE_CATS.map(c => {
         const active = c.id === activePhraseCat;
@@ -16014,23 +16345,28 @@
 
       const q = phraseSearchQ.trim().toLowerCase();
       const filtered = DAILY_PHRASES_DATA.filter(p => {
+        if (activePhraseLvl !== "ALL" && p.lvl !== activePhraseLvl) return false;
         if (activePhraseCat !== "all" && p.cat !== activePhraseCat) return false;
         if (!q) return true;
-        return `${p.jp} ${p.romaji} ${p.en} ${p.hi}`.toLowerCase().includes(q);
+        return `${p.jp} ${p.romaji} ${p.en} ${p.hi} ${p.lvl}`.toLowerCase().includes(q);
       });
 
       if (!filtered.length) {
-        listBox.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No phrases found for "${phraseSearchQ}".</div>`;
+        listBox.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No phrases found for this filter.</div>`;
         return;
       }
 
+      const lvlColors = { N5: "bg-emerald-100 text-emerald-700", N4: "bg-sky-100 text-sky-700", N3: "bg-indigo-100 text-indigo-700", N2: "bg-amber-100 text-amber-800", N1: "bg-rose-100 text-rose-700" };
       listBox.innerHTML = "";
       filtered.forEach(p => {
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex items-center justify-between gap-3";
         card.innerHTML = `
           <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="kanji-font text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${p.jp}</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${lvlColors[p.lvl] || "bg-slate-100 text-slate-600"}">${p.lvl}</span>
+              <span class="kanji-font text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${p.jp}</span>
+            </div>
             <div class="text-xs font-bold text-pink-600">${p.romaji}</div>
             <div class="text-xs font-semibold text-slate-700">${p.en}</div>
             ${phraseShowHindi ? `<div class="text-[11px] font-medium text-slate-500">${p.hi}</div>` : ""}
@@ -16046,6 +16382,16 @@
         listBox.appendChild(card);
       });
     }
+
+    document.getElementById("phrasesModeBrowseBtn")?.addEventListener("click", () => {
+      activePhraseMode = "browse";
+      renderPhrasesView();
+    });
+    document.getElementById("phrasesModeQuizBtn")?.addEventListener("click", () => {
+      activePhraseMode = "quiz";
+      syncPhraseModeUI();
+      renderPhraseQuizSetup();
+    });
     window.renderPhrasesView = renderPhrasesView;
 
     const homePhrasesBtn = document.getElementById("homePhrasesBtn");
