@@ -1515,6 +1515,25 @@
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
 
+        <!-- Folder 4C: Global Japanese Audio Speed (0.75x / 1.0x / 1.15x) -->
+        <div class="w-full bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-xl shrink-0">🔊</div>
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Japanese Audio Speed</h3>
+                <p class="text-xs text-slate-500">Applies to Kanji, Vocab, Phrases &amp; Flashcards</p>
+              </div>
+            </div>
+            <button id="settingsTestVoiceBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold shrink-0 transition">▶ Test</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2" id="settingsAudioSpeedGroup">
+            <button type="button" data-ttsrate="0.75" class="tts-rate-btn py-2 rounded-xl border text-xs font-extrabold transition">🐢 0.75x Slow</button>
+            <button type="button" data-ttsrate="0.92" class="tts-rate-btn py-2 rounded-xl border text-xs font-extrabold transition">🎯 1.0x Normal</button>
+            <button type="button" data-ttsrate="1.15" class="tts-rate-btn py-2 rounded-xl border text-xs font-extrabold transition">⚡ 1.15x Fast</button>
+          </div>
+        </div>
+
         <!-- Folder 5: Privacy Policy & Terms (v6.0) -->
         <button id="settingsLegalBtn" type="button" class="w-full text-left bg-white hover:border-indigo-300 rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
           <div class="flex items-center gap-3.5 min-w-0 flex-1">
@@ -1662,6 +1681,9 @@
           </div>
           <div id="trackerHeatmapGrid" class="grid grid-cols-10 gap-1.5"></div>
           <div id="heatmapTapInfo" class="text-[11px] font-semibold text-indigo-600 text-center hidden"></div>
+          <div class="pt-1 flex justify-end">
+            <button id="trackerShareStreakBtn" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-[11px] font-extrabold shadow-xs transition">📸 Share Streak Card</button>
+          </div>
         </div>
 
         <!-- Overall Summary Cards (Hiragana / Katakana / Kanji) -->
@@ -2657,6 +2679,7 @@
         <!-- Bottom Action Bar (Kanji Study: BACK | FINISH | REPEAT + Retry Mistakes) -->
         <div class="space-y-2 pt-1">
           <button id="quizRetryMistakesBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition">🔁 Retry Missed Only</button>
+          <button id="quizShareCardBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-xs shadow-sm transition">📸 Share Result Card (PNG)</button>
           <div class="grid grid-cols-3 gap-2">
             <button id="quizRetryBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-extrabold text-xs text-slate-700 transition">BACK</button>
             <button id="quizBackBrowseBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-extrabold text-xs text-white shadow-sm transition">FINISH</button>
@@ -3115,6 +3138,13 @@
         <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         <input id="overlaySearchInput" type="text" placeholder="Search kanji, meaning, or reading (e.g. 日, sun, nichi)..." class="flex-1 text-sm bg-transparent focus:outline-none text-slate-900" />
         <button id="overlaySearchCloseBtn" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-base">&times;</button>
+      </div>
+      <div class="px-3.5 py-2 border-b border-slate-100 bg-slate-50/70 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <span>Filter by Stroke Count (画数)</span>
+          <span id="overlayStrokeHint" class="text-indigo-600 normal-case font-bold">All strokes</span>
+        </div>
+        <div id="overlayStrokePills" class="flex items-center gap-1 overflow-x-auto pb-0.5"></div>
       </div>
       <div id="overlaySearchResults" class="p-3.5 max-h-80 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 gap-2">
         <div class="col-span-full text-center text-xs text-slate-400 py-6">Type a character, meaning, or reading to search</div>
@@ -6800,7 +6830,8 @@
         utter.lang = "ja-JP";
         const voice = _cachedJaVoice || pickBestJapaneseVoice();
         if (voice) utter.voice = voice;
-        utter.rate = typeof customRate === "number" ? customRate : 0.92;
+        const _gRate = (typeof window.getGlobalTtsRate === "function") ? window.getGlobalTtsRate() : 0.92;
+        utter.rate = typeof customRate === "number" ? customRate : _gRate;
         utter.pitch = 1.0;
         window._activeUtter = utter;
         synth.speak(utter);
@@ -7925,15 +7956,36 @@
       }
     }
 
-    function openStudyPicker(label, chars, setKey) {
+    function openStudyPicker(label, chars, setKey, opts) {
       pushUserNav();
       state.activeSetKey = setKey || null;
       state.activeSetLabel = label;
       state.activeSetChars = chars;
       state.lastStudiedSet = { label, chars, setKey: setKey || null, level: state.activeLevel };
       saveState();
+      const restrict = !!(opts && opts.restrictMasterModes);
+      window._studyPickerRestrictMaster = restrict;
       document.getElementById("studyPickerTitle").textContent = `Study ${label}`;
-      document.getElementById("studyPickerSub").textContent = `${chars.length} Characters selected`;
+      document.getElementById("studyPickerSub").textContent = restrict
+        ? `${chars.length} Characters · Learn & Flashcards open (complete all sets for Quiz/Writing)`
+        : `${chars.length} Characters selected`;
+      document.querySelectorAll(".study-pick-btn").forEach(btn => {
+        const pk = btn.dataset.pick;
+        const isLockedMode = restrict && (pk === "quiz" || pk === "writing" || pk === "reading");
+        btn.classList.toggle("opacity-60", isLockedMode);
+        let badge = btn.querySelector(".sp-master-lock-pill");
+        if (isLockedMode) {
+          if (!badge) {
+            badge = document.createElement("span");
+            badge.className = "sp-master-lock-pill ml-auto px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold shrink-0";
+            badge.textContent = "🔒 LOCKED";
+            btn.appendChild(badge);
+          }
+          badge.classList.remove("hidden");
+        } else if (badge) {
+          badge.classList.add("hidden");
+        }
+      });
       if (window.NihonifySavedSessions && typeof window.NihonifySavedSessions.syncStudyPicker === "function") {
         window.NihonifySavedSessions.syncStudyPicker(setKey || label);
       }
@@ -8368,10 +8420,26 @@
           setsWrap.appendChild(setCard);
         });
 
-        // Full Level Map Card at the bottom (Locked for Hiragana/Katakana until all 7 sets completed; Kanji unlocked)
+        // Full Level Map Card at the bottom
+        // - Kana: locked until all 7 sets completed
+        // - Kanji: visible roadmap, but locked-set tiles show 🔒 (cannot open until set unlocked or Pink ★),
+        //          and Study All keeps Learn & Flashcards open while locking Quiz/Writing/Reading until all sets complete!
         const totalMastered = levelItems.filter(k => getStatus(k.char) === "known").length;
         const allSetsDone = setChunks.every(sc => isSetCompleted(sc.chunk));
         const mapLocked = !state.unlockAll && isKanaLvl && !allSetsDone;
+        const fullMapRestricted = !state.unlockAll && !allSetsDone;
+
+        // Build map of which chars are unlocked in Full Map (in an unlocked set OR already Pink/Red ★)
+        const unlockedCharSet = new Set();
+        const charToSetNum = {};
+        setChunks.forEach((sc, sIdx) => {
+          const sUnlocked = state.unlockAll || sIdx === 0 || isSetCompleted(setChunks[sIdx - 1].chunk);
+          sc.chunk.forEach(c => {
+            charToSetNum[c.char] = sIdx + 1;
+            const st = getStatus(c.char);
+            if (sUnlocked || st === "seen" || st === "known") unlockedCharSet.add(c.char);
+          });
+        });
 
         const mapCard = document.createElement("div");
         mapCard.className = mapLocked
@@ -8382,10 +8450,10 @@
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider ${mapLocked ? "ks-set-meta text-slate-500" : "ks-map-label text-indigo-600"}">Master Review</span>
               <h3 class="ks-set-title text-base font-bold text-slate-900">${mapLocked ? "🔒 " : ""}Full ${state.activeLevel} Map — All ${levelItems.length} ${isKanaLvl ? "Characters" : "Kanji"}</h3>
-              <p class="ks-set-meta text-xs text-slate-500">${mapLocked ? `Complete all ${setChunks.length} sets to unlock the Full ${state.activeLevel} Map` : `${totalMastered} / ${levelItems.length} known across all sets`}</p>
+              <p class="ks-set-meta text-xs text-slate-500">${mapLocked ? `Complete all ${setChunks.length} sets to unlock the Full ${state.activeLevel} Map` : `${totalMastered} / ${levelItems.length} known across all sets${fullMapRestricted ? " · Locked sets preview-only" : ""}`}</p>
             </div>
             <button class="full-study-btn px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition ${mapLocked ? "ks-set-locked-btn bg-slate-200 text-slate-500" : "ks-set-study-btn bg-indigo-600 hover:bg-indigo-700 text-white"}">
-              ${mapLocked ? "🔒 LOCKED" : `Study All ${levelItems.length}`}
+              ${mapLocked ? "🔒 LOCKED" : (fullMapRestricted ? `🔒 Study All ${levelItems.length}` : `Study All ${levelItems.length}`)}
             </button>
           </div>
           ${mapLocked ? "" : '<div class="full-map-grid grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2"></div>'}
@@ -8395,11 +8463,29 @@
             showToast(`Complete all ${setChunks.length} ${state.activeLevel} sets first to unlock Master Review!`);
             return;
           }
-          openStudyPicker(`${state.activeLevel} · Full Map (${levelItems.length})`, levelItems.map(c => c.char));
+          openStudyPicker(`${state.activeLevel} · Full Map (${levelItems.length})`, levelItems.map(c => c.char), null, { restrictMasterModes: fullMapRestricted });
         });
         if (!mapLocked) {
           const fullGrid = mapCard.querySelector(".full-map-grid");
-          levelItems.forEach(k => fullGrid.appendChild(buildKanjiTile(k)));
+          levelItems.forEach(k => {
+            if (!state.unlockAll && !unlockedCharSet.has(k.char)) {
+              const tile = document.createElement("button");
+              tile.type = "button";
+              tile.className = "kanji-tile-locked relative bg-slate-50/90 border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-center opacity-60 hover:opacity-80 transition";
+              tile.innerHTML = `
+                <span class="absolute top-1 right-1 text-[9px] leading-none">🔒</span>
+                <span class="kanji-font text-2xl font-bold text-slate-400 leading-tight">${k.char}</span>
+                <span class="text-[9px] text-slate-400 truncate max-w-full mt-0.5">${k.meaning.split(",")[0]}</span>
+              `;
+              tile.addEventListener("click", () => {
+                const sn = charToSetNum[k.char] || "";
+                showToast(`🔒 Unlock Set ${sn} first (or earn Pink ★) to practice "${k.char}"!`);
+              });
+              fullGrid.appendChild(tile);
+            } else {
+              fullGrid.appendChild(buildKanjiTile(k));
+            }
+          });
         }
         setsWrap.appendChild(mapCard);
 
@@ -10781,12 +10867,17 @@
       });
       document.querySelectorAll(".study-pick-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+          const pk = btn.dataset.pick;
+          if (window._studyPickerRestrictMaster && (pk === "quiz" || pk === "writing" || pk === "reading")) {
+            showToast("🔒 Complete all sets in this level to unlock Quiz, Writing & Reading on Full Map! (Learn & Flashcards are open)");
+            return;
+          }
           document.getElementById("studyPickerModal").classList.add("hidden");
           state.fcIndex = 0;
           state.wcIndex = 0;
           state.rdIndex = 0;
           pushUserNav();
-          state.activeMode = btn.dataset.pick;
+          state.activeMode = pk;
           renderActiveView();
         });
       });
@@ -10910,31 +11001,80 @@
       const searchModal = document.getElementById("searchOverlayModal");
       const overlayInput = document.getElementById("overlaySearchInput");
       const overlayResults = document.getElementById("overlaySearchResults");
+      let overlayStrokeFilter = "all"; // "all" | "1".."16" | "17+"
+      function getKanjiStrokeCount(ch) {
+        if (window.KANJI_STROKES && Array.isArray(window.KANJI_STROKES[ch])) return window.KANJI_STROKES[ch].length;
+        if (strokeCache && strokeCache[ch] && Array.isArray(strokeCache[ch])) return strokeCache[ch].length;
+        return 0;
+      }
+      function renderOverlayStrokePills() {
+        const box = document.getElementById("overlayStrokePills");
+        const hint = document.getElementById("overlayStrokeHint");
+        if (!box) return;
+        const vals = ["all", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17+"];
+        box.innerHTML = vals.map(v => {
+          const active = overlayStrokeFilter === v;
+          return `<button type="button" data-scpill="${v}" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold shrink-0 transition ${
+            active ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:bg-indigo-50"
+          }">${v === "all" ? "All" : v}</button>`;
+        }).join("");
+        box.querySelectorAll("[data-scpill]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            overlayStrokeFilter = btn.dataset.scpill;
+            renderOverlayStrokePills();
+            runOverlayKanjiSearch();
+          });
+        });
+        if (hint) {
+          hint.textContent = overlayStrokeFilter === "all"
+            ? "All strokes"
+            : (overlayStrokeFilter === "17+" ? "17+ strokes" : `${overlayStrokeFilter} stroke${overlayStrokeFilter === "1" ? "" : "s"}`);
+        }
+      }
+      function runOverlayKanjiSearch() {
+        const q = (overlayInput.value || "").trim().toLowerCase();
+        overlayResults.innerHTML = "";
+        if (!q && overlayStrokeFilter === "all") {
+          overlayResults.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">Type a kanji, meaning, reading — or tap a stroke count above</div>';
+          return;
+        }
+        const matches = ALL_KANJI.filter(k => {
+          if (k.isKana) return false;
+          if (overlayStrokeFilter !== "all") {
+            const sc = getKanjiStrokeCount(k.char);
+            if (sc <= 0) return false;
+            if (overlayStrokeFilter === "17+") { if (sc < 17) return false; }
+            else if (sc !== Number(overlayStrokeFilter)) return false;
+          }
+          if (!q) return true;
+          return `${k.char} ${k.on} ${k.kun} ${k.meaning}`.toLowerCase().includes(q);
+        });
+        if (!matches.length) {
+          overlayResults.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">No matching kanji found</div>';
+          return;
+        }
+        if (overlayStrokeFilter !== "all") {
+          const info = document.createElement("div");
+          info.className = "col-span-full text-[11px] font-bold text-indigo-600 pb-1";
+          info.textContent = `Found ${matches.length} Kanji (${overlayStrokeFilter === "17+" ? "17+" : overlayStrokeFilter} strokes)${matches.length > 48 ? " · showing first 48" : ""}`;
+          overlayResults.appendChild(info);
+        }
+        matches.slice(0, 48).forEach(k => overlayResults.appendChild(buildKanjiTile(k)));
+      }
       function openOverlaySearch() {
         pushUserNav();
         searchModal.classList.remove("hidden");
         overlayInput.value = "";
-        overlayResults.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">Type a kanji, meaning, or reading to search</div>';
+        overlayStrokeFilter = "all";
+        renderOverlayStrokePills();
+        runOverlayKanjiSearch();
         setTimeout(() => overlayInput.focus(), 50);
       }
       document.getElementById("kanjiFolderSearchBtn").addEventListener("click", openOverlaySearch);
       document.getElementById("browseSearchIconBtn").addEventListener("click", openOverlaySearch);
       document.getElementById("overlaySearchCloseBtn").addEventListener("click", () => searchModal.classList.add("hidden"));
       searchModal.addEventListener("click", (e) => { if (e.target.id === "searchOverlayModal") searchModal.classList.add("hidden"); });
-      overlayInput.addEventListener("input", (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        overlayResults.innerHTML = "";
-        if (!q) {
-          overlayResults.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">Type a kanji, meaning, or reading to search</div>';
-          return;
-        }
-        const matches = ALL_KANJI.filter(k => !k.isKana && `${k.char} ${k.on} ${k.kun} ${k.meaning}`.toLowerCase().includes(q)).slice(0, 24);
-        if (!matches.length) {
-          overlayResults.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">No matching kanji found</div>';
-          return;
-        }
-        matches.forEach(k => overlayResults.appendChild(buildKanjiTile(k)));
-      });
+      overlayInput.addEventListener("input", runOverlayKanjiSearch);
 
       // Back from Level Sets to Kanji Folders
       document.getElementById("browseBackFolderBtn").addEventListener("click", () => {
@@ -21532,6 +21672,227 @@
     window.renderSavedSessionsView = renderSavedSessionsView;
     window.NihonifySavedSessions = { list: loadAll, upsert, remove, clearAll, findForSet, refreshHomeBadge, syncStudyPicker };
     setTimeout(refreshHomeBadge, 150);
+  })();
+  </script>
+
+  <!-- NIHONIFY AUDIO SPEED & SHAREABLE PNG CARD ENGINE -->
+  <script>
+  (function initAudioSpeedAndShareCards() {
+    // --- 1. Global Japanese Audio Speed ---
+    const TTS_RATE_KEY = "nihonify_tts_rate_v1";
+    let _ttsRateMem = 0.92;
+    function getGlobalTtsRate() {
+      try {
+        const v = parseFloat(localStorage.getItem(TTS_RATE_KEY));
+        if (!isNaN(v) && v >= 0.5 && v <= 1.6) { _ttsRateMem = v; return v; }
+      } catch (_) {}
+      return _ttsRateMem;
+    }
+    function setGlobalTtsRate(val) {
+      const r = Math.min(1.5, Math.max(0.6, Number(val) || 0.92));
+      _ttsRateMem = r;
+      try { localStorage.setItem(TTS_RATE_KEY, String(r)); } catch (_) {}
+      syncAudioSpeedUI();
+    }
+    function syncAudioSpeedUI() {
+      const cur = getGlobalTtsRate();
+      document.querySelectorAll("#settingsAudioSpeedGroup .tts-rate-btn").forEach(btn => {
+        const val = parseFloat(btn.dataset.ttsrate);
+        const active = Math.abs(val - cur) < 0.05;
+        btn.className = `tts-rate-btn py-2 rounded-xl border text-xs font-extrabold transition ${
+          active ? "bg-sky-600 text-white border-sky-600 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+        }`;
+      });
+    }
+    window.getGlobalTtsRate = getGlobalTtsRate;
+    window.setGlobalTtsRate = setGlobalTtsRate;
+
+    document.querySelectorAll("#settingsAudioSpeedGroup .tts-rate-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setGlobalTtsRate(parseFloat(btn.dataset.ttsrate));
+        if (typeof showToast === "function") showToast(`Audio speed set to ${btn.textContent.trim()}`);
+      });
+    });
+    document.getElementById("settingsTestVoiceBtn")?.addEventListener("click", () => {
+      if (typeof speakJapanese === "function") speakJapanese("日本語の勉強、頑張りましょう");
+    });
+    syncAudioSpeedUI();
+
+    // --- 2. Shareable Branded PNG Card Generator ---
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function shareNihonifyCard(cfg) {
+      const W = 900, H = 1080;
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext("2d");
+
+      // Rich Indigo-Violet gradient background
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#1e1b4b");
+      bg.addColorStop(0.5, "#4338ca");
+      bg.addColorStop(1, "#6d28d9");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle decorative glow circles
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.beginPath(); ctx.arc(140, 140, 220, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(780, 920, 260, 0, Math.PI * 2); ctx.fill();
+
+      // Top Header Emblem
+      drawRoundRect(ctx, 390, 72, 120, 120, 32);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 68px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("漢", 450, 134);
+
+      ctx.font = "800 34px sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("Nihonify · 漢字学習", 450, 232);
+
+      // Main Glass Card
+      drawRoundRect(ctx, 70, 285, 760, 560, 40);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.24)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Pill tag
+      drawRoundRect(ctx, 270, 328, 360, 50, 25);
+      ctx.fillStyle = "rgba(251,191,36,0.22)";
+      ctx.fill();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 22px sans-serif";
+      ctx.fillText(cfg.badgeText || "JLPT STUDY MILESTONE", 450, 354);
+
+      // Big Hero Stat
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 104px sans-serif";
+      ctx.fillText(cfg.bigValue || "100%", 450, 478);
+
+      // Title & Subtitle
+      ctx.font = "800 36px sans-serif";
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(cfg.title || "Japanese Mastery", 450, 570);
+
+      ctx.font = "600 24px sans-serif";
+      ctx.fillStyle = "#c7d2fe";
+      ctx.fillText(cfg.subtitle || "Keep practicing every day!", 450, 618);
+
+      // 3 Stat Boxes
+      const stats = (cfg.stats || []).slice(0, 3);
+      const boxW = 216, gap = 22, startX = 104;
+      stats.forEach((st, i) => {
+        const bx = startX + i * (boxW + gap);
+        drawRoundRect(ctx, bx, 675, boxW, 130, 24);
+        ctx.fillStyle = "rgba(15,23,42,0.28)";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 36px sans-serif";
+        ctx.fillText(String(st.val), bx + boxW / 2, 725);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 19px sans-serif";
+        ctx.fillText(String(st.label), bx + boxW / 2, 770);
+      });
+
+      // Footer Branding
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "700 24px sans-serif";
+      ctx.fillText("100% Offline JLPT N5–N1 Japanese App", 450, 922);
+      ctx.fillStyle = "#a5b4fc";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText("zishanstudio.github.io/Kanji-Studio · @itsm.ee5970", 450, 964);
+
+      const fileName = cfg.fileName || "Nihonify-Card.png";
+      return new Promise((resolve) => {
+        c.toBlob(async (blob) => {
+          if (!blob) { resolve(false); return; }
+          try {
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: "My Nihonify Progress", text: "Practicing Japanese on Nihonify! 🇯🇵" });
+              resolve(true);
+              return;
+            }
+          } catch (_) {}
+          try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            if (typeof showToast === "function") showToast("📸 Card saved as PNG! Ready to share.");
+            resolve(true);
+          } catch (_) {
+            resolve(false);
+          }
+        }, "image/png");
+      });
+    }
+    window.shareNihonifyCard = shareNihonifyCard;
+
+    // Wire Quiz Summary Share Button
+    document.getElementById("quizShareCardBtn")?.addEventListener("click", () => {
+      const scoreTxt = document.getElementById("quizFinalScore")?.textContent || "0 / 10";
+      const pctTxt = document.getElementById("quizFinalPct")?.textContent || "0%";
+      const avgTxt = (document.getElementById("quizSumAvgResp")?.textContent || "Avg: 0s").replace("Avg: ", "");
+      const setLbl = document.getElementById("quizSetBadge")?.textContent || "JLPT Quiz";
+      shareNihonifyCard({
+        badgeText: "MULTIPLE-CHOICE QUIZ",
+        bigValue: pctTxt,
+        title: setLbl,
+        subtitle: "Japanese Recognition Mastery",
+        stats: [
+          { val: scoreTxt, label: "Score" },
+          { val: avgTxt, label: "Avg Speed" },
+          { val: (document.getElementById("quizSumTime")?.textContent || "0:00"), label: "Time" }
+        ],
+        fileName: "Nihonify-Quiz-Result.png"
+      });
+    });
+
+    // Wire Progress Tracker Streak Share Button
+    document.getElementById("trackerShareStreakBtn")?.addEventListener("click", () => {
+      const streak = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().streak : 0) || 0;
+      const best = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().bestStreak : 0) || 0;
+      const knownCnt = (typeof ALL_KANJI !== "undefined" && typeof getStatus === "function")
+        ? ALL_KANJI.filter(k => !k.isKana && getStatus(k.char) === "known").length
+        : 0;
+      const badgesTxt = document.getElementById("homeBadgesCountPill")?.textContent || "0/230";
+      shareNihonifyCard({
+        badgeText: "DAILY STUDY STREAK",
+        bigValue: `🔥 ${streak}d`,
+        title: "Nihonify Study Streak",
+        subtitle: `Best Streak: ${best} Days · Keeping Consistent!`,
+        stats: [
+          { val: `${knownCnt}`, label: "Kanji Known" },
+          { val: `${best}d`, label: "Best Streak" },
+          { val: badgesTxt, label: "Badges" }
+        ],
+        fileName: "Nihonify-Streak-Card.png"
+      });
+    });
   })();
   </script>
 </body>
