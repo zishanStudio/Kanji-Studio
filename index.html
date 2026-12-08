@@ -21608,6 +21608,24 @@
   })();
   </script>
 
+  <!-- Shareable Card Preview Modal (Direct Save to Gallery + Share) -->
+  <div id="nihonifyCardModal" class="hidden fixed inset-0 z-[140] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-4 space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-800">📸 Nihonify Card Ready</span>
+        <button id="ncModalCloseBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-base leading-none">&times;</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+        <img id="ncPreviewImg" src="" alt="Nihonify Card" class="w-full h-auto max-h-[58vh] object-contain mx-auto" />
+      </div>
+      <p class="text-[11px] text-slate-500">Tap <b>Save to Gallery</b> to download straight to your phone's Downloads / Gallery.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="ncSaveGalleryBtn" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">⬇️ Save to Gallery</button>
+        <button id="ncNativeShareBtn" type="button" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">📤 Share</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NIHONIFY AUDIO SPEED & SHAREABLE PNG CARD ENGINE -->
   <script>
   (function initAudioSpeedAndShareCards() {
@@ -21651,7 +21669,11 @@
     });
     syncAudioSpeedUI();
 
-    // --- 2. Shareable Branded PNG Card Generator ---
+    // --- 2. Shareable Branded PNG Card Generator (Save to Gallery + Native Share) ---
+    let _lastCardBlob = null;
+    let _lastCardDataUrl = "";
+    let _lastCardFileName = "Nihonify-Card.png";
+
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -21662,14 +21684,51 @@
       ctx.closePath();
     }
 
+    function triggerDirectGalleryDownload() {
+      if (!_lastCardBlob && !_lastCardDataUrl) return;
+      try {
+        const url = _lastCardBlob ? URL.createObjectURL(_lastCardBlob) : _lastCardDataUrl;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = _lastCardFileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (_lastCardBlob) setTimeout(() => URL.revokeObjectURL(url), 2000);
+        if (typeof showToast === "function") showToast("⬇️ Saved to Downloads / Gallery!");
+      } catch (_) {
+        if (typeof showToast === "function") showToast("Long-press the preview image to save.");
+      }
+    }
+
+    async function triggerNativeShare() {
+      if (!_lastCardBlob) { triggerDirectGalleryDownload(); return; }
+      try {
+        const file = new File([_lastCardBlob], _lastCardFileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "My Nihonify Progress", text: "Practicing Japanese on Nihonify! 🇯🇵" });
+          return;
+        }
+      } catch (_) {}
+      triggerDirectGalleryDownload();
+    }
+
+    document.getElementById("ncModalCloseBtn")?.addEventListener("click", () => {
+      document.getElementById("nihonifyCardModal")?.classList.add("hidden");
+    });
+    document.getElementById("nihonifyCardModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "nihonifyCardModal") e.target.classList.add("hidden");
+    });
+    document.getElementById("ncSaveGalleryBtn")?.addEventListener("click", triggerDirectGalleryDownload);
+    document.getElementById("ncNativeShareBtn")?.addEventListener("click", triggerNativeShare);
+
     async function shareNihonifyCard(cfg) {
-      const W = 900, H = 1080;
+      const W = 900, H = 1140;
       const c = document.createElement("canvas");
       c.width = W;
       c.height = H;
       const ctx = c.getContext("2d");
 
-      // Rich Indigo-Violet gradient background
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, "#1e1b4b");
       bg.addColorStop(0.5, "#4338ca");
@@ -21677,13 +21736,11 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle decorative glow circles
       ctx.fillStyle = "rgba(255,255,255,0.06)";
       ctx.beginPath(); ctx.arc(140, 140, 220, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(780, 920, 260, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(780, 960, 260, 0, Math.PI * 2); ctx.fill();
 
-      // Top Header Emblem
-      drawRoundRect(ctx, 390, 72, 120, 120, 32);
+      drawRoundRect(ctx, 395, 64, 110, 110, 30);
       ctx.fillStyle = "rgba(255,255,255,0.16)";
       ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.35)";
@@ -21691,94 +21748,101 @@
       ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 68px sans-serif";
+      ctx.font = "bold 62px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("漢", 450, 134);
+      ctx.fillText("漢", 450, 121);
 
-      ctx.font = "800 34px sans-serif";
+      ctx.font = "800 32px sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText("Nihonify · 漢字学習", 450, 232);
+      ctx.fillText("Nihonify · 漢字学習", 450, 212);
 
       // Main Glass Card
-      drawRoundRect(ctx, 70, 285, 760, 560, 40);
+      const stats = (cfg.stats || []).slice(0, 4);
+      const isFour = stats.length === 4;
+      const cardH = isFour ? 660 : 560;
+      drawRoundRect(ctx, 70, 260, 760, cardH, 40);
       ctx.fillStyle = "rgba(255,255,255,0.12)";
       ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.24)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Pill tag
-      drawRoundRect(ctx, 270, 328, 360, 50, 25);
+      drawRoundRect(ctx, 265, 300, 370, 48, 24);
       ctx.fillStyle = "rgba(251,191,36,0.22)";
       ctx.fill();
       ctx.fillStyle = "#fde68a";
       ctx.font = "800 22px sans-serif";
-      ctx.fillText(cfg.badgeText || "JLPT STUDY MILESTONE", 450, 354);
+      ctx.fillText(cfg.badgeText || "JLPT STUDY MILESTONE", 450, 325);
 
-      // Big Hero Stat
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 104px sans-serif";
-      ctx.fillText(cfg.bigValue || "100%", 450, 478);
+      ctx.font = "900 100px sans-serif";
+      ctx.fillText(cfg.bigValue || "100%", 450, 444);
 
-      // Title & Subtitle
-      ctx.font = "800 36px sans-serif";
+      ctx.font = "800 34px sans-serif";
       ctx.fillStyle = "#f8fafc";
-      ctx.fillText(cfg.title || "Japanese Mastery", 450, 570);
+      ctx.fillText(cfg.title || "Japanese Mastery", 450, 530);
 
-      ctx.font = "600 24px sans-serif";
+      ctx.font = "600 23px sans-serif";
       ctx.fillStyle = "#c7d2fe";
-      ctx.fillText(cfg.subtitle || "Keep practicing every day!", 450, 618);
+      ctx.fillText(cfg.subtitle || "Keep practicing every day!", 450, 574);
 
-      // 3 Stat Boxes
-      const stats = (cfg.stats || []).slice(0, 3);
-      const boxW = 216, gap = 22, startX = 104;
-      stats.forEach((st, i) => {
-        const bx = startX + i * (boxW + gap);
-        drawRoundRect(ctx, bx, 675, boxW, 130, 24);
-        ctx.fillStyle = "rgba(15,23,42,0.28)";
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 36px sans-serif";
-        ctx.fillText(String(st.val), bx + boxW / 2, 725);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "600 19px sans-serif";
-        ctx.fillText(String(st.label), bx + boxW / 2, 770);
-      });
+      if (isFour) {
+        // 2x2 Stat Grid (Seen Kanji, Known Kanji, Best Streak, Badges)
+        const boxW = 334, boxH = 122, gapX = 24, gapY = 20, startX = 104, startY = 626;
+        stats.forEach((st, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = startX + col * (boxW + gapX);
+          const by = startY + row * (boxH + gapY);
+          drawRoundRect(ctx, bx, by, boxW, boxH, 24);
+          ctx.fillStyle = "rgba(15,23,42,0.30)";
+          ctx.fill();
+          ctx.fillStyle = st.color || "#ffffff";
+          ctx.font = "800 38px sans-serif";
+          ctx.fillText(String(st.val), bx + boxW / 2, by + 48);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "600 20px sans-serif";
+          ctx.fillText(String(st.label), bx + boxW / 2, by + 90);
+        });
+      } else {
+        const boxW = 216, gap = 22, startX = 104;
+        stats.forEach((st, i) => {
+          const bx = startX + i * (boxW + gap);
+          drawRoundRect(ctx, bx, 645, boxW, 130, 24);
+          ctx.fillStyle = "rgba(15,23,42,0.28)";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 36px sans-serif";
+          ctx.fillText(String(st.val), bx + boxW / 2, 695);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "600 19px sans-serif";
+          ctx.fillText(String(st.label), bx + boxW / 2, 740);
+        });
+      }
 
-      // Footer Branding
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      const footY = isFour ? 988 : 922;
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
       ctx.font = "700 24px sans-serif";
-      ctx.fillText("100% Offline JLPT N5–N1 Japanese App", 450, 922);
+      ctx.fillText("100% Offline JLPT N5–N1 Japanese App", 450, footY);
       ctx.fillStyle = "#a5b4fc";
       ctx.font = "600 22px sans-serif";
-      ctx.fillText("zishanstudio.github.io/Kanji-Studio · @itsm.ee5970", 450, 964);
+      ctx.fillText("zishanstudio.github.io/Kanji-Studio · @itsm.ee5970", 450, footY + 42);
 
-      const fileName = cfg.fileName || "Nihonify-Card.png";
+      _lastCardFileName = cfg.fileName || "Nihonify-Card.png";
+      _lastCardDataUrl = c.toDataURL("image/png");
+
       return new Promise((resolve) => {
-        c.toBlob(async (blob) => {
-          if (!blob) { resolve(false); return; }
-          try {
-            const file = new File([blob], fileName, { type: "image/png" });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: "My Nihonify Progress", text: "Practicing Japanese on Nihonify! 🇯🇵" });
-              resolve(true);
-              return;
-            }
-          } catch (_) {}
-          try {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            if (typeof showToast === "function") showToast("📸 Card saved as PNG! Ready to share.");
+        c.toBlob((blob) => {
+          _lastCardBlob = blob || null;
+          const img = document.getElementById("ncPreviewImg");
+          const modal = document.getElementById("nihonifyCardModal");
+          if (img) img.src = _lastCardDataUrl;
+          if (modal) {
+            modal.classList.remove("hidden");
             resolve(true);
-          } catch (_) {
-            resolve(false);
+          } else {
+            triggerDirectGalleryDownload();
+            resolve(true);
           }
         }, "image/png");
       });
@@ -21805,10 +21869,13 @@
       });
     });
 
-    // Wire Progress Tracker Streak Share Button
+    // Wire Progress Tracker Streak Share Button (includes BOTH Seen Kanji & Known Kanji!)
     document.getElementById("trackerShareStreakBtn")?.addEventListener("click", () => {
       const streak = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().streak : 0) || 0;
       const best = (typeof ensureDailyGoalState === "function" ? ensureDailyGoalState().bestStreak : 0) || 0;
+      const seenCnt = (typeof ALL_KANJI !== "undefined" && typeof getStatus === "function")
+        ? ALL_KANJI.filter(k => !k.isKana && (getStatus(k.char) === "seen" || getStatus(k.char) === "known")).length
+        : 0;
       const knownCnt = (typeof ALL_KANJI !== "undefined" && typeof getStatus === "function")
         ? ALL_KANJI.filter(k => !k.isKana && getStatus(k.char) === "known").length
         : 0;
@@ -21819,9 +21886,10 @@
         title: "Nihonify Study Streak",
         subtitle: `Best Streak: ${best} Days · Keeping Consistent!`,
         stats: [
-          { val: `${knownCnt}`, label: "Kanji Known" },
-          { val: `${best}d`, label: "Best Streak" },
-          { val: badgesTxt, label: "Badges" }
+          { val: `${seenCnt}`, label: "Seen Kanji (★)", color: "#f472b6" },
+          { val: `${knownCnt}`, label: "Known Kanji (★)", color: "#fb7185" },
+          { val: `${best}d`, label: "Best Streak", color: "#fde68a" },
+          { val: badgesTxt, label: "Badges", color: "#93c5fd" }
         ],
         fileName: "Nihonify-Streak-Card.png"
       });
