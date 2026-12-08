@@ -20644,6 +20644,33 @@
     });
   })();
   </script>
+
+  <!-- NIHONIFY_PWA_SHORTCUT_HANDLER -->
+  <script>
+  (function handlePwaShortcutLaunch() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const sc = params.get("shortcut");
+      if (!sc) return;
+      window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => {
+          if (sc === "warmup") {
+            const btn = document.getElementById("homeDailyWarmupBtn");
+            if (btn) btn.click();
+          } else if (sc === "vocab") {
+            const btn = document.getElementById("homeVocabQuizBtn");
+            if (btn) btn.click();
+          } else if (sc === "speedwrite" && typeof window.openSpeedWrite === "function") {
+            window.openSpeedWrite();
+          } else if (sc === "speedwrite") {
+            const btn = document.querySelector('[data-drawer-nav="speedwrite"]');
+            if (btn) btn.click();
+          }
+        }, 250);
+      });
+    } catch (_) {}
+  })();
+  </script>
 </body>
 
 </html>

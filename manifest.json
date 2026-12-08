@@ -3,24 +3,94 @@
   "short_name": "Nihonify",
   "name": "Nihonify · 漢字学習",
   "description": "Learn Japanese Hiragana, Katakana & JLPT N5–N1 Kanji with flashcards, quizzes, timed mock tests, and writing practice.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "books"
+  ],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#4347a8",
   "theme_color": "#4f46e5",
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "2-Minute Warm-Up",
+      "short_name": "Warm-Up",
+      "description": "Quick 2-minute daily Japanese review quiz",
+      "url": "./index.html?shortcut=warmup",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "JLPT Vocabulary",
+      "short_name": "Vocab",
+      "description": "Study N5-N1 Japanese vocabulary and quizzes",
+      "url": "./index.html?shortcut=vocab",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Speed Writing",
+      "short_name": "Speed Write",
+      "description": "60-second Kanji writing speed challenge",
+      "url": "./index.html?shortcut=speedwrite",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
