@@ -18,3 +18,72 @@ jobs:
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare www web bundle
+        run: |
+          mkdir -p www
+          for f in index.html strokes-data.js manifest.json sw.js icon-192.png icon-512.png icon.svg; do
+            if [ -f "$f" ]; then
+              cp "$f" www/
+            fi
+          done
+          ls -lh www/
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Set App Version (8.0.0) & Nihonify Icon
+        run: |
+          python3 -m venv /tmp/pyvenv
+          /tmp/pyvenv/bin/pip install --quiet Pillow
+          /tmp/pyvenv/bin/python - << 'EOF'
+          import re, os, shutil
+          from PIL import Image
+
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+          g = re.sub(r"versionCode\s+\d+", "versionCode 800", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.0.0"', g)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+
+          anydpi = "android/app/src/main/res/mipmap-anydpi-v26"
+          if os.path.isdir(anydpi):
+              shutil.rmtree(anydpi)
+
+          if os.path.exists("icon-512.png"):
+              src = Image.open("icon-512.png").convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, px in sizes.items():
+                  d = os.path.join("android/app/src/main/res", folder)
+                  os.makedirs(d, exist_ok=True)
+                  resized = src.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(os.path.join(d, "ic_launcher.png"))
+                  resized.save(os.path.join(d, "ic_launcher_round.png"))
+          EOF
+
+      - name: Build Native Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Nihonify.apk
+
+      - name: Upload Nihonify.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nihonify-Native-APK-v8.0.0
+          path: Nihonify.apk
