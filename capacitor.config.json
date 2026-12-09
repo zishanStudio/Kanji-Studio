@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.zishanstudio.nihonify",
+  "appName": "Nihonify",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#4f46e5"
+  }
+}
