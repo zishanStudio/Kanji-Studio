@@ -247,6 +247,55 @@
       background-color: var(--ks-chrome-accent) !important;
       color: var(--ks-chrome-accent-fg) !important;
     }
+    #headerProfileBtn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 60px;
+      flex-shrink: 0;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    #headerProfileAvatarImg {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      object-fit: cover;
+      display: block;
+    }
+    #headerProfileName {
+      display: block;
+      width: 100%;
+      max-width: 60px;
+      font-size: 10px;
+      line-height: 1.2;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      margin-top: 2px;
+    }
+    #headerAppTitleWrap {
+      min-width: 0;
+      flex: 1 1 0%;
+      text-align: center;
+      padding: 0 4px;
+    }
+    @media (min-width: 640px) {
+      #headerProfileBtn, #headerProfileName { max-width: 76px; }
+      #headerProfileAvatarImg { width: 36px; height: 36px; }
+      #headerProfileName { font-size: 11px; }
+    }
+    html[data-theme] #appHeader #headerProfileAvatarImg {
+      border-color: var(--ks-chrome-accent) !important;
+    }
+    html[data-theme] #appHeader #headerProfileName {
+      color: var(--ks-chrome-text) !important;
+    }
     html[data-theme] #appHeader #leftDrawerOpenBtn,
     html[data-theme] #appHeader #headerSettingsBtn,
     html[data-theme] #appHeader #headerMenuBtn {
@@ -684,22 +733,26 @@
 
   <!-- Top Header -->
   <header id="appHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5 flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
+      <!-- Left: Menu + User Profile Avatar & Single-Row Name -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <button id="leftDrawerOpenBtn" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition font-bold text-lg shrink-0" title="Open Menu" aria-label="Open Menu">
           ☰
         </button>
-        <div class="ks-header-logo relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-900 text-white flex items-center justify-center kanji-font font-normal text-lg sm:text-xl shadow-sm shrink-0">
-          漢<span class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-pink-300"></span>
-        </div>
-        <div class="min-w-0 flex-1">
-          <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">Nihonify <span class="kanji-font text-indigo-600 font-bold">漢字学習</span></h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 truncate">JLPT N5 → N1</p>
-        </div>
+        <button id="headerProfileBtn" type="button" class="flex flex-col items-center justify-center shrink-0 max-w-[58px] sm:max-w-[74px] group focus:outline-none" title="My Profile — Tap to edit" aria-label="Edit Profile">
+          <img id="headerProfileAvatarImg" src="" alt="Profile" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-indigo-200 shadow-sm bg-slate-100 group-hover:scale-105 transition-transform" />
+          <span id="headerProfileName" class="block w-full text-[10px] sm:text-[11px] leading-tight font-bold text-slate-700 whitespace-nowrap overflow-hidden text-ellipsis text-center mt-0.5">Profile</span>
+        </button>
       </div>
 
-      <!-- Overall Progress Pill -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <!-- Center: App Name -->
+      <div id="headerAppTitleWrap" class="min-w-0 flex-1 text-center px-1">
+        <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">Nihonify <span class="kanji-font text-indigo-600 font-bold">漢字学習</span></h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 truncate">JLPT N5 → N1</p>
+      </div>
+
+      <!-- Right: Overall Progress Pill + Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <div class="hidden sm:flex flex-col items-end">
           <div class="ks-header-mastered text-xs font-medium text-slate-600">
             Mastered: <span id="globalMasteredCount" class="font-bold text-emerald-600">0</span> / <span id="globalTotalCount">2137</span>
@@ -22733,17 +22786,26 @@
       window.refreshSettingsProfileCard = function() {
         const p = getCachedProfile();
         const avId = String(window._nihonifyCurrentAvatarId || p.avatarId || "10");
+        const avSrc = window.getNihonifyAvatarSrc(avId);
+        const displayName = (p.fullName && String(p.fullName).trim()) || (typeof state !== "undefined" && state.currentUserEmail ? state.currentUserEmail.split("@")[0] : "Profile");
         const img = document.getElementById("settingsProfileAvatarImg");
         const nameEl = document.getElementById("settingsProfileName");
         const badgeEl = document.getElementById("settingsProfileLevelBadge");
         const subEl = document.getElementById("settingsProfileSub");
-        if (img) img.src = window.getNihonifyAvatarSrc(avId);
-        if (nameEl) nameEl.textContent = p.fullName || (typeof state !== "undefined" && state.currentUserEmail ? state.currentUserEmail.split("@")[0] : "My Profile");
+        if (img) img.src = avSrc;
+        if (nameEl) nameEl.textContent = displayName === "Profile" ? "My Profile" : displayName;
         if (badgeEl) badgeEl.textContent = p.level ? (p.level + " · Edit") : "Edit Profile";
         const loc = [p.city, p.state, p.country].filter(Boolean).join(", ") || p.location || p.cityCountry || "";
         if (subEl) {
           subEl.textContent = loc ? `${loc} · Avatar #${avId}` : `Avatar #${avId} · Tap to edit Name, Location & Goal`;
         }
+        // Sync Top Header Profile Avatar + Single-Row Name
+        const hImg = document.getElementById("headerProfileAvatarImg");
+        const hName = document.getElementById("headerProfileName");
+        const hBtn = document.getElementById("headerProfileBtn");
+        if (hImg) hImg.src = avSrc;
+        if (hName) hName.textContent = displayName;
+        if (hBtn) hBtn.title = `${displayName} — Tap to edit profile`;
       };
 
       // Settings Edit Profile Modal Logic
@@ -22862,6 +22924,8 @@
 
       const openProfBtn = document.getElementById("settingsOpenProfileBtn");
       if (openProfBtn) openProfBtn.addEventListener("click", openEditProfileModal);
+      const headerProfBtn = document.getElementById("headerProfileBtn");
+      if (headerProfBtn) headerProfBtn.addEventListener("click", openEditProfileModal);
 
       const closeProfModal = () => {
         const m = document.getElementById("editProfileModal");
