@@ -1,6 +1,6 @@
-// Nihonify (漢字学習) Service Worker — v8.0 (100% Built-in Offline Engine)
-const CACHE_NAME = "nihonify-v8.0";
-const RUNTIME_CACHE = "nihonify-runtime-v8.0";
+// Nihonify (漢字学習) Service Worker — v9.0 (App v8.0 · 100% Built-in Offline Engine)
+const CACHE_NAME = "nihonify-v9.0";
+const RUNTIME_CACHE = "nihonify-runtime-v9.0";
 
 const STATIC_ASSETS = [
   "./",
@@ -12,7 +12,10 @@ const STATIC_ASSETS = [
 ];
 
 const EXTERNAL_PRECACHE = [
-  "https://cdn.tailwindcss.com/3.4.17"
+  "https://cdn.tailwindcss.com/3.4.17",
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -46,7 +49,9 @@ function isLiveFirebaseApi(url) {
     h.includes("securetoken.googleapis.com") ||
     h.includes("firebaseio.com") ||
     h.includes("firebaseinstallations.googleapis.com") ||
-    h.includes("apis.google.com")
+    h.includes("apis.google.com") ||
+    h.includes("accounts.google.com") ||
+    h.includes("oauth2.googleapis.com")
   );
 }
 
@@ -67,7 +72,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never intercept live Firebase Auth / Firestore database calls
+  // Never intercept live Firebase Auth / Google OAuth / Firestore database calls
   if (isLiveFirebaseApi(url)) return;
 
   // Network-First with fast 2.5s timeout fallback to cache for HTML navigation (zero lag offline!)
