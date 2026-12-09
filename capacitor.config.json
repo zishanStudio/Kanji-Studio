@@ -3,7 +3,8 @@
   "appName": "Nihonify",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "hostname": "zishanstudio.github.io"
   },
   "android": {
     "backgroundColor": "#4f46e5"
