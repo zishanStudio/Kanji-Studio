@@ -13575,6 +13575,9 @@
         exitModal.classList.add("hidden");
         ksAllowExit = true;
         ksExitAttemptTs = Date.now();
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === "function") {
+          try { window.Capacitor.Plugins.App.exitApp(); return; } catch (e) {}
+        }
         try { window.close(); } catch (e) {}
         if (ksCurrentIdx > 0) {
           try { history.go(-ksCurrentIdx); } catch (e) {}
@@ -13609,7 +13612,7 @@
         }
 
         // 1. Close open utility modals first
-        const modalIds = ["universalTestPauseModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
+        const modalIds = ["editProfileModal", "nihonifyCardModal", "universalTestPauseModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
         for (const mid of modalIds) {
           const el = document.getElementById(mid);
           if (el && !el.classList.contains("hidden")) {
@@ -13698,6 +13701,22 @@
         // Do NOT call history.pushState() inside popstate (no user gesture -> Chrome skips it).
         handleStepBack();
       });
+
+      // Native Capacitor Android Back Button / Swipe-Back Handler (prevents instant app close)
+      (function wireCapacitorBackButton() {
+        try {
+          const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+          if (capApp && typeof capApp.addListener === "function") {
+            capApp.addListener("backButton", () => {
+              if (exitModal && !exitModal.classList.contains("hidden")) {
+                closeExitModalAndRearm();
+                return;
+              }
+              handleStepBack();
+            });
+          }
+        } catch (e) {}
+      })();
 
 
       // =========================================================================

@@ -3,8 +3,14 @@
   "appName": "Nihonify",
   "webDir": "www",
   "server": {
+    "url": "https://zishanstudio.github.io/Kanji-Studio/",
     "androidScheme": "https",
-    "hostname": "zishanstudio.github.io"
+    "allowNavigation": [
+      "zishanstudio.github.io",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "accounts.google.com"
+    ]
   },
   "android": {
     "backgroundColor": "#4f46e5"
