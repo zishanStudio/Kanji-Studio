@@ -368,7 +368,7 @@
         </div>
       </div>
 
-      <a class="dl-btn" href="https://github.com/zishanStudio/Kanji-Studio/releases/download/v8.0.0/Nihonify.apk" download="Nihonify.apk">
+      <a id="apkDownloadBtn" class="dl-btn" href="https://github.com/zishanStudio/Kanji-Studio/releases/download/v8.0.0/Nihonify.apk" target="_blank" rel="noopener">
         <span>⬇️</span>
         <span>Download Nihonify APK (3.15 MB)</span>
       </a>
@@ -456,6 +456,12 @@
         toast.textContent = txt;
         toast.classList.add("show");
         setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+      const dlBtn = document.getElementById("apkDownloadBtn");
+      if (dlBtn) {
+        dlBtn.addEventListener("click", () => {
+          showMsg("⬇️ Starting APK download... Check notification bar!");
+        });
       }
       if (btn) {
         btn.addEventListener("click", async () => {
