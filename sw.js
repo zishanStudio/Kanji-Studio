@@ -1,4 +1,4 @@
-// Nihonify (漢字学習) Service Worker — v9.0 (App v8.0 · 100% Built-in Offline Engine)
+// Nihonify (漢字学習) Service Worker — v9.0 (App v8.0 · Instant Cache-First + Auto-Update Engine)
 const CACHE_NAME = "nihonify-v9.0";
 const RUNTIME_CACHE = "nihonify-runtime-v9.0";
 
@@ -75,33 +75,26 @@ self.addEventListener("fetch", (event) => {
   // Never intercept live Firebase Auth / Google OAuth / Firestore database calls
   if (isLiveFirebaseApi(url)) return;
 
-  // Network-First with fast 2.5s timeout fallback to cache for HTML navigation (zero lag offline!)
+  // Instant Cache-First + Silent Background Update for HTML navigation
+  // Serves the 3.28 MB index.html in <0.5s from local phone cache (zero 25s mobile re-download!),
+  // while quietly fetching any fresh GitHub update in the background for the next open.
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || (url.origin === self.location.origin && url.pathname.endsWith("/"))) {
     event.respondWith(
-      new Promise((resolve) => {
-        let settled = false;
-        const fallback = () => {
-          if (settled) return;
-          settled = true;
-          caches.match(req).then((c) => c || caches.match("./index.html")).then(resolve);
-        };
-        const timer = setTimeout(fallback, 2500);
-        fetch(req)
-          .then((res) => {
-            clearTimeout(timer);
-            if (res && res.ok) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
-            }
-            if (!settled) {
-              settled = true;
-              resolve(res);
-            }
-          })
-          .catch(() => {
-            clearTimeout(timer);
-            fallback();
-          });
+      caches.match(req).then((cached) => {
+        const cacheHitPromise = cached ? Promise.resolve(cached) : caches.match("./index.html");
+        const bgUpdate = fetch(req).then((res) => {
+          if (res && res.ok) {
+            const c1 = res.clone();
+            const c2 = req.mode === "navigate" ? res.clone() : null;
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(req, c1);
+              if (c2) cache.put("./index.html", c2);
+            }).catch(() => {});
+          }
+          return res;
+        }).catch(() => null);
+
+        return cacheHitPromise.then((hit) => hit || bgUpdate);
       })
     );
     return;
