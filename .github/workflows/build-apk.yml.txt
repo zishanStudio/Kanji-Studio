@@ -1,0 +1,160 @@
+name: Build Nihonify Native APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Kanji-Studio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare www web bundle
+        run: |
+          mkdir -p www
+          for f in index.html strokes-data.js manifest.json sw.js icon-192.png icon-512.png icon.svg; do
+            if [ -f "$f" ]; then
+              cp "$f" www/
+            fi
+          done
+          ls -lh www/
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Set App Version (8.0.0), PWA-Style Rounded Icon & Indigo Splash
+        run: |
+          python3 -m venv /tmp/pyvenv
+          /tmp/pyvenv/bin/pip install --quiet Pillow
+          /tmp/pyvenv/bin/python - << 'EOF'
+          import re, os, shutil
+          from PIL import Image, ImageDraw
+
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+          g = re.sub(r"versionCode\s+\d+", "versionCode 800", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.0.0"', g)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+
+          res_dir = "android/app/src/main/res"
+
+          def make_rounded(img, radius_ratio=0.22):
+              w, h = img.size
+              r = int(min(w, h) * radius_ratio)
+              mask = Image.new("L", (w, h), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.rounded_rectangle((0, 0, w, h), radius=r, fill=255)
+              out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+              out.paste(img, (0, 0), mask)
+              return out
+
+          if os.path.exists("icon-512.png"):
+              src = Image.open("icon-512.png").convert("RGBA")
+
+              # 1. Adaptive Icon Background (#4338ca) + Foreground (centered 68% safe-zone so Samsung squircle never zooms/clips)
+              values_dir = os.path.join(res_dir, "values")
+              os.makedirs(values_dir, exist_ok=True)
+              with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#4338ca</color>\n</resources>\n')
+
+              fg_sizes = {
+                  "mipmap-mdpi": 108,
+                  "mipmap-hdpi": 162,
+                  "mipmap-xhdpi": 216,
+                  "mipmap-xxhdpi": 324,
+                  "mipmap-xxxhdpi": 432,
+              }
+              legacy_sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, px in fg_sizes.items():
+                  d = os.path.join(res_dir, folder)
+                  os.makedirs(d, exist_ok=True)
+                  canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+                  inner = int(px * 0.68)
+                  icon_resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
+                  offset = (px - inner) // 2
+                  canvas.paste(icon_resized, (offset, offset), icon_resized)
+                  canvas.save(os.path.join(d, "ic_launcher_foreground.png"))
+
+              for folder, px in legacy_sizes.items():
+                  d = os.path.join(res_dir, folder)
+                  os.makedirs(d, exist_ok=True)
+                  rounded_legacy = make_rounded(src.resize((px, px), Image.Resampling.LANCZOS), 0.22)
+                  rounded_legacy.save(os.path.join(d, "ic_launcher.png"))
+                  rounded_legacy.save(os.path.join(d, "ic_launcher_round.png"))
+
+              # 2. Centered Rounded Splash Screen (#4f46e5 + centered 320px rounded icon)
+              def make_splash(sw, sh):
+                  sp = Image.new("RGBA", (sw, sh), (79, 70, 229, 255))
+                  icon_sz = int(min(sw, sh) * 0.28)
+                  rounded_ic = make_rounded(src.resize((icon_sz, icon_sz), Image.Resampling.LANCZOS), 0.22)
+                  sp.paste(rounded_ic, ((sw - icon_sz) // 2, (sh - icon_sz) // 2), rounded_ic)
+                  return sp.convert("RGB")
+
+              port_sp = make_splash(1080, 1920)
+              land_sp = make_splash(1920, 1080)
+              for drw in ["drawable", "drawable-nodpi", "drawable-port-mdpi", "drawable-port-hdpi", "drawable-port-xhdpi", "drawable-port-xxhdpi", "drawable-port-xxxhdpi"]:
+                  dd = os.path.join(res_dir, drw)
+                  os.makedirs(dd, exist_ok=True)
+                  port_sp.save(os.path.join(dd, "splash.png"))
+              for drw in ["drawable-land-mdpi", "drawable-land-hdpi", "drawable-land-xhdpi", "drawable-land-xxhdpi", "drawable-land-xxxhdpi"]:
+                  dd = os.path.join(res_dir, drw)
+                  os.makedirs(dd, exist_ok=True)
+                  land_sp.save(os.path.join(dd, "splash.png"))
+
+              # 3. Ensure Android 12+ & pre-12 launch theme uses #4f46e5 + @drawable/splash (zero white square flash)
+              styles_path = os.path.join(values_dir, "styles.xml")
+              if os.path.exists(styles_path):
+                  with open(styles_path, "r", encoding="utf-8") as f:
+                      st = f.read()
+                  st = re.sub(
+                      r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
+                      '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">#4f46e5</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>''',
+                      st,
+                      flags=re.S
+                  )
+                  with open(styles_path, "w", encoding="utf-8") as f:
+                      f.write(st)
+          EOF
+
+      - name: Build Native Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Nihonify.apk
+
+      - name: Upload Nihonify.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nihonify-Native-APK-v8.0.0
+          path: Nihonify.apk
