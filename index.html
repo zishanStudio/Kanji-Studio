@@ -62,13 +62,11 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <!-- Firebase SDKs loaded asynchronously after instant UI boot so DOMContentLoaded never stalls -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script>if (typeof tailwind !== "undefined") tailwind.config = { darkMode: 'class' };</script>
   <style>
     html, body {
@@ -11971,6 +11969,10 @@
         renderActiveView();
       }
 
+      let __fbBooted = false;
+      function __bootNihonifyFirebase() {
+        if (__fbBooted || !window.firebase || !firebase.auth || !firebase.firestore) return;
+        __fbBooted = true;
       try {
         if (window.firebase) {
           const firebaseConfig = {
@@ -12674,6 +12676,32 @@
           };
         }
       } catch (e) {}
+      }
+      if (window.firebase && firebase.auth && firebase.firestore) {
+        __bootNihonifyFirebase();
+      } else {
+        (function loadFirebaseAsync() {
+          const urls = [
+            "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+            "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
+            "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"
+          ];
+          let idx = 0;
+          function next() {
+            if (idx >= urls.length) {
+              __bootNihonifyFirebase();
+              return;
+            }
+            const s = document.createElement("script");
+            s.src = urls[idx++];
+            s.async = false;
+            s.onload = next;
+            s.onerror = () => {};
+            document.head.appendChild(s);
+          }
+          setTimeout(next, 60);
+        })();
+      }
 
       let verifyResendCooldownUntil = (() => {
         try { return Number(localStorage.getItem("nihonify_verify_cooldown_until") || 0) || 0; } catch (e) { return 0; }
