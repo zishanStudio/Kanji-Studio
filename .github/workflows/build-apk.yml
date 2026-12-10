@@ -130,15 +130,18 @@ jobs:
               if os.path.exists(styles_path):
                   with open(styles_path, "r", encoding="utf-8") as f:
                       st = f.read()
+                  new_style = "\n".join([
+                      '<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">',
+                      '        <item name="android:background">@drawable/splash</item>',
+                      '        <item name="android:windowBackground">@drawable/splash</item>',
+                      '        <item name="windowSplashScreenBackground">#4f46e5</item>',
+                      '        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>',
+                      '        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>',
+                      '    </style>',
+                  ])
                   st = re.sub(
                       r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
-                      '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <item name="android:windowBackground">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">#4f46e5</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
-        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-    </style>''',
+                      new_style,
                       st,
                       flags=re.S
                   )
