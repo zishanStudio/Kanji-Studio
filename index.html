@@ -58,18 +58,18 @@
           html.classList.add("ks-auth-locked");
         }
         // Fail-safe reveal (4s) only if JS somehow stalls; normal boot reveals right after renderActiveView()
-        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); }, 3500);
+        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); }, 8000);
       } catch (e) {}
     })();
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script>window.tailwind = { config: { darkMode: 'class' } };</script>
-  <script src="https://cdn.tailwindcss.com/3.4.17" defer></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>if (typeof tailwind !== "undefined") tailwind.config = { darkMode: 'class' };</script>
   <style>
     html, body {
       overscroll-behavior-y: none;
