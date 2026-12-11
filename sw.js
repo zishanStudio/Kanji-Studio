@@ -1,5 +1,5 @@
-// Nihonify (漢字学習) Service Worker — v9.2 (App v8.0 · Instant Cache-First + Guaranteed Fresh WebView Auto-Update)
-const CACHE_NAME = "nihonify-v9.2";
+// Nihonify (漢字学習) Service Worker — v9.3 (App v8.0 · Instant Cache-First + Guaranteed Fresh WebView Auto-Update)
+const CACHE_NAME = "nihonify-v9.3";
 const RUNTIME_CACHE = "nihonify-runtime-v9.0";
 
 const STATIC_ASSETS = [
@@ -80,7 +80,7 @@ self.addEventListener("fetch", (event) => {
   if (isLiveFirebaseApi(url)) return;
 
   // Never intercept standalone pages like download.html (always load fresh directly from GitHub Pages)
-  if (url.origin === self.location.origin && url.pathname.toLowerCase().endsWith("/download.html")) {
+  if (url.origin === self.location.origin && (url.pathname.toLowerCase().endsWith("/download.html") || url.pathname.toLowerCase().endsWith(".apk"))) {
     return;
   }
 
