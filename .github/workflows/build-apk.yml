@@ -101,7 +101,7 @@ jobs:
               values_dir = os.path.join(res_dir, "values")
               os.makedirs(values_dir, exist_ok=True)
               with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
-                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#4338ca</color>\n</resources>\n')
+                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#4347a8</color>\n</resources>\n')
 
               fg_sizes = {
                   "mipmap-mdpi": 108,
@@ -120,8 +120,8 @@ jobs:
               for folder, px in fg_sizes.items():
                   d = os.path.join(res_dir, folder)
                   os.makedirs(d, exist_ok=True)
-                  canvas = Image.new("RGBA", (px, px), (67, 56, 202, 255))
-                  inner = int(px * 0.90)
+                  canvas = Image.new("RGBA", (px, px), (67, 71, 168, 255))
+                  inner = int(px * 0.76)
                   icon_resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
                   offset = (px - inner) // 2
                   canvas.paste(icon_resized, (offset, offset), icon_resized)
@@ -145,7 +145,7 @@ jobs:
                   return ImageFont.load_default()
 
               def make_splash(sw, sh):
-                  sp = Image.new("RGBA", (sw, sh), (255, 255, 255, 255))
+                  sp = Image.new("RGBA", (sw, sh), (248, 249, 252, 255))
                   icon_sz = int(min(sw, sh) * 0.20)
                   rounded_ic = make_rounded(src.resize((icon_sz, icon_sz), Image.Resampling.LANCZOS), 0.22)
                   cx = (sw - icon_sz) // 2
@@ -180,7 +180,7 @@ jobs:
                       '<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">',
                       '        <item name="android:background">@drawable/splash</item>',
                       '        <item name="android:windowBackground">@drawable/splash</item>',
-                      '        <item name="windowSplashScreenBackground">#4f46e5</item>',
+                      '        <item name="windowSplashScreenBackground">#4347a8</item>',
                       '        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>',
                       '        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>',
                       '    </style>',
