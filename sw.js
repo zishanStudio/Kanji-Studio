@@ -1,5 +1,5 @@
-// Nihonify (漢字学習) Service Worker — v9.1 (App v8.0 · Instant Cache-First + Guaranteed Fresh WebView Auto-Update)
-const CACHE_NAME = "nihonify-v9.1";
+// Nihonify (漢字学習) Service Worker — v9.2 (App v8.0 · Instant Cache-First + Guaranteed Fresh WebView Auto-Update)
+const CACHE_NAME = "nihonify-v9.2";
 const RUNTIME_CACHE = "nihonify-runtime-v9.0";
 
 const STATIC_ASSETS = [
@@ -79,10 +79,17 @@ self.addEventListener("fetch", (event) => {
   // Never intercept live Firebase Auth / Google OAuth / Firestore database calls
   if (isLiveFirebaseApi(url)) return;
 
-  // Instant Cache-First + Silent Background Update for HTML navigation
-  // Serves the 3.28 MB index.html in <0.5s from local phone cache (zero 25s mobile re-download!),
-  // while quietly fetching any fresh GitHub update in the background for the next open.
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || (url.origin === self.location.origin && url.pathname.endsWith("/"))) {
+  // Never intercept standalone pages like download.html (always load fresh directly from GitHub Pages)
+  if (url.origin === self.location.origin && url.pathname.toLowerCase().endsWith("/download.html")) {
+    return;
+  }
+
+  // Instant Cache-First + Silent Background Update strictly for main app (/ and /index.html)
+  // Serves index.html in <0.5s from local phone cache while refreshing in the background for next open.
+  const isMainAppPage =
+    url.origin === self.location.origin &&
+    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
+  if (isMainAppPage) {
     event.respondWith(
       caches.match(req).then((cached) => {
         const cacheHitPromise = cached ? Promise.resolve(cached) : caches.match("./index.html");
