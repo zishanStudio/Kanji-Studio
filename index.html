@@ -12471,12 +12471,29 @@
                 return false;
               }
 
-              const resolvedAvatarId = String((pendingSignupProfile && pendingSignupProfile.avatarId) || data.avatarId || (data.profile && data.profile.avatarId) || "10");
+              let localCachedProf = {};
+              try { localCachedProf = JSON.parse(localStorage.getItem("nihonify_user_profile_v1") || "{}") || {}; } catch (e) {}
+              const localProfTs = Number(localCachedProf.profileUpdatedAt || 0);
+              const cloudProfTs = Number(data.profileUpdatedAt || (data.profile && data.profile.profileUpdatedAt) || 0);
+              const cloudAvRaw = String(data.avatarId || (data.profile && data.profile.avatarId) || "");
+              const localAvRaw = String(localCachedProf.avatarId || "");
+              let resolvedAvatarId = "10";
+              if (pendingSignupProfile && pendingSignupProfile.avatarId) {
+                resolvedAvatarId = String(pendingSignupProfile.avatarId);
+              } else if (localAvRaw && localProfTs > cloudProfTs) {
+                resolvedAvatarId = localAvRaw;
+              } else if (cloudAvRaw && (cloudProfTs > 0 || cloudAvRaw !== "10" || !localAvRaw)) {
+                resolvedAvatarId = cloudAvRaw;
+              } else if (localAvRaw) {
+                resolvedAvatarId = localAvRaw;
+              }
+              const resolvedProfTs = Math.max(localProfTs, cloudProfTs);
               const userPayload = {
                 uid: user.uid,
                 name: sanitizeUserText((pendingSignupProfile && pendingSignupProfile.fullName) || data.name || user.displayName || user.email.split("@")[0], 60),
                 email: user.email,
                 avatarId: resolvedAvatarId,
+                profileUpdatedAt: resolvedProfTs || Date.now(),
                 emailVerified: true,
                 blocked: false,
                 vipUnlocked: !!data.vipUnlocked,
@@ -12490,9 +12507,10 @@
                 userPayload.profile = pendingSignupProfile;
               }
               await docRef.set(userPayload, { merge: true });
-              const mergedProfileObj = Object.assign({}, data.profile || {}, pendingSignupProfile || {}, {
+              const mergedProfileObj = Object.assign({}, localCachedProf || {}, data.profile || {}, pendingSignupProfile || {}, {
                 fullName: userPayload.name,
-                avatarId: resolvedAvatarId
+                avatarId: resolvedAvatarId,
+                profileUpdatedAt: resolvedProfTs || Date.now()
               });
               window._nihonifyCurrentProfile = mergedProfileObj;
               window._nihonifyCurrentAvatarId = resolvedAvatarId;
@@ -12546,6 +12564,24 @@
               userDocUnsub = docRef.onSnapshot(async (liveSnap) => {
                 if (!liveSnap.exists) return;
                 const live = liveSnap.data() || {};
+                try {
+                  const liveAv = String(live.avatarId || (live.profile && live.profile.avatarId) || "");
+                  const liveTs = Number(live.profileUpdatedAt || (live.profile && live.profile.profileUpdatedAt) || 0);
+                  const curP = window._nihonifyCurrentProfile || {};
+                  const curTs = Number(curP.profileUpdatedAt || 0);
+                  const curAv = String(window._nihonifyCurrentAvatarId || curP.avatarId || "");
+                  if (liveAv && liveTs >= curTs && (liveAv !== curAv || (live.name && live.name !== curP.fullName))) {
+                    const syncedP = Object.assign({}, curP, live.profile || {}, {
+                      fullName: (live.profile && live.profile.fullName) || live.name || curP.fullName || "",
+                      avatarId: liveAv,
+                      profileUpdatedAt: liveTs || Date.now()
+                    });
+                    window._nihonifyCurrentProfile = syncedP;
+                    window._nihonifyCurrentAvatarId = liveAv;
+                    try { localStorage.setItem("nihonify_user_profile_v1", JSON.stringify(syncedP)); } catch (e) {}
+                    if (typeof window.refreshSettingsProfileCard === "function") window.refreshSettingsProfileCard();
+                  }
+                } catch (e) {}
                 if (live.blocked) {
                   if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
                   setLocalSessionId("");
@@ -16660,11 +16696,13 @@
         document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
         setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 180);
         document.documentElement.style.backgroundColor = "";
-        try {
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
-            window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 });
-          }
-        } catch (e) {}
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
+              window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 340 });
+            }
+          } catch (e) {}
+        }));
       }
     });
   </script>
@@ -23056,10 +23094,12 @@
           if (ageRaw && (isNaN(age) || age < 5 || age > 110)) { showEpErr("Please enter a valid Age (5–110)."); return; }
 
           const prev = getCachedProfile();
+          const nowProfTs = Date.now();
           const updatedProfile = Object.assign({}, prev, {
             fullName,
             age: age || prev.age || "",
             avatarId: String(epSelectedAvatarId || "10"),
+            profileUpdatedAt: nowProfTs,
             country: locVals.country,
             state: locVals.state,
             city: locVals.city,
@@ -23091,6 +23131,7 @@
               await fbD.collection("users").doc(u.uid).set({
                 name: fullName,
                 avatarId: updatedProfile.avatarId,
+                profileUpdatedAt: nowProfTs,
                 profile: updatedProfile,
                 lastActive: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
