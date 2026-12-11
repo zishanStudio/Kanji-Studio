@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "75586692182",
+    "project_id": "kanji-studio",
+    "storage_bucket": "kanji-studio.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:75586692182:android:76a5604b5ec725889507f7",
+        "android_client_info": {
+          "package_name": "io.github.zishanstudio.nihonify"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "75586692182-v7rjgn7f99vs44b7ivdhb4svel0i1so6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_c1YERVwPYJBYQKs6ip0ElgxyUZ5XCl8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "75586692182-v7rjgn7f99vs44b7ivdhb4svel0i1so6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

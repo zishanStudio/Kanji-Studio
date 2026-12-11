@@ -4,9 +4,13 @@
   "description": "Nihonify — Free Offline JLPT N5–N1 Japanese Learning App",
   "private": true,
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.0.0",
     "@capacitor/android": "^6.2.0",
     "@capacitor/app": "^6.0.2",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/push-notifications": "^6.0.3",
+    "@capacitor/splash-screen": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0"

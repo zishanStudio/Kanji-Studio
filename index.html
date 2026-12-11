@@ -37,6 +37,9 @@
       try {
         var html = document.documentElement;
         html.classList.add("ks-booting");
+        if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+          html.classList.add("ks-native-cap");
+        }
         var bootColors = null;
         try {
           var bcRaw = localStorage.getItem("nihonify_boot_colors");
@@ -58,7 +61,7 @@
           html.classList.add("ks-auth-locked");
         }
         // Fail-safe reveal (4s) only if JS somehow stalls; normal boot reveals right after renderActiveView()
-        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); }, 8000);
+        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {} }, 8000);
       } catch (e) {}
     })();
   </script>
@@ -83,6 +86,9 @@
       opacity: 0 !important;
       visibility: hidden !important;
       transition: none !important;
+    }
+    html.ks-native-cap #ksBootSplash {
+      display: none !important;
     }
     html:not(.ks-booting) #ksBootSplash {
       opacity: 0;
@@ -724,8 +730,8 @@
   </script>
 </head>
 <body class="min-h-screen flex flex-col">
-  <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:inherit;">
-    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;box-shadow:0 12px 30px rgba(79,70,229,0.28);">漢</div>
+  <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:inherit;font-family:system-ui,-apple-system,sans-serif;">
+    <div style="width:76px;height:76px;min-width:76px;max-width:76px;flex:0 0 76px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;font-weight:700;box-shadow:0 12px 30px rgba(79,70,229,0.28);">漢</div>
     <div style="font-size:13px;font-weight:700;opacity:0.65;letter-spacing:0.04em;">Nihonify</div>
   </div>
 
@@ -1480,6 +1486,30 @@
           </div>
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
+
+        <!-- Folder 0.5: Daily Study Reminder Notifications -->
+        <div id="settingsReminderCard" class="w-full bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">🔔</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Daily Study Reminder</h3>
+                  <span id="reminderStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">OFF</span>
+                </div>
+                <p id="reminderSubText" class="text-xs text-slate-500 mt-0.5">Get a daily streak notification on your phone (100% offline)</p>
+              </div>
+            </div>
+            <button id="reminderToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold hover:bg-slate-200 transition shrink-0">Turn ON</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <span>Reminder Time:</span>
+              <input id="reminderTimeInput" type="time" value="20:00" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </label>
+            <button id="reminderTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Test Now (3s)</button>
+          </div>
+        </div>
 
         <!-- Folder 1: Themes -->
         <button id="settingsOpenThemesBtn" type="button" class="w-full text-left bg-white hover:border-indigo-300 rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
@@ -7045,28 +7075,52 @@
       window.addEventListener("pointerdown", _warmTtsOnce, { once: true, passive: true });
     }
 
+    function getCapTTS() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
+      } catch (e) { return null; }
+    }
+    window.stopAllNativeTts = function() {
+      try {
+        const capTts = getCapTTS();
+        if (capTts && typeof capTts.stop === "function") capTts.stop().catch(() => {});
+      } catch (e) {}
+    };
+
     function speakJapanese(text, customRate) {
       try {
+        const clean = String(text || "").split(",")[0].replace(/[()\-]/g, "").trim();
+        if (!clean) return;
+        const _gRate = (typeof window.getGlobalTtsRate === "function") ? window.getGlobalTtsRate() : 0.92;
+        const rate = typeof customRate === "number" ? customRate : _gRate;
+
+        // 1. Native Android Capacitor Offline TTS Plugin (works 100% offline in Android APK)
+        const capTts = getCapTTS();
+        if (capTts && typeof capTts.speak === "function") {
+          Promise.resolve()
+            .then(() => typeof capTts.stop === "function" ? capTts.stop().catch(() => {}) : null)
+            .then(() => capTts.speak({ text: clean, lang: "ja-JP", rate: rate, pitch: 1.0, volume: 1.0, category: "ambient" }))
+            .catch(() => { showToast("Please install Japanese voice in Android TTS settings."); });
+          return;
+        }
+
+        // 2. Web / Chrome PWA SpeechSynthesis
         if (!("speechSynthesis" in window)) {
           showToast("Audio pronunciation is not supported in this browser.");
           return;
         }
         const synth = window.speechSynthesis;
-        // Only cancel if actively speaking/pending (avoids Android Chrome 1.5s reset & dropped-first-tap bug)
         if (synth.speaking || synth.pending) {
           synth.cancel();
         }
         if (synth.paused) {
           synth.resume();
         }
-        const clean = String(text || "").split(",")[0].replace(/[()\-]/g, "").trim();
-        if (!clean) return;
         const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = "ja-JP";
         const voice = _cachedJaVoice || pickBestJapaneseVoice();
         if (voice) utter.voice = voice;
-        const _gRate = (typeof window.getGlobalTtsRate === "function") ? window.getGlobalTtsRate() : 0.92;
-        utter.rate = typeof customRate === "number" ? customRate : _gRate;
+        utter.rate = rate;
         utter.pitch = 1.0;
         window._activeUtter = utter;
         synth.speak(utter);
@@ -8377,7 +8431,7 @@
       renderModeTabs();
       if (_viewChanged) {
         if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
-        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+        try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
         const _targetY = _savedViewScrollY[_curViewKey] || 0;
         scrollToPosInstant(_targetY);
         requestAnimationFrame(() => scrollToPosInstant(_targetY));
@@ -16606,6 +16660,11 @@
         document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
         setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 180);
         document.documentElement.style.backgroundColor = "";
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
+            window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 });
+          }
+        } catch (e) {}
       }
     });
   </script>
@@ -21491,6 +21550,7 @@
       lsPlayToken++;
       lsPlaying = false;
       try {
+        if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts();
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       } catch (e) {}
       const statusEl = document.getElementById("lsPlayStatus");
@@ -21524,14 +21584,15 @@
         steps.push({ text: item.qKj, pitch: 1.0, label: "❓ Question..." });
       }
 
-      if (!("speechSynthesis" in window)) {
+      const capTts = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
+      if (!capTts && !("speechSynthesis" in window)) {
         if (statusEl) statusEl.textContent = "Audio voice unavailable on this browser — use Transcript.";
         lsPlaying = false;
         if (playBtn) playBtn.textContent = "▶ Play Dialogue";
         return;
       }
 
-      const jaVoice = pickJaVoice();
+      const jaVoice = capTts ? null : pickJaVoice();
       let stepIdx = 0;
 
       function nextStep() {
@@ -21544,6 +21605,12 @@
         }
         const st = steps[stepIdx++];
         if (statusEl) statusEl.textContent = st.label;
+        if (capTts && typeof capTts.speak === "function") {
+          capTts.speak({ text: st.text, lang: "ja-JP", rate: lsRate, pitch: st.pitch, volume: 1.0, category: "ambient" })
+            .then(() => { if (myToken === lsPlayToken) setTimeout(nextStep, 260); })
+            .catch(() => { if (myToken === lsPlayToken) setTimeout(nextStep, 180); });
+          return;
+        }
         try {
           const u = new SpeechSynthesisUtterance(st.text);
           u.lang = "ja-JP";
@@ -21879,7 +21946,7 @@
 
     function openUniversalTestPause(testName, onFinishCb, onSaveCb) {
       if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
-      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
       _utpOnFinish = onFinishCb;
       _utpOnSave = typeof onSaveCb === "function" ? onSaveCb : null;
       if (titleEl) titleEl.textContent = testName ? `Pause ${testName}?` : "Test in Progress";
@@ -23043,6 +23110,187 @@
 
       // Initialize Settings Profile Card on load
       window.refreshSettingsProfileCard();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const REM_KEY = "nihonify_daily_reminder_v1";
+      function loadRem() {
+        try { return Object.assign({ enabled: false, time: "20:00" }, JSON.parse(localStorage.getItem(REM_KEY) || "{}")); }
+        catch (e) { return { enabled: false, time: "20:00" }; }
+      }
+      function saveRem(obj) {
+        try { localStorage.setItem(REM_KEY, JSON.stringify(obj)); } catch (e) {}
+      }
+      function getLocalNotif() {
+        try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) ? window.Capacitor.Plugins.LocalNotifications : null; }
+        catch (e) { return null; }
+      }
+      function updateRemUI(cfg) {
+        const badge = document.getElementById("reminderStatusBadge");
+        const btn = document.getElementById("reminderToggleBtn");
+        const timeEl = document.getElementById("reminderTimeInput");
+        const sub = document.getElementById("reminderSubText");
+        if (timeEl && cfg.time) timeEl.value = cfg.time;
+        if (badge) {
+          badge.textContent = cfg.enabled ? ("ON · " + (cfg.time || "20:00")) : "OFF";
+          badge.className = cfg.enabled
+            ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700"
+            : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
+        }
+        if (btn) {
+          btn.textContent = cfg.enabled ? "Turn OFF" : "Turn ON";
+          btn.className = cfg.enabled
+            ? "px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold hover:bg-rose-100 transition shrink-0"
+            : "px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 transition shrink-0";
+        }
+        if (sub && !getLocalNotif()) {
+          sub.textContent = "Works natively inside the Nihonify Android App";
+        }
+      }
+      async function scheduleDaily(cfg) {
+        const ln = getLocalNotif();
+        if (!ln) {
+          if (typeof showToast === "function") showToast("Open Nihonify Android App to enable phone reminders.");
+          return false;
+        }
+        try {
+          const perm = await ln.requestPermissions();
+          if (perm && perm.display !== "granted") {
+            if (typeof showToast === "function") showToast("Please allow Notifications for Nihonify in Android Settings.");
+            return false;
+          }
+          await ln.cancel({ notifications: [{ id: 8001 }] }).catch(() => {});
+          if (cfg.enabled) {
+            const parts = String(cfg.time || "20:00").split(":");
+            const hour = Math.max(0, Math.min(23, parseInt(parts[0], 10) || 20));
+            const minute = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0));
+            await ln.schedule({
+              notifications: [{
+                id: 8001,
+                title: "Nihonify 漢字学習",
+                body: "🔥 Keep your Japanese streak alive! Practice 10 characters today.",
+                schedule: { on: { hour, minute }, allowWhileIdle: true }
+              }]
+            });
+            if (typeof showToast === "function") showToast("🔔 Daily reminder set for " + (cfg.time || "20:00"));
+          } else {
+            if (typeof showToast === "function") showToast("Daily reminder turned OFF");
+          }
+          return true;
+        } catch (e) {
+          if (typeof showToast === "function") showToast("Could not update notification schedule.");
+          return false;
+        }
+      }
+      window.addEventListener("DOMContentLoaded", () => {
+        let cfg = loadRem();
+        updateRemUI(cfg);
+        const toggleBtn = document.getElementById("reminderToggleBtn");
+        const timeInput = document.getElementById("reminderTimeInput");
+        const testBtn = document.getElementById("reminderTestBtn");
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", async () => {
+            cfg.enabled = !cfg.enabled;
+            cfg.time = (timeInput && timeInput.value) || cfg.time || "20:00";
+            const ok = await scheduleDaily(cfg);
+            if (!ok && cfg.enabled) cfg.enabled = false;
+            saveRem(cfg);
+            updateRemUI(cfg);
+          });
+        }
+        if (timeInput) {
+          timeInput.addEventListener("change", async () => {
+            cfg.time = timeInput.value || "20:00";
+            saveRem(cfg);
+            if (cfg.enabled) await scheduleDaily(cfg);
+            updateRemUI(cfg);
+          });
+        }
+        if (testBtn) {
+          testBtn.addEventListener("click", async () => {
+            const ln = getLocalNotif();
+            if (!ln) {
+              if (typeof showToast === "function") showToast("Test works inside the Nihonify Android App!");
+              return;
+            }
+            try {
+              const perm = await ln.requestPermissions();
+              if (perm && perm.display !== "granted") {
+                if (typeof showToast === "function") showToast("Please allow Notifications permission first.");
+                return;
+              }
+              await ln.schedule({
+                notifications: [{
+                  id: 8002,
+                  title: "Nihonify 漢字学習 🔔",
+                  body: "Awesome! Your Nihonify study reminders are working 100%!",
+                  schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true }
+                }]
+              });
+              if (typeof showToast === "function") showToast("Test notification coming in 3 seconds!");
+            } catch (e) {
+              if (typeof showToast === "function") showToast("Could not send test notification.");
+            }
+          });
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    // Capacitor Firebase Admin Push Notifications (FCM)
+    (function () {
+      function getPushPlugin() {
+        try {
+          return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications)
+            ? window.Capacitor.Plugins.PushNotifications
+            : null;
+        } catch (e) { return null; }
+      }
+      async function initAdminPush() {
+        const push = getPushPlugin();
+        if (!push) return;
+        try {
+          if (window.__nihonifyPushInitialized) return;
+          window.__nihonifyPushInitialized = true;
+
+          push.addListener("registration", (token) => {
+            try {
+              if (token && token.value) {
+                localStorage.setItem("nihonify_fcm_token", token.value);
+              }
+            } catch (e) {}
+          });
+
+          push.addListener("registrationError", () => {});
+
+          push.addListener("pushNotificationReceived", (notification) => {
+            try {
+              const title = (notification && notification.title) ? String(notification.title).trim() : "";
+              const body = (notification && notification.body) ? String(notification.body).trim() : "";
+              const msg = title && body ? (title + " — " + body) : (title || body);
+              if (msg && typeof showToast === "function") {
+                showToast("🔔 " + msg);
+              }
+            } catch (e) {}
+          });
+
+          push.addListener("pushNotificationActionPerformed", () => {});
+
+          let perm = await push.checkPermissions();
+          if (perm && perm.receive === "prompt") {
+            perm = await push.requestPermissions();
+          }
+          if (perm && perm.receive === "granted") {
+            await push.register();
+          }
+        } catch (e) {}
+      }
+      window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(initAdminPush, 1800);
+      });
     })();
   </script>
 </body>
