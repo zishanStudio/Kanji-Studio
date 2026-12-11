@@ -87,13 +87,15 @@
       visibility: hidden !important;
       transition: none !important;
     }
-    html.ks-native-cap #ksBootSplash {
-      display: none !important;
+    #ksBootSplash, #ksBootSplash * {
+      box-sizing: border-box !important;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      letter-spacing: normal !important;
     }
     html:not(.ks-booting) #ksBootSplash {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease-out;
+      transition: opacity 0.35s ease-out;
     }
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
@@ -730,7 +732,7 @@
   </script>
 </head>
 <body class="min-h-screen flex flex-col">
-  <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:inherit;font-family:system-ui,-apple-system,sans-serif;">
+  <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f8f9fc;transform:translateZ(0);will-change:opacity;">
     <div style="width:76px;height:76px;min-width:76px;max-width:76px;flex:0 0 76px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;font-weight:700;box-shadow:0 12px 30px rgba(79,70,229,0.28);">漢</div>
     <div style="font-size:13px;font-weight:700;opacity:0.65;letter-spacing:0.04em;">Nihonify</div>
   </div>
@@ -16693,16 +16695,25 @@
       } catch (bootErr) {
         console.error("Boot render error:", bootErr);
       } finally {
-        document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
-        setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 180);
-        document.documentElement.style.backgroundColor = "";
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
-              window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 340 });
-            }
-          } catch (e) {}
-        }));
+        const isCapNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+        if (isCapNative) {
+          requestAnimationFrame(() => {
+            try {
+              if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
+                window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 260 });
+              }
+            } catch (e) {}
+            setTimeout(() => {
+              document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
+              document.documentElement.style.backgroundColor = "";
+              setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
+            }, 420);
+          });
+        } else {
+          document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
+          document.documentElement.style.backgroundColor = "";
+          setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
+        }
       }
     });
   </script>
