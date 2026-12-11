@@ -1545,6 +1545,33 @@
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
 
+        <!-- Folder 2.5: How to Get Stars (Star System Guide) -->
+        <div id="settingsStarGuideCard" class="w-full bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <button id="settingsStarGuideToggleBtn" type="button" class="w-full text-left p-4 flex items-center justify-between gap-3.5 hover:bg-amber-50/40 transition">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-14 h-14 rounded-2xl bg-yellow-50 border border-yellow-200 flex items-center justify-center text-2xl shrink-0">⭐</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">How to Get Stars</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">★ Yellow · Pink · Red</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Learn how Yellow, Pink &amp; Red Stars unlock levels</p>
+              </div>
+            </div>
+            <span id="settingsStarGuideChevron" class="text-slate-400 text-xl font-bold shrink-0 transition-transform">›</span>
+          </button>
+          <div id="settingsStarGuideBody" class="hidden px-4 pb-4 pt-1 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Star System Guide</span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+                <button id="sgLangEnBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">EN</button>
+                <button id="sgLangHiBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">हिन्दी</button>
+              </div>
+            </div>
+            <div id="settingsStarGuideContent" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
         <!-- Font & Stroke Style Selector (v7.2) -->
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -10940,6 +10967,15 @@
 
       modalPad = initDrawingCanvas("modalCanvas", "modalUndoBtn", "modalClearBtn", "modalStrokeStatus", "modalHintBtn", "modalPlayAnimBtn", () => {
         showModalMascot("best");
+        if (state.selectedKanji) {
+          if (getStatus(state.selectedKanji) === "unseen") {
+            setStatus(state.selectedKanji, "new");
+            saveState();
+            if (typeof updateModalButtons === "function") updateModalButtons();
+            if (typeof renderGlobalProgress === "function") renderGlobalProgress();
+            if (typeof renderActiveView === "function") renderActiveView();
+          }
+        }
       }, (ev) => {
         if (ev === "wrong") showModalMascot("bad");
       });
@@ -12263,6 +12299,19 @@
                 };
                 changed = true;
               }
+              if (typeof cloud.selectedMascot === "string" && cloud.selectedMascot && cloud.selectedMascot !== state.selectedMascot) {
+                state.selectedMascot = cloud.selectedMascot;
+                changed = true;
+              }
+              if ((cloud.writingMascot === "mascot" || cloud.writingMascot === "emoji") && cloud.writingMascot !== state.writingMascot) {
+                state.writingMascot = cloud.writingMascot;
+                changed = true;
+              }
+              if (typeof cloud.homeMascotEnabled === "boolean" && cloud.homeMascotEnabled !== state.homeMascotEnabled) {
+                state.homeMascotEnabled = cloud.homeMascotEnabled;
+                changed = true;
+              }
+              state.updatedAt = cloud.updatedAt;
             }
             if (!state.lastStudiedSet && cloud.lastStudiedSet) {
               state.lastStudiedSet = cloud.lastStudiedSet;
@@ -12582,6 +12631,20 @@
                     window._nihonifyCurrentAvatarId = liveAv;
                     try { localStorage.setItem("nihonify_user_profile_v1", JSON.stringify(syncedP)); } catch (e) {}
                     if (typeof window.refreshSettingsProfileCard === "function") window.refreshSettingsProfileCard();
+                  }
+                } catch (e) {}
+                try {
+                  if (live.cloudState && !cloudSyncInFlight) {
+                    const liveMerged = mergeCloudIntoLocal(live.cloudState);
+                    if (liveMerged) {
+                      saveState(true);
+                      applyTheme();
+                      renderGlobalProgress();
+                      renderActiveView();
+                      if (typeof updateModalButtons === "function" && state.selectedKanji) updateModalButtons();
+                      if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
+                      if (state.activeTab === "settings-mascot" && typeof window.renderSettingsMascot === "function") window.renderSettingsMascot();
+                    }
                   }
                 } catch (e) {}
                 if (live.blocked) {
@@ -14596,7 +14659,7 @@
                 </div>
                 <div class="rounded-2xl bg-yellow-50 border border-yellow-200 p-3">
                   <div class="font-extrabold text-yellow-700">★ New (Yellow Star)</div>
-                  <div class="text-[11px] text-slate-600 mt-0.5">${hi ? "जब आप अक्षर को पहली बार खोलकर Flashcard, Quiz या Writing शुरू करते हैं।" : "Earned when you start studying or practicing a character."}</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">${hi ? "जब आप <strong>Learn &amp; Practice</strong> के राइटिंग पैड पर अक्षर को कम से कम एक बार पूरा लिखते हैं (या Writing Challenge / Quiz शुरू करते हैं)। <em>Pink और Red Star के लिए W और Q काउंट सिर्फ Writing Challenge और Quiz से बढ़ते हैं।</em>" : "Earned when you draw a character at least once on the <strong>Learn &amp; Practice</strong> writing pad (or start a Writing Challenge / Quiz). <em>Only Writing Challenge &amp; Quiz count toward W and Q for Pink &amp; Red Stars.</em>"}</div>
                 </div>
                 <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3">
                   <div class="font-extrabold text-pink-600">★ Seen (Pink Star) — Kana 5W+5Q · Kanji 10W+10Q</div>
@@ -23342,6 +23405,62 @@
       }
       window.addEventListener("DOMContentLoaded", () => {
         setTimeout(initAdminPush, 1800);
+      });
+    })();
+  </script>
+
+  <script>
+    // Settings: How to Get Stars (Star System Guide)
+    (function () {
+      let sgLang = "en";
+      function renderStarGuide() {
+        const box = document.getElementById("settingsStarGuideContent");
+        const enBtn = document.getElementById("sgLangEnBtn");
+        const hiBtn = document.getElementById("sgLangHiBtn");
+        if (!box) return;
+        const hi = sgLang === "hi";
+        if (enBtn && hiBtn) {
+          enBtn.className = !hi
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition";
+          hiBtn.className = hi
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition";
+        }
+        box.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+            <div class="font-extrabold text-slate-700">★ Unseen</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${hi ? "अभी तक इस अक्षर की शुरुआत नहीं की गई है।" : "Not started yet."}</div>
+          </div>
+          <div class="rounded-2xl bg-yellow-50 border border-yellow-200 p-3">
+            <div class="font-extrabold text-yellow-700">★ New (Yellow Star)</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${hi ? "जब आप <strong>Learn &amp; Practice</strong> के राइटिंग पैड पर अक्षर को कम से कम एक बार पूरा लिखते हैं (या Writing Challenge / Quiz शुरू करते हैं)। <em>Pink और Red Star के लिए W और Q काउंट सिर्फ Writing Challenge और Quiz से बढ़ते हैं।</em>" : "Earned when you draw a character at least once on the <strong>Learn &amp; Practice</strong> writing pad (or start a Writing Challenge / Quiz). <em>Only Writing Challenge &amp; Quiz count toward W and Q for Pink &amp; Red Stars.</em>"}</div>
+          </div>
+          <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3">
+            <div class="font-extrabold text-pink-600">★ Seen (Pink Star) — Kana 5W+5Q · Kanji 10W+10Q</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${hi ? "Hiragana/Katakana में <strong>5W + 5Q</strong> और Kanji में <strong>10W + 10Q</strong> पूरा करने पर Pink Star मिलता है। <strong>यही अगला Set और JLPT लेवल अनलॉक करता है!</strong>" : "Earned at <strong>5W + 5Q</strong> (Hiragana/Katakana) or <strong>10W + 10Q</strong> (Kanji). <strong>Needed to unlock next Set &amp; JLPT level!</strong>"}</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3">
+            <div class="font-extrabold text-rose-600">★ Known (Red Star) — Kana 15W+15Q · Kanji 25W+25Q</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${hi ? "Hiragana/Katakana में <strong>15W + 15Q</strong> और Kanji में <strong>25W + 25Q</strong> पूरा करने पर Red Star मिलता है — यानी यह अक्षर आपको पक्का याद हो गया!" : "Earned at <strong>15W + 15Q</strong> (Hiragana/Katakana) or <strong>25W + 25Q</strong> (Kanji) — marks full mastery!"}</div>
+          </div>
+        `;
+      }
+      window.addEventListener("DOMContentLoaded", () => {
+        const toggleBtn = document.getElementById("settingsStarGuideToggleBtn");
+        const body = document.getElementById("settingsStarGuideBody");
+        const chev = document.getElementById("settingsStarGuideChevron");
+        const enBtn = document.getElementById("sgLangEnBtn");
+        const hiBtn = document.getElementById("sgLangHiBtn");
+        if (toggleBtn && body) {
+          toggleBtn.addEventListener("click", () => {
+            const isHidden = body.classList.toggle("hidden");
+            if (chev) chev.style.transform = isHidden ? "" : "rotate(90deg)";
+            if (!isHidden) renderStarGuide();
+          });
+        }
+        if (enBtn) enBtn.addEventListener("click", () => { sgLang = "en"; renderStarGuide(); });
+        if (hiBtn) hiBtn.addEventListener("click", () => { sgLang = "hi"; renderStarGuide(); });
       });
     })();
   </script>
