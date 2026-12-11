@@ -78,6 +78,44 @@ jobs:
           import re, os
           from PIL import Image, ImageDraw, ImageFont
 
+          # Patch MainActivity.java so Android Back gesture returns cleanly from Google Sign-In / external pages
+          main_act_path = "android/app/src/main/java/io/github/zishanstudio/nihonify/MainActivity.java"
+          if os.path.exists(main_act_path):
+              main_act_code = """package io.github.zishanstudio.nihonify;
+
+import android.os.Bundle;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                if (webView != null) {
+                    String url = webView.getUrl();
+                    if (url != null && !url.startsWith("https://zishanstudio.github.io")) {
+                        webView.stopLoading();
+                        webView.loadUrl("https://zishanstudio.github.io/Kanji-Studio/");
+                        return;
+                    }
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
+    }
+}
+"""
+              with open(main_act_path, "w", encoding="utf-8") as f:
+                  f.write(main_act_code)
+              print("Patched MainActivity.java with clean Back navigation from Google Sign-In!")
+
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
