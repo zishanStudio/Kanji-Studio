@@ -36,9 +36,15 @@ jobs:
         run: |
           npm install
           npx cap add android
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+            echo "Copied google-services.json into android/app/"
+          else
+            echo "WARNING: google-services.json not found in repo root!"
+          fi
           npx cap sync android
 
-      - name: Set App Version (8.0.0), PWA-Style Rounded Icon & Indigo Splash
+      - name: Set App Version (8.0.0), PWA-Style Rounded Icon, Splash & Notification Permission
         run: |
           python3 -m venv /tmp/pyvenv
           /tmp/pyvenv/bin/pip install --quiet Pillow
@@ -53,6 +59,29 @@ jobs:
           g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.0.0"', g)
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(g)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  mf = f.read()
+              changed_mf = False
+              if "POST_NOTIFICATIONS" not in mf:
+                  mf = mf.replace(
+                      "<application",
+                      '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n\n    <application',
+                      1
+                  )
+                  changed_mf = True
+              if "default_notification_icon" not in mf and "</application>" in mf:
+                  mf = mf.replace(
+                      "</application>",
+                      '        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@mipmap/ic_launcher_round" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/ic_launcher_background" />\n    </application>',
+                      1
+                  )
+                  changed_mf = True
+              if changed_mf:
+                  with open(manifest_path, "w", encoding="utf-8") as f:
+                      f.write(mf)
 
           res_dir = "android/app/src/main/res"
 
@@ -69,7 +98,6 @@ jobs:
           if os.path.exists("icon-512.png"):
               src = Image.open("icon-512.png").convert("RGBA")
 
-              # 1. Adaptive Icon Background (#4338ca) + Foreground (centered 68% safe-zone so Samsung squircle never zooms/clips)
               values_dir = os.path.join(res_dir, "values")
               os.makedirs(values_dir, exist_ok=True)
               with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
@@ -106,7 +134,6 @@ jobs:
                   rounded_legacy.save(os.path.join(d, "ic_launcher.png"))
                   rounded_legacy.save(os.path.join(d, "ic_launcher_round.png"))
 
-              # 2. Centered Rounded Splash Screen (#4f46e5 + centered 320px rounded icon)
               def make_splash(sw, sh):
                   sp = Image.new("RGBA", (sw, sh), (79, 70, 229, 255))
                   icon_sz = int(min(sw, sh) * 0.28)
@@ -125,7 +152,6 @@ jobs:
                   os.makedirs(dd, exist_ok=True)
                   land_sp.save(os.path.join(dd, "splash.png"))
 
-              # 3. Ensure Android 12+ & pre-12 launch theme uses #4f46e5 + @drawable/splash (zero white square flash)
               styles_path = os.path.join(values_dir, "styles.xml")
               if os.path.exists(styles_path):
                   with open(styles_path, "r", encoding="utf-8") as f:
