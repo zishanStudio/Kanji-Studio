@@ -50,7 +50,7 @@ jobs:
           /tmp/pyvenv/bin/pip install --quiet Pillow
           /tmp/pyvenv/bin/python - << 'EOF'
           import re, os, shutil
-          from PIL import Image, ImageDraw
+          from PIL import Image, ImageDraw, ImageFont
 
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
@@ -120,8 +120,8 @@ jobs:
               for folder, px in fg_sizes.items():
                   d = os.path.join(res_dir, folder)
                   os.makedirs(d, exist_ok=True)
-                  canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-                  inner = int(px * 0.68)
+                  canvas = Image.new("RGBA", (px, px), (67, 56, 202, 255))
+                  inner = int(px * 0.90)
                   icon_resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
                   offset = (px - inner) // 2
                   canvas.paste(icon_resized, (offset, offset), icon_resized)
@@ -134,11 +134,31 @@ jobs:
                   rounded_legacy.save(os.path.join(d, "ic_launcher.png"))
                   rounded_legacy.save(os.path.join(d, "ic_launcher_round.png"))
 
+              def load_clean_font(sz):
+                  for fp in [
+                      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                      "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                      "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+                  ]:
+                      if os.path.exists(fp):
+                          return ImageFont.truetype(fp, sz)
+                  return ImageFont.load_default()
+
               def make_splash(sw, sh):
-                  sp = Image.new("RGBA", (sw, sh), (79, 70, 229, 255))
-                  icon_sz = int(min(sw, sh) * 0.28)
+                  sp = Image.new("RGBA", (sw, sh), (255, 255, 255, 255))
+                  icon_sz = int(min(sw, sh) * 0.20)
                   rounded_ic = make_rounded(src.resize((icon_sz, icon_sz), Image.Resampling.LANCZOS), 0.22)
-                  sp.paste(rounded_ic, ((sw - icon_sz) // 2, (sh - icon_sz) // 2), rounded_ic)
+                  cx = (sw - icon_sz) // 2
+                  cy = (sh - icon_sz) // 2 - int(min(sw, sh) * 0.025)
+                  sp.paste(rounded_ic, (cx, cy), rounded_ic)
+                  draw = ImageDraw.Draw(sp)
+                  font = load_clean_font(int(min(sw, sh) * 0.038))
+                  label = "Nihonify"
+                  bbox = draw.textbbox((0, 0), label, font=font)
+                  tw = bbox[2] - bbox[0]
+                  tx = (sw - tw) // 2
+                  ty = cy + icon_sz + int(min(sw, sh) * 0.032)
+                  draw.text((tx, ty), label, fill=(51, 65, 85, 255), font=font)
                   return sp.convert("RGB")
 
               port_sp = make_splash(1080, 1920)
