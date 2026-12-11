@@ -1,5 +1,5 @@
-// Nihonify (漢字学習) Service Worker — v9.0 (App v8.0 · Instant Cache-First + Auto-Update Engine)
-const CACHE_NAME = "nihonify-v9.0";
+// Nihonify (漢字学習) Service Worker — v9.1 (App v8.0 · Instant Cache-First + Guaranteed Fresh WebView Auto-Update)
+const CACHE_NAME = "nihonify-v9.1";
 const RUNTIME_CACHE = "nihonify-runtime-v9.0";
 
 const STATIC_ASSETS = [
@@ -21,7 +21,11 @@ const EXTERNAL_PRECACHE = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {})),
+      caches.open(CACHE_NAME).then((cache) =>
+        Promise.all(STATIC_ASSETS.map((u) => fetch(u, { cache: "no-store" }).then((r) => {
+          if (r && r.ok) return cache.put(u, r);
+        }).catch(() => {})))
+      ),
       caches.open(RUNTIME_CACHE).then((cache) =>
         Promise.all(EXTERNAL_PRECACHE.map((u) => fetch(u, { mode: "cors" }).then((r) => {
           if (r && (r.ok || r.type === "opaque")) return cache.put(u, r);
@@ -82,18 +86,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.match(req).then((cached) => {
         const cacheHitPromise = cached ? Promise.resolve(cached) : caches.match("./index.html");
-        const bgUpdate = fetch(req).then((res) => {
+        const bgUpdate = fetch(new Request(req.url, { cache: "no-store" })).then((res) => {
           if (res && res.ok) {
             const c1 = res.clone();
-            const c2 = req.mode === "navigate" ? res.clone() : null;
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(req, c1);
-              if (c2) cache.put("./index.html", c2);
-            }).catch(() => {});
+            const c2 = res.clone();
+            const c3 = res.clone();
+            return caches.open(CACHE_NAME).then((cache) => Promise.all([
+              cache.put(req, c1),
+              cache.put("./", c2),
+              cache.put("./index.html", c3)
+            ])).then(() => res).catch(() => res);
           }
           return res;
         }).catch(() => null);
 
+        event.waitUntil(bgUpdate);
         return cacheHitPromise.then((hit) => hit || bgUpdate);
       })
     );
