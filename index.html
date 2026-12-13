@@ -4124,7 +4124,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
     // =========================================================================
@@ -7270,8 +7270,12 @@
       if (state.activeMode === "browse") renderBrowse();
     }
 
-    function showToast(msg) {
+    function showToast(msg, opts) {
       const el = document.getElementById("toast");
+      if (!el) return;
+      const isTop = !!(opts && opts.top);
+      el.classList.toggle("top-5", isTop);
+      el.classList.toggle("bottom-5", !isTop);
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(el._t);
@@ -14938,13 +14942,13 @@
         fbSub.addEventListener("click", async () => {
           const msg = sanitizeUserText((document.getElementById("fbMsgInput") && document.getElementById("fbMsgInput").value) || "", 600);
           if (!msg || msg.length < 3) {
-            showToast("Please write a short message first.");
+            showToast("Please write a short message first.", { top: true });
             return;
           }
           const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
           const u = fbA && fbA.currentUser;
           if (!fbDb || !u) {
-            showToast("Please sign in with internet to send.");
+            showToast("Please sign in with internet to send.", { top: true });
             return;
           }
           const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
@@ -14965,10 +14969,10 @@
             await fbDb.collection("users").doc(u.uid).set({
               inboxItems: firebase.firestore.FieldValue.arrayUnion(item)
             }, { merge: true });
-            showToast(_fbMode === "bug" ? "🐛 Bug report sent to Admin!" : "💬 Thank you for your feedback!");
+            showToast(_fbMode === "bug" ? "🐛 Bug report sent to Admin!" : "💬 Thank you for your feedback!", { top: true });
             closeFbModal();
           } catch (err) {
-            showToast("Could not send. Check internet connection.");
+            showToast("Could not send. Check internet connection.", { top: true });
           } finally {
             fbSub.disabled = false;
             updateFbModalUI();
