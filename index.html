@@ -3297,22 +3297,31 @@
         <button id="sgCloseBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center font-bold text-sm shrink-0 transition" aria-label="Close">✕</button>
       </div>
 
-      <!-- Language Toggle & Audio Listen Bar -->
-      <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex items-center justify-between gap-2 flex-wrap shrink-0">
-        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200">
-          <button id="scriptGuideLangEnBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">EN</button>
-          <button id="scriptGuideLangHiBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">हिंदी</button>
+      <!-- Language Toggle, Speed (1x/1.5x/2x) & Audio Listen Bar -->
+      <div class="px-4 py-2.5 border-b border-slate-100 bg-white space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200">
+            <button id="scriptGuideLangEnBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">EN</button>
+            <button id="scriptGuideLangHiBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">हिंदी</button>
+          </div>
+          <div id="sgSpeedGroup" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200" aria-label="Audio Speed">
+            <button id="sgSpeed1xBtn" data-rate="1" type="button" class="sg-speed-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs transition">1x</button>
+            <button id="sgSpeed15xBtn" data-rate="1.5" type="button" class="sg-speed-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition">1.5x</button>
+            <button id="sgSpeed2xBtn" data-rate="2" type="button" class="sg-speed-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition">2x</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span id="sgTtsStatus" class="hidden text-[11px] font-bold text-indigo-600 animate-pulse">🔊 Playing...</span>
-          <button id="sgListenBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-            <span>🔊</span>
-            <span id="sgListenBtnLabel">Listen</span>
-          </button>
-          <button id="sgStopBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition" title="Stop & Reset">
-            <span>⏹</span>
-            <span id="sgStopBtnLabel">Stop</span>
-          </button>
+        <div class="flex items-center justify-between gap-2">
+          <span id="sgTtsStatus" class="text-[11px] font-bold text-slate-400 truncate">🎧 Ready · 1x</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="sgListenBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+              <span>🔊</span>
+              <span id="sgListenBtnLabel">Listen</span>
+            </button>
+            <button id="sgStopBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition" title="Stop & Reset">
+              <span>⏹</span>
+              <span id="sgStopBtnLabel">Stop</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -24152,11 +24161,16 @@
       let sgActiveKey = "hiragana";
       let sgTargetLevel = "Hiragana";
       let sgLang = "en"; // 'en' | 'hi'
+      let sgTtsRate = 1.0; // 1 | 1.5 | 2
       let sgTtsPlaying = false;
       let sgTtsPaused = false;
       let sgTtsToken = 0;
       let sgTtsChunks = [];
       let sgTtsChunkIndex = 0;
+      let sgActiveChunkText = "";
+      let sgActiveChunkStartMs = 0;
+      let sgBoundaryCharIdx = -1;
+      let sgPausedRemainder = "";
 
       function getSgDom() {
         return {
@@ -24167,6 +24181,7 @@
           body: document.getElementById("scriptGuideBody"),
           enBtn: document.getElementById("scriptGuideLangEnBtn"),
           hiBtn: document.getElementById("scriptGuideLangHiBtn"),
+          speedGroup: document.getElementById("sgSpeedGroup"),
           listenBtn: document.getElementById("sgListenBtn"),
           listenLabel: document.getElementById("sgListenBtnLabel"),
           stopBtn: document.getElementById("sgStopBtn"),
@@ -24178,15 +24193,32 @@
         };
       }
 
+      function updateSgSpeedUI() {
+        const d = getSgDom();
+        if (!d.speedGroup) return;
+        d.speedGroup.querySelectorAll(".sg-speed-btn").forEach(btn => {
+          const r = Number(btn.getAttribute("data-rate")) || 1;
+          const active = Math.abs(r - sgTtsRate) < 0.01;
+          btn.className = active
+            ? "sg-speed-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs transition"
+            : "sg-speed-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition";
+        });
+      }
+
+      function formatSgSpeedTag() {
+        return sgTtsRate === 1.5 ? "1.5x" : (sgTtsRate === 2 ? "2x" : "1x");
+      }
+
       function updateSgListenUI(mode) {
-        // mode: "playing" | "paused" | "idle" (also supports boolean for backwards compatibility)
         const stateMode = mode === true ? "playing" : (mode === false ? "idle" : String(mode || "idle"));
         sgTtsPlaying = (stateMode === "playing");
         sgTtsPaused = (stateMode === "paused");
         const d = getSgDom();
         if (!d.listenBtn) return;
         const isHi = sgLang === "hi";
+        const spd = formatSgSpeedTag();
         if (d.stopLabel) d.stopLabel.textContent = isHi ? "रोकें" : "Stop";
+        updateSgSpeedUI();
 
         if (stateMode === "playing") {
           d.listenBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition";
@@ -24194,8 +24226,8 @@
           if (d.listenLabel) d.listenLabel.textContent = isHi ? "पॉज़" : "Pause";
           if (d.stopBtn) d.stopBtn.classList.remove("hidden");
           if (d.ttsStatus) {
-            d.ttsStatus.textContent = isHi ? "🔊 सुन रहे हैं (हिंदी)..." : "🔊 Listening (EN)...";
-            d.ttsStatus.className = "text-[11px] font-bold text-indigo-600 animate-pulse";
+            d.ttsStatus.textContent = isHi ? `🔊 सुन रहे हैं (${spd})...` : `🔊 Listening (${spd})...`;
+            d.ttsStatus.className = "text-[11px] font-bold text-indigo-600 animate-pulse truncate";
           }
         } else if (stateMode === "paused") {
           d.listenBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition";
@@ -24203,15 +24235,18 @@
           if (d.listenLabel) d.listenLabel.textContent = isHi ? "जारी रखें" : "Resume";
           if (d.stopBtn) d.stopBtn.classList.remove("hidden");
           if (d.ttsStatus) {
-            d.ttsStatus.textContent = isHi ? "⏸ पॉज़ है" : "⏸ Paused";
-            d.ttsStatus.className = "text-[11px] font-bold text-amber-600";
+            d.ttsStatus.textContent = isHi ? `⏸ पॉज़ है (${spd})` : `⏸ Paused (${spd})`;
+            d.ttsStatus.className = "text-[11px] font-bold text-amber-600 truncate";
           }
         } else {
           d.listenBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition";
           d.listenBtn.firstElementChild.textContent = "🔊";
           if (d.listenLabel) d.listenLabel.textContent = isHi ? "सुनें" : "Listen";
           if (d.stopBtn) d.stopBtn.classList.add("hidden");
-          if (d.ttsStatus) d.ttsStatus.classList.add("hidden");
+          if (d.ttsStatus) {
+            d.ttsStatus.textContent = isHi ? `🎧 तैयार · ${spd}` : `🎧 Ready · ${spd}`;
+            d.ttsStatus.className = "text-[11px] font-bold text-slate-400 truncate";
+          }
         }
       }
 
@@ -24225,8 +24260,37 @@
         }
       }
 
+      // Compute exact word-aligned remainder of the active chunk so Resume continues right where paused
+      function capturePausedRemainder() {
+        const txt = String(sgActiveChunkText || "").trim();
+        if (!txt) return "";
+        let charPos = -1;
+        if (sgBoundaryCharIdx > 0 && sgBoundaryCharIdx < txt.length) {
+          charPos = sgBoundaryCharIdx;
+        } else if (sgActiveChunkStartMs > 0) {
+          const elapsedMs = Math.max(0, Date.now() - sgActiveChunkStartMs - 160);
+          // Calibrated avg speech rate: ~14.5 chars/sec for EN, ~13.5 chars/sec for HI (scales with sgTtsRate)
+          const baseCps = sgLang === "hi" ? 13.5 : 14.5;
+          const estChars = Math.floor((elapsedMs / 1000) * baseCps * sgTtsRate);
+          if (estChars > 3 && estChars < txt.length - 3) {
+            charPos = estChars;
+          } else if (estChars >= txt.length - 3) {
+            // Effectively finished this chunk; advance to next chunk on resume
+            sgTtsChunkIndex = Math.min(sgTtsChunks.length, sgTtsChunkIndex + 1);
+            return "";
+          }
+        }
+        if (charPos <= 0) return txt;
+        // Snap to the start of the current word (never cut mid-word)
+        let snap = charPos;
+        while (snap > 0 && !/\s/.test(txt[snap - 1])) snap--;
+        const rem = txt.slice(snap).trim();
+        return rem.length >= 2 ? rem : txt;
+      }
+
       window.pauseScriptGuideTts = function() {
         if (!sgTtsPlaying) return;
+        sgPausedRemainder = capturePausedRemainder();
         sgTtsToken++;
         haltTtsEnginesOnly(false);
         updateSgListenUI("paused");
@@ -24239,6 +24303,10 @@
         }
         sgTtsChunks = [];
         sgTtsChunkIndex = 0;
+        sgActiveChunkText = "";
+        sgActiveChunkStartMs = 0;
+        sgBoundaryCharIdx = -1;
+        sgPausedRemainder = "";
         updateSgListenUI("idle");
       };
 
@@ -24246,19 +24314,19 @@
         const pack = guideObj[lang] || guideObj.en;
         const chunks = [];
         const cleanForSpeech = (s) => String(s || "").replace(/[🌱🔤✨🎯⚡🔁👀🏯🗣️🧩🚀🔊→•]/g, "").replace(/\s+/g, " ").trim();
-        const pushSentences = (txt) => {
+        const pushClauses = (txt) => {
           const cleaned = cleanForSpeech(txt);
           if (!cleaned) return;
-          // Split into natural sentences (Hindi danda । or English . ? !) so Pause/Resume restarts cleanly
-          const parts = cleaned.split(/(?<=[।.!?])\s+/).map(p => p.trim()).filter(Boolean);
+          // Split on natural clause boundaries (। . ! ? — ;) so playback sounds natural AND pause/resume stays tightly aligned
+          const parts = cleaned.split(/(?<=[।.!?—;])\s+/).map(p => p.trim()).filter(Boolean);
           if (parts.length > 1) parts.forEach(p => chunks.push(p));
           else chunks.push(cleaned);
         };
-        pushSentences(lang === "hi" ? guideObj.titleHi : guideObj.titleEn);
-        pushSentences(pack.intro);
+        pushClauses(lang === "hi" ? guideObj.titleHi : guideObj.titleEn);
+        pushClauses(pack.intro);
         pack.sections.forEach(sec => {
-          pushSentences(sec.heading);
-          sec.points.forEach(pt => pushSentences(pt));
+          pushClauses(sec.heading);
+          sec.points.forEach(pt => pushClauses(pt));
         });
         return chunks.filter(Boolean);
       }
@@ -24277,24 +24345,34 @@
         if (!isResume || !sgTtsChunks.length || sgTtsChunkIndex >= sgTtsChunks.length) {
           sgTtsChunks = buildGuideSpeechChunks(guide, sgLang);
           sgTtsChunkIndex = 0;
+          sgPausedRemainder = "";
         }
         haltTtsEnginesOnly(false);
         const myToken = ++sgTtsToken;
         updateSgListenUI("playing");
 
+        const speakChunkNative = async (text) => {
+          sgActiveChunkText = text;
+          sgBoundaryCharIdx = -1;
+          sgActiveChunkStartMs = Date.now();
+          await capTts.speak({
+            text,
+            lang: langCode,
+            rate: sgTtsRate,
+            pitch: 1.0,
+            volume: 1.0,
+            category: "ambient"
+          });
+        };
+
         if (capTts && typeof capTts.speak === "function") {
           for (let i = sgTtsChunkIndex; i < sgTtsChunks.length; i++) {
             if (myToken !== sgTtsToken) return;
             sgTtsChunkIndex = i;
+            const textToSpeak = (i === sgTtsChunkIndex && sgPausedRemainder) ? sgPausedRemainder : sgTtsChunks[i];
+            sgPausedRemainder = "";
             try {
-              await capTts.speak({
-                text: sgTtsChunks[i],
-                lang: langCode,
-                rate: 0.96,
-                pitch: 1.0,
-                volume: 1.0,
-                category: "ambient"
-              });
+              await speakChunkNative(textToSpeak);
             } catch (e) {
               break;
             }
@@ -24303,12 +24381,14 @@
           }
           if (myToken === sgTtsToken) {
             sgTtsChunkIndex = 0;
+            sgActiveChunkText = "";
+            sgPausedRemainder = "";
             updateSgListenUI("idle");
           }
           return;
         }
 
-        // Web Speech API fallback
+        // Web Speech API fallback (with exact onboundary charIndex tracking)
         const synth = window.speechSynthesis;
         const pickVoice = () => {
           try {
@@ -24322,12 +24402,18 @@
 
         const speakOne = (text) => new Promise((resolve) => {
           if (myToken !== sgTtsToken) return resolve();
+          sgActiveChunkText = text;
+          sgBoundaryCharIdx = -1;
+          sgActiveChunkStartMs = Date.now();
           try {
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = langCode;
-            utter.rate = 0.98;
+            utter.rate = sgTtsRate;
             const v = pickVoice();
             if (v) utter.voice = v;
+            utter.onboundary = (ev) => {
+              if (ev && typeof ev.charIndex === "number") sgBoundaryCharIdx = ev.charIndex;
+            };
             utter.onend = () => resolve();
             utter.onerror = () => resolve();
             synth.speak(utter);
@@ -24339,12 +24425,16 @@
         for (let i = sgTtsChunkIndex; i < sgTtsChunks.length; i++) {
           if (myToken !== sgTtsToken) return;
           sgTtsChunkIndex = i;
-          await speakOne(sgTtsChunks[i]);
+          const textToSpeak = (i === sgTtsChunkIndex && sgPausedRemainder) ? sgPausedRemainder : sgTtsChunks[i];
+          sgPausedRemainder = "";
+          await speakOne(textToSpeak);
           if (myToken !== sgTtsToken) return;
           sgTtsChunkIndex = i + 1;
         }
         if (myToken === sgTtsToken) {
           sgTtsChunkIndex = 0;
+          sgActiveChunkText = "";
+          sgPausedRemainder = "";
           updateSgListenUI("idle");
         }
       }
@@ -24494,6 +24584,25 @@
       if (d.stopBtn) {
         d.stopBtn.addEventListener("click", () => {
           window.stopScriptGuideTts(false);
+        });
+      }
+      if (d.speedGroup) {
+        d.speedGroup.querySelectorAll(".sg-speed-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const nextRate = Number(btn.getAttribute("data-rate")) || 1;
+            if (Math.abs(nextRate - sgTtsRate) < 0.01) return;
+            const wasPlaying = sgTtsPlaying;
+            if (wasPlaying) {
+              sgPausedRemainder = capturePausedRemainder();
+            }
+            sgTtsRate = nextRate;
+            updateSgSpeedUI();
+            if (wasPlaying) {
+              startScriptGuideTts(true);
+            } else {
+              updateSgListenUI(sgTtsPaused ? "paused" : "idle");
+            }
+          });
         });
       }
       document.addEventListener("visibilitychange", () => {
