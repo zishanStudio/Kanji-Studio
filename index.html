@@ -1688,7 +1688,12 @@
           <p class="text-xs text-slate-700 leading-relaxed">
             If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
           </p>
-          <div class="flex items-center gap-2 flex-wrap pt-0.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button id="settingsOpenUnlockReqBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">🔓 Request Unlock</button>
+            <button id="settingsOpenFeedbackBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">💬 Send Feedback</button>
+            <button id="settingsOpenBugBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">🐛 Report a Bug</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap pt-1 border-t border-emerald-200/70">
             <a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white text-[11px] font-extrabold shadow-xs transition">📸 Message Admin on Instagram</a>
             <span class="text-[11px] font-extrabold text-pink-700">@nihonify_official</span>
           </div>
@@ -3782,16 +3787,6 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Current Japanese Level</label>
-          <div id="epLevelGroup" class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-val="Complete Beginner" class="ob-pill px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">Complete Beginner</button>
-            <button type="button" data-val="Know Kana" class="ob-pill px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">Know Hiragana/Kata</button>
-            <button type="button" data-val="JLPT N5" class="ob-pill px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">JLPT N5</button>
-            <button type="button" data-val="JLPT N4+" class="ob-pill px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">JLPT N4–N1</button>
-          </div>
-        </div>
-
-        <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">Main Goal</label>
           <div id="epGoalGroup" class="grid grid-cols-2 gap-1.5">
             <button type="button" data-val="JLPT Exam" class="ob-pill px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">JLPT Exam</button>
@@ -3824,27 +3819,93 @@
     </div>
   </div>
 
-  <!-- Designer Live Users & VIP Codes Dashboard Modal (v5.7) -->
-  <div id="usersAdminModal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">👥 Designer Panel</h3>
-          <p id="usersCountSub" class="text-[11px] text-slate-500">Loading users from Firebase...</p>
+  <!-- Designer 5-Folder Full Dashboard Modal (v8.0) -->
+  <div id="usersAdminModal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-xl h-[90vh] max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="designerBackToFoldersBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-extrabold transition shrink-0">← Folders</button>
+          <div class="min-w-0">
+            <h3 id="designerHeaderTitle" class="text-sm font-extrabold text-slate-900 truncate">🎛️ Designer Panel</h3>
+            <p id="usersCountSub" class="text-[11px] text-slate-500 truncate">Loading users from Firebase...</p>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="usersModalRefreshBtn" type="button" title="Refresh Live Users" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold transition">🔄 Refresh</button>
-          <button id="usersModalCloseBtn" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="usersModalRefreshBtn" type="button" title="Refresh Live Data" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold transition">🔄 Refresh</button>
+          <button id="usersModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
         </div>
       </div>
-      <!-- Panel Tabs -->
-      <div class="px-4 pt-3 pb-2 border-b border-slate-100 bg-white flex items-center gap-2">
-        <button id="designerTabUsersBtn" type="button" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold transition">👥 Users</button>
-        <button id="designerTabCodesBtn" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold transition">🎟️ VIP Codes</button>
+
+      <!-- Folder Home Grid (5 Folders) -->
+      <div id="designerFoldersHome" class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50/40">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-designer-folder="users" class="designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-xl shrink-0">👥</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">1. Live Users</span>
+                <span id="dfBadgeUsers" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">APK/Web, Retention, Activity, Details &amp; Remove</p>
+            </div>
+          </button>
+
+          <button type="button" data-designer-folder="requests" class="designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-amber-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0">🔓</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">2. Unlock Requests</span>
+                <span id="dfBadgeRequests" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Level &amp; Set unlock requests from users</p>
+            </div>
+          </button>
+
+          <button type="button" data-designer-folder="feedback" class="designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-rose-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-xl shrink-0">💬</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">3. Feedback &amp; Bugs</span>
+                <span id="dfBadgeFeedback" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">User ratings, suggestions &amp; bug reports</p>
+            </div>
+          </button>
+
+          <button type="button" data-designer-folder="codes" class="designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-violet-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center text-xl shrink-0">🎟️</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">4. VIP Codes</span>
+                <span id="dfBadgeCodes" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Extra</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Single-use VIP redeem codes &amp; history</p>
+            </div>
+          </button>
+
+          <button type="button" data-designer-folder="unlocks" class="designer-folder-card sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 hover:border-emerald-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">🔑</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">5. Custom Unlock Manager</span>
+                <span id="dfBadgeUnlocks" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Level &amp; Sets</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Unlock Hiragana, Katakana, N5–N1 or individual Kanji Sets per user</p>
+            </div>
+          </button>
+        </div>
       </div>
-      <!-- Tab 1: Users List -->
-      <div id="usersAdminList" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
-      <!-- Tab 2: Single-Use VIP Redeem Codes -->
+
+      <!-- Folder 1: Live Users -->
+      <div id="usersAdminList" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
+
+      <!-- Folder 2: Unlock Requests -->
+      <div id="designerRequestsPanel" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
+
+      <!-- Folder 3: Feedback & Bug Reports -->
+      <div id="designerFeedbackPanel" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
+
+      <!-- Folder 4: Single-Use VIP Redeem Codes -->
       <div id="vipCodesAdminPanel" class="hidden p-4 overflow-y-auto space-y-3 text-xs flex-1">
         <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
           <div class="min-w-0">
@@ -3854,6 +3915,107 @@
           <button id="generateVipCodeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition shrink-0">🎟️ Generate VIP Code</button>
         </div>
         <div id="vipCodesAdminList" class="space-y-2"></div>
+      </div>
+
+      <!-- Folder 5: Custom Unlock Manager -->
+      <div id="designerUnlocksPanel" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Designer Granular Level & Set Unlock Popup Modal -->
+  <div id="designerCustomUnlockModal" class="hidden fixed inset-0 z-[85] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 truncate">🔑 Custom Unlock Manager</h3>
+          <p id="dcuUserSub" class="text-[11px] text-slate-500 truncate">User</p>
+        </div>
+        <button id="dcuCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="dcuBody" class="p-4 overflow-y-auto space-y-3 text-xs flex-1"></div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+        <button id="dcuCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+        <button id="dcuSaveBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">💾 Save Unlocks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Level & Set Unlock Request Modal (Onboarding N4-N1 + Settings) -->
+  <div id="userUnlockRequestModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-indigo-50/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="uurTitle" class="text-sm font-extrabold text-indigo-950 truncate">🔓 Request Level / Set Unlock</h3>
+          <p id="uurSub" class="text-[11px] text-indigo-700/80">Choose levels &amp; sets you want Admin to unlock</p>
+        </div>
+        <button id="uurCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-indigo-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3.5 text-xs flex-1">
+        <div id="uurNoticeBanner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed font-medium"></div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1.5">1. Select Level(s) to Unlock</label>
+          <div id="uurLevelGroup" class="flex flex-wrap gap-1.5">
+            <button type="button" data-lvl="Hiragana" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">Hiragana</button>
+            <button type="button" data-lvl="Katakana" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">Katakana</button>
+            <button type="button" data-lvl="N5" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">JLPT N5</button>
+            <button type="button" data-lvl="N4" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">JLPT N4</button>
+            <button type="button" data-lvl="N3" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">JLPT N3</button>
+            <button type="button" data-lvl="N2" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">JLPT N2</button>
+            <button type="button" data-lvl="N1" class="uur-lvl-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 transition">JLPT N1</button>
+          </div>
+        </div>
+        <div id="uurSetRangesWrap" class="space-y-2"></div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Note for Admin (optional)</label>
+          <textarea id="uurNoteInput" rows="2" maxlength="240" placeholder="e.g., Already studied N5, need N4 Set 1–10 unlocked..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+          ⏳ Admin reviews unlock requests and activates your chosen levels/sets shortly. You can also send a new request anytime from <strong>Settings</strong>, or DM <a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="font-bold text-pink-600 underline">@nihonify_official</a>.
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+        <button id="uurCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Close</button>
+        <button id="uurSubmitBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">🔓 Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Feedback & Bug Report Modal -->
+  <div id="inAppFeedbackModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[86vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="fbModalTitle" class="text-sm font-extrabold text-slate-900">💬 Send Feedback</h3>
+          <p id="fbModalSub" class="text-[11px] text-slate-500">Sent directly to the Nihonify Designer Panel</p>
+        </div>
+        <button id="fbModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+          <button id="fbModeFeedbackBtn" type="button" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold transition">💬 Feedback</button>
+          <button id="fbModeBugBtn" type="button" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">🐛 Bug Report</button>
+        </div>
+        <div id="fbRatingWrap" class="space-y-1">
+          <label class="block text-[11px] font-extrabold text-slate-700">Rate your experience</label>
+          <div id="fbStarGroup" class="flex items-center gap-1.5">
+            <button type="button" data-star="1" class="fb-star-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-base transition">⭐</button>
+            <button type="button" data-star="2" class="fb-star-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-base transition">⭐</button>
+            <button type="button" data-star="3" class="fb-star-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-base transition">⭐</button>
+            <button type="button" data-star="4" class="fb-star-btn w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-base transition">⭐</button>
+            <button type="button" data-star="5" class="fb-star-btn w-9 h-9 rounded-xl border border-amber-300 bg-amber-50 text-base transition">⭐</button>
+          </div>
+        </div>
+        <div id="fbBugMetaBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
+          Auto-attached: <strong id="fbBugMetaText">v8.0</strong>
+        </div>
+        <div>
+          <label id="fbMsgLabel" class="block text-[11px] font-extrabold text-slate-700 mb-1">Your message</label>
+          <textarea id="fbMsgInput" rows="4" maxlength="600" placeholder="Share what you liked or what we should improve..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+        <button id="fbCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+        <button id="fbSubmitBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">📨 Send</button>
       </div>
     </div>
   </div>
@@ -8367,8 +8529,35 @@
       document.getElementById("studyPickerModal").classList.remove("hidden");
     }
 
+    function normalizeCustomUnlocks(raw) {
+      const levels = Array.isArray(raw && raw.levels) ? [...new Set(raw.levels.map(String))] : [];
+      const sets = {};
+      if (raw && raw.sets && typeof raw.sets === "object") {
+        Object.keys(raw.sets).forEach(k => {
+          const arr = Array.isArray(raw.sets[k]) ? [...new Set(raw.sets[k].map(Number).filter(n => n >= 1))].sort((a, b) => a - b) : [];
+          if (arr.length) sets[k] = arr;
+        });
+      }
+      return { levels, sets };
+    }
+    window.normalizeCustomUnlocks = normalizeCustomUnlocks;
+
+    function isCustomLevelUnlocked(lvl) {
+      const cu = normalizeCustomUnlocks(state.customUnlocks);
+      if (cu.levels.includes(lvl)) return true;
+      return !!(cu.sets[lvl] && cu.sets[lvl].length > 0);
+    }
+
+    function isCustomSetUnlocked(lvl, setNum1Based) {
+      const cu = normalizeCustomUnlocks(state.customUnlocks);
+      if (cu.levels.includes(lvl)) return true;
+      return !!(Array.isArray(cu.sets[lvl]) && cu.sets[lvl].includes(Number(setNum1Based)));
+    }
+    window.isCustomLevelUnlocked = isCustomLevelUnlocked;
+    window.isCustomSetUnlocked = isCustomSetUnlocked;
+
     function isLevelUnlocked(lvl) {
-      if (state.unlockAll) return true;
+      if (state.unlockAll || isCustomLevelUnlocked(lvl)) return true;
       const order = ["N5", "N4", "N3", "N2", "N1"];
       const idx = order.indexOf(lvl);
       if (idx <= 0) return true; // N5 & Kana are always unlocked
@@ -8747,7 +8936,7 @@
         let prevSetDone = true;
         setChunks.forEach((sc, idx) => {
           const chunk = sc.chunk;
-          const setUnlocked = state.unlockAll || idx === 0 || prevSetDone;
+          const setUnlocked = state.unlockAll || isCustomSetUnlocked(state.activeLevel, idx + 1) || idx === 0 || prevSetDone;
           prevSetDone = isSetCompleted(chunk);
 
           const setLabel = sc.label;
@@ -8820,7 +9009,7 @@
         const unlockedCharSet = new Set();
         const charToSetNum = {};
         setChunks.forEach((sc, sIdx) => {
-          const sUnlocked = state.unlockAll || sIdx === 0 || isSetCompleted(setChunks[sIdx - 1].chunk);
+          const sUnlocked = state.unlockAll || isCustomSetUnlocked(state.activeLevel, sIdx + 1) || sIdx === 0 || isSetCompleted(setChunks[sIdx - 1].chunk);
           sc.chunk.forEach(c => {
             charToSetNum[c.char] = sIdx + 1;
             const st = getStatus(c.char);
@@ -12130,7 +12319,25 @@
         renderGlobalProgress();
         renderLevelTabs();
         renderActiveView();
+        if (levelStr === "Complete Beginner") {
+          setTimeout(() => {
+            if (typeof window.openScriptGuide === "function") {
+              window.openScriptGuide("hiragana", "Hiragana");
+            }
+          }, 180);
+        } else if (/^JLPT N[1-4]/i.test(levelStr)) {
+          const targetLvl = levelStr.replace("JLPT ", "").replace("+", "").trim();
+          const lvlCode = ["N4", "N3", "N2", "N1"].includes(targetLvl) ? targetLvl : "N4";
+          if (!state.unlockAll && !isLevelUnlocked(lvlCode)) {
+            setTimeout(() => {
+              if (typeof window.openUserUnlockRequestModal === "function") {
+                window.openUserUnlockRequestModal(lvlCode, `You selected ${levelStr}! Higher JLPT levels are locked by default for beginners. Select the levels & sets you want unlocked and submit a request to Admin.`);
+              }
+            }, 250);
+          }
+        }
       }
+      window.applyUserLevelFocus = applyUserLevelFocus;
 
       // v8.0 Smart Platform & Screen Trail Helpers (always available offline & online)
       function getNihonifyPlatformInfo() {
@@ -12774,7 +12981,10 @@
                 if (serverVip) localStorage.setItem("nihonify_vip_boot", "1");
                 else localStorage.removeItem("nihonify_vip_boot");
               } catch (e) {}
-              if (state.unlockAll !== serverVip) {
+              const serverCustomUnlocks = normalizeCustomUnlocks(data.customUnlocks);
+              const cuChangedInit = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(serverCustomUnlocks);
+              if (cuChangedInit) state.customUnlocks = serverCustomUnlocks;
+              if (state.unlockAll !== serverVip || cuChangedInit) {
                 state.unlockAll = serverVip;
                 applyTheme();
                 renderActiveView();
@@ -12864,13 +13074,18 @@
                     if (newVip) localStorage.setItem("nihonify_vip_boot", "1");
                     else localStorage.removeItem("nihonify_vip_boot");
                   } catch (e) {}
-                  if (state.unlockAll !== newVip) {
+                  const liveCU = normalizeCustomUnlocks(live.customUnlocks);
+                  const cuChangedLive = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(liveCU);
+                  if (cuChangedLive) state.customUnlocks = liveCU;
+                  if (state.unlockAll !== newVip || cuChangedLive) {
+                    const vipChanged = state.unlockAll !== newVip;
                     state.unlockAll = newVip;
                     saveState();
                     applyTheme();
                     renderActiveView();
                     if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
-                    showToast(newVip ? "🔓 VIP Unlocked by Designer!" : "🔒 VIP Locked by Designer.");
+                    if (vipChanged) showToast(newVip ? "🔓 VIP Unlocked by Designer!" : "🔒 VIP Locked by Designer.");
+                    else showToast("🔓 Your Level/Set unlocks were updated by Admin!");
                   }
                 }
               });
@@ -13594,7 +13809,7 @@
       usersModal.addEventListener("click", (e) => { if (e.target.id === "usersAdminModal") usersModal.classList.add("hidden"); });
 
       document.getElementById("usersModalRefreshBtn")?.addEventListener("click", () => {
-        if (typeof loadDesignerUsersList === "function") loadDesignerUsersList();
+        if (typeof window.switchDesignerTab === "function") window.switchDesignerTab(_designerActiveFolder || "home");
       });
 
       function computeUserProgressSnapshot(u) {
@@ -13768,6 +13983,8 @@
           const userAvatarId = String(u.avatarId || p.avatarId || "10");
           const userAvatarSrc = typeof window.getNihonifyAvatarSrc === "function" ? window.getNihonifyAvatarSrc(userAvatarId) : "";
           const userLocStr = [p.city, p.state, p.country].filter(Boolean).join(", ") || p.location || p.cityCountry || "—";
+          const signupLevelTxt = String(p.level || u.level || "").trim();
+          const foundViaTxt = String(p.referral || u.referral || "").trim();
           const studyTimeTxt = (typeof formatStudyTime === "function" ? formatStudyTime(progSnap.totalSec) : `${progSnap.totalSec}s`) || "0s";
           const appTimeSec = Number(u.totalAppTimeSec) || 0;
           const appTimeTxt = appTimeSec > 0 ? ((typeof formatStudyTime === "function" ? formatStudyTime(appTimeSec) : `${appTimeSec}s`) || "0s") : "—";
@@ -13806,6 +14023,7 @@
                 <div class="text-[10px] font-semibold ${presence.isOnline ? "text-emerald-700" : "text-slate-500"} truncate mt-0.5">
                   📍 ${actLabel} · ⏱ ${appTimeSec > 0 ? appTimeTxt : studyTimeTxt}${sessionsCount ? ` · 🔁 ${sessionsCount}x` : ""} · ★ ${progSnap.seenKanji}/${progSnap.knownKanji}
                 </div>
+                ${(signupLevelTxt || foundViaTxt) ? `<div class="text-[10px] font-semibold text-indigo-600/90 truncate mt-0.5">${signupLevelTxt ? `🎯 ${escHtmlStr(signupLevelTxt)}` : ""}${signupLevelTxt && foundViaTxt ? " · " : ""}${foundViaTxt ? `📣 ${escHtmlStr(foundViaTxt)}` : ""}</div>` : ""}
                 </div>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -13877,10 +14095,12 @@
                 <div><span class="text-slate-400">Name:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.fullName || u.name || "—")}</span></div>
                 <div><span class="text-slate-400">Age:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.age || "—")}</span></div>
                 <div class="col-span-2"><span class="text-slate-400">Location:</span> <span class="font-semibold text-slate-800">${escHtmlStr(userLocStr)}</span></div>
+                <div><span class="text-slate-400">Found Via:</span> <span class="font-bold text-emerald-700">${escHtmlStr(foundViaTxt || "—")}</span></div>
+                <div><span class="text-slate-400">Signup Level:</span> <span class="font-bold text-indigo-600">${escHtmlStr(signupLevelTxt || "—")}</span></div>
+                <div><span class="text-slate-400">Goal:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.goal || "—")}</span></div>
+                <div><span class="text-slate-400">Profession:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.profession || "—")}</span></div>
                 <div><span class="text-slate-400">Avatar:</span> <span class="font-semibold text-indigo-600">#${escHtmlStr(userAvatarId)}</span></div>
                 <div><span class="text-slate-400">Country:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.country || "—")}</span></div>
-                <div><span class="text-slate-400">Profession:</span> <span class="font-semibold text-slate-800">${escHtmlStr(p.profession || "—")}</span></div>
-                <div><span class="text-slate-400">Target:</span> <span class="font-semibold text-indigo-600">${escHtmlStr(p.level || "—")}</span></div>
                 <div><span class="text-slate-400">Joined:</span> <span class="font-semibold text-slate-800">${escHtmlStr(joinDate)}</span></div>
                 <div><span class="text-slate-400">Kana ★:</span> <span class="font-semibold text-slate-800">${progSnap.seenKana} Seen · ${progSnap.knownKana} Known</span></div>
               </div>
@@ -14039,22 +14259,730 @@
         }
       }
 
-      function switchDesignerTab(tab) {
-        const uBtn = document.getElementById("designerTabUsersBtn");
-        const cBtn = document.getElementById("designerTabCodesBtn");
-        const uList = document.getElementById("usersAdminList");
-        const cPanel = document.getElementById("vipCodesAdminPanel");
-        const isUsers = tab === "users";
-        if (uBtn) uBtn.className = isUsers ? "flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold transition" : "flex-1 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold transition";
-        if (cBtn) cBtn.className = !isUsers ? "flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold transition" : "flex-1 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold transition";
-        if (uList) uList.classList.toggle("hidden", !isUsers);
-        if (cPanel) cPanel.classList.toggle("hidden", isUsers);
-        if (isUsers) loadDesignerUsersList();
-        else loadDesignerVipCodes();
+      let _designerActiveFolder = "home"; // home | users | requests | feedback | codes | unlocks
+
+      function getLevelSetCount(lvl) {
+        return Math.max(1, Math.ceil(ALL_KANJI.filter(k => k.level === lvl).length / 10));
       }
 
-      document.getElementById("designerTabUsersBtn").addEventListener("click", () => switchDesignerTab("users"));
-      document.getElementById("designerTabCodesBtn").addEventListener("click", () => switchDesignerTab("codes"));
+      function formatCustomUnlockSummary(u) {
+        if (u && u.vipUnlocked) return "🌟 Full VIP (All Levels)";
+        const cu = normalizeCustomUnlocks(u && u.customUnlocks);
+        const parts = [];
+        cu.levels.forEach(lv => parts.push(`${lv}: All`));
+        Object.keys(cu.sets).forEach(lv => {
+          if (cu.levels.includes(lv)) return;
+          const cnt = cu.sets[lv].length;
+          if (cnt) parts.push(`${lv}: ${cnt}/${getLevelSetCount(lv)} sets`);
+        });
+        return parts.length ? parts.join(" · ") : "Default (Free)";
+      }
+
+      function updateDesignerFolderBadges(users) {
+        const list = Array.isArray(users) ? users : _designerUsersCache;
+        let reqPending = 0, fbPending = 0;
+        list.forEach(u => {
+          const items = Array.isArray(u.inboxItems) ? u.inboxItems : [];
+          items.forEach(it => {
+            if (!it || it.status === "resolved") return;
+            if (it.type === "unlock") reqPending++;
+            else if (it.type === "feedback" || it.type === "bug") fbPending++;
+          });
+        });
+        const bU = document.getElementById("dfBadgeUsers");
+        const bR = document.getElementById("dfBadgeRequests");
+        const bF = document.getElementById("dfBadgeFeedback");
+        if (bU) bU.textContent = `${list.length} users`;
+        if (bR) bR.textContent = reqPending ? `${reqPending} new` : "0";
+        if (bF) bF.textContent = fbPending ? `${fbPending} new` : "0";
+      }
+
+      function renderDesignerRequestsFolder(users) {
+        const panel = document.getElementById("designerRequestsPanel");
+        if (!panel) return;
+        panel.innerHTML = "";
+        const rows = [];
+        (users || []).forEach(u => {
+          const items = Array.isArray(u.inboxItems) ? u.inboxItems : [];
+          items.forEach(it => {
+            if (it && it.type === "unlock") rows.push({ u, it });
+          });
+        });
+        rows.sort((a, b) => (b.it.createdAtMs || 0) - (a.it.createdAtMs || 0));
+        if (!rows.length) {
+          panel.innerHTML = '<div class="text-slate-400 text-center py-8">No unlock requests yet.</div>';
+          return;
+        }
+        rows.forEach(({ u, it }) => {
+          const isDone = it.status === "resolved";
+          const plat = getUserPlatformMeta(u);
+          const timeStr = it.createdAtMs ? new Date(it.createdAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+          const card = document.createElement("div");
+          card.className = `p-3 rounded-2xl border space-y-2 ${isDone ? "bg-slate-50 border-slate-200 opacity-75" : "bg-amber-50/50 border-amber-200"}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                  <span>${escHtmlStr((u.profile && u.profile.fullName) || u.name || "User")}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${plat.cls}">${plat.short}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${isDone ? "bg-emerald-100 text-emerald-700" : "bg-amber-200 text-amber-900"}">${isDone ? "✓ Done" : "⏳ Pending"}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")} · ${escHtmlStr(timeStr)}</div>
+              </div>
+            </div>
+            <div class="p-2 rounded-xl bg-white border border-slate-200/80 text-[11px] space-y-1">
+              <div><span class="text-slate-400 font-semibold">Requested:</span> <span class="font-extrabold text-indigo-700">${escHtmlStr(it.requestedSummary || "—")}</span></div>
+              ${it.message ? `<div class="text-slate-700">${escHtmlStr(it.message)}</div>` : ""}
+              <div class="text-[10px] text-slate-400">Current unlocks: <strong class="text-slate-600">${escHtmlStr(formatCustomUnlockSummary(u))}</strong></div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" class="req-open-unlock-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">🔑 Open Unlock Popup</button>
+              <button type="button" class="req-toggle-done-btn px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition">${isDone ? "↩ Reopen" : "✓ Mark Done"}</button>
+              <button type="button" class="req-del-btn px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold transition">🗑</button>
+            </div>
+          `;
+          card.querySelector(".req-open-unlock-btn").addEventListener("click", () => window.openDesignerCustomUnlockModal(u));
+          card.querySelector(".req-toggle-done-btn").addEventListener("click", () => updateUserInboxItemStatus(u.uid, it.id, isDone ? "new" : "resolved"));
+          card.querySelector(".req-del-btn").addEventListener("click", () => deleteUserInboxItem(u.uid, it.id));
+          panel.appendChild(card);
+        });
+      }
+
+      let _designerFbFilter = "all";
+      function renderDesignerFeedbackFolder(users) {
+        const panel = document.getElementById("designerFeedbackPanel");
+        if (!panel) return;
+        panel.innerHTML = "";
+        const allItems = [];
+        (users || []).forEach(u => {
+          const items = Array.isArray(u.inboxItems) ? u.inboxItems : [];
+          items.forEach(it => {
+            if (it && (it.type === "feedback" || it.type === "bug")) allItems.push({ u, it });
+          });
+        });
+        allItems.sort((a, b) => (b.it.createdAtMs || 0) - (a.it.createdAtMs || 0));
+
+        const fbCnt = allItems.filter(x => x.it.type === "feedback").length;
+        const bugCnt = allItems.filter(x => x.it.type === "bug").length;
+        const bar = document.createElement("div");
+        bar.className = "flex gap-1.5 pb-2 border-b border-slate-100";
+        [
+          { id: "all", label: `All (${allItems.length})` },
+          { id: "feedback", label: `💬 Feedback (${fbCnt})` },
+          { id: "bug", label: `🐛 Bugs (${bugCnt})` }
+        ].forEach(f => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${_designerFbFilter === f.id ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`;
+          b.textContent = f.label;
+          b.addEventListener("click", () => { _designerFbFilter = f.id; renderDesignerFeedbackFolder(_designerUsersCache); });
+          bar.appendChild(b);
+        });
+        panel.appendChild(bar);
+
+        const filtered = allItems.filter(x => _designerFbFilter === "all" || x.it.type === _designerFbFilter);
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "text-slate-400 text-center py-8";
+          empty.textContent = "No feedback or bug reports yet.";
+          panel.appendChild(empty);
+          return;
+        }
+        filtered.forEach(({ u, it }) => {
+          const isBug = it.type === "bug";
+          const isDone = it.status === "resolved";
+          const timeStr = it.createdAtMs ? new Date(it.createdAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+          const stars = (!isBug && it.rating) ? "⭐".repeat(Math.min(5, Math.max(1, Number(it.rating)))) : "";
+          const card = document.createElement("div");
+          card.className = `p-3 rounded-2xl border space-y-2 ${isDone ? "bg-slate-50 border-slate-200 opacity-75" : (isBug ? "bg-rose-50/40 border-rose-200" : "bg-emerald-50/40 border-emerald-200")}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold ${isBug ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${isBug ? "🐛 Bug" : "💬 Feedback"}</span>
+                <span>${escHtmlStr((u.profile && u.profile.fullName) || u.name || "User")}</span>
+                ${stars ? `<span class="text-[10px]">${stars}</span>` : ""}
+              </div>
+              <span class="text-[10px] text-slate-400">${escHtmlStr(timeStr)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500">${escHtmlStr(u.email || "")} · ${escHtmlStr(it.platformLabel || "—")}${it.screen ? ` · 📍 ${escHtmlStr(it.screen)}` : ""}</div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 whitespace-pre-wrap">${escHtmlStr(it.message || "—")}</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="fb-toggle-done-btn px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition">${isDone ? "↩ Reopen" : "✓ Mark Resolved"}</button>
+              <button type="button" class="fb-del-btn px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold transition">🗑 Delete</button>
+            </div>
+          `;
+          card.querySelector(".fb-toggle-done-btn").addEventListener("click", () => updateUserInboxItemStatus(u.uid, it.id, isDone ? "new" : "resolved"));
+          card.querySelector(".fb-del-btn").addEventListener("click", () => deleteUserInboxItem(u.uid, it.id));
+          panel.appendChild(card);
+        });
+      }
+
+      function renderDesignerUnlocksFolder(users) {
+        const panel = document.getElementById("designerUnlocksPanel");
+        if (!panel) return;
+        panel.innerHTML = "";
+        if (!users || !users.length) {
+          panel.innerHTML = '<div class="text-slate-400 text-center py-8">No users found yet.</div>';
+          return;
+        }
+        users.forEach(u => {
+          const plat = getUserPlatformMeta(u);
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2";
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
+                <span>${escHtmlStr((u.profile && u.profile.fullName) || u.name || "User")}</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${plat.cls}">${plat.short}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}</div>
+              <div class="text-[10px] font-bold text-emerald-700 mt-0.5 truncate">🔑 ${escHtmlStr(formatCustomUnlockSummary(u))}</div>
+            </div>
+            <button type="button" class="open-dcu-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0">🔑 Unlock</button>
+          `;
+          row.querySelector(".open-dcu-btn").addEventListener("click", () => window.openDesignerCustomUnlockModal(u));
+          panel.appendChild(row);
+        });
+      }
+
+      async function updateUserInboxItemStatus(uid, itemId, nextStatus) {
+        if (!fbDb || !uid) return;
+        const userObj = _designerUsersCache.find(x => x.uid === uid);
+        if (!userObj) return;
+        const nextItems = (Array.isArray(userObj.inboxItems) ? userObj.inboxItems : []).map(it =>
+          (it && it.id === itemId) ? Object.assign({}, it, { status: nextStatus }) : it
+        );
+        try {
+          await fbDb.collection("users").doc(uid).set({ inboxItems: nextItems }, { merge: true });
+          userObj.inboxItems = nextItems;
+          updateDesignerFolderBadges(_designerUsersCache);
+          if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
+          if (_designerActiveFolder === "feedback") renderDesignerFeedbackFolder(_designerUsersCache);
+          showToast(nextStatus === "resolved" ? "✓ Marked as resolved" : "↩ Reopened");
+        } catch (e) { showToast("Could not update status."); }
+      }
+
+      async function deleteUserInboxItem(uid, itemId) {
+        if (!fbDb || !uid) return;
+        const userObj = _designerUsersCache.find(x => x.uid === uid);
+        if (!userObj) return;
+        const nextItems = (Array.isArray(userObj.inboxItems) ? userObj.inboxItems : []).filter(it => it && it.id !== itemId);
+        try {
+          await fbDb.collection("users").doc(uid).set({ inboxItems: nextItems }, { merge: true });
+          userObj.inboxItems = nextItems;
+          updateDesignerFolderBadges(_designerUsersCache);
+          if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
+          if (_designerActiveFolder === "feedback") renderDesignerFeedbackFolder(_designerUsersCache);
+          showToast("🗑 Deleted");
+        } catch (e) { showToast("Could not delete item."); }
+      }
+
+      // Granular Level & Set Custom Unlock Popup Modal Controller
+      let _dcuTargetUser = null;
+      let _dcuDraftVip = false;
+      let _dcuDraftLevels = new Set();
+      let _dcuDraftSets = {}; // { N5: Set([1,2]) }
+
+      window.openDesignerCustomUnlockModal = function(u) {
+        if (!u) return;
+        _dcuTargetUser = u;
+        _dcuDraftVip = !!u.vipUnlocked;
+        const cu = normalizeCustomUnlocks(u.customUnlocks);
+        _dcuDraftLevels = new Set(cu.levels);
+        _dcuDraftSets = {};
+        ["N5", "N4", "N3", "N2", "N1"].forEach(lv => {
+          _dcuDraftSets[lv] = new Set(cu.sets[lv] || []);
+        });
+        const sub = document.getElementById("dcuUserSub");
+        if (sub) sub.textContent = `${(u.profile && u.profile.fullName) || u.name || "User"} (${u.email || ""})`;
+        renderDcuBody();
+        const modal = document.getElementById("designerCustomUnlockModal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      function renderDcuBody() {
+        const body = document.getElementById("dcuBody");
+        if (!body) return;
+        body.innerHTML = "";
+
+        // Master VIP Switch
+        const vipBox = document.createElement("label");
+        vipBox.className = "flex items-center justify-between gap-2 p-3 rounded-2xl bg-indigo-50 border border-indigo-200 cursor-pointer";
+        vipBox.innerHTML = `
+          <div>
+            <div class="font-extrabold text-indigo-950">🌟 Full VIP (Unlock Everything)</div>
+            <div class="text-[10px] text-indigo-700/80">Unlocks all Hiragana, Katakana &amp; JLPT N5–N1 sets</div>
+          </div>
+          <input id="dcuMasterVipChk" type="checkbox" ${_dcuDraftVip ? "checked" : ""} class="w-5 h-5 accent-indigo-600 rounded" />
+        `;
+        vipBox.querySelector("#dcuMasterVipChk").addEventListener("change", (e) => {
+          _dcuDraftVip = !!e.target.checked;
+          renderDcuBody();
+        });
+        body.appendChild(vipBox);
+
+        // Kana (Hiragana & Katakana full level toggles)
+        const kanaCard = document.createElement("div");
+        kanaCard.className = "p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2";
+        kanaCard.innerHTML = `<div class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Kana Scripts (Full Unlock)</div><div class="grid grid-cols-2 gap-2"></div>`;
+        const kanaGrid = kanaCard.lastElementChild;
+        ["Hiragana", "Katakana"].forEach(lv => {
+          const on = _dcuDraftVip || _dcuDraftLevels.has(lv);
+          const lbl = document.createElement("label");
+          lbl.className = `flex items-center justify-between px-3 py-2 rounded-xl border cursor-pointer ${on ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-white border-slate-200 text-slate-700"}`;
+          lbl.innerHTML = `<span class="font-bold">${lv} (All)</span><input type="checkbox" ${on ? "checked" : ""} ${_dcuDraftVip ? "disabled" : ""} class="w-4 h-4 accent-emerald-600" />`;
+          lbl.querySelector("input").addEventListener("change", (e) => {
+            if (e.target.checked) _dcuDraftLevels.add(lv);
+            else _dcuDraftLevels.delete(lv);
+            renderDcuBody();
+          });
+          kanaGrid.appendChild(lbl);
+        });
+        body.appendChild(kanaCard);
+
+        // JLPT N5-N1 Level + Set-by-Set Unlock
+        const kanjiWrap = document.createElement("div");
+        kanjiWrap.className = "space-y-2";
+        kanjiWrap.innerHTML = `<div class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">JLPT Kanji Levels &amp; Individual Sets</div>`;
+        ["N5", "N4", "N3", "N2", "N1"].forEach(lv => {
+          const totalSets = getLevelSetCount(lv);
+          const fullOn = _dcuDraftVip || _dcuDraftLevels.has(lv);
+          const selCount = fullOn ? totalSets : (_dcuDraftSets[lv] ? _dcuDraftSets[lv].size : 0);
+
+          const lvCard = document.createElement("div");
+          lvCard.className = "rounded-2xl border border-slate-200 bg-white overflow-hidden";
+          lvCard.innerHTML = `
+            <div class="px-3 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="dcu-lvl-chk w-4 h-4 accent-emerald-600" ${fullOn ? "checked" : ""} ${_dcuDraftVip ? "disabled" : ""} />
+                <span class="font-extrabold text-slate-900">JLPT ${lv}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${selCount > 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}">${selCount}/${totalSets} sets</span>
+              </label>
+              <button type="button" class="dcu-expand-sets px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-extrabold transition" ${_dcuDraftVip ? "disabled" : ""}>Sets ▾</button>
+            </div>
+            <div class="dcu-sets-box hidden p-2.5 border-t border-slate-100 space-y-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" class="dcu-q-all px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">All ${totalSets}</button>
+                <button type="button" class="dcu-q-none px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">Clear</button>
+                <button type="button" class="dcu-q-first5 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">First ${Math.min(5, totalSets)}</button>
+              </div>
+              <div class="dcu-sets-grid grid grid-cols-5 sm:grid-cols-6 gap-1 max-h-36 overflow-y-auto"></div>
+            </div>
+          `;
+          lvCard.querySelector(".dcu-lvl-chk").addEventListener("change", (e) => {
+            if (e.target.checked) {
+              _dcuDraftLevels.add(lv);
+              _dcuDraftSets[lv] = new Set();
+            } else {
+              _dcuDraftLevels.delete(lv);
+            }
+            renderDcuBody();
+          });
+          const setsBox = lvCard.querySelector(".dcu-sets-box");
+          const setsGrid = lvCard.querySelector(".dcu-sets-grid");
+          const populateGrid = () => {
+            setsGrid.innerHTML = "";
+            for (let s = 1; s <= totalSets; s++) {
+              const isSetOn = _dcuDraftLevels.has(lv) || _dcuDraftSets[lv].has(s);
+              const sb = document.createElement("button");
+              sb.type = "button";
+              sb.className = `py-1 rounded-lg text-[10px] font-extrabold border transition ${isSetOn ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}`;
+              sb.textContent = `S${s}`;
+              sb.addEventListener("click", () => {
+                if (_dcuDraftLevels.has(lv)) {
+                  _dcuDraftLevels.delete(lv);
+                  for (let k = 1; k <= totalSets; k++) _dcuDraftSets[lv].add(k);
+                  _dcuDraftSets[lv].delete(s);
+                } else if (_dcuDraftSets[lv].has(s)) {
+                  _dcuDraftSets[lv].delete(s);
+                } else {
+                  _dcuDraftSets[lv].add(s);
+                  if (_dcuDraftSets[lv].size === totalSets) {
+                    _dcuDraftLevels.add(lv);
+                    _dcuDraftSets[lv].clear();
+                  }
+                }
+                populateGrid();
+                const badge = lvCard.querySelector(".dcu-lvl-chk").parentElement.querySelector("span:last-child");
+                const cntNow = _dcuDraftLevels.has(lv) ? totalSets : _dcuDraftSets[lv].size;
+                if (badge) badge.textContent = `${cntNow}/${totalSets} sets`;
+                lvCard.querySelector(".dcu-lvl-chk").checked = _dcuDraftLevels.has(lv);
+              });
+              setsGrid.appendChild(sb);
+            }
+          };
+          lvCard.querySelector(".dcu-expand-sets").addEventListener("click", () => {
+            const opening = setsBox.classList.contains("hidden");
+            setsBox.classList.toggle("hidden", !opening);
+            if (opening) populateGrid();
+          });
+          lvCard.querySelector(".dcu-q-all").addEventListener("click", () => { _dcuDraftLevels.add(lv); _dcuDraftSets[lv].clear(); renderDcuBody(); });
+          lvCard.querySelector(".dcu-q-none").addEventListener("click", () => { _dcuDraftLevels.delete(lv); _dcuDraftSets[lv].clear(); renderDcuBody(); });
+          lvCard.querySelector(".dcu-q-first5").addEventListener("click", () => {
+            _dcuDraftLevels.delete(lv);
+            _dcuDraftSets[lv] = new Set();
+            for (let k = 1; k <= Math.min(5, totalSets); k++) _dcuDraftSets[lv].add(k);
+            renderDcuBody();
+          });
+          kanjiWrap.appendChild(lvCard);
+        });
+        body.appendChild(kanjiWrap);
+      }
+
+      const closeDcuModal = () => {
+        const m = document.getElementById("designerCustomUnlockModal");
+        if (m) m.classList.add("hidden");
+      };
+      const dcuClose = document.getElementById("dcuCloseBtn");
+      const dcuCancel = document.getElementById("dcuCancelBtn");
+      const dcuSave = document.getElementById("dcuSaveBtn");
+      if (dcuClose) dcuClose.addEventListener("click", closeDcuModal);
+      if (dcuCancel) dcuCancel.addEventListener("click", closeDcuModal);
+      if (dcuSave) {
+        dcuSave.addEventListener("click", async () => {
+          if (!_dcuTargetUser || !fbDb) { showToast("Firebase offline."); return; }
+          const setsObj = {};
+          ["N5", "N4", "N3", "N2", "N1"].forEach(lv => {
+            if (!_dcuDraftLevels.has(lv) && _dcuDraftSets[lv] && _dcuDraftSets[lv].size) {
+              setsObj[lv] = Array.from(_dcuDraftSets[lv]).sort((a, b) => a - b);
+            }
+          });
+          const payload = {
+            vipUnlocked: _dcuDraftVip,
+            customUnlocks: { levels: Array.from(_dcuDraftLevels), sets: setsObj }
+          };
+          dcuSave.disabled = true;
+          dcuSave.textContent = "Saving...";
+          try {
+            await fbDb.collection("users").doc(_dcuTargetUser.uid).set(payload, { merge: true });
+            _dcuTargetUser.vipUnlocked = payload.vipUnlocked;
+            _dcuTargetUser.customUnlocks = payload.customUnlocks;
+            showToast(`🔑 Saved unlocks for ${_dcuTargetUser.email || "user"}!`);
+            closeDcuModal();
+            if (_designerActiveFolder === "unlocks") renderDesignerUnlocksFolder(_designerUsersCache);
+            if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
+            if (_designerActiveFolder === "users") renderDesignerUsersFiltered(_designerUsersCache);
+          } catch (err) {
+            showToast("Could not save unlocks.");
+          } finally {
+            dcuSave.disabled = false;
+            dcuSave.textContent = "💾 Save Unlocks";
+          }
+        });
+      }
+
+      function switchDesignerTab(folder) {
+        _designerActiveFolder = folder || "home";
+        const homeEl = document.getElementById("designerFoldersHome");
+        const uList = document.getElementById("usersAdminList");
+        const reqEl = document.getElementById("designerRequestsPanel");
+        const fbEl = document.getElementById("designerFeedbackPanel");
+        const cPanel = document.getElementById("vipCodesAdminPanel");
+        const unlEl = document.getElementById("designerUnlocksPanel");
+        const backBtn = document.getElementById("designerBackToFoldersBtn");
+        const hdr = document.getElementById("designerHeaderTitle");
+
+        const titles = {
+          home: "🎛️ Designer Panel",
+          users: "👥 Live Users",
+          requests: "🔓 Unlock Requests",
+          feedback: "💬 Feedback & Bugs",
+          codes: "🎟️ VIP Codes",
+          unlocks: "🔑 Custom Unlock Manager"
+        };
+        if (hdr) hdr.textContent = titles[_designerActiveFolder] || "🎛️ Designer Panel";
+        if (backBtn) backBtn.classList.toggle("hidden", _designerActiveFolder === "home");
+
+        if (homeEl) homeEl.classList.toggle("hidden", _designerActiveFolder !== "home");
+        if (uList) uList.classList.toggle("hidden", _designerActiveFolder !== "users");
+        if (reqEl) reqEl.classList.toggle("hidden", _designerActiveFolder !== "requests");
+        if (fbEl) fbEl.classList.toggle("hidden", _designerActiveFolder !== "feedback");
+        if (cPanel) cPanel.classList.toggle("hidden", _designerActiveFolder !== "codes");
+        if (unlEl) unlEl.classList.toggle("hidden", _designerActiveFolder !== "unlocks");
+
+        if (_designerActiveFolder === "codes") {
+          loadDesignerVipCodes();
+        } else {
+          loadDesignerUsersList().then(() => {
+            updateDesignerFolderBadges(_designerUsersCache);
+            if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
+            if (_designerActiveFolder === "feedback") renderDesignerFeedbackFolder(_designerUsersCache);
+            if (_designerActiveFolder === "unlocks") renderDesignerUnlocksFolder(_designerUsersCache);
+          });
+        }
+      }
+      window.switchDesignerTab = switchDesignerTab;
+
+      const dBackBtn = document.getElementById("designerBackToFoldersBtn");
+      if (dBackBtn) dBackBtn.addEventListener("click", () => switchDesignerTab("home"));
+      document.querySelectorAll(".designer-folder-card").forEach(card => {
+        card.addEventListener("click", () => {
+          switchDesignerTab(card.getAttribute("data-designer-folder") || "home");
+        });
+      });
+
+      // User Unlock Request Modal Controller (Onboarding N4-N1 + Settings)
+      const _uurSelectedLevels = new Set();
+      const _uurRanges = {}; // { N4: { all: true, from: 1, to: 17 } }
+
+      function renderUurUi() {
+        document.querySelectorAll("#uurLevelGroup .uur-lvl-btn").forEach(btn => {
+          const lv = btn.getAttribute("data-lvl");
+          const on = _uurSelectedLevels.has(lv);
+          btn.className = `uur-lvl-btn px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+            on ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+          }`;
+        });
+        const wrap = document.getElementById("uurSetRangesWrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        const kanjiChosen = ["N5", "N4", "N3", "N2", "N1"].filter(lv => _uurSelectedLevels.has(lv));
+        if (!kanjiChosen.length) return;
+
+        const lbl = document.createElement("div");
+        lbl.className = "text-[11px] font-extrabold text-slate-700";
+        lbl.textContent = "2. Which Set(s) do you need?";
+        wrap.appendChild(lbl);
+
+        kanjiChosen.forEach(lv => {
+          const maxS = getLevelSetCount(lv);
+          if (!_uurRanges[lv]) _uurRanges[lv] = { all: true, from: 1, to: maxS };
+          const rg = _uurRanges[lv];
+          const box = document.createElement("div");
+          box.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2";
+          box.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-indigo-900">JLPT ${lv} (${maxS} sets)</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" class="uur-all-chk w-4 h-4 accent-indigo-600" ${rg.all ? "checked" : ""} />
+                <span>All Sets</span>
+              </label>
+            </div>
+            <div class="uur-range-row ${rg.all ? "hidden" : "flex"} items-center gap-2 text-[11px]">
+              <span class="text-slate-500 font-semibold">From Set</span>
+              <input type="number" min="1" max="${maxS}" value="${rg.from}" class="uur-from w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-center" />
+              <span class="text-slate-500 font-semibold">to</span>
+              <input type="number" min="1" max="${maxS}" value="${rg.to}" class="uur-to w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-center" />
+            </div>
+          `;
+          box.querySelector(".uur-all-chk").addEventListener("change", (e) => {
+            rg.all = !!e.target.checked;
+            renderUurUi();
+          });
+          box.querySelector(".uur-from").addEventListener("change", (e) => {
+            rg.from = Math.min(maxS, Math.max(1, Number(e.target.value) || 1));
+            if (rg.to < rg.from) rg.to = rg.from;
+          });
+          box.querySelector(".uur-to").addEventListener("change", (e) => {
+            rg.to = Math.min(maxS, Math.max(rg.from, Number(e.target.value) || maxS));
+          });
+          wrap.appendChild(box);
+        });
+      }
+
+      window.openUserUnlockRequestModal = function(preselectLevel, bannerText) {
+        _uurSelectedLevels.clear();
+        if (preselectLevel) {
+          _uurSelectedLevels.add(preselectLevel);
+          // If requesting N4, also pre-suggest N5 if helpful? Keep exact user choice!
+        }
+        const banner = document.getElementById("uurNoticeBanner");
+        if (banner) {
+          if (bannerText) {
+            banner.textContent = bannerText;
+            banner.classList.remove("hidden");
+          } else {
+            banner.classList.add("hidden");
+          }
+        }
+        const note = document.getElementById("uurNoteInput");
+        if (note) note.value = "";
+        renderUurUi();
+        const modal = document.getElementById("userUnlockRequestModal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      document.querySelectorAll("#uurLevelGroup .uur-lvl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lv = btn.getAttribute("data-lvl");
+          if (_uurSelectedLevels.has(lv)) _uurSelectedLevels.delete(lv);
+          else _uurSelectedLevels.add(lv);
+          renderUurUi();
+        });
+      });
+      const closeUurModal = () => {
+        const m = document.getElementById("userUnlockRequestModal");
+        if (m) m.classList.add("hidden");
+      };
+      ["uurCloseBtn", "uurCancelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeUurModal);
+      });
+      const uurSubmit = document.getElementById("uurSubmitBtn");
+      if (uurSubmit) {
+        uurSubmit.addEventListener("click", async () => {
+          if (!_uurSelectedLevels.size) {
+            showToast("Please select at least 1 level first.");
+            return;
+          }
+          const summaryParts = [];
+          Array.from(_uurSelectedLevels).forEach(lv => {
+            if (lv === "Hiragana" || lv === "Katakana") summaryParts.push(`${lv} (All)`);
+            else {
+              const rg = _uurRanges[lv];
+              summaryParts.push(!rg || rg.all ? `${lv} (All Sets)` : `${lv} (Set ${rg.from}–${rg.to})`);
+            }
+          });
+          const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo() : { label: "Web" };
+          const item = {
+            id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: "unlock",
+            requestedLevels: Array.from(_uurSelectedLevels),
+            requestedSummary: summaryParts.join(", "),
+            message: sanitizeUserText((document.getElementById("uurNoteInput") && document.getElementById("uurNoteInput").value) || "", 240),
+            platformLabel: plat.label,
+            status: "new",
+            createdAtMs: Date.now()
+          };
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          const u = fbA && fbA.currentUser;
+          if (!fbDb || !u) {
+            showToast("Please sign in with internet to send your request.");
+            return;
+          }
+          uurSubmit.disabled = true;
+          uurSubmit.textContent = "Sending...";
+          try {
+            await fbDb.collection("users").doc(u.uid).set({
+              inboxItems: firebase.firestore.FieldValue.arrayUnion(item)
+            }, { merge: true });
+            showToast("🔓 Request sent! Admin will review & unlock your sets soon.");
+            closeUurModal();
+          } catch (err) {
+            showToast("Could not send request. Check internet connection.");
+          } finally {
+            uurSubmit.disabled = false;
+            uurSubmit.textContent = "🔓 Submit Request";
+          }
+        });
+      }
+
+      // In-App Feedback & Bug Report Modal Controller
+      let _fbMode = "feedback"; // "feedback" | "bug"
+      let _fbRating = 5;
+
+      function updateFbModalUI() {
+        const isBug = _fbMode === "bug";
+        const fBtn = document.getElementById("fbModeFeedbackBtn");
+        const bBtn = document.getElementById("fbModeBugBtn");
+        const title = document.getElementById("fbModalTitle");
+        const rWrap = document.getElementById("fbRatingWrap");
+        const bugBox = document.getElementById("fbBugMetaBox");
+        const bugTxt = document.getElementById("fbBugMetaText");
+        const msgInp = document.getElementById("fbMsgInput");
+        const subBtn = document.getElementById("fbSubmitBtn");
+
+        if (fBtn) fBtn.className = !isBug ? "py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold transition" : "py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition";
+        if (bBtn) bBtn.className = isBug ? "py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold transition" : "py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition";
+        if (title) title.textContent = isBug ? "🐛 Report a Bug" : "💬 Send Feedback";
+        if (rWrap) rWrap.classList.toggle("hidden", isBug);
+        if (bugBox) bugBox.classList.toggle("hidden", !isBug);
+        if (bugTxt) {
+          const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
+          const scr = typeof window.getNihonifyCurrentActivity === "function" ? window.getNihonifyCurrentActivity() : "App";
+          bugTxt.textContent = `${plat} · ${scr} · v8.0`;
+        }
+        if (msgInp) msgInp.placeholder = isBug ? "Describe the bug and steps to reproduce..." : "Share what you liked or what we should improve...";
+        if (subBtn) {
+          subBtn.className = isBug
+            ? "flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition"
+            : "flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition";
+          subBtn.textContent = isBug ? "🐛 Send Bug Report" : "📨 Send Feedback";
+        }
+        document.querySelectorAll("#fbStarGroup .fb-star-btn").forEach(sb => {
+          const v = Number(sb.getAttribute("data-star")) || 1;
+          sb.className = `fb-star-btn w-9 h-9 rounded-xl border text-base transition ${v <= _fbRating ? "border-amber-300 bg-amber-50 scale-105" : "border-slate-200 bg-slate-50 opacity-45"}`;
+        });
+      }
+
+      window.openInAppFeedbackModal = function(mode) {
+        _fbMode = (mode === "bug") ? "bug" : "feedback";
+        _fbRating = 5;
+        const msgInp = document.getElementById("fbMsgInput");
+        if (msgInp) msgInp.value = "";
+        updateFbModalUI();
+        const modal = document.getElementById("inAppFeedbackModal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      const fbModeF = document.getElementById("fbModeFeedbackBtn");
+      const fbModeB = document.getElementById("fbModeBugBtn");
+      if (fbModeF) fbModeF.addEventListener("click", () => { _fbMode = "feedback"; updateFbModalUI(); });
+      if (fbModeB) fbModeB.addEventListener("click", () => { _fbMode = "bug"; updateFbModalUI(); });
+      document.querySelectorAll("#fbStarGroup .fb-star-btn").forEach(sb => {
+        sb.addEventListener("click", () => {
+          _fbRating = Number(sb.getAttribute("data-star")) || 5;
+          updateFbModalUI();
+        });
+      });
+      const closeFbModal = () => {
+        const m = document.getElementById("inAppFeedbackModal");
+        if (m) m.classList.add("hidden");
+      };
+      ["fbModalCloseBtn", "fbCancelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeFbModal);
+      });
+      const fbSub = document.getElementById("fbSubmitBtn");
+      if (fbSub) {
+        fbSub.addEventListener("click", async () => {
+          const msg = sanitizeUserText((document.getElementById("fbMsgInput") && document.getElementById("fbMsgInput").value) || "", 600);
+          if (!msg || msg.length < 3) {
+            showToast("Please write a short message first.");
+            return;
+          }
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          const u = fbA && fbA.currentUser;
+          if (!fbDb || !u) {
+            showToast("Please sign in with internet to send.");
+            return;
+          }
+          const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
+          const scr = typeof window.getNihonifyCurrentActivity === "function" ? window.getNihonifyCurrentActivity() : "App";
+          const item = {
+            id: (_fbMode === "bug" ? "bug_" : "fb_") + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: _fbMode,
+            rating: _fbMode === "feedback" ? _fbRating : 0,
+            message: msg,
+            platformLabel: plat,
+            screen: scr,
+            status: "new",
+            createdAtMs: Date.now()
+          };
+          fbSub.disabled = true;
+          fbSub.textContent = "Sending...";
+          try {
+            await fbDb.collection("users").doc(u.uid).set({
+              inboxItems: firebase.firestore.FieldValue.arrayUnion(item)
+            }, { merge: true });
+            showToast(_fbMode === "bug" ? "🐛 Bug report sent to Admin!" : "💬 Thank you for your feedback!");
+            closeFbModal();
+          } catch (err) {
+            showToast("Could not send. Check internet connection.");
+          } finally {
+            fbSub.disabled = false;
+            updateFbModalUI();
+          }
+        });
+      }
+
+      // Wire Settings Support Buttons
+      const sUnlockBtn = document.getElementById("settingsOpenUnlockReqBtn");
+      const sFbBtn = document.getElementById("settingsOpenFeedbackBtn");
+      const sBugBtn = document.getElementById("settingsOpenBugBtn");
+      if (sUnlockBtn) sUnlockBtn.addEventListener("click", () => window.openUserUnlockRequestModal("", ""));
+      if (sFbBtn) sFbBtn.addEventListener("click", () => window.openInAppFeedbackModal("feedback"));
+      if (sBugBtn) sBugBtn.addEventListener("click", () => window.openInAppFeedbackModal("bug"));
 
       document.getElementById("generateVipCodeBtn").addEventListener("click", async () => {
         if (!fbDb || !fbAuth || !fbAuth.currentUser) {
@@ -14089,7 +15017,7 @@
         menuDrop.classList.add("hidden");
         pushUserNav();
         usersModal.classList.remove("hidden");
-        switchDesignerTab("users");
+        switchDesignerTab("home");
       });
 
       // =====================================================================
@@ -23380,7 +24308,6 @@
       }
 
       wireEpPills("epProfessionGroup", "profession");
-      wireEpPills("epLevelGroup", "level");
       wireEpPills("epGoalGroup", "goal", (_btn, val) => {
         const aw = document.getElementById("epAnimeWrap");
         if (aw) aw.classList.toggle("hidden", val !== "Anime & Culture");
@@ -23444,7 +24371,6 @@
         epSelections.studyMinutes = Number(p.studyMinutes) || 20;
 
         setEpPillValue("epProfessionGroup", epSelections.profession);
-        setEpPillValue("epLevelGroup", epSelections.level);
         setEpPillValue("epGoalGroup", epSelections.goal);
         setEpPillValue("epStudyTimeGroup", epSelections.studyTime);
 
