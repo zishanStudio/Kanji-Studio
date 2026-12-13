@@ -711,6 +711,13 @@
     html.dark #authGateModal input { background: #1e293b; color: #f8fafc; border-color: #334155; }
     html.dark .ob-pill { background: #1e293b; color: #cbd5e1; border-color: #334155; }
     html.dark .user-detail-box { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+    .ls-kword { display: inline; border-radius: 0.35rem; padding: 0 1px; transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
+    .ls-kword-active { background: #0284c7; color: #ffffff !important; padding: 0 3px; box-shadow: 0 1px 4px rgba(2,132,199,0.35); }
+    .ls-kword-spoken { color: #0369a1; }
+    .ls-line-active { background: #e0f2fe !important; border-color: #38bdf8 !important; box-shadow: 0 0 0 1px rgba(56,189,248,0.35); }
+    html.dark .ls-line-active { background: rgba(14,165,233,0.18) !important; border-color: #38bdf8 !important; }
+    html.dark .ls-kword-active { background: #38bdf8; color: #0f172a !important; }
+    html.dark .ls-kword-spoken { color: #7dd3fc; }
   </style>
   <script src="strokes-data.js" async></script>
   <script>
@@ -1856,7 +1863,7 @@
       </div>
 
       <!-- Mode Switch: Browse Phrases | Phrase Quiz -->
-      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div id="phrasesTopTabs" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
         <button id="phrasesModeBrowseBtn" type="button" class="py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shadow-xs transition">💬 Browse Phrases</button>
         <button id="phrasesModeQuizBtn" type="button" class="py-2 rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-extrabold transition">🎯 Phrase Quiz</button>
       </div>
@@ -1895,7 +1902,7 @@
       </div>
 
       <!-- 2-Tab Switcher: Study Rules | Grammar Quiz (v8.0) -->
-      <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+      <div id="grammarTopTabs" class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
         <button id="gramTabRulesBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition">📚 Study Rules</button>
         <button id="gramTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Grammar Quiz</button>
       </div>
@@ -1962,14 +1969,14 @@
       </div>
 
       <!-- 3-Tab Switcher: Learn | Flashcards | Quiz -->
-      <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+      <div id="vocabTopTabs" class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
         <button id="vocabTabLearnBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-cyan-600 text-white shadow-sm transition">📚 Learn</button>
         <button id="vocabTabFlashBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🃏 Flashcards</button>
         <button id="vocabTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Quiz</button>
       </div>
 
       <!-- Compact Level Toggle + Lesson Picker Button + Search -->
-      <div class="flex items-center gap-2">
+      <div id="vocabFilterRow" class="flex items-center gap-2">
         <div class="inline-flex rounded-2xl bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
           <button id="vocabLvlN5Btn" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-extrabold bg-cyan-600 text-white transition">N5</button>
           <button id="vocabLvlN4Btn" type="button" class="px-1.5 py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 hover:bg-slate-100 transition">N4</button>
@@ -2059,7 +2066,7 @@
       </div>
 
       <!-- Filter Tabs (Important vs All 214) + Search -->
-      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+      <div id="radFilterBar" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <button id="radFilterImpBtn" class="py-2 px-3 rounded-xl text-xs font-bold transition bg-purple-600 text-white shadow-sm">
             ★ Important (<span id="radImpCount">0</span>)
@@ -2076,7 +2083,7 @@
       </div>
 
       <!-- Radicals Interactive Study Modes (v7.0) -->
-      <div class="grid grid-cols-3 gap-2">
+      <div id="radModeBtnsBar" class="grid grid-cols-3 gap-2">
         <button id="radOpenQuizBtn" type="button" class="py-2.5 px-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-xs transition">
           <span class="text-base">📝</span>
           <span>Radical Quiz</span>
@@ -18244,7 +18251,12 @@
       if (arena) arena.classList.toggle("hidden", !isQuiz);
     }
 
+    function setPhrasesQuizFocus(active) {
+      document.getElementById("phrasesTopTabs")?.classList.toggle("hidden", !!active);
+    }
+
     function renderPhraseQuizSetup() {
+      setPhrasesQuizFocus(false);
       const arena = document.getElementById("phrasesQuizArena");
       if (!arena) return;
       const poolCnt = (pqLevel === "ALL" ? DAILY_PHRASES_DATA : DAILY_PHRASES_DATA.filter(p => p.lvl === pqLevel)).length;
@@ -18305,6 +18317,7 @@
       const arena = document.getElementById("phrasesQuizArena");
       const q = pqQs[pqIdx];
       if (!arena || !q) { renderPhraseQuizResults(); return; }
+      setPhrasesQuizFocus(true);
       pqAnswered = false;
       const total = pqQs.length;
       const t = q.target;
@@ -18328,9 +18341,12 @@
       }
 
       arena.innerHTML = `
-        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-          <span>Question ${pqIdx + 1} / ${total} · <span class="text-pink-600">${t.lvl}</span></span>
-          <span class="text-emerald-600">Score: ${pqScore}</span>
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="pqExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span class="truncate">Q ${pqIdx + 1} / ${total} · <span class="text-pink-600">${t.lvl}</span></span>
+          </div>
+          <span class="text-emerald-600 shrink-0">Score: ${pqScore}</span>
         </div>
         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-pink-600 transition-all" style="width:${Math.round(((pqIdx + 1) / total) * 100)}%"></div>
@@ -18345,6 +18361,10 @@
           <button id="pqNextBtn" type="button" class="px-4 py-2 rounded-xl bg-pink-600 text-white text-xs font-extrabold shrink-0">Next →</button>
         </div>`;
 
+      arena.querySelector("#pqExitBtn")?.addEventListener("click", () => {
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        renderPhraseQuizSetup();
+      });
       arena.querySelector("#pqSpeakBtn")?.addEventListener("click", () => {
         if (typeof speakJapanese === "function") speakJapanese(speakClean);
       });
@@ -18395,6 +18415,7 @@
     }
 
     function renderPhraseQuizResults() {
+      setPhrasesQuizFocus(false);
       const arena = document.getElementById("phrasesQuizArena");
       if (!arena) return;
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
@@ -19024,6 +19045,8 @@
       arena.innerHTML = htmlContent;
       arena.classList.remove("hidden");
       grid.classList.add("hidden");
+      document.getElementById("radFilterBar")?.classList.add("hidden");
+      document.getElementById("radModeBtnsBar")?.classList.add("hidden");
     }
 
     function closeRadArena() {
@@ -19031,6 +19054,8 @@
       const grid = document.getElementById("radicalsContainer");
       if (arena) { arena.classList.add("hidden"); arena.innerHTML = ""; }
       if (grid) grid.classList.remove("hidden");
+      document.getElementById("radFilterBar")?.classList.remove("hidden");
+      document.getElementById("radModeBtnsBar")?.classList.remove("hidden");
     }
 
     // --- 3A. Radical Multiple-Choice Quiz ---
@@ -21478,7 +21503,13 @@
       renderVqCustomModal();
     });
 
+    function setVocabQuizFocus(active) {
+      document.getElementById("vocabTopTabs")?.classList.toggle("hidden", !!active);
+      document.getElementById("vocabFilterRow")?.classList.toggle("hidden", !!active);
+    }
+
     function renderQuizTabSetup() {
+      setVocabQuizFocus(false);
       const listEl = document.getElementById("vocabLearnList");
       const arenaEl = document.getElementById("vocabQuizArena");
       if (!listEl || !arenaEl) return;
@@ -21571,6 +21602,7 @@
       renderVocabQuiz2Q();
     };
     window._finishActiveVocabQuiz = function() {
+      setVocabQuizFocus(false);
       const arenaEl = document.getElementById("vocabQuizArena");
       if (!arenaEl || !vq2Qs || !vq2Qs.length) return;
       const total = vq2Qs.length;
@@ -21609,6 +21641,7 @@
     }
 
     function renderVocabQuiz2Q() {
+      setVocabQuizFocus(true);
       const arenaEl = document.getElementById("vocabQuizArena");
       const q = vq2Qs[vq2Idx];
       const total = vq2Qs.length;
@@ -21630,9 +21663,12 @@
       }
 
       arenaEl.innerHTML = `
-        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-          <span>Question ${vq2Idx + 1} / ${total}</span>
-          <span class="text-emerald-600">Score: ${vq2Score}</span>
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="vq2ExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span class="truncate">Question ${vq2Idx + 1} / ${total}</span>
+          </div>
+          <span class="text-emerald-600 shrink-0">Score: ${vq2Score}</span>
         </div>
         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-cyan-600 transition-all" style="width:${Math.round(((vq2Idx + 1) / total) * 100)}%"></div>
@@ -21647,6 +21683,11 @@
           <button id="vq2NextBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-extrabold shrink-0">${vq2Idx + 1 >= total ? "Results" : "Next →"}</button>
         </div>
       `;
+
+      document.getElementById("vq2ExitBtn")?.addEventListener("click", () => {
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        renderQuizTabSetup();
+      });
 
       if (vq2Mode === "audio-to-word") {
         const ab = document.getElementById("vq2AudioBtn");
@@ -21708,6 +21749,7 @@
           vq2Idx++;
           renderVocabQuiz2Q();
         } else {
+          setVocabQuizFocus(false);
           if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
           const pct = Math.round((vq2Score / total) * 100);
           if (typeof window.recordTestHistory === "function") {
@@ -21736,6 +21778,7 @@
     }
 
     function renderVocabStudio() {
+      setVocabQuizFocus(false);
       populateLessonDropdown();
       updateTabButtons();
       if (vTab === "learn") renderLearnTab();
@@ -22033,7 +22076,12 @@
       return pool;
     }
 
+    function setGrammarQuizFocus(active) {
+      document.getElementById("grammarTopTabs")?.classList.toggle("hidden", !!active);
+    }
+
     function renderGrammarQuizSetup() {
+      setGrammarQuizFocus(false);
       updateGrammarTabUI();
       const arena = document.getElementById("grammarQuizArena");
       if (!arena) return;
@@ -22171,6 +22219,7 @@
     }
 
     function renderGrammarQuizQ() {
+      setGrammarQuizFocus(true);
       const arena = document.getElementById("grammarQuizArena");
       const q = gqQs[gqIdx];
       const total = gqQs.length;
@@ -22181,8 +22230,11 @@
         const sentText = gqUseKanji ? s.kj : s.hk;
         arena.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
-            <span>Question ${gqIdx + 1} / ${total} · <span class="text-violet-600">${s.lvl} ${catMap[s.cat] || s.cat}</span></span>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button id="gqExitBtn" type="button" class="px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+              <span class="truncate">Q ${gqIdx + 1}/${total} · <span class="text-violet-600">${s.lvl}</span></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
               <button id="gqKanjiToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${
                 gqUseKanji ? "bg-indigo-600 text-white border-indigo-600" : "bg-emerald-600 text-white border-emerald-600"
               }">${gqUseKanji ? "漢字 Kanji: ON" : "ひらがな Hiragana"}</button>
@@ -22215,6 +22267,10 @@
           </div>
         `;
 
+        document.getElementById("gqExitBtn")?.addEventListener("click", () => {
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          renderGrammarQuizSetup();
+        });
         document.getElementById("gqKanjiToggleBtn")?.addEventListener("click", () => {
           gqUseKanji = !gqUseKanji;
           renderGrammarQuizQ();
@@ -22299,9 +22355,12 @@
       }
 
       arena.innerHTML = `
-        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-          <span>Question ${gqIdx + 1} / ${total}</span>
-          <span class="text-emerald-600">Score: ${gqScore}</span>
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="gqExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span class="truncate">Question ${gqIdx + 1} / ${total}</span>
+          </div>
+          <span class="text-emerald-600 shrink-0">Score: ${gqScore}</span>
         </div>
         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-violet-600 transition-all" style="width:${Math.round(((gqIdx + 1) / total) * 100)}%"></div>
@@ -22322,6 +22381,11 @@
           <button id="gqNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold">${gqIdx + 1 >= total ? "View Results" : "Next Question →"}</button>
         </div>
       `;
+
+      document.getElementById("gqExitBtn")?.addEventListener("click", () => {
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        renderGrammarQuizSetup();
+      });
 
       if (gqMode === "audio") {
         const ab = document.getElementById("gqAudioBtn");
@@ -22418,6 +22482,7 @@
       renderGrammarQuizQ();
     };
     function renderGrammarQuizResults() {
+      setGrammarQuizFocus(false);
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("grammarQuizArena");
       const total = gqQs.length || 1;
@@ -22913,9 +22978,114 @@
       return a;
     }
 
+    let lsKaraokeTimers = [];
+
+    function clearListeningKaraoke() {
+      lsKaraokeTimers.forEach(t => clearTimeout(t));
+      lsKaraokeTimers = [];
+      document.querySelectorAll(".ls-line-active").forEach(el => el.classList.remove("ls-line-active"));
+      document.querySelectorAll(".ls-kword-active, .ls-kword-spoken").forEach(el => {
+        el.classList.remove("ls-kword-active", "ls-kword-spoken");
+      });
+    }
+
+    function tokenizeJapaneseKaraoke(str) {
+      const s = String(str || "");
+      if (!s) return [];
+      try {
+        if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+          const seg = new Intl.Segmenter("ja", { granularity: "word" });
+          const out = [];
+          for (const part of seg.segment(s)) {
+            if (part && part.segment) out.push(part.segment);
+          }
+          if (out.length) return out;
+        }
+      } catch (e) {}
+      const chunks = s.match(/[^、。？！,.?!\s]{1,3}|[、。？！,.?!\s]+/g);
+      return chunks && chunks.length ? chunks : [s];
+    }
+
+    function renderKaraokeWordsHtml(text, scopeKey) {
+      const tokens = tokenizeJapaneseKaraoke(text);
+      let charPos = 0;
+      return tokens.map((tok, i) => {
+        const start = charPos;
+        charPos += tok.length;
+        const isPunct = /^[、。？！,.?!\s「」『』（）()・]+$/.test(tok);
+        if (isPunct) return escL(tok);
+        return `<span class="ls-kword" data-ls-scope="${scopeKey}" data-ls-widx="${i}" data-ls-char="${start}">${escL(tok)}</span>`;
+      }).join("");
+    }
+
+    function activateKaraokeScope(scopeKey, rate, utterance, myToken) {
+      lsKaraokeTimers.forEach(t => clearTimeout(t));
+      lsKaraokeTimers = [];
+      document.querySelectorAll(".ls-line-active").forEach(el => el.classList.remove("ls-line-active"));
+      document.querySelectorAll(".ls-kword-active").forEach(el => el.classList.remove("ls-kword-active"));
+
+      const lineRow = document.querySelector(`[data-ls-row="${scopeKey}"]`);
+      if (lineRow) {
+        lineRow.classList.add("ls-line-active");
+        const transBox = document.getElementById("lsTransBox");
+        if (transBox && !transBox.classList.contains("hidden")) {
+          try { lineRow.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+        }
+      }
+
+      const words = Array.from(document.querySelectorAll(`.ls-kword[data-ls-scope="${scopeKey}"]`));
+      if (!words.length) return;
+
+      const highlightIdx = (idx) => {
+        if (myToken !== lsPlayToken) return;
+        words.forEach((w, i) => {
+          w.classList.toggle("ls-kword-active", i === idx);
+          w.classList.toggle("ls-kword-spoken", i < idx);
+        });
+      };
+
+      const msPerChar = 158 / Math.max(0.55, Number(rate) || 0.9);
+      let elapsedMs = 0;
+      const schedule = [];
+      words.forEach((w, i) => {
+        schedule.push({ idx: i, atMs: Math.round(elapsedMs) });
+        const len = Math.max(1, (w.textContent || "").length);
+        elapsedMs += Math.max(130, len * msPerChar);
+      });
+
+      let nativeBoundaryUsed = false;
+      if (utterance) {
+        utterance.onboundary = (ev) => {
+          if (myToken !== lsPlayToken || !ev || typeof ev.charIndex !== "number") return;
+          if (!nativeBoundaryUsed) {
+            nativeBoundaryUsed = true;
+            lsKaraokeTimers.forEach(t => clearTimeout(t));
+            lsKaraokeTimers = [];
+          }
+          let matchIdx = 0;
+          for (let i = 0; i < words.length; i++) {
+            const c = Number(words[i].getAttribute("data-ls-char")) || 0;
+            if (c <= ev.charIndex) matchIdx = i;
+            else break;
+          }
+          highlightIdx(matchIdx);
+        };
+      }
+
+      schedule.forEach(item => {
+        const tid = setTimeout(() => {
+          if (!nativeBoundaryUsed && myToken === lsPlayToken) {
+            highlightIdx(item.idx);
+          }
+        }, item.atMs);
+        lsKaraokeTimers.push(tid);
+      });
+    }
+
     function stopListeningAudio() {
       lsPlayToken++;
       lsPlaying = false;
+      clearListeningKaraoke();
       try {
         if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts();
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -22944,11 +23114,12 @@
 
       const steps = item.lines.map((ln, idx) => ({
         text: ln.kj,
+        scopeKey: `line-${idx}`,
         pitch: ln.sp === "A" ? 1.06 : 0.88,
         label: `🔊 Speaker ${ln.sp} (${idx + 1}/${item.lines.length})...`
       }));
       if (includeQuestion) {
-        steps.push({ text: item.qKj, pitch: 1.0, label: "❓ Question..." });
+        steps.push({ text: item.qKj, scopeKey: "question", pitch: 1.0, label: "❓ Question..." });
       }
 
       const capTts = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
@@ -22966,6 +23137,7 @@
         if (myToken !== lsPlayToken) return;
         if (stepIdx >= steps.length) {
           lsPlaying = false;
+          clearListeningKaraoke();
           if (playBtn) playBtn.textContent = "🔁 Replay Dialogue";
           if (statusEl) statusEl.textContent = "✓ Dialogue finished — choose your answer below";
           return;
@@ -22973,6 +23145,7 @@
         const st = steps[stepIdx++];
         if (statusEl) statusEl.textContent = st.label;
         if (capTts && typeof capTts.speak === "function") {
+          activateKaraokeScope(st.scopeKey, lsRate, null, myToken);
           capTts.speak({ text: st.text, lang: "ja-JP", rate: lsRate, pitch: st.pitch, volume: 1.0, category: "ambient" })
             .then(() => { if (myToken === lsPlayToken) setTimeout(nextStep, 260); })
             .catch(() => { if (myToken === lsPlayToken) setTimeout(nextStep, 180); });
@@ -22984,6 +23157,7 @@
           if (jaVoice) u.voice = jaVoice;
           u.rate = lsRate;
           u.pitch = st.pitch;
+          activateKaraokeScope(st.scopeKey, lsRate, u, myToken);
           u.onend = () => { if (myToken === lsPlayToken) setTimeout(nextStep, 260); };
           u.onerror = () => { if (myToken === lsPlayToken) setTimeout(nextStep, 180); };
           window.speechSynthesis.speak(u);
@@ -23076,13 +23250,13 @@
       const total = lsQs.length;
       lsAns = q.chosenIdx >= 0;
 
-      const transHtml = it.lines.map(ln => `
-        <div class="flex items-start gap-2 text-xs">
-          <span class="px-1.5 py-0.5 rounded-md font-extrabold text-[10px] shrink-0 ${
+      const transHtml = it.lines.map((ln, lIdx) => `
+        <div data-ls-row="line-${lIdx}" class="flex items-start gap-2 text-xs rounded-xl border border-transparent px-2 py-1.5 transition-all">
+          <span class="px-1.5 py-0.5 rounded-md font-extrabold text-[10px] shrink-0 mt-0.5 ${
             ln.sp === "A" ? "bg-sky-100 text-sky-800" : "bg-indigo-100 text-indigo-800"
           }">${ln.sp}</span>
           <div class="min-w-0">
-            <div class="kanji-font font-bold text-slate-900 leading-relaxed">${escL(lsUseKanji ? ln.kj : ln.hk)}</div>
+            <div class="kanji-font font-bold text-slate-900 leading-relaxed">${renderKaraokeWordsHtml(lsUseKanji ? ln.kj : ln.hk, `line-${lIdx}`)}</div>
             ${lsAns ? `<div class="text-[11px] text-slate-500">${escL(ln.en)}</div>` : ""}
           </div>
         </div>
@@ -23119,9 +23293,9 @@
         </div>
 
         <!-- Question -->
-        <div class="space-y-1 text-center pt-1">
+        <div data-ls-row="question" class="space-y-1 text-center pt-1 rounded-2xl border border-transparent px-2 py-1.5 transition-all">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">Question</div>
-          <div id="lsQuestionPrompt" class="kanji-font text-base sm:text-lg font-black text-slate-900">${escL(lsUseKanji ? it.qKj : it.qHk)}</div>
+          <div id="lsQuestionPrompt" class="kanji-font text-base sm:text-lg font-black text-slate-900 leading-relaxed">${renderKaraokeWordsHtml(lsUseKanji ? it.qKj : it.qHk, "question")}</div>
           <div class="text-xs text-slate-600">${escL(it.qEn)}</div>
           <div class="text-[11px] text-slate-500">${escL(it.qHi)}</div>
         </div>
@@ -23150,7 +23324,10 @@
       });
       document.getElementById("lsToggleTransBtn")?.addEventListener("click", () => {
         lsShowTrans = !lsShowTrans;
-        renderListeningQ();
+        const tb = document.getElementById("lsTransBox");
+        const btn = document.getElementById("lsToggleTransBtn");
+        if (tb) tb.classList.toggle("hidden", !lsShowTrans);
+        if (btn) btn.textContent = lsShowTrans ? "🙈 Hide Transcript" : "👁️ Show Transcript";
       });
       document.getElementById("lsKanjiToggleBtn")?.addEventListener("click", () => {
         lsUseKanji = !lsUseKanji;
