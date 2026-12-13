@@ -12214,6 +12214,8 @@
       // =====================================================================
       let fbAuth = null;
       let fbDb = null;
+      let userDocUnsub = null;
+      let activeCloudUid = null;
       let authIsSignUp = false;
       let authSignUpStep = 1;
       let pendingSignupProfile = null;
@@ -12397,8 +12399,8 @@
           fbAuth = firebase.auth();
           fbDb = firebase.firestore();
 
-          let userDocUnsub = null;
-          let activeCloudUid = null;
+          userDocUnsub = null;
+          activeCloudUid = null;
           let cloudSyncTimer = null;
           let cloudSyncInFlight = false;
 
@@ -13803,15 +13805,26 @@
       });
 
       document.getElementById("signOutMenuBtn").addEventListener("click", async () => {
-        menuDrop.classList.add("hidden");
-        if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts();
+        try { menuDrop.classList.add("hidden"); } catch (e) {}
+        try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); } catch (e) {}
         if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
         activeCloudUid = null;
         setLocalSessionId("");
-        if (fbAuth) await fbAuth.signOut();
         if (typeof window.clearLocalAccountDataOnSignOut === "function") {
-          window.clearLocalAccountDataOnSignOut();
+          try { window.clearLocalAccountDataOnSignOut(); } catch (e) {}
         }
+        try {
+          if (fbAuth && typeof fbAuth.signOut === "function") await fbAuth.signOut();
+        } catch (e) {}
+        try {
+          document.documentElement.classList.add("ks-auth-locked");
+          const sOutBtn = document.getElementById("signOutMenuBtn");
+          if (sOutBtn) sOutBtn.classList.add("hidden");
+          authIsSignUp = false;
+          authSignUpStep = 1;
+          renderAuthModalUI(false);
+          if (authModal) authModal.classList.remove("hidden");
+        } catch (e) {}
       });
 
       // Designer Panel: Live Users List + Block/Remove User
@@ -25786,6 +25799,7 @@
           state.updatedAt = 0;
           state.lastStudiedSet = null;
           state.unlockAll = false;
+          if (typeof window.normalizeCustomUnlocks === "function") state.customUnlocks = window.normalizeCustomUnlocks(null);
           state.isDesigner = false;
           state.currentUserEmail = "";
           state.currentUserVerified = false;
