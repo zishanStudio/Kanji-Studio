@@ -1679,11 +1679,11 @@
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
 
-        <!-- Official Launch & Bug Report Notice (v8.0) -->
-        <div id="settingsOfficialNoticeCard" class="bg-amber-50/80 rounded-3xl border border-amber-200 p-4 shadow-sm space-y-2">
+        <!-- Official Support & Bug Report Notice (v8.0) -->
+        <div id="settingsOfficialNoticeCard" class="bg-emerald-50/80 rounded-3xl border border-emerald-200 p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="text-xs font-extrabold text-amber-900">🚀 Nihonify is Going Official Soon!</div>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">v8.0 · Official Soon</span>
+            <div class="text-xs font-extrabold text-emerald-900">✅ Official Support &amp; Bug Report</div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.0 · Official</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">
             If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
@@ -3278,6 +3278,47 @@
       </div>
       <div id="overlaySearchResults" class="p-3.5 max-h-80 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 gap-2">
         <div class="col-span-full text-center text-xs text-slate-400 py-6">Type a character, meaning, or reading to search</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNOW ABOUT SCRIPT GUIDE MODAL (Hiragana / Katakana / Kanji + EN/HI + TTS) -->
+  <div id="scriptGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="sgHeaderTile" class="kanji-font w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-2xl font-bold text-indigo-700 shrink-0">あ</div>
+          <div class="min-w-0">
+            <h3 id="sgHeaderTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Know About Hiragana</h3>
+            <p id="sgHeaderSub" class="text-[11px] font-medium text-slate-500">2 min · 🔊 Audio Guide · EN / हिंदी</p>
+          </div>
+        </div>
+        <button id="sgCloseBtn" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center font-bold text-sm shrink-0 transition" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Language Toggle & Audio Listen Bar -->
+      <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200">
+          <button id="sgLangEnBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">EN</button>
+          <button id="sgLangHiBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">हिंदी</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sgTtsStatus" class="hidden text-[11px] font-bold text-indigo-600 animate-pulse">🔊 Playing...</span>
+          <button id="sgListenBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+            <span>🔊</span>
+            <span id="sgListenBtnLabel">Listen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Guide Body -->
+      <div id="scriptGuideBody" class="p-4 overflow-y-auto space-y-3 flex-1 text-slate-700"></div>
+
+      <!-- Sticky Footer CTA -->
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2.5 shrink-0">
+        <button id="sgFooterCloseBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Close</button>
+        <button id="sgStartSet1Btn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition text-center">Start Set 1 →</button>
       </div>
     </div>
   </div>
@@ -7111,6 +7152,9 @@
     }
     window.stopAllNativeTts = function() {
       try {
+        if (typeof window.stopScriptGuideTts === "function") window.stopScriptGuideTts(true);
+      } catch (e) {}
+      try {
         const capTts = getCapTTS();
         if (capTts && typeof capTts.stop === "function") capTts.stop().catch(() => {});
       } catch (e) {}
@@ -8334,6 +8378,9 @@
       const container = document.getElementById("kanjiFoldersList");
       if (!container) return;
       container.innerHTML = "";
+      if (typeof window.createKnowAboutScriptCard === "function") {
+        container.appendChild(window.createKnowAboutScriptCard("kanji", "N5"));
+      }
       const order = ["N5", "N4", "N3", "N2", "N1"];
       order.forEach((lvl, idx) => {
         const list = ALL_KANJI.filter(k => k.level === lvl);
@@ -8675,6 +8722,14 @@
 
         const setsWrap = document.createElement("div");
         setsWrap.className = "space-y-4";
+
+        // Know About Script Card at top of Hiragana, Katakana, and Kanji Sets
+        if (typeof window.createKnowAboutScriptCard === "function") {
+          const sgKey = state.activeLevel === "Hiragana"
+            ? "hiragana"
+            : (state.activeLevel === "Katakana" ? "katakana" : "kanji");
+          setsWrap.appendChild(window.createKnowAboutScriptCard(sgKey, state.activeLevel));
+        }
 
         let prevSetDone = true;
         setChunks.forEach((sc, idx) => {
@@ -12488,6 +12543,7 @@
                 try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
                 document.documentElement.classList.add("ks-auth-locked");
                 await fbAuth.signOut();
+                if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
                 showAuthError("Your access has been removed by the Designer.");
                 authModal.classList.remove("hidden");
                 return false;
@@ -12506,6 +12562,7 @@
                   try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
                   document.documentElement.classList.add("ks-auth-locked");
                   await fbAuth.signOut();
+                  if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
                   showAuthError("Signed out because this account was logged in on another device.");
                   authModal.classList.remove("hidden");
                   return false;
@@ -12653,6 +12710,7 @@
                   try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
                   document.documentElement.classList.add("ks-auth-locked");
                   await fbAuth.signOut();
+                  if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
                   showAuthError("Your access has been removed by the Designer.");
                   authModal.classList.remove("hidden");
                   return;
@@ -12667,6 +12725,7 @@
                     try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
                     document.documentElement.classList.add("ks-auth-locked");
                     await fbAuth.signOut();
+                    if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
                     showAuthError("Signed out because this account was logged in on another device.");
                     authModal.classList.remove("hidden");
                     return;
@@ -13052,7 +13111,12 @@
       document.getElementById("authVerifySignOutBtn").addEventListener("click", async () => {
         clearAuthMessages();
         showAuthVerifyScreen(false);
+        if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
+        activeCloudUid = null;
         if (fbAuth) await fbAuth.signOut();
+        if (typeof window.clearLocalAccountDataOnSignOut === "function") {
+          window.clearLocalAccountDataOnSignOut();
+        }
         authIsSignUp = false;
         authSignUpStep = 1;
         renderAuthModalUI();
@@ -13387,8 +13451,14 @@
 
       document.getElementById("signOutMenuBtn").addEventListener("click", async () => {
         menuDrop.classList.add("hidden");
+        if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts();
+        if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
+        activeCloudUid = null;
         setLocalSessionId("");
         if (fbAuth) await fbAuth.signOut();
+        if (typeof window.clearLocalAccountDataOnSignOut === "function") {
+          window.clearLocalAccountDataOnSignOut();
+        }
       });
 
       // Designer Panel: Live Users List + Block/Remove User
@@ -13848,6 +13918,13 @@
         }
 
         // 1. Close open utility modals first
+        if (typeof window.closeScriptGuideModal === "function") {
+          const sgEl = document.getElementById("scriptGuideModal");
+          if (sgEl && !sgEl.classList.contains("hidden")) {
+            window.closeScriptGuideModal();
+            return;
+          }
+        }
         const modalIds = ["editProfileModal", "nihonifyCardModal", "universalTestPauseModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
         for (const mid of modalIds) {
           const el = document.getElementById(mid);
@@ -14729,15 +14806,15 @@
             <!-- 7. Official Launch & Community Bug Report Card -->
             <div id="aboutOfficialBugCard" class="bg-amber-50/80 rounded-3xl border border-amber-200 p-4 sm:p-5 space-y-2.5">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-                  🚀 ${hi ? "जल्द ही Official लॉन्च · Bug Report &amp; Credit" : "Going Official Soon · Bug Report &amp; Community Credit"}
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                  ✅ ${hi ? "Official Support · Bug Report &amp; Credit" : "Official Support · Bug Report &amp; Community Credit"}
                 </div>
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">${hi ? "Coming Official" : "Official Soon"}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">${hi ? "Official Live" : "Official"}</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                 ${hi
-                  ? "यह ऐप कुछ ही दिनों में <strong>Official Launch</strong> होने जा रहा है! अगर आपको ऐप में कहीं भी कोई <strong>Bug, Glitch या कोई गलत Concept / Mistake</strong> दिखे, तो आपको <strong>ज़रूर (Must)</strong> Admin को Instagram पर मैसेज करके बताना चाहिए — और अगर संभव हो, तो उसकी एक छोटी <strong>स्क्रीन-रिकॉर्डिंग वीडियो</strong> भी Admin को भेजें।"
-                  : "Nihonify is going <strong>Official</strong> very soon! If you detect any <strong>bug, glitch, or wrong concept/mistake</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram — and if possible, please record and send a short <strong>video</strong> of the issue."}
+                  ? "Nihonify अब <strong>Official Live</strong> है! अगर आपको ऐप में कहीं भी कोई <strong>Bug, Glitch या कोई गलत Concept / Mistake</strong> दिखे, तो आपको <strong>ज़रूर (Must)</strong> Admin को Instagram पर मैसेज करके बताना चाहिए — और अगर संभव हो, तो उसकी एक छोटी <strong>स्क्रीन-रिकॉर्डिंग वीडियो</strong> भी Admin को भेजें।"
+                  : "Nihonify is now <strong>Official</strong>! If you detect any <strong>bug, glitch, or wrong concept/mistake</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram — and if possible, please record and send a short <strong>video</strong> of the issue."}
               </p>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                 ${hi
@@ -23556,6 +23633,642 @@
         setTimeout(checkNativeApkVersion, 2600);
       }
     })();
+
+    // =========================================================================
+    // KNOW ABOUT HIRAGANA / KATAKANA / KANJI GUIDE + EN/HI TTS + SIGN-OUT FIX
+    // =========================================================================
+    (function initKnowAboutAndSignOutFix() {
+      const SCRIPT_GUIDES = {
+        hiragana: {
+          char: "あ",
+          titleEn: "Know About Hiragana",
+          titleHi: "हिरागाना के बारे में जानें",
+          cardTitle: "Know About Hiragana",
+          cardTag: "2 min · 🔊 Audio",
+          cardSub: "EN / हिंदी · Sounds, rules & reading guide",
+          defaultLevel: "Hiragana",
+          en: {
+            intro: "Hiragana (ひらがな) is the foundation of Japanese reading and writing. Every complete beginner starts here — once you learn Hiragana, you can read Japanese sounds, grammar endings, and Furigana hints above Kanji!",
+            sections: [
+              {
+                icon: "🌱",
+                heading: "1. What is Hiragana & Where Did It Come From?",
+                points: [
+                  "Developed around the 9th century in Japan by simplifying complex Kanji into smooth, curved shapes.",
+                  "Used for native Japanese words, verb/adjective endings (okurigana), and grammar particles like は (wa), が (ga), を (o), and で (de).",
+                  "Children's books and beginner JLPT N5 materials are written almost entirely in Hiragana."
+                ]
+              },
+              {
+                icon: "🔤",
+                heading: "2. The 46 Basic Characters & Sound Modifiers",
+                points: [
+                  "Built on 5 pure vowels: あ (a), い (i), う (u), え (e), お (o) — every Japanese syllable uses these exact vowel sounds.",
+                  "Dakuten (゛) softens sounds: か (ka) → が (ga), さ (sa) → ざ (za), た (ta) → だ (da), は (ha) → ば (ba).",
+                  "Handakuten (゜) turns the H-row into P-sounds: は (ha) → ぱ (pa), ひ (hi) → ぴ (pi).",
+                  "Yōon combos pair an i-column char with small ゃ/ゅ/ょ: きゃ (kya), しゅ (shu), ちょ (cho).",
+                  "Small っ (sokuon) adds a brief double-consonant pause, like きって (kitte = stamp) vs きて (kite = come)."
+                ]
+              },
+              {
+                icon: "✨",
+                heading: "3. Why Master Hiragana First?",
+                points: [
+                  "Unlike English, Hiragana spelling is 99% phonetic — what you see is what you pronounce.",
+                  "Every Kanji in Japan can be read using tiny Hiragana guides called Furigana printed above it.",
+                  "Learning Hiragana takes most learners just 5 to 7 days of steady practice."
+                ]
+              },
+              {
+                icon: "🎯",
+                heading: "4. Best Way to Study in Nihonify",
+                points: [
+                  "Start with Set 1 (A & Ka rows) — only 10 characters at a time so your brain never feels overloaded.",
+                  "Practice Flashcards + Stroke Writing Challenge until every character reaches Pink ★ (Seen) to unlock Set 2.",
+                  "Tap the audio button on every character to lock in native Japanese pronunciation."
+                ]
+              }
+            ]
+          },
+          hi: {
+            intro: "हिरागाना (ひらがな) जापानी पढ़ने और लिखने की असली नींव है। हर नए बिगिनर की शुरुआत यहीं से होती है — एक बार हिरागाना सीख लिया, तो आप जापानी उच्चारण, ग्रामर और कांजी के ऊपर लिखी फुरिगाना भी पढ़ सकते हैं!",
+            sections: [
+              {
+                icon: "🌱",
+                heading: "1. हिरागाना क्या है और यह कैसे बना?",
+                points: [
+                  "लगभग 9वीं सदी में जापान में कठिन कांजी को आसान और गोल घुमावदार आकार देकर हिरागाना बनाया गया।",
+                  "इसका इस्तेमाल असली जापानी शब्दों, क्रिया (verb) के अंत और ग्रामर पार्टिकल्स जैसे は (wa), が (ga), を (o), で (de) में होता है।",
+                  "जापान में बच्चों की किताबें और JLPT N5 की शुरुआत हिरागाना से ही होती है।"
+                ]
+              },
+              {
+                icon: "🔤",
+                heading: "2. 46 बेसिक अक्षर और साउंड के नियम",
+                points: [
+                  "यह 5 मुख्य स्वरों पर आधारित है: あ (अ), い (इ), う (उ), え (ए), お (ओ) — पूरी जापानी भाषा में यही 5 स्वर चलते हैं।",
+                  "डाकुतेन (゛) लगाने से आवाज़ नरम/भारी हो जाती है: か (का) → が (गा), さ (सा) → ざ (ज़ा), は (हा) → ば (बा)।",
+                  "हांडाकुतेन (゜) से H-लाइन P बन जाती है: は (हा) → ぱ (पा), ひ (हि) → ぴ (पि)।",
+                  "छोटे ゃ/ゅ/ょ जोड़कर नए साउंड बनते हैं: きゃ (क्या), しゅ (शु), ちょ (चो)।",
+                  "छोटा っ बीच में हल्का ठहराव (डबल कॉन्सोनेंट) देता है, जैसे きって (कित्ते = स्टैम्प) और きて (किते = आओ)।"
+                ]
+              },
+              {
+                icon: "✨",
+                heading: "3. सबसे पहले हिरागाना सीखना क्यों ज़रूरी है?",
+                points: [
+                  "इंग्लिश के उलट, हिरागाना बिल्कुल हिंदी की तरह है — जैसा लिखा होता है, लगभग वैसा ही पढ़ा जाता है।",
+                  "कांजी के ऊपर छोटे हिरागाना अक्षर (फुरिगाना) लिखे होते हैं, जिससे आप नए शब्द भी पढ़ पाएंगे।",
+                  "रोज़ सिर्फ 15–20 मिनट अभ्यास से आप 5 से 7 दिनों में पूरा हिरागाना सीख सकते हैं।"
+                ]
+              },
+              {
+                icon: "🎯",
+                heading: "4. Nihonify में पढ़ने का सबसे स्मार्ट तरीका",
+                points: [
+                  "सीधा Set 1 (A और Ka लाइन) से शुरू करें — एक बार में सिर्फ 10 अक्षर ताकि दिमाग पर बोझ न पड़े।",
+                  "Flashcards और Writing Challenge से हर अक्षर पर Pink ★ (Seen) लाएं और Set 2 अनलॉक करें।",
+                  "हर अक्षर का ऑडियो सुनकर सही जापानी उच्चारण की आदत डालें।"
+                ]
+              }
+            ]
+          }
+        },
+        katakana: {
+          char: "ア",
+          titleEn: "Know About Katakana",
+          titleHi: "काताकाना के बारे में जानें",
+          cardTitle: "Know About Katakana",
+          cardTag: "2 min · 🔊 Audio",
+          cardSub: "EN / हिंदी · Loanwords, names & tricky pairs",
+          defaultLevel: "Katakana",
+          en: {
+            intro: "Katakana (カタカナ) is Hiragana's sharp, angular twin. It uses the exact same 46 sounds — you'll see it everywhere on cafe menus, tech gadgets, anime sound effects, and your own name in Japanese!",
+            sections: [
+              {
+                icon: "⚡",
+                heading: "1. Where is Katakana Used in Real Japan?",
+                points: [
+                  "Foreign loanwords (Gairaigo): コーヒー (kōhī = coffee), テレビ (terebi = TV), スマホ (sumaho = smartphone), ホテル (hoteru = hotel).",
+                  "Foreign names & countries: your own name, インド (Indo = India), アメリカ (Amerika = America).",
+                  "Manga sound effects (SFX), science/animal names, and bold emphasis — just like ITALICS in English."
+                ]
+              },
+              {
+                icon: "🔁",
+                heading: "2. Same 46 Sounds, Sharper Look!",
+                points: [
+                  "Every single Hiragana character has a 1-to-1 Katakana partner: あ = ア (a), か = カ (ka), さ = サ (sa).",
+                  "While Hiragana has curved, flowing strokes, Katakana has crisp straight lines and sharp corners — originally taken from pieces of Kanji."
+                ]
+              },
+              {
+                icon: "👀",
+                heading: "3. Special Katakana Rules & Look-Alike Traps",
+                points: [
+                  "Long vowel bar (ー): Instead of adding extra vowels, Katakana uses a dash — e.g. ラーメン (rāmen), ケーキ (kēki = cake).",
+                  "Watch the famous look-alikes carefully: シ (shi) vs ツ (tsu) and ソ (so) vs ン (n)! Check stroke direction: シ and ン sweep UP from the bottom; ツ and ソ sweep DOWN from the top.",
+                  "Extra foreign combos exist for sounds native Japanese lacks, like ティ (ti), ファ (fa), and ヴァ (va)."
+                ]
+              },
+              {
+                icon: "🎯",
+                heading: "4. Smart Study Tip in Nihonify",
+                points: [
+                  "Learn Katakana right after Hiragana — since you already know the sounds, focus purely on shape recognition.",
+                  "Use the Writing Challenge on Set 2 & Set 5 to master stroke direction for シ/ツ and ソ/ン forever."
+                ]
+              }
+            ]
+          },
+          hi: {
+            intro: "काताकाना (カタカナ) हिरागाना का ही जुड़वां रूप है, बस इसके अक्षर सीधे और नुकीले होते हैं। इसके भी बिल्कुल वही 46 साउंड हैं — जापान में रेस्टोरेंट मेन्यू, मोबाइल/टेक शब्द, मंगा और आपका अपना नाम काताकाना में ही लिखा जाता है!",
+            sections: [
+              {
+                icon: "⚡",
+                heading: "1. जापान में काताकाना का इस्तेमाल कहाँ होता है?",
+                points: [
+                  "विदेशी शब्दों (Loanwords) के लिए: コーヒー (कॉफी), テレビ (टीवी), スマホ (स्मार्टफोन), ホテル (होटल)।",
+                  "विदेशी नाम और देश: आपका खुद का नाम, インド (इंडिया), アメリカ (अमेरिका)।",
+                  "मंगा/एनीमे के साउंड इफेक्ट्स, विज्ञान के शब्दों और किसी बात पर ज़ोर देने के लिए।"
+                ]
+              },
+              {
+                icon: "🔁",
+                heading: "2. वही 46 साउंड, बस नया स्टाइल!",
+                points: [
+                  "हर हिरागाना अक्षर का एक काताकाना जोड़ीदार होता है: あ = ア (अ), か = カ (का), さ = サ (सा)।",
+                  "हिरागाना गोल और घुमावदार होता है, जबकि काताकाना में सीधी रेखाएं और नुकीले कोने होते हैं।"
+                ]
+              },
+              {
+                icon: "👀",
+                heading: "3. काताकाना के खास नियम और मिलती-जुलती जोड़ी",
+                points: [
+                  "लंबे स्वर के लिए डैश (ー) लगता है: जैसे ラーメン (रामेन), ケーキ (केक)।",
+                  "एक जैसे दिखने वाले अक्षरों पर खास ध्यान दें: シ (शि) बनाम ツ (त्सु) और ソ (सो) बनाम ン (न)! ट्रिक: シ और ン नीचे से ऊपर की तरफ खींचे जाते हैं, जबकि ツ और ソ ऊपर से नीचे की तरफ।",
+                  "विदेशी उच्चारण के लिए खास कॉम्बो भी होते हैं जैसे ティ (टि), ファ (फा)।"
+                ]
+              },
+              {
+                icon: "🎯",
+                heading: "4. Nihonify में सीखने की स्मार्ट ट्रिक",
+                points: [
+                  "हिरागाना के तुरंत बाद काताकाना सीखें — साउंड आपको पहले से आते हैं, बस नए अक्षरों की शक्ल याद करनी है।",
+                  "Writing Challenge में シ/ツ और ソ/ン का अभ्यास करें ताकि कभी कन्फ्यूजन न हो।"
+                ]
+              }
+            ]
+          }
+        },
+        kanji: {
+          char: "漢",
+          titleEn: "Know About Kanji",
+          titleHi: "कांजी के बारे में जानें",
+          cardTitle: "Know About Kanji",
+          cardTag: "2 min · 🔊 Audio",
+          cardSub: "EN / हिंदी · On'yomi, Kun'yomi & stroke secrets",
+          defaultLevel: "N5",
+          en: {
+            intro: "Kanji (漢字) are meaning-packed characters that make Japanese fast and crystal-clear to read. Instead of memorizing random lines, once you understand Radicals and Readings, Kanji turns into a fun visual puzzle!",
+            sections: [
+              {
+                icon: "🏯",
+                heading: "1. What is Kanji & Why Does Japan Use It?",
+                points: [
+                  "Adopted from Chinese characters over 1,500 years ago, each Kanji carries a core meaning — e.g. 日 (sun/day), 水 (water), 山 (mountain), 人 (person).",
+                  "Japanese sentences don't put spaces between words! Kanji lets your eyes instantly spot where each noun or verb begins.",
+                  "It separates words that sound identical: はし can mean 橋 (bridge), 箸 (chopsticks), or 端 (edge) — Kanji removes all confusion."
+                ]
+              },
+              {
+                icon: "🗣️",
+                heading: "2. On'yomi vs Kun'yomi (The Two Readings)",
+                points: [
+                  "On'yomi (音読み — Chinese-origin reading): Usually used when 2+ Kanji combine into a compound word, like 日本 (NI-HON = Japan) or 火山 (KA-ZAN = volcano).",
+                  "Kun'yomi (訓読み — Native Japanese reading): Usually used when a Kanji stands alone or has Hiragana attached, like 山 (yama = mountain) or 食べる (ta-beru = to eat).",
+                  "Tip: Don't memorize 10 readings in isolation — learn readings through real vocabulary words!"
+                ]
+              },
+              {
+                icon: "🧩",
+                heading: "3. Radicals & Stroke Order Secrets",
+                points: [
+                  "Every complex Kanji is built from smaller reusable parts called Radicals (214 Kangxi Radicals). Example: 休 (rest) = 亻(person) + 木 (tree) — a person leaning against a tree!",
+                  "Stroke order follows universal logic: Top to Bottom, Left to Right, Horizontal before Vertical, Outside before Inside.",
+                  "Correct stroke order builds muscle memory and makes your handwritten Kanji look neat and balanced."
+                ]
+              },
+              {
+                icon: "🚀",
+                heading: "4. Your JLPT N5 → N1 Roadmap in Nihonify",
+                points: [
+                  "Japan's official Jōyō list has 2,136 daily-use Kanji — Nihonify organizes all 2,137 JLPT N5–N1 Kanji into bite-sized 10-Kanji sets.",
+                  "Start with N5 Set 1 (80 essential beginner Kanji), reach Pink ★ on each set to unlock the next, and let Smart SRS Review lock them into long-term memory."
+                ]
+              }
+            ]
+          },
+          hi: {
+            intro: "कांजी (漢字) अर्थ वाले जापानी अक्षर हैं जो जापानी पढ़ने को तेज़ और साफ बनाते हैं। इन्हें रटने की ज़रूरत नहीं — एक बार रैडिकल्स और रीडिंग का लॉजिक समझ आ गया, तो कांजी एक मज़ेदार पज़ल बन जाती है!",
+            sections: [
+              {
+                icon: "🏯",
+                heading: "1. कांजी क्या है और जापान इसका इस्तेमाल क्यों करता है?",
+                points: [
+                  "1,500 साल पहले चीन से आए ये अक्षर अपने आप में पूरा मतलब रखते हैं — जैसे 日 (सूरज/दिन), 水 (पानी), 山 (पहाड़), 人 (इंसान)।",
+                  "जापानी वाक्यों में शब्दों के बीच स्पेस नहीं होता! कांजी की वजह से आँखें तुरंत पहचान लेती हैं कि नया शब्द कहाँ से शुरू हो रहा है।",
+                  "एक जैसे उच्चारण वाले शब्दों का फर्क साफ होता है: はし (हाशि) का मतलब 橋 (पुल) भी है और 箸 (चॉपस्टिक्स) भी — कांजी सारा कन्फ्यूजन खत्म कर देती है।"
+                ]
+              },
+              {
+                icon: "🗣️",
+                heading: "2. On'yomi और Kun'yomi (दो तरह की रीडिंग)",
+                points: [
+                  "On'yomi (音読み — चाइनीज़ मूल की रीडिंग): ज़्यादातर तब इस्तेमाल होती है जब दो या ज़्यादा कांजी मिलकर शब्द बनाती हैं, जैसे 日本 (नि-होन = जापान) या 火山 (का-ज़ान = ज्वालामुखी)।",
+                  "Kun'yomi (訓読み — असली जापानी रीडिंग): तब इस्तेमाल होती है जब कांजी अकेली हो या उसके पीछे हिरागाना लगा हो, जैसे 山 (यामा = पहाड़) या 食べる (ता-बेरु = खाना)।",
+                  "टिप: रीडिंग को अलग से रटने के बजाय असली शब्दों (Vocabulary) के साथ सीखें!"
+                ]
+              },
+              {
+                icon: "🧩",
+                heading: "3. रैडिकल्स और स्ट्रोक ऑर्डर का राज़",
+                points: [
+                  "हर बड़ी कांजी छोटे-छोटे हिस्सों से मिलकर बनती है जिन्हें Radicals (214 रैडिकल्स) कहते हैं। उदाहरण: 休 (आराम) = 亻(इंसान) + 木 (पेड़) — यानी पेड़ के सहारे आराम करता इंसान!",
+                  "लिखने का नियम आसान है: ऊपर से नीचे, बाएं से दाएं, आड़ी रेखा पहले और खड़ी रेखा बाद में।",
+                  "सही स्ट्रोक ऑर्डर से हाथ की मसल मेमोरी बनती है और हैंडराइटिंग सुंदर दिखती है।"
+                ]
+              },
+              {
+                icon: "🚀",
+                heading: "4. Nihonify में JLPT N5 से N1 का रोडमैप",
+                points: [
+                  "जापान के सभी 2,137 ज़रूरी कांजी को Nihonify ने आसान 10-कांजी के सेट्स में बांटा है (N5 से N1 तक)।",
+                  "JLPT N5 Set 1 (शुरुआती 80 कांजी) से शुरू करें, हर सेट में Pink ★ लाकर अगला सेट अनलॉक करें और Smart SRS से हमेशा के लिए याद रखें।"
+                ]
+              }
+            ]
+          }
+        }
+      };
+
+      let sgActiveKey = "hiragana";
+      let sgTargetLevel = "Hiragana";
+      let sgLang = "en"; // 'en' | 'hi'
+      let sgTtsPlaying = false;
+      let sgTtsToken = 0;
+
+      function getSgDom() {
+        return {
+          modal: document.getElementById("scriptGuideModal"),
+          tile: document.getElementById("sgHeaderTile"),
+          title: document.getElementById("sgHeaderTitle"),
+          sub: document.getElementById("sgHeaderSub"),
+          body: document.getElementById("scriptGuideBody"),
+          enBtn: document.getElementById("sgLangEnBtn"),
+          hiBtn: document.getElementById("sgLangHiBtn"),
+          listenBtn: document.getElementById("sgListenBtn"),
+          listenLabel: document.getElementById("sgListenBtnLabel"),
+          ttsStatus: document.getElementById("sgTtsStatus"),
+          startBtn: document.getElementById("sgStartSet1Btn"),
+          closeBtn: document.getElementById("sgCloseBtn"),
+          footerCloseBtn: document.getElementById("sgFooterCloseBtn")
+        };
+      }
+
+      function updateSgListenUI(playing) {
+        sgTtsPlaying = !!playing;
+        const d = getSgDom();
+        if (!d.listenBtn) return;
+        if (sgTtsPlaying) {
+          d.listenBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition";
+          d.listenBtn.firstElementChild.textContent = "⏹";
+          if (d.listenLabel) d.listenLabel.textContent = sgLang === "hi" ? "रोकें" : "Stop";
+          if (d.ttsStatus) {
+            d.ttsStatus.textContent = sgLang === "hi" ? "🔊 सुन रहे हैं (हिंदी)..." : "🔊 Listening (EN)...";
+            d.ttsStatus.classList.remove("hidden");
+          }
+        } else {
+          d.listenBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition";
+          d.listenBtn.firstElementChild.textContent = "🔊";
+          if (d.listenLabel) d.listenLabel.textContent = sgLang === "hi" ? "सुनें" : "Listen";
+          if (d.ttsStatus) d.ttsStatus.classList.add("hidden");
+        }
+      }
+
+      window.stopScriptGuideTts = function(skipNativeStop) {
+        sgTtsToken++;
+        if (sgTtsPlaying) {
+          try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+          if (!skipNativeStop) {
+            try {
+              const capTts = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
+              if (capTts && typeof capTts.stop === "function") capTts.stop().catch(() => {});
+            } catch (e) {}
+          }
+        }
+        updateSgListenUI(false);
+      };
+
+      function buildGuideSpeechChunks(guideObj, lang) {
+        const pack = guideObj[lang] || guideObj.en;
+        const chunks = [];
+        const cleanForSpeech = (s) => String(s || "").replace(/[🌱🔤✨🎯⚡🔁👀🏯🗣️🧩🚀🔊→]/g, "").replace(/\s+/g, " ").trim();
+        chunks.push(cleanForSpeech(lang === "hi" ? guideObj.titleHi : guideObj.titleEn));
+        chunks.push(cleanForSpeech(pack.intro));
+        pack.sections.forEach(sec => {
+          chunks.push(cleanForSpeech(sec.heading));
+          sec.points.forEach(pt => {
+            const c = cleanForSpeech(pt);
+            if (c) chunks.push(c);
+          });
+        });
+        return chunks.filter(Boolean);
+      }
+
+      async function startScriptGuideTts() {
+        const guide = SCRIPT_GUIDES[sgActiveKey];
+        if (!guide) return;
+        window.stopScriptGuideTts(false);
+        const myToken = ++sgTtsToken;
+        const chunks = buildGuideSpeechChunks(guide, sgLang);
+        const langCode = sgLang === "hi" ? "hi-IN" : "en-US";
+        const capTts = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
+
+        if (!capTts && !("speechSynthesis" in window)) {
+          showToast(sgLang === "hi" ? "इस डिवाइस पर ऑडियो उपलब्ध नहीं है।" : "Text-to-Speech is not available on this browser.");
+          return;
+        }
+
+        updateSgListenUI(true);
+
+        if (capTts && typeof capTts.speak === "function") {
+          for (const chunk of chunks) {
+            if (myToken !== sgTtsToken) return;
+            try {
+              await capTts.speak({
+                text: chunk,
+                lang: langCode,
+                rate: 0.96,
+                pitch: 1.0,
+                volume: 1.0,
+                category: "ambient"
+              });
+            } catch (e) {
+              break;
+            }
+          }
+          if (myToken === sgTtsToken) updateSgListenUI(false);
+          return;
+        }
+
+        // Web Speech API fallback
+        const synth = window.speechSynthesis;
+        const pickVoice = () => {
+          try {
+            const voices = synth.getVoices() || [];
+            if (sgLang === "hi") {
+              return voices.find(v => /hi[-_]?IN/i.test(v.lang)) || voices.find(v => /^hi/i.test(v.lang)) || null;
+            }
+            return voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /en[-_]?US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+          } catch (e) { return null; }
+        };
+
+        const speakOne = (text) => new Promise((resolve) => {
+          if (myToken !== sgTtsToken) return resolve();
+          try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = langCode;
+            utter.rate = 0.98;
+            const v = pickVoice();
+            if (v) utter.voice = v;
+            utter.onend = () => resolve();
+            utter.onerror = () => resolve();
+            synth.speak(utter);
+          } catch (e) {
+            resolve();
+          }
+        });
+
+        for (const chunk of chunks) {
+          if (myToken !== sgTtsToken) return;
+          await speakOne(chunk);
+        }
+        if (myToken === sgTtsToken) updateSgListenUI(false);
+      }
+
+      function renderScriptGuideContent() {
+        const guide = SCRIPT_GUIDES[sgActiveKey];
+        if (!guide) return;
+        const d = getSgDom();
+        const isHi = sgLang === "hi";
+        const pack = isHi ? guide.hi : guide.en;
+
+        if (d.tile) d.tile.textContent = guide.char;
+        if (d.title) d.title.textContent = isHi ? guide.titleHi : guide.titleEn;
+        if (d.sub) d.sub.textContent = isHi ? "2 मिनट · 🔊 ऑडियो गाइड · EN / हिंदी" : "2 min · 🔊 Audio Guide · EN / हिंदी";
+
+        if (d.enBtn && d.hiBtn) {
+          d.enBtn.className = !isHi
+            ? "px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition"
+            : "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+          d.hiBtn.className = isHi
+            ? "px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition"
+            : "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+        }
+
+        if (d.footerCloseBtn) d.footerCloseBtn.textContent = isHi ? "बंद करें" : "Close";
+        if (d.startBtn) {
+          const lvlLabel = sgActiveKey === "kanji" ? `${sgTargetLevel || "N5"} Set 1` : "Set 1";
+          d.startBtn.textContent = isHi ? `${lvlLabel} शुरू करें →` : `Start ${lvlLabel} →`;
+        }
+
+        if (d.body) {
+          let htmlOut = `
+            <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-3.5 text-xs sm:text-sm text-indigo-950 leading-relaxed font-medium">
+              ${escapeHtmlSafe(pack.intro)}
+            </div>
+          `;
+          pack.sections.forEach(sec => {
+            htmlOut += `
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <span>${sec.icon}</span>
+                  <span>${escapeHtmlSafe(sec.heading)}</span>
+                </h4>
+                <ul class="space-y-1.5 pl-1">
+                  ${sec.points.map(pt => `
+                    <li class="text-xs text-slate-700 leading-relaxed flex items-start gap-2">
+                      <span class="text-indigo-500 font-bold mt-0.5 shrink-0">•</span>
+                      <span>${escapeHtmlSafe(pt)}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+            `;
+          });
+          d.body.innerHTML = htmlOut;
+          d.body.scrollTop = 0;
+        }
+        updateSgListenUI(false);
+      }
+
+      window.openScriptGuide = function(scriptKey, targetLevel) {
+        const key = SCRIPT_GUIDES[scriptKey] ? scriptKey : "hiragana";
+        sgActiveKey = key;
+        sgTargetLevel = targetLevel || SCRIPT_GUIDES[key].defaultLevel;
+        window.stopScriptGuideTts(false);
+        renderScriptGuideContent();
+        const d = getSgDom();
+        if (d.modal) d.modal.classList.remove("hidden");
+      };
+
+      window.closeScriptGuideModal = function() {
+        window.stopScriptGuideTts(false);
+        const d = getSgDom();
+        if (d.modal) d.modal.classList.add("hidden");
+      };
+
+      window.createKnowAboutScriptCard = function(scriptKey, targetLevel) {
+        const guide = SCRIPT_GUIDES[scriptKey] || SCRIPT_GUIDES.hiragana;
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border px-3.5 py-3 shadow-sm flex items-center justify-between gap-3 transition ks-set-card bg-white border-indigo-200 hover:border-indigo-400";
+        card.setAttribute("data-know-about-card", scriptKey);
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+            <div class="ks-set-tile kanji-font w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-2xl font-bold text-indigo-700 shrink-0">
+              ${guide.char}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="ks-set-title text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtmlSafe(guide.cardTitle)}</h3>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-extrabold border border-indigo-100">${guide.cardTag}</span>
+                <span class="ks-set-meta text-[11px] text-slate-500 truncate">EN / हिंदी</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="sg-know-btn ks-set-study-btn px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide shadow-sm transition bg-indigo-600 hover:bg-indigo-700 text-white">KNOW</button>
+          </div>
+        `;
+        card.querySelector(".sg-know-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.openScriptGuide(scriptKey, targetLevel || guide.defaultLevel);
+        });
+        card.addEventListener("click", () => {
+          window.openScriptGuide(scriptKey, targetLevel || guide.defaultLevel);
+        });
+        return card;
+      };
+
+      // Wire modal event listeners
+      const d = getSgDom();
+      if (d.closeBtn) d.closeBtn.addEventListener("click", window.closeScriptGuideModal);
+      if (d.footerCloseBtn) d.footerCloseBtn.addEventListener("click", window.closeScriptGuideModal);
+      if (d.modal) {
+        d.modal.addEventListener("click", (e) => {
+          if (e.target === d.modal) window.closeScriptGuideModal();
+        });
+      }
+      if (d.enBtn) {
+        d.enBtn.addEventListener("click", () => {
+          if (sgLang === "en") return;
+          window.stopScriptGuideTts(false);
+          sgLang = "en";
+          renderScriptGuideContent();
+        });
+      }
+      if (d.hiBtn) {
+        d.hiBtn.addEventListener("click", () => {
+          if (sgLang === "hi") return;
+          window.stopScriptGuideTts(false);
+          sgLang = "hi";
+          renderScriptGuideContent();
+        });
+      }
+      if (d.listenBtn) {
+        d.listenBtn.addEventListener("click", () => {
+          if (sgTtsPlaying) {
+            window.stopScriptGuideTts(false);
+          } else {
+            startScriptGuideTts();
+          }
+        });
+      }
+      if (d.startBtn) {
+        d.startBtn.addEventListener("click", () => {
+          const lvl = sgActiveKey === "hiragana" ? "Hiragana" : (sgActiveKey === "katakana" ? "Katakana" : (sgTargetLevel || "N5"));
+          window.closeScriptGuideModal();
+          const levelItems = ALL_KANJI.filter(k => k.level === lvl);
+          const set1Chunk = levelItems.slice(0, 10);
+          if (!set1Chunk.length) return;
+          state.activeLevel = lvl;
+          if (lvl !== "Hiragana" && lvl !== "Katakana") {
+            state.activeKanjiLevel = lvl;
+          }
+          const setLabel = (lvl === "Hiragana" || lvl === "Katakana")
+            ? `${lvl} · Set 1`
+            : `${lvl} · Set 1 (1–${set1Chunk.length})`;
+          const setKey = `${lvl}_set_1`;
+          openStudyPicker(setLabel, set1Chunk.map(c => c.char), setKey);
+        });
+      }
+
+      // Sign Out Local Storage & In-Memory Progress Cleanup (prevents cross-account sync on same device)
+      window.clearLocalAccountDataOnSignOut = function() {
+        const accountKeys = [
+          "kanji_studio_state_v1",
+          "nihonify_user_profile_v1",
+          "nihonify_badges_v1",
+          "nihonify_saved_sessions_v1",
+          "nihonify_test_history_v1",
+          "nihonify_mcq_saved_v1",
+          "nihonify_mcq_stats_v1",
+          "nihonify_mcq_prefs_v1",
+          "nihonify_auth_ok",
+          "nihonify_vip_boot",
+          "nihonify_session_id",
+          "nihonify_designer_normal_lock",
+          "nihonify_designer_strict_mode"
+        ];
+        try {
+          accountKeys.forEach(k => localStorage.removeItem(k));
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("nihonify_pending_profile_")) toRemove.push(k);
+          }
+          toRemove.forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+
+        // Reset in-memory user progress without calling saveState() so storage stays spotless until next login
+        try {
+          state.progress = {};
+          state.favorites = {};
+          state.setStats = {};
+          state.writingStats = {};
+          state.practiceCounts = {};
+          state.dailyActivity = {};
+          state.dailyGoal = { target: 10, bestStreak: 0, goalCompletedDates: {} };
+          state.srs = {};
+          state.customSets = [{ id: "doubt", name: "Doubt List", chars: [], createdAt: 0 }];
+          state.speedBest = {};
+          state.mockBest = {};
+          state.mockHistory = [];
+          state.lastBackup = null;
+          state.updatedAt = 0;
+          state.lastStudiedSet = null;
+          state.unlockAll = false;
+          state.isDesigner = false;
+          state.currentUserEmail = "";
+          state.currentUserVerified = false;
+          if (typeof window.updateHeaderProfileChip === "function") window.updateHeaderProfileChip();
+        } catch (e) {}
+      };
+    })();
+
   </script>
 </body>
 
