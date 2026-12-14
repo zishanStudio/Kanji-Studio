@@ -70,7 +70,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/signing.keystore
           ls -lh android/app/signing.keystore
 
-      - name: Set App Version (8.0.0), Signing Config, Icon, Splash & Notification Permission
+      - name: Set App Version (8.1.1), Signing Config, Rounded Icon, Splash & Status Bar
         run: |
           python3 -m venv /tmp/pyvenv
           /tmp/pyvenv/bin/pip install --quiet Pillow
@@ -83,15 +83,29 @@ jobs:
               main_act_lines = [
                   "package io.github.zishanstudio.nihonify;",
                   "",
+                  "import android.graphics.Color;",
+                  "import android.os.Build;",
                   "import android.os.Bundle;",
+                  "import android.view.View;",
+                  "import android.view.Window;",
                   "import android.webkit.WebView;",
                   "import androidx.activity.OnBackPressedCallback;",
+                  "import androidx.core.view.WindowInsetsControllerCompat;",
                   "import com.getcapacitor.BridgeActivity;",
                   "",
                   "public class MainActivity extends BridgeActivity {",
                   "    @Override",
                   "    protected void onCreate(Bundle savedInstanceState) {",
                   "        super.onCreate(savedInstanceState);",
+                  "        try {",
+                  "            Window window = getWindow();",
+                  '            window.setStatusBarColor(Color.parseColor("#f8f9fc"));',
+                  '            window.setNavigationBarColor(Color.parseColor("#ffffff"));',
+                  "            View decorView = window.getDecorView();",
+                  "            WindowInsetsControllerCompat insetsCtrl = new WindowInsetsControllerCompat(window, decorView);",
+                  "            insetsCtrl.setAppearanceLightStatusBars(true);",
+                  "            insetsCtrl.setAppearanceLightNavigationBars(true);",
+                  "        } catch (Exception ignored) {}",
                   "        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {",
                   "            @Override",
                   "            public void handleOnBackPressed() {",
@@ -115,13 +129,13 @@ jobs:
               ]
               with open(main_act_path, "w", encoding="utf-8") as f:
                   f.write("\n".join(main_act_lines))
-              print("Patched MainActivity.java with clean Back navigation from Google Sign-In!")
+              print("Patched MainActivity.java with clean Status Bar & Back navigation!")
 
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
-          g = re.sub(r"versionCode\s+\d+", "versionCode 800", g)
-          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.0.0"', g)
+          g = re.sub(r"versionCode\s+\d+", "versionCode 811", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.1"', g)
 
           signing_block = """    signingConfigs {
               release {
@@ -172,7 +186,7 @@ jobs:
 
           res_dir = "android/app/src/main/res"
 
-          def make_rounded(img, radius_ratio=0.22):
+          def make_rounded(img, radius_ratio=0.24):
               w, h = img.size
               r = int(min(w, h) * radius_ratio)
               mask = Image.new("L", (w, h), 0)
@@ -204,22 +218,37 @@ jobs:
                   "mipmap-xxhdpi": 144,
                   "mipmap-xxxhdpi": 192,
               }
+
+              # Crisp Adaptive Icon Foreground (centered inside Android's 66% safe zone with rounded squircle edges)
               for folder, px in fg_sizes.items():
                   d = os.path.join(res_dir, folder)
                   os.makedirs(d, exist_ok=True)
-                  canvas = Image.new("RGBA", (px, px), (67, 71, 168, 255))
-                  inner = int(px * 0.76)
-                  icon_resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
+                  canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+                  inner = int(px * 0.66)
+                  icon_resized = make_rounded(src.resize((inner, inner), Image.Resampling.LANCZOS), 0.24)
                   offset = (px - inner) // 2
                   canvas.paste(icon_resized, (offset, offset), icon_resized)
                   canvas.save(os.path.join(d, "ic_launcher_foreground.png"))
 
+              # Rounded Squircle Legacy Icons (for older launchers & notifications)
               for folder, px in legacy_sizes.items():
                   d = os.path.join(res_dir, folder)
                   os.makedirs(d, exist_ok=True)
-                  rounded_legacy = make_rounded(src.resize((px, px), Image.Resampling.LANCZOS), 0.22)
+                  rounded_legacy = make_rounded(src.resize((px, px), Image.Resampling.LANCZOS), 0.24)
                   rounded_legacy.save(os.path.join(d, "ic_launcher.png"))
                   rounded_legacy.save(os.path.join(d, "ic_launcher_round.png"))
+
+              # Dedicated Android 12+ Splash Screen Icon (576x576 transparent canvas with rounded squircle centered in 60% safe circle)
+              # Fixes missing logo in Samsung Secure Folder and all Android 12-15 devices!
+              splash_icon_canvas = Image.new("RGBA", (576, 576), (0, 0, 0, 0))
+              sp_inner = int(576 * 0.58)
+              sp_logo = make_rounded(src.resize((sp_inner, sp_inner), Image.Resampling.LANCZOS), 0.24)
+              sp_off = (576 - sp_inner) // 2
+              splash_icon_canvas.paste(sp_logo, (sp_off, sp_off), sp_logo)
+              for drw in ["drawable", "drawable-nodpi", "drawable-xxxhdpi"]:
+                  dd = os.path.join(res_dir, drw)
+                  os.makedirs(dd, exist_ok=True)
+                  splash_icon_canvas.save(os.path.join(dd, "splash_icon.png"))
 
               def load_clean_font(sz):
                   for fp in [
@@ -233,8 +262,8 @@ jobs:
 
               def make_splash(sw, sh):
                   sp = Image.new("RGBA", (sw, sh), (248, 249, 252, 255))
-                  icon_sz = int(min(sw, sh) * 0.20)
-                  rounded_ic = make_rounded(src.resize((icon_sz, icon_sz), Image.Resampling.LANCZOS), 0.22)
+                  icon_sz = int(min(sw, sh) * 0.22)
+                  rounded_ic = make_rounded(src.resize((icon_sz, icon_sz), Image.Resampling.LANCZOS), 0.24)
                   cx = (sw - icon_sz) // 2
                   cy = (sh - icon_sz) // 2 - int(min(sw, sh) * 0.025)
                   sp.paste(rounded_ic, (cx, cy), rounded_ic)
@@ -268,7 +297,7 @@ jobs:
                       '        <item name="android:background">@drawable/splash</item>',
                       '        <item name="android:windowBackground">@drawable/splash</item>',
                       '        <item name="windowSplashScreenBackground">#4347a8</item>',
-                      '        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>',
+                      '        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>',
                       '        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>',
                       '    </style>',
                   ])
@@ -297,5 +326,5 @@ jobs:
       - name: Upload Signed Nihonify.apk Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nihonify-Signed-Release-APK-v8.0.0
+          name: Nihonify-Signed-Release-APK-v8.1.1
           path: Nihonify.apk
