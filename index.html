@@ -1678,7 +1678,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.0</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.1.1</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -1690,7 +1690,7 @@
         <div id="settingsOfficialNoticeCard" class="bg-emerald-50/80 rounded-3xl border border-emerald-200 p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-xs font-extrabold text-emerald-900">✅ Official Support &amp; Bug Report</div>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.0 · Official</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.1.1 · Official</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">
             If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
@@ -3243,7 +3243,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.0</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.1.1</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -4013,7 +4013,7 @@
           </div>
         </div>
         <div id="fbBugMetaBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
-          Auto-attached: <strong id="fbBugMetaText">v8.0</strong>
+          Auto-attached: <strong id="fbBugMetaText">v8.1.1</strong>
         </div>
         <div>
           <label id="fbMsgLabel" class="block text-[11px] font-extrabold text-slate-700 mb-1">Your message</label>
@@ -4066,7 +4066,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.0 · Created by Nihonify Official Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.1.1 · Created by Nihonify Official Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -12364,9 +12364,9 @@
         } catch (_) {}
         const ua = String(navigator.userAgent || "");
         const os = /android/i.test(ua) ? "Android" : (/iphone|ipad|ipod/i.test(ua) ? "iOS" : "Desktop");
-        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.0" };
-        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.0" };
-        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.0" };
+        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.1.1" };
+        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.1.1" };
+        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.1.1" };
       }
       window.getNihonifyPlatformInfo = getNihonifyPlatformInfo;
 
@@ -14914,7 +14914,7 @@
         if (bugTxt) {
           const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
           const scr = typeof window.getNihonifyCurrentActivity === "function" ? window.getNihonifyCurrentActivity() : "App";
-          bugTxt.textContent = `${plat} · ${scr} · v8.0`;
+          bugTxt.textContent = `${plat} · ${scr} · v8.1.1`;
         }
         if (msgInp) msgInp.placeholder = isBug ? "Describe the bug and steps to reproduce..." : "Share what you liked or what we should improve...";
         if (subBtn) {
@@ -15794,7 +15794,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v8.0</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v8.1.1</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -15993,11 +15993,11 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v8.0 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.0)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v8.1.1 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.1.1)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v8.1.1:</strong> ${hi ? "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) में Live Word-by-Word Karaoke Highlighting, नया गोल App Icon व Splash Screen फिक्स और तेज़ Offline/Online अपडेट!" : "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) Live Word-by-Word Karaoke Highlighting, New Rounded App Icon &amp; Splash Screen Fix, plus faster Online/Offline updates!"}</li>
                 <li><strong>v8.0:</strong> ${hi ? "असली JLPT Exam Engine — नया 🏆 Timed JLPT Mock Exam (N5–N1 + Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide में 📝 Grammar Quiz (Fill-in-the-Blank + Audio) और Smart Hard Distractors!" : "Real JLPT Exam Engine — New 🏆 Timed JLPT Mock Exam (N5–N1 &amp; Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide 📝 Quiz (Fill-in-the-Blank + Audio) &amp; Smart Hard Distractors!"}</li>
-                <li><strong>v7.9:</strong> ${hi ? "पूरा JLPT N5–N1 महा-अपडेट! अब N5 से N1 तक 2,137 Kanji, 8,700+ शब्द और 629 Grammar Rules (Romaji, हिंदी और ऑडियो के साथ) 100% ऑफ़लाइन!" : "Complete JLPT N5–N1 Library — 2,137 Kanji, 8,700+ Vocabulary words &amp; 629 Grammar Rules (Romaji, Hindi &amp; Audio) 100% offline!"}</li>
               </ul>
             </div>
 
@@ -24911,8 +24911,8 @@
   <!-- Nihonify Native APK Auto-Update Checker -->
   <script>
     (function () {
-      const LATEST_NATIVE_APK_BUILD = 800; // Bump this when releasing a newer Native APK (matches versionCode in build-apk.yml)
-      const LATEST_NATIVE_APK_VERSION = "8.0.0";
+      const LATEST_NATIVE_APK_BUILD = 811; // Bump this when releasing a newer Native APK (matches versionCode in build-apk.yml)
+      const LATEST_NATIVE_APK_VERSION = "8.1.1";
       const APK_DOWNLOAD_URL = "https://zishanstudio.github.io/Kanji-Studio/download.html";
 
       function isNativeCap() {
