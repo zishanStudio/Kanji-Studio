@@ -946,12 +946,20 @@
         }, 2600);
       }
 
-      const dlBtn = document.getElementById("downloadApkBtn");
-      if (dlBtn) {
-        dlBtn.addEventListener("click", function () {
-          showToast("Downloading Nihonify v8.1.1 APK...");
+      const isAndroidWebView =
+        !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) ||
+        /; wv\)/i.test(navigator.userAgent || "");
+      const EXTERNAL_APK_URL = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
+
+      document.querySelectorAll('a[href="./Nihonify.apk"]').forEach(function (btn) {
+        if (isAndroidWebView) {
+          btn.setAttribute("href", EXTERNAL_APK_URL);
+          btn.removeAttribute("download");
+        }
+        btn.addEventListener("click", function () {
+          showToast(isAndroidWebView ? "Opening Chrome to download Nihonify v8.1.1 APK..." : "Downloading Nihonify v8.1.1 APK...");
         });
-      }
+      });
 
       const shareBtn = document.getElementById("shareBtn");
       if (shareBtn) {
