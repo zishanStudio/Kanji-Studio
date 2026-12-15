@@ -781,10 +781,25 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
         </button>
         <div class="relative">
-          <button id="headerMenuBtn" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition font-bold text-lg" title="Menu" aria-label="Menu">
+          <button id="headerMenuBtn" class="relative w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition font-bold text-lg" title="Menu" aria-label="Menu">
             ⋮
+            <span id="headerMenuUnreadDot" class="hidden absolute -top-1 -right-1 flex h-3 w-3 pointer-events-none">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-80"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500 ring-2 ring-white"></span>
+            </span>
           </button>
-          <div id="headerMenuDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-50">
+          <div id="headerMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-50">
+            <button id="adminInboxMenuBtn" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-indigo-700 hover:bg-indigo-50 flex items-center justify-between gap-2 transition">
+              <span class="truncate">💬 Message from Admin</span>
+              <span id="adminInboxMenuBadge" class="hidden inline-flex items-center gap-1 shrink-0">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-80"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                </span>
+                <span id="adminInboxMenuCount" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">1</span>
+              </span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
             <button id="themeToggleBtn" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between transition">
               <span id="themeToggleLabel">🌙 Dark Mode</span>
             </button>
@@ -3972,6 +3987,44 @@
         <button id="adminUnlockNoticeOkBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
           🎉 Awesome, Let's Study!
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User: Message from Admin Inbox Modal -->
+  <div id="userAdminMessagesModal" class="hidden fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[85vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-pink-50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 truncate">💬 Message from Admin</h3>
+          <p class="text-[11px] text-slate-500 truncate">Direct updates &amp; notes from Nihonify Official</p>
+        </div>
+        <button id="uamCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/80 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="uamListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50/60"></div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-white">
+        <button id="uamDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Designer: Send Direct Message to User Modal (with Seen Status) -->
+  <div id="designerSendMsgModal" class="hidden fixed inset-0 z-[90] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 truncate">✉️ Message User</h3>
+          <p id="dsmUserSub" class="text-[11px] text-slate-500 truncate">User</p>
+        </div>
+        <button id="dsmCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="dsmHistoryBody" class="p-4 overflow-y-auto space-y-2 text-xs flex-1 bg-slate-50/70"></div>
+      <div class="p-3.5 border-t border-slate-200 bg-white space-y-2">
+        <textarea id="dsmMessageInput" rows="2" maxlength="400" placeholder="Write a direct message for this user (emojis supported 🎉)..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
+        <div class="flex items-center gap-2">
+          <button id="dsmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+          <button id="dsmSendBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">📤 Send Message</button>
+        </div>
       </div>
     </div>
   </div>
@@ -13032,6 +13085,9 @@
                 renderActiveView();
                 if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
               }
+              if (typeof window.syncUserAdminMessages === "function") {
+                window.syncUserAdminMessages(data.adminMessages, user.uid);
+              }
               if (data.adminUnlockNotice && typeof window.showAdminUnlockNoticeIfUnseen === "function") {
                 setTimeout(() => window.showAdminUnlockNoticeIfUnseen(data.adminUnlockNotice, user.uid), 700);
               }
@@ -13131,6 +13187,9 @@
                     if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
                     if (vipChanged) showToast(newVip ? "🔓 VIP Unlocked by Designer!" : "🔒 VIP Locked by Designer.");
                     else showToast("🔓 Your Level/Set unlocks were updated by Admin!");
+                  }
+                  if (typeof window.syncUserAdminMessages === "function") {
+                    window.syncUserAdminMessages(live.adminMessages, user.uid);
                   }
                   if (live.adminUnlockNotice && typeof window.showAdminUnlockNoticeIfUnseen === "function") {
                     window.showAdminUnlockNoticeIfUnseen(live.adminUnlockNotice, user.uid);
@@ -14085,7 +14144,10 @@
                 ${(signupLevelTxt || foundViaTxt) ? `<div class="text-[10px] font-semibold text-indigo-600/90 truncate mt-0.5">${signupLevelTxt ? `🎯 ${escHtmlStr(signupLevelTxt)}` : ""}${signupLevelTxt && foundViaTxt ? " · " : ""}${foundViaTxt ? `📣 ${escHtmlStr(foundViaTxt)}` : ""}</div>` : ""}
                 </div>
               </button>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                <button class="open-admin-msg-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100" title="Send message & check Seen status">
+                  ✉️ Msg${Array.isArray(u.adminMessages) && u.adminMessages.length ? (u.adminMessages[u.adminMessages.length - 1].seen ? " ✓" : " •") : ""}
+                </button>
                 <button class="toggle-vip-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
                   isVip ? "bg-amber-100 text-amber-800 hover:bg-amber-200" : "bg-indigo-600 text-white hover:bg-indigo-700"
                 }">
@@ -14172,6 +14234,13 @@
             detailBox.classList.toggle("hidden", !opening);
             if (chev) chev.textContent = opening ? "▴ Hide" : "▾ Details";
           });
+          const msgBtn = row.querySelector(".open-admin-msg-btn");
+          if (msgBtn) {
+            msgBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (typeof window.openDesignerSendMsgModal === "function") window.openDesignerSendMsgModal(u);
+            });
+          }
           row.querySelector(".toggle-vip-btn").addEventListener("click", async (e) => {
             e.stopPropagation();
             try {
@@ -14846,6 +14915,224 @@
         modal.onclick = (ev) => { if (ev.target === modal) markSeenAndClose(); };
         modal.classList.remove("hidden");
       };
+
+      // =========================================================================
+      // DIRECT ADMIN -> USER MESSAGES (THREE-DOT RED BLINKING DOT + SEEN STATUS)
+      // =========================================================================
+      let _currentUserAdminMessages = [];
+      let _currentUserAdminMsgUid = null;
+      let _dsmTargetUser = null;
+
+      function formatShortMsgTime(iso) {
+        if (!iso) return "";
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return "";
+          return d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+        } catch (e) { return ""; }
+      }
+
+      window.refreshAdminMsgDots = function() {
+        const unread = _currentUserAdminMessages.filter(m => m && !m.seen).length;
+        const headerDot = document.getElementById("headerMenuUnreadDot");
+        const menuBadge = document.getElementById("adminInboxMenuBadge");
+        const menuCount = document.getElementById("adminInboxMenuCount");
+        if (headerDot) headerDot.classList.toggle("hidden", unread === 0);
+        if (menuBadge) menuBadge.classList.toggle("hidden", unread === 0);
+        if (menuCount) menuCount.textContent = String(unread > 9 ? "9+" : unread);
+      };
+
+      window.syncUserAdminMessages = function(msgs, uid) {
+        _currentUserAdminMsgUid = uid || _currentUserAdminMsgUid;
+        _currentUserAdminMessages = Array.isArray(msgs)
+          ? msgs.filter(m => m && typeof m.text === "string" && m.text.trim())
+          : [];
+        window.refreshAdminMsgDots();
+        const modal = document.getElementById("userAdminMessagesModal");
+        if (modal && !modal.classList.contains("hidden")) {
+          renderUserAdminMessagesList();
+        }
+      };
+
+      function renderUserAdminMessagesList(newlySeenIds) {
+        const body = document.getElementById("uamListBody");
+        if (!body) return;
+        body.innerHTML = "";
+        if (!_currentUserAdminMessages.length) {
+          body.innerHTML = '<div class="text-center py-8 space-y-1.5"><div class="text-2xl">📭</div><div class="font-bold text-slate-600">No messages from Admin yet</div><div class="text-[11px] text-slate-400">When Nihonify Admin sends you a personal message, it will appear here.</div></div>';
+          return;
+        }
+        const sorted = [..._currentUserAdminMessages].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+        sorted.forEach(m => {
+          const isNew = newlySeenIds && newlySeenIds.has(String(m.id));
+          const card = document.createElement("div");
+          card.className = "rounded-2xl border p-3.5 space-y-1.5 shadow-xs " + (isNew ? "bg-indigo-50/70 border-indigo-200" : "bg-white border-slate-200");
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between gap-2";
+          const fromSpan = document.createElement("span");
+          fromSpan.className = "text-[11px] font-extrabold text-indigo-700";
+          fromSpan.textContent = "👑 Nihonify Admin";
+          const rightWrap = document.createElement("div");
+          rightWrap.className = "flex items-center gap-1.5";
+          if (isNew) {
+            const np = document.createElement("span");
+            np.className = "px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold";
+            np.textContent = "NEW";
+            rightWrap.appendChild(np);
+          }
+          const tSpan = document.createElement("span");
+          tSpan.className = "text-[10px] font-semibold text-slate-400";
+          tSpan.textContent = formatShortMsgTime(m.sentAt);
+          rightWrap.appendChild(tSpan);
+          top.appendChild(fromSpan);
+          top.appendChild(rightWrap);
+
+          const p = document.createElement("p");
+          p.className = "text-xs sm:text-[13px] text-slate-800 font-medium leading-relaxed whitespace-pre-wrap break-words";
+          p.textContent = m.text;
+
+          card.appendChild(top);
+          card.appendChild(p);
+          body.appendChild(card);
+        });
+      }
+
+      window.openUserAdminMessagesModal = async function() {
+        const dd = document.getElementById("headerMenuDropdown");
+        if (dd) dd.classList.add("hidden");
+        const modal = document.getElementById("userAdminMessagesModal");
+        if (!modal) return;
+
+        const newlySeenIds = new Set();
+        const nowIso = new Date().toISOString();
+        let hasUnread = false;
+        const updatedMsgs = _currentUserAdminMessages.map(m => {
+          if (m && !m.seen) {
+            hasUnread = true;
+            newlySeenIds.add(String(m.id));
+            return { ...m, seen: true, seenAt: nowIso };
+          }
+          return m;
+        });
+
+        if (hasUnread) {
+          _currentUserAdminMessages = updatedMsgs;
+          window.refreshAdminMsgDots();
+        }
+        renderUserAdminMessagesList(newlySeenIds);
+        modal.classList.remove("hidden");
+
+        if (hasUnread && fbDb && (_currentUserAdminMsgUid || activeCloudUid)) {
+          const targetUid = _currentUserAdminMsgUid || activeCloudUid;
+          try {
+            await fbDb.collection("users").doc(targetUid).set({ adminMessages: updatedMsgs }, { merge: true });
+          } catch (e) {}
+        }
+      };
+
+      const adminInboxBtn = document.getElementById("adminInboxMenuBtn");
+      if (adminInboxBtn) adminInboxBtn.addEventListener("click", () => window.openUserAdminMessagesModal());
+      const closeUamModal = () => {
+        const m = document.getElementById("userAdminMessagesModal");
+        if (m) m.classList.add("hidden");
+      };
+      ["uamCloseBtn", "uamDoneBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeUamModal);
+      });
+
+      // Admin Composer Modal
+      function renderDsmHistory() {
+        const body = document.getElementById("dsmHistoryBody");
+        if (!body || !_dsmTargetUser) return;
+        const msgs = Array.isArray(_dsmTargetUser.adminMessages) ? _dsmTargetUser.adminMessages : [];
+        body.innerHTML = "";
+        if (!msgs.length) {
+          body.innerHTML = '<div class="text-center py-6 text-slate-400 font-semibold">No messages sent to this user yet.</div>';
+          return;
+        }
+        const sorted = [...msgs].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+        sorted.forEach(m => {
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-white border border-slate-200 p-3 space-y-1.5";
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between gap-2 flex-wrap";
+          const sentSpan = document.createElement("span");
+          sentSpan.className = "text-[10px] font-semibold text-slate-400";
+          sentSpan.textContent = "Sent " + formatShortMsgTime(m.sentAt);
+          const statusSpan = document.createElement("span");
+          if (m.seen) {
+            statusSpan.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold";
+            statusSpan.textContent = "✅ Seen" + (m.seenAt ? " · " + formatShortMsgTime(m.seenAt) : "");
+          } else {
+            statusSpan.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+            statusSpan.textContent = "⏳ Sent · Unread";
+          }
+          top.appendChild(sentSpan);
+          top.appendChild(statusSpan);
+
+          const p = document.createElement("p");
+          p.className = "text-xs text-slate-800 font-medium leading-relaxed whitespace-pre-wrap break-words";
+          p.textContent = m.text;
+
+          card.appendChild(top);
+          card.appendChild(p);
+          body.appendChild(card);
+        });
+      }
+
+      window.openDesignerSendMsgModal = function(u) {
+        if (!u) return;
+        _dsmTargetUser = u;
+        const sub = document.getElementById("dsmUserSub");
+        if (sub) sub.textContent = `${(u.profile && u.profile.fullName) || u.name || "User"} (${u.email || ""})`;
+        const inp = document.getElementById("dsmMessageInput");
+        if (inp) inp.value = "";
+        renderDsmHistory();
+        const modal = document.getElementById("designerSendMsgModal");
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      const closeDsmModal = () => {
+        const m = document.getElementById("designerSendMsgModal");
+        if (m) m.classList.add("hidden");
+      };
+      ["dsmCloseBtn", "dsmCancelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeDsmModal);
+      });
+      const dsmSendBtn = document.getElementById("dsmSendBtn");
+      if (dsmSendBtn) {
+        dsmSendBtn.addEventListener("click", async () => {
+          if (!_dsmTargetUser || !fbDb) { showToast("Firebase offline."); return; }
+          const inp = document.getElementById("dsmMessageInput");
+          const txt = inp ? inp.value.trim().slice(0, 400) : "";
+          if (!txt) { showToast("Please type a message first."); return; }
+          const prev = Array.isArray(_dsmTargetUser.adminMessages) ? _dsmTargetUser.adminMessages : [];
+          const nextMsgs = [...prev, {
+            id: Date.now(),
+            text: txt,
+            sentAt: new Date().toISOString(),
+            seen: false,
+            seenAt: null
+          }].slice(-20);
+          dsmSendBtn.disabled = true;
+          dsmSendBtn.textContent = "Sending...";
+          try {
+            await fbDb.collection("users").doc(_dsmTargetUser.uid).set({ adminMessages: nextMsgs }, { merge: true });
+            _dsmTargetUser.adminMessages = nextMsgs;
+            if (inp) inp.value = "";
+            renderDsmHistory();
+            showToast(`✉️ Message sent to ${_dsmTargetUser.email || "user"}!`);
+            if (_designerActiveFolder === "users") renderDesignerUsersFiltered(_designerUsersCache);
+          } catch (err) {
+            showToast("Could not send message.");
+          } finally {
+            dsmSendBtn.disabled = false;
+            dsmSendBtn.textContent = "📤 Send Message";
+          }
+        });
+      }
 
       function switchDesignerTab(folder) {
         _designerActiveFolder = folder || "home";
@@ -25952,6 +26239,7 @@
           state.lastStudiedSet = null;
           state.unlockAll = false;
           if (typeof window.normalizeCustomUnlocks === "function") state.customUnlocks = window.normalizeCustomUnlocks(null);
+      if (typeof window.syncUserAdminMessages === "function") window.syncUserAdminMessages([], null);
           state.isDesigner = false;
           state.currentUserEmail = "";
           state.currentUserVerified = false;
