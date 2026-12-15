@@ -3940,9 +3940,38 @@
         <button id="dcuCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
       <div id="dcuBody" class="p-4 overflow-y-auto space-y-3 text-xs flex-1"></div>
+      <div class="px-4 pt-2.5 pb-2 border-t border-slate-200 bg-amber-50/60 space-y-1.5">
+        <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+          <input id="dcuSendNoticeCheck" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>🎁 Show "Unlocked by Admin" popup to user</span>
+        </label>
+        <input id="dcuAdminNoteInput" type="text" maxlength="160" placeholder="Optional note (e.g. Welcome back! Enjoy Hiragana 🎉)" class="w-full px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+      </div>
       <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
         <button id="dcuCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
         <button id="dcuSaveBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">💾 Save Unlocks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Unlock Gift Celebration Modal (Shown to User on Unlock) -->
+  <div id="adminUnlockNoticeModal" class="hidden fixed inset-0 z-[95] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border-2 border-pink-200 overflow-hidden animate-fade-in">
+      <div class="bg-gradient-to-br from-pink-500 via-rose-500 to-indigo-600 px-5 py-5 text-center text-white relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl shadow-inner mb-2">🎁</div>
+        <h3 class="text-base font-black tracking-tight">Gift from Nihonify Admin!</h3>
+        <p class="text-[11px] font-semibold text-pink-100 mt-0.5">Special unlock added to your account</p>
+      </div>
+      <div class="p-5 text-center space-y-3.5">
+        <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">Admin has unlocked the following for you:</p>
+        <div id="adminUnlockNoticeBadges" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        <div id="adminUnlockNoticeNoteWrap" class="hidden rounded-2xl bg-pink-50 border border-pink-200 px-3.5 py-2.5 text-left">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-600 mb-0.5">💬 Message from Admin</div>
+          <p id="adminUnlockNoticeNoteText" class="text-xs font-semibold text-slate-700 leading-relaxed"></p>
+        </div>
+        <button id="adminUnlockNoticeOkBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
+          🎉 Awesome, Let's Study!
+        </button>
       </div>
     </div>
   </div>
@@ -13003,6 +13032,9 @@
                 renderActiveView();
                 if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
               }
+              if (data.adminUnlockNotice && typeof window.showAdminUnlockNoticeIfUnseen === "function") {
+                setTimeout(() => window.showAdminUnlockNoticeIfUnseen(data.adminUnlockNotice, user.uid), 700);
+              }
 
               // Restore / merge cloud progress seamlessly
               if (data.cloudState) {
@@ -13099,6 +13131,9 @@
                     if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
                     if (vipChanged) showToast(newVip ? "🔓 VIP Unlocked by Designer!" : "🔒 VIP Locked by Designer.");
                     else showToast("🔓 Your Level/Set unlocks were updated by Admin!");
+                  }
+                  if (live.adminUnlockNotice && typeof window.showAdminUnlockNoticeIfUnseen === "function") {
+                    window.showAdminUnlockNoticeIfUnseen(live.adminUnlockNotice, user.uid);
                   }
                 }
               });
@@ -14519,6 +14554,10 @@
         });
         const sub = document.getElementById("dcuUserSub");
         if (sub) sub.textContent = `${(u.profile && u.profile.fullName) || u.name || "User"} (${u.email || ""})`;
+        const noteInp = document.getElementById("dcuAdminNoteInput");
+        if (noteInp) noteInp.value = "";
+        const noticeChk = document.getElementById("dcuSendNoticeCheck");
+        if (noticeChk) noticeChk.checked = true;
         renderDcuBody();
         const modal = document.getElementById("designerCustomUnlockModal");
         if (modal) modal.classList.remove("hidden");
@@ -14675,13 +14714,76 @@
             vipUnlocked: _dcuDraftVip,
             customUnlocks: { levels: Array.from(_dcuDraftLevels), sets: setsObj }
           };
+          const noticeChkEl = document.getElementById("dcuSendNoticeCheck");
+          const noteInpEl = document.getElementById("dcuAdminNoteInput");
+          const shouldNotify = !noticeChkEl || noticeChkEl.checked;
+          const adminNote = noteInpEl ? noteInpEl.value.trim().slice(0, 160) : "";
+
+          if (shouldNotify) {
+            const prevVip = !!_dcuTargetUser.vipUnlocked;
+            const prevCU = normalizeCustomUnlocks(_dcuTargetUser.customUnlocks);
+            const prevLevelsSet = new Set(prevCU.levels || []);
+            const lvOrder = ["Hiragana", "Katakana", "N5", "N4", "N3", "N2", "N1"];
+            const formatLv = (lv) => (lv === "Hiragana" || lv === "Katakana") ? lv : `JLPT ${lv}`;
+            const newlyUnlocked = [];
+            const allUnlocked = [];
+            let removedAny = false;
+
+            if (_dcuDraftVip) {
+              allUnlocked.push("Master VIP (All Levels & Sets)");
+              if (!prevVip) newlyUnlocked.push("Master VIP (All Levels & Sets)");
+            } else {
+              if (prevVip) removedAny = true;
+              lvOrder.forEach(lv => {
+                const hasNow = _dcuDraftLevels.has(lv);
+                const hadBefore = prevLevelsSet.has(lv);
+                if (hasNow) {
+                  allUnlocked.push(formatLv(lv));
+                  if (!hadBefore) newlyUnlocked.push(formatLv(lv));
+                } else if (hadBefore) {
+                  removedAny = true;
+                }
+              });
+              ["N5", "N4", "N3", "N2", "N1"].forEach(lv => {
+                if (_dcuDraftLevels.has(lv)) return;
+                const nowSets = setsObj[lv] || [];
+                const prevSetsArr = (prevCU.sets && prevCU.sets[lv]) ? prevCU.sets[lv] : [];
+                const prevSets = new Set(prevSetsArr);
+                const addedSets = nowSets.filter(n => !prevSets.has(n));
+                if (prevSetsArr.some(n => !nowSets.includes(n))) removedAny = true;
+                if (nowSets.length) {
+                  allUnlocked.push(nowSets.length <= 4 ? `${formatLv(lv)} (Set ${nowSets.join(", ")})` : `${formatLv(lv)} (${nowSets.length} Sets)`);
+                }
+                if (addedSets.length) {
+                  newlyUnlocked.push(addedSets.length <= 4 ? `${formatLv(lv)} (Set ${addedSets.join(", ")})` : `${formatLv(lv)} (+${addedSets.length} Sets)`);
+                }
+              });
+            }
+
+            const noticeItems = newlyUnlocked.length
+              ? newlyUnlocked
+              : ((!removedAny && allUnlocked.length) || adminNote ? allUnlocked : []);
+
+            if (noticeItems.length || adminNote) {
+              payload.adminUnlockNotice = {
+                id: Date.now(),
+                items: noticeItems,
+                note: adminNote,
+                at: new Date().toISOString()
+              };
+            }
+          }
+
           dcuSave.disabled = true;
           dcuSave.textContent = "Saving...";
           try {
             await fbDb.collection("users").doc(_dcuTargetUser.uid).set(payload, { merge: true });
             _dcuTargetUser.vipUnlocked = payload.vipUnlocked;
             _dcuTargetUser.customUnlocks = payload.customUnlocks;
-            showToast(`🔑 Saved unlocks for ${_dcuTargetUser.email || "user"}!`);
+            if (payload.adminUnlockNotice) _dcuTargetUser.adminUnlockNotice = payload.adminUnlockNotice;
+            showToast(payload.adminUnlockNotice
+              ? `🎁 Saved & unlock popup sent to ${_dcuTargetUser.email || "user"}!`
+              : `🔑 Saved unlocks for ${_dcuTargetUser.email || "user"}!`);
             closeDcuModal();
             if (_designerActiveFolder === "unlocks") renderDesignerUnlocksFolder(_designerUsersCache);
             if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
@@ -14694,6 +14796,56 @@
           }
         });
       }
+
+      const _seenAdminNoticeMem = new Set();
+      window.showAdminUnlockNoticeIfUnseen = function(notice, uid) {
+        if (!notice || !notice.id) return;
+        const noticeId = String(notice.id);
+        const key = "nihonify_seen_admin_unlock_" + (uid || "anon");
+        if (_seenAdminNoticeMem.has(key + ":" + noticeId)) return;
+        try {
+          const lastSeen = localStorage.getItem(key);
+          if (lastSeen && Number(lastSeen) >= Number(noticeId)) return;
+        } catch (e) {}
+
+        const items = Array.isArray(notice.items) ? notice.items.filter(Boolean) : [];
+        const note = typeof notice.note === "string" ? notice.note.trim() : "";
+        if (!items.length && !note) return;
+
+        const modal = document.getElementById("adminUnlockNoticeModal");
+        const badgesEl = document.getElementById("adminUnlockNoticeBadges");
+        const noteWrap = document.getElementById("adminUnlockNoticeNoteWrap");
+        const noteText = document.getElementById("adminUnlockNoticeNoteText");
+        const okBtn = document.getElementById("adminUnlockNoticeOkBtn");
+        if (!modal || !badgesEl) return;
+
+        badgesEl.innerHTML = "";
+        (items.length ? items : ["Special Access"]).forEach(label => {
+          const span = document.createElement("span");
+          span.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold";
+          span.textContent = "🔓 " + String(label);
+          badgesEl.appendChild(span);
+        });
+
+        if (noteWrap && noteText) {
+          if (note) {
+            noteText.textContent = note;
+            noteWrap.classList.remove("hidden");
+          } else {
+            noteText.textContent = "";
+            noteWrap.classList.add("hidden");
+          }
+        }
+
+        _seenAdminNoticeMem.add(key + ":" + noticeId);
+        const markSeenAndClose = () => {
+          try { localStorage.setItem(key, noticeId); } catch (e) {}
+          modal.classList.add("hidden");
+        };
+        if (okBtn) okBtn.onclick = markSeenAndClose;
+        modal.onclick = (ev) => { if (ev.target === modal) markSeenAndClose(); };
+        modal.classList.remove("hidden");
+      };
 
       function switchDesignerTab(folder) {
         _designerActiveFolder = folder || "home";
