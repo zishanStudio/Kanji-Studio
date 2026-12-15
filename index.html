@@ -4043,6 +4043,27 @@
     </div>
   </div>
 
+  <!-- Designer: Remove / Restore User Confirmation Modal -->
+  <div id="designerRemoveConfirmModal" class="hidden fixed inset-0 z-[94] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-rose-50/70 flex items-center gap-2.5">
+        <span id="drcIcon" class="text-xl">⚠️</span>
+        <h3 id="drcTitle" class="text-sm font-extrabold text-slate-900">Remove User?</h3>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <p id="drcMessage" class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed"></p>
+        <div id="drcUserCard" class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+          <div id="drcUserName" class="text-xs font-extrabold text-slate-900 truncate"></div>
+          <div id="drcUserEmail" class="text-[11px] font-semibold text-slate-500 truncate mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <button id="drcCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+          <button id="drcConfirmBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">Yes, Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- User Level & Set Unlock Request Modal (Onboarding N4-N1 + Settings) -->
   <div id="userUnlockRequestModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
@@ -12964,7 +12985,11 @@
               const docRef = fbDb.collection("users").doc(user.uid);
               const snap = await docRef.get();
               const data = snap.exists ? snap.data() : {};
-              if (data.blocked) {
+              const isDesignerImmune = (state.currentUserEmail || "").toLowerCase() === "zishan41965@gmail.com";
+              if (data.blocked && isDesignerImmune) {
+                docRef.set({ blocked: false }, { merge: true }).catch(() => {});
+              }
+              if (data.blocked && !isDesignerImmune) {
                 activeCloudUid = null;
                 try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
                 document.documentElement.classList.add("ks-auth-locked");
@@ -13156,7 +13181,7 @@
                     }
                   }
                 } catch (e) {}
-                if (live.blocked) {
+                if (live.blocked && (state.currentUserEmail || "").toLowerCase() !== "zishan41965@gmail.com") {
                   if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
                   setLocalSessionId("");
                   try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
@@ -14159,11 +14184,12 @@
                 </div>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button class="toggle-block-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
-                  isBlocked ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"
-                }">
-                  ${isBlocked ? "Restore" : "Remove"}
-                </button>
+                ${((u.email || "").toLowerCase() === "zishan41965@gmail.com")
+                  ? '<span class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">👑 Admin</span>'
+                  : `<button class="toggle-block-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
+                      isBlocked ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"
+                    }">${isBlocked ? "Restore" : "Remove"}</button>`
+                }
               </div>
             </div>
             <div class="user-detail-box hidden rounded-xl bg-white border border-slate-200 p-3 space-y-2.5 text-[11px]">
@@ -14241,16 +14267,15 @@
             if (chev) chev.textContent = opening ? "▴ Hide" : "▾ Details";
           });
 
-          row.querySelector(".toggle-block-btn").addEventListener("click", async (e) => {
-            e.stopPropagation();
-            try {
-              await fbDb.collection("users").doc(u.uid).set({ blocked: !isBlocked }, { merge: true });
-              showToast(isBlocked ? `${u.email} restored` : `${u.email} removed`);
-              loadDesignerUsersList();
-            } catch (err) {
-              showToast("Could not update user.");
-            }
-          });
+          const blockBtn = row.querySelector(".toggle-block-btn");
+          if (blockBtn) {
+            blockBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (typeof window.openDesignerRemoveConfirm === "function") {
+                window.openDesignerRemoveConfirm(u, isBlocked);
+              }
+            });
+          }
           listEl.appendChild(row);
         });
       }
@@ -15160,6 +15185,80 @@
           } finally {
             dsmSendBtn.disabled = false;
             dsmSendBtn.textContent = "📤 Send Message";
+          }
+        });
+      }
+
+      // Remove / Restore Confirmation Modal Controller
+      let _drcTargetUser = null;
+      let _drcWasBlocked = false;
+
+      window.openDesignerRemoveConfirm = function(u, wasBlocked) {
+        if (!u) return;
+        if ((u.email || "").toLowerCase() === "zishan41965@gmail.com") {
+          showToast("👑 Admin account cannot be removed.");
+          return;
+        }
+        _drcTargetUser = u;
+        _drcWasBlocked = !!wasBlocked;
+        const name = (u.profile && u.profile.fullName) || u.name || "this user";
+        const email = u.email || "No email";
+        const modal = document.getElementById("designerRemoveConfirmModal");
+        const iconEl = document.getElementById("drcIcon");
+        const titleEl = document.getElementById("drcTitle");
+        const msgEl = document.getElementById("drcMessage");
+        const nameEl = document.getElementById("drcUserName");
+        const emailEl = document.getElementById("drcUserEmail");
+        const confirmBtn = document.getElementById("drcConfirmBtn");
+        if (!modal) return;
+
+        if (_drcWasBlocked) {
+          if (iconEl) iconEl.textContent = "✅";
+          if (titleEl) titleEl.textContent = "Restore User?";
+          if (msgEl) msgEl.textContent = `Do you want to restore ${name}?`;
+          if (confirmBtn) {
+            confirmBtn.textContent = "Yes, Restore";
+            confirmBtn.className = "flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition";
+          }
+        } else {
+          if (iconEl) iconEl.textContent = "⚠️";
+          if (titleEl) titleEl.textContent = "Remove User?";
+          if (msgEl) msgEl.textContent = `Do you want to remove ${name}?`;
+          if (confirmBtn) {
+            confirmBtn.textContent = "Yes, Remove";
+            confirmBtn.className = "flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition";
+          }
+        }
+        if (nameEl) nameEl.textContent = name;
+        if (emailEl) emailEl.textContent = email;
+        modal.classList.remove("hidden");
+      };
+
+      const closeDrcModal = () => {
+        const m = document.getElementById("designerRemoveConfirmModal");
+        if (m) m.classList.add("hidden");
+      };
+      const drcCancelBtn = document.getElementById("drcCancelBtn");
+      if (drcCancelBtn) drcCancelBtn.addEventListener("click", closeDrcModal);
+      const drcConfirmBtn = document.getElementById("drcConfirmBtn");
+      if (drcConfirmBtn) {
+        drcConfirmBtn.addEventListener("click", async () => {
+          if (!_drcTargetUser || !fbDb) { closeDrcModal(); return; }
+          if ((_drcTargetUser.email || "").toLowerCase() === "zishan41965@gmail.com") {
+            closeDrcModal();
+            showToast("👑 Admin account cannot be removed.");
+            return;
+          }
+          drcConfirmBtn.disabled = true;
+          try {
+            await fbDb.collection("users").doc(_drcTargetUser.uid).set({ blocked: !_drcWasBlocked }, { merge: true });
+            showToast(_drcWasBlocked ? `${_drcTargetUser.email} restored` : `${_drcTargetUser.email} removed`);
+            closeDrcModal();
+            loadDesignerUsersList();
+          } catch (err) {
+            showToast("Could not update user.");
+          } finally {
+            drcConfirmBtn.disabled = false;
           }
         });
       }
