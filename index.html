@@ -3905,7 +3905,7 @@
             </div>
           </button>
 
-          <button type="button" data-designer-folder="unlocks" class="designer-folder-card sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 hover:border-emerald-400 shadow-sm text-left transition flex items-start gap-3">
+          <button type="button" data-designer-folder="unlocks" class="designer-folder-card p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 hover:border-emerald-400 shadow-sm text-left transition flex items-start gap-3">
             <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">🔑</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -3913,6 +3913,17 @@
                 <span id="dfBadgeUnlocks" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Level &amp; Sets</span>
               </div>
               <p class="text-[11px] text-slate-600 mt-0.5">Unlock Hiragana, Katakana, N5–N1 or individual Kanji Sets per user</p>
+            </div>
+          </button>
+
+          <button type="button" data-designer-folder="messages" class="designer-folder-card p-4 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 hover:border-sky-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">✉️</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">6. Message to Users</span>
+                <span id="dfBadgeMessages" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Direct</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Send direct messages to any user &amp; check Seen status</p>
             </div>
           </button>
         </div>
@@ -3941,6 +3952,9 @@
 
       <!-- Folder 5: Custom Unlock Manager -->
       <div id="designerUnlocksPanel" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
+
+      <!-- Folder 6: Message to Users -->
+      <div id="designerMessagesPanel" class="hidden p-4 overflow-y-auto space-y-2.5 text-xs flex-1"></div>
     </div>
   </div>
 
@@ -14144,15 +14158,7 @@
                 ${(signupLevelTxt || foundViaTxt) ? `<div class="text-[10px] font-semibold text-indigo-600/90 truncate mt-0.5">${signupLevelTxt ? `🎯 ${escHtmlStr(signupLevelTxt)}` : ""}${signupLevelTxt && foundViaTxt ? " · " : ""}${foundViaTxt ? `📣 ${escHtmlStr(foundViaTxt)}` : ""}</div>` : ""}
                 </div>
               </button>
-              <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                <button class="open-admin-msg-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100" title="Send message & check Seen status">
-                  ✉️ Msg${Array.isArray(u.adminMessages) && u.adminMessages.length ? (u.adminMessages[u.adminMessages.length - 1].seen ? " ✓" : " •") : ""}
-                </button>
-                <button class="toggle-vip-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
-                  isVip ? "bg-amber-100 text-amber-800 hover:bg-amber-200" : "bg-indigo-600 text-white hover:bg-indigo-700"
-                }">
-                  ${isVip ? "Lock VIP" : "Unlock VIP"}
-                </button>
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button class="toggle-block-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
                   isBlocked ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"
                 }">
@@ -14234,23 +14240,7 @@
             detailBox.classList.toggle("hidden", !opening);
             if (chev) chev.textContent = opening ? "▴ Hide" : "▾ Details";
           });
-          const msgBtn = row.querySelector(".open-admin-msg-btn");
-          if (msgBtn) {
-            msgBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              if (typeof window.openDesignerSendMsgModal === "function") window.openDesignerSendMsgModal(u);
-            });
-          }
-          row.querySelector(".toggle-vip-btn").addEventListener("click", async (e) => {
-            e.stopPropagation();
-            try {
-              await fbDb.collection("users").doc(u.uid).set({ vipUnlocked: !isVip }, { merge: true });
-              showToast(!isVip ? `VIP unlocked for ${u.email}` : `VIP locked for ${u.email}`);
-              loadDesignerUsersList();
-            } catch (err) {
-              showToast("Could not update VIP status.");
-            }
-          });
+
           row.querySelector(".toggle-block-btn").addEventListener("click", async (e) => {
             e.stopPropagation();
             try {
@@ -14569,6 +14559,46 @@
             <button type="button" class="open-dcu-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0">🔑 Unlock</button>
           `;
           row.querySelector(".open-dcu-btn").addEventListener("click", () => window.openDesignerCustomUnlockModal(u));
+          panel.appendChild(row);
+        });
+      }
+
+      function renderDesignerMessagesFolder(users) {
+        const panel = document.getElementById("designerMessagesPanel");
+        if (!panel) return;
+        panel.innerHTML = "";
+        if (!users || !users.length) {
+          panel.innerHTML = '<div class="text-slate-400 text-center py-8">No users found yet.</div>';
+          return;
+        }
+        users.forEach(u => {
+          const plat = getUserPlatformMeta(u);
+          const msgs = Array.isArray(u.adminMessages) ? u.adminMessages : [];
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          let statusHtml = '<span class="text-slate-400">No messages sent yet</span>';
+          if (lastMsg) {
+            const preview = escHtmlStr((lastMsg.text || "").slice(0, 42)) + ((lastMsg.text || "").length > 42 ? "…" : "");
+            const badge = lastMsg.seen
+              ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold">✅ Seen</span>'
+              : '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">⏳ Unread</span>';
+            statusHtml = `${badge} <span class="text-slate-600">${preview}</span>`;
+          }
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2";
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
+                <span>${escHtmlStr((u.profile && u.profile.fullName) || u.name || "User")}</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${plat.cls}">${plat.short}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}</div>
+              <div class="text-[10px] font-semibold mt-1 flex items-center gap-1.5 flex-wrap">${statusHtml}</div>
+            </div>
+            <button type="button" class="open-dsm-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0">✉️ Message</button>
+          `;
+          row.querySelector(".open-dsm-btn").addEventListener("click", () => {
+            if (typeof window.openDesignerSendMsgModal === "function") window.openDesignerSendMsgModal(u);
+          });
           panel.appendChild(row);
         });
       }
@@ -15124,7 +15154,7 @@
             if (inp) inp.value = "";
             renderDsmHistory();
             showToast(`✉️ Message sent to ${_dsmTargetUser.email || "user"}!`);
-            if (_designerActiveFolder === "users") renderDesignerUsersFiltered(_designerUsersCache);
+            if (_designerActiveFolder === "messages") renderDesignerMessagesFolder(_designerUsersCache);
           } catch (err) {
             showToast("Could not send message.");
           } finally {
@@ -15142,6 +15172,7 @@
         const fbEl = document.getElementById("designerFeedbackPanel");
         const cPanel = document.getElementById("vipCodesAdminPanel");
         const unlEl = document.getElementById("designerUnlocksPanel");
+        const msgEl = document.getElementById("designerMessagesPanel");
         const backBtn = document.getElementById("designerBackToFoldersBtn");
         const hdr = document.getElementById("designerHeaderTitle");
 
@@ -15151,7 +15182,8 @@
           requests: "🔓 Unlock Requests",
           feedback: "💬 Feedback & Bugs",
           codes: "🎟️ VIP Codes",
-          unlocks: "🔑 Custom Unlock Manager"
+          unlocks: "🔑 Custom Unlock Manager",
+          messages: "✉️ Message to Users"
         };
         if (hdr) hdr.textContent = titles[_designerActiveFolder] || "🎛️ Designer Panel";
         if (backBtn) backBtn.classList.toggle("hidden", _designerActiveFolder === "home");
@@ -15162,6 +15194,7 @@
         if (fbEl) fbEl.classList.toggle("hidden", _designerActiveFolder !== "feedback");
         if (cPanel) cPanel.classList.toggle("hidden", _designerActiveFolder !== "codes");
         if (unlEl) unlEl.classList.toggle("hidden", _designerActiveFolder !== "unlocks");
+        if (msgEl) msgEl.classList.toggle("hidden", _designerActiveFolder !== "messages");
 
         if (_designerActiveFolder === "codes") {
           loadDesignerVipCodes();
@@ -15171,6 +15204,7 @@
             if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
             if (_designerActiveFolder === "feedback") renderDesignerFeedbackFolder(_designerUsersCache);
             if (_designerActiveFolder === "unlocks") renderDesignerUnlocksFolder(_designerUsersCache);
+            if (_designerActiveFolder === "messages") renderDesignerMessagesFolder(_designerUsersCache);
           });
         }
       }
