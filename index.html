@@ -720,6 +720,21 @@
     html.dark .ls-line-active { background: rgba(14,165,233,0.18) !important; border-color: #38bdf8 !important; }
     html.dark .ls-kword-active { background: #38bdf8; color: #0f172a !important; }
     html.dark .ls-kword-spoken { color: #7dd3fc; }
+    /* Focus Mode: Hide outer view top header (☰ Hamburger + ← Home) during active quizzes/tests */
+    #view-listening:has(#lsOptsGrid) > div:first-child,
+    #view-jlptmock:has(#mockOpts) > div:first-child,
+    #view-grammar:has(#gqOpts) > div:first-child,
+    #view-grammar:has(#sbAnswerTray) > div:first-child,
+    #view-vocabquiz:has(#vq2Opts) > div:first-child,
+    #view-phrases:has(#pqOpts) > div:first-child,
+    #view-radicals:has(#rqOptsBox) > div:first-child,
+    #view-mistake-bank:has(#mbOptsBox) > div:first-child,
+    #view-warmup:has(#wuOptsGrid) > div:first-child,
+    #view-speedwrite:has(#swActivePanel:not(.hidden)) > div:first-child,
+    #view-mocktest:has(#mtActivePanel:not(.hidden)) > div:first-child,
+    section.ks-quiz-focus-active > div:first-child {
+      display: none !important;
+    }
   </style>
   <script src="strokes-data.js" async></script>
   <script>
@@ -7608,6 +7623,25 @@
       } catch (e) {}
     };
 
+    window._stoppingAllAppAudio = false;
+    window.stopAllAppAudio = function() {
+      if (window._stoppingAllAppAudio) return;
+      window._stoppingAllAppAudio = true;
+      try {
+        if (typeof window.stopReadingPassageAudio === "function") window.stopReadingPassageAudio(true);
+      } catch (e) {}
+      try {
+        if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
+      } catch (e) {}
+      try {
+        if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts();
+      } catch (e) {}
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      window._stoppingAllAppAudio = false;
+    };
+
     function speakJapanese(text, customRate) {
       try {
         const clean = String(text || "").split(",")[0].replace(/[()\-]/g, "").trim();
@@ -8984,18 +9018,40 @@
     }
     window.resetPageScrollTop = resetPageScrollTop;
 
+    window._ksNavStack = window._ksNavStack || [];
+    window._ksIsSteppingBack = false;
+    window._ksLastDrawerNavTs = 0;
+
     function renderActiveView() {
+      const _prevViewKey = _lastViewScrollKey;
       const _curViewKey = `${state.activeTab}|${state.activeMode}|${state.activeKanjiLevel || ""}|${state.activeLevel || ""}`;
-      const _viewChanged = _curViewKey !== _lastViewScrollKey;
-      if (_viewChanged && _lastViewScrollKey) {
-        _savedViewScrollY[_lastViewScrollKey] = getCurScrollY();
+      const _viewChanged = _curViewKey !== _prevViewKey;
+      if (_viewChanged && _prevViewKey) {
+        _savedViewScrollY[_prevViewKey] = getCurScrollY();
+        if (!window._ksIsSteppingBack) {
+          const [pTab, pMode, pKanjiLvl] = _prevViewKey.split("|");
+          if (state.activeTab === "home" && state.activeMode === "browse") {
+            window._ksNavStack = [];
+          } else if (pMode === "browse" && state.activeMode === "browse" && (pTab !== state.activeTab || (pKanjiLvl || "") !== (state.activeKanjiLevel || ""))) {
+            const fromDrawer = (Date.now() - (window._ksLastDrawerNavTs || 0)) < 700;
+            window._ksLastDrawerNavTs = 0;
+            const top = window._ksNavStack[window._ksNavStack.length - 1];
+            if (!top || top.tab !== pTab || (top.kanjiLevel || "") !== (pKanjiLvl || "")) {
+              window._ksNavStack.push({ tab: pTab || "home", kanjiLevel: pKanjiLvl || null, reopenDrawer: fromDrawer });
+              if (window._ksNavStack.length > 30) window._ksNavStack.shift();
+            }
+          }
+        }
       }
       _lastViewScrollKey = _curViewKey;
       renderLevelTabs();
       renderModeTabs();
       if (_viewChanged) {
-        if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
-        try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        else {
+          if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
+          try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+        }
         const _targetY = _savedViewScrollY[_curViewKey] || 0;
         scrollToPosInstant(_targetY);
         requestAnimationFrame(() => scrollToPosInstant(_targetY));
@@ -15981,6 +16037,23 @@
           renderActiveView();
           return;
         }
+        if (Array.isArray(window._ksNavStack) && window._ksNavStack.length > 0) {
+          const prev = window._ksNavStack.pop();
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeTab = prev.tab || "home";
+            state.activeMode = "browse";
+            state.activeKanjiLevel = prev.kanjiLevel || null;
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
+          if (prev.reopenDrawer && lDrawer) {
+            if (typeof renderDrawerJlptList === "function") renderDrawerJlptList();
+            lDrawer.classList.remove("hidden");
+          }
+          return;
+        }
         if (state.activeTab !== "home") {
           state.activeTab = "home";
           renderActiveView();
@@ -16083,6 +16156,12 @@
       leftDrawerBackdrop.addEventListener("click", (e) => {
         if (e.target.id === "leftDrawerBackdrop") closeLeftDrawer();
       });
+      leftDrawerBackdrop.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (btn && btn.id !== "leftDrawerCloseBtn") {
+          window._ksLastDrawerNavTs = Date.now();
+        }
+      }, true);
 
       let settingsThemeTarget = "all"; // 'all' | 'chrome' | 'home' | 'kana' | 'kanji' | 'study'
       const TARGET_LABELS = {
@@ -19620,8 +19699,8 @@
               <span class="kanji-font text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${disp.jp}</span>
             </div>
             <div class="text-xs font-bold ${disp.isCasual ? "text-indigo-600" : "text-pink-600"}">${disp.romaji}</div>
-            <div class="text-xs font-semibold text-slate-700">${p.en}</div>
-            ${phraseShowHindi ? `<div class="text-[11px] font-medium text-slate-500">${p.hi}</div>` : ""}
+            <div class="text-xs font-semibold text-slate-700">${disp.isCasual ? String(p.en || "").replace(/\s*\((polite|formal)\)/gi, "") : p.en}</div>
+            ${phraseShowHindi ? `<div class="text-[11px] font-medium text-slate-500">${disp.isCasual ? String(p.hi || "").replace(/\s*\((विनम्र|औपचारिक)\)/g, "") : p.hi}</div>` : ""}
             ${disp.isCasual && disp.converted ? `<div class="text-[11px] text-slate-400 kanji-font pt-0.5">🎩 Polite: ${p.jp}</div>` : ""}
           </div>
           <button type="button" class="phrase-speak-btn w-11 h-11 rounded-2xl ${disp.isCasual ? "bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-700" : "bg-pink-50 hover:bg-pink-100 border-pink-200 text-pink-700"} active:scale-95 border flex items-center justify-center text-lg shrink-0 transition" title="Listen Offline">🔊</button>
@@ -22049,6 +22128,8 @@
         wuTimer = setInterval(() => {
           wuSec--;
           if (timerPill) timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          const inlineWuTimer = document.getElementById("wuInlineTimerPill");
+          if (inlineWuTimer) inlineWuTimer.textContent = `⏱ ${fmtSec(wuSec)}`;
           if (wuSec <= 0) {
             stopWuTimer();
             renderWarmupResults(true);
@@ -22065,6 +22146,11 @@
         if (subBadge) subBadge.textContent = `Question ${wuIdx + 1} / ${total} · Score: ${wuScore}`;
 
         body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <button id="wuInlineExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span class="text-xs font-bold text-slate-500">Q ${wuIdx + 1} / ${total} · Score: ${wuScore}</span>
+            <span id="wuInlineTimerPill" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-xs shrink-0">⏱ ${fmtSec(wuSec)}</span>
+          </div>
           <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <div class="h-full bg-amber-500 transition-all" style="width:${Math.round(((wuIdx + 1) / total) * 100)}%"></div>
           </div>
@@ -22087,6 +22173,9 @@
           </div>
         `;
 
+        document.getElementById("wuInlineExitBtn")?.addEventListener("click", () => {
+          if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+        });
         const grid = document.getElementById("wuOptsGrid");
         q.opts.forEach(opt => {
           const btn = document.createElement("button");
@@ -22149,6 +22238,8 @@
         wuTimer = setInterval(() => {
           wuSec--;
           if (timerPill) timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          const inlineWuTimer = document.getElementById("wuInlineTimerPill");
+          if (inlineWuTimer) inlineWuTimer.textContent = `⏱ ${fmtSec(wuSec)}`;
           if (wuSec <= 0) { stopWuTimer(); renderWarmupResults(true); }
         }, 1000);
       };
@@ -24039,7 +24130,10 @@
 
       arena.innerHTML = `
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${secMeta.cls}">${secMeta.badge}</span>
+          <div class="flex items-center gap-1.5">
+            <button id="mockInlineExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${secMeta.cls}">${secMeta.badge}</span>
+          </div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-500">Q ${mockIdx + 1}/${total}</span>
             <span id="mockClockBadge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-xs">⏱ ${fmtClock(mockSecLeft)}</span>
@@ -24057,6 +24151,9 @@
         </div>
       `;
 
+      document.getElementById("mockInlineExitBtn")?.addEventListener("click", () => {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+      });
       const optsBox = document.getElementById("mockOpts");
       const getOptKey = (o) => q.sec === "kanji" ? o.char : (q.sec === "vocab" ? (o.jp + "|" + (o.kj || "")) : o.pattern);
       const targetKey = getOptKey(q.target);
@@ -24599,8 +24696,9 @@
 
       arena.innerHTML = `
         <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
-          <span>Dialogue ${lsIdx + 1} / ${total} · <span class="text-sky-600">${it.lvl} · ${escL(it.topic)}</span></span>
-          <span class="text-emerald-600">Score: ${lsScore}</span>
+          <button id="lsInlineExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+          <span class="truncate">Dialogue ${lsIdx + 1} / ${total} · <span class="text-sky-600">${it.lvl}</span></span>
+          <span class="text-emerald-600 shrink-0">Score: ${lsScore}</span>
         </div>
         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-sky-600 transition-all" style="width:${Math.round(((lsIdx + 1) / total) * 100)}%"></div>
@@ -24649,6 +24747,9 @@
         </div>
       `;
 
+      document.getElementById("lsInlineExitBtn")?.addEventListener("click", () => {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+      });
       document.getElementById("lsPlayBtn")?.addEventListener("click", () => {
         if (lsPlaying) stopListeningAudio();
         else playDialogueSequence(it, true);
@@ -28606,9 +28707,154 @@
       }
     }
 
+    let rpAudioState = "idle"; // "idle" | "playing" | "paused"
+    let rpPlayToken = 0;
+    let rpChunks = [];
+    let rpChunkIdx = 0;
+    let rpActiveParaIdx = -1;
+
+    function buildPassageChunks(p) {
+      const out = [];
+      (p.jp || []).forEach((para, pIdx) => {
+        const parts = String(para || "").match(/[^。！？!?]+[。！？!?]?/g) || [para];
+        parts.forEach(s => {
+          const t = s.trim();
+          if (t) out.push({ text: t, paraIdx: pIdx });
+        });
+      });
+      return out;
+    }
+
+    function syncRpAudioUI() {
+      const controls = document.getElementById("rpAudioControls");
+      if (controls) {
+        if (rpAudioState === "playing") {
+          controls.innerHTML = `
+            <button id="rpPauseBtn" type="button" class="px-3 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm shrink-0 transition">⏸ Pause</button>
+            <button id="rpStopBtn" type="button" class="px-3 py-2 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">⏹ Stop</button>
+          `;
+        } else if (rpAudioState === "paused") {
+          controls.innerHTML = `
+            <button id="rpResumeBtn" type="button" class="px-3 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">▶ Resume</button>
+            <button id="rpStopBtn" type="button" class="px-3 py-2 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">⏹ Stop</button>
+          `;
+        } else {
+          controls.innerHTML = `
+            <button id="rpListenFullBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">🔊 Listen</button>
+          `;
+        }
+        wireRpAudioButtons();
+      }
+      document.querySelectorAll("[data-rp-para]").forEach(el => {
+        const idx = Number(el.dataset.rpPara);
+        const active = rpAudioState !== "idle" && idx === rpActiveParaIdx;
+        el.classList.toggle("bg-teal-50", active);
+        el.classList.toggle("border-teal-300", active);
+        el.classList.toggle("border-transparent", !active);
+      });
+    }
+
+    function stopReadingPassageAudio(silent) {
+      rpPlayToken++;
+      rpAudioState = "idle";
+      rpSpeaking = false;
+      rpChunkIdx = 0;
+      rpActiveParaIdx = -1;
+      if (!silent) {
+        try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); } catch (e) {}
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      syncRpAudioUI();
+    }
+    window.stopReadingPassageAudio = stopReadingPassageAudio;
+
+    function pauseReadingPassageAudio() {
+      if (rpAudioState !== "playing") return;
+      rpPlayToken++;
+      rpAudioState = "paused";
+      rpSpeaking = false;
+      try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); } catch (e) {}
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      syncRpAudioUI();
+    }
+
+    function speakNextRpChunk(myToken) {
+      if (myToken !== rpPlayToken || rpAudioState !== "playing") return;
+      if (rpChunkIdx >= rpChunks.length) {
+        stopReadingPassageAudio(true);
+        return;
+      }
+      const chunk = rpChunks[rpChunkIdx];
+      rpActiveParaIdx = chunk.paraIdx;
+      syncRpAudioUI();
+
+      const rate = (typeof window.getGlobalTtsRate === "function") ? window.getGlobalTtsRate() : 0.92;
+      const capTts = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) ? window.Capacitor.Plugins.TextToSpeech : null;
+
+      const onChunkDone = () => {
+        if (myToken !== rpPlayToken || rpAudioState !== "playing") return;
+        rpChunkIdx++;
+        setTimeout(() => speakNextRpChunk(myToken), 180);
+      };
+
+      if (capTts && typeof capTts.speak === "function") {
+        Promise.resolve()
+          .then(() => typeof capTts.stop === "function" ? capTts.stop().catch(() => {}) : null)
+          .then(() => capTts.speak({ text: chunk.text, lang: "ja-JP", rate, pitch: 1.0, volume: 1.0, category: "ambient" }))
+          .then(onChunkDone)
+          .catch(() => {
+            if (myToken === rpPlayToken) stopReadingPassageAudio(true);
+          });
+        return;
+      }
+
+      if ("speechSynthesis" in window) {
+        try {
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) synth.cancel();
+          const utter = new SpeechSynthesisUtterance(chunk.text);
+          utter.lang = "ja-JP";
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const jaV = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
+          if (jaV) utter.voice = jaV;
+          utter.rate = rate;
+          utter.onend = onChunkDone;
+          utter.onerror = () => {
+            if (myToken === rpPlayToken) stopReadingPassageAudio(true);
+          };
+          window._activeUtter = utter;
+          synth.speak(utter);
+          return;
+        } catch (e) {}
+      }
+      stopReadingPassageAudio(true);
+    }
+
+    function startOrResumeReadingPassageAudio(p, isResume) {
+      if (!p) return;
+      if (!isResume || !rpChunks.length || rpChunkIdx >= rpChunks.length) {
+        rpChunks = buildPassageChunks(p);
+        rpChunkIdx = 0;
+      }
+      rpPlayToken++;
+      const myToken = rpPlayToken;
+      rpAudioState = "playing";
+      rpSpeaking = true;
+      syncRpAudioUI();
+      speakNextRpChunk(myToken);
+    }
+
+    function wireRpAudioButtons() {
+      const activeP = PASSAGES.find(x => x.id === rpActiveId);
+      document.getElementById("rpListenFullBtn")?.addEventListener("click", () => startOrResumeReadingPassageAudio(activeP, false));
+      document.getElementById("rpPauseBtn")?.addEventListener("click", pauseReadingPassageAudio);
+      document.getElementById("rpResumeBtn")?.addEventListener("click", () => startOrResumeReadingPassageAudio(activeP, true));
+      document.getElementById("rpStopBtn")?.addEventListener("click", () => stopReadingPassageAudio(false));
+    }
+
     window.closeActiveReadingPassage = function() {
       rpActiveId = null;
-      rpSpeaking = false;
+      stopReadingPassageAudio(false);
       if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
       window.renderReadingPassagesView();
     };
@@ -28638,9 +28884,7 @@
                 <h3 class="kanji-font text-lg sm:text-xl font-black text-slate-900">${p.titleJp}</h3>
                 <p class="text-xs font-semibold text-slate-500">${p.titleEn} · ⏱ ${p.mins}</p>
               </div>
-              <button id="rpListenFullBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">
-                ${rpSpeaking ? "⏹ Stop" : "🔊 Listen"}
-              </button>
+              <div id="rpAudioControls" class="flex items-center gap-1.5 shrink-0"></div>
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
@@ -28654,7 +28898,7 @@
 
             <div class="space-y-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
               ${p.jp.map((para, idx) => `
-                <div class="space-y-1">
+                <div data-rp-para="${idx}" class="space-y-1 rounded-xl border border-transparent px-2 py-1.5 transition-colors">
                   <p class="kanji-font text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${para}</p>
                   ${rpShowKana && p.kana[idx] ? `<p class="kanji-font text-xs sm:text-sm font-medium text-teal-700 leading-relaxed">${p.kana[idx]}</p>` : ""}
                 </div>
@@ -28717,17 +28961,7 @@
       document.getElementById("rpBackToListBtn")?.addEventListener("click", window.closeActiveReadingPassage);
       document.getElementById("rpToggleKanaBtn")?.addEventListener("click", () => { rpShowKana = !rpShowKana; renderActivePassage(p); });
       document.getElementById("rpToggleTransBtn")?.addEventListener("click", () => { rpShowTrans = !rpShowTrans; renderActivePassage(p); });
-      document.getElementById("rpListenFullBtn")?.addEventListener("click", () => {
-        if (rpSpeaking) {
-          rpSpeaking = false;
-          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
-          renderActivePassage(p);
-          return;
-        }
-        rpSpeaking = true;
-        renderActivePassage(p);
-        if (typeof speakJapanese === "function") speakJapanese(p.jp.join(" "));
-      });
+      syncRpAudioUI();
       body.querySelectorAll("[data-rp-speak]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (typeof speakJapanese === "function") speakJapanese(btn.dataset.rpSpeak);
@@ -28813,7 +29047,7 @@
           rpShowKana = false;
           rpShowTrans = false;
           rpAnswers = {};
-          rpSpeaking = false;
+          stopReadingPassageAudio(false);
           window.renderReadingPassagesView();
         });
       });
@@ -28827,11 +29061,39 @@
       if (typeof renderActiveView === "function") renderActiveView();
     });
     document.getElementById("rpDrawerBtn")?.addEventListener("click", () => {
-      document.getElementById("drawerBtn")?.click();
+      if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
+      else document.getElementById("leftDrawerOpenBtn")?.click();
     });
   })();
   </script>
 
+  <script>
+  (function initQuizFocusModeFallback() {
+    const CHECKS = [
+      ["view-listening", () => !!document.getElementById("lsOptsGrid")],
+      ["view-jlptmock", () => !!document.getElementById("mockOpts")],
+      ["view-grammar", () => !!document.getElementById("gqOpts") || !!document.getElementById("sbAnswerTray")],
+      ["view-vocabquiz", () => !!document.getElementById("vq2Opts")],
+      ["view-phrases", () => !!document.getElementById("pqOpts")],
+      ["view-radicals", () => !!document.getElementById("rqOptsBox")],
+      ["view-mistake-bank", () => !!document.getElementById("mbOptsBox")],
+      ["view-warmup", () => !!document.getElementById("wuOptsGrid")],
+      ["view-speedwrite", () => { const el = document.getElementById("swActivePanel"); return !!(el && !el.classList.contains("hidden")); }],
+      ["view-mocktest", () => { const el = document.getElementById("mtActivePanel"); return !!(el && !el.classList.contains("hidden")); }]
+    ];
+    function syncQuizFocusMode() {
+      for (const [vid, isActive] of CHECKS) {
+        const sec = document.getElementById(vid);
+        if (sec) sec.classList.toggle("ks-quiz-focus-active", !!isActive());
+      }
+    }
+    window.syncQuizFocusMode = syncQuizFocusMode;
+    const obs = new MutationObserver(() => syncQuizFocusMode());
+    const main = document.getElementById("mainContent") || document.body;
+    if (main) obs.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    syncQuizFocusMode();
+  })();
+  </script>
 </body>
 
 </html>
