@@ -989,6 +989,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="reading-passages" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-teal-50/70 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Reading (読解)</div>
+                <div class="text-[11px] text-slate-500">N5–N1 Passages · Audio &amp; Quiz</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="mistake-bank" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-rose-50/70 text-left transition">
               <span class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🔁</span>
               <div class="min-w-0 flex-1">
@@ -1928,6 +1936,10 @@
 
       <!-- Browse Controls -->
       <div id="phrasesBrowseControls" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+          <button id="phrasesStylePoliteBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-white text-pink-700 shadow-xs text-xs font-extrabold transition">🎩 Polite (Teineigo)</button>
+          <button id="phrasesStyleCasualBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">😎 Casual (Friends)</button>
+        </div>
         <div id="phrasesLevelTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div id="phrasesCatTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         <div class="relative">
@@ -1995,6 +2007,21 @@
         <button id="roadmapBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
       </div>
       <div id="jlptRoadmapBody" class="space-y-4"></div>
+    </section>
+
+    <!-- JLPT READING PASSAGES VIEW (読解 - N5 to N1 Offline Comprehension) -->
+    <section id="view-reading-passages" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="rpDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">JLPT Reading (読解) <span class="text-teal-600">📖</span></h2>
+            <p class="text-xs text-slate-500">N5–N1 Real Passages · Furigana · Audio · Comprehension Quiz</p>
+          </div>
+        </div>
+        <button id="rpBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+      <div id="readingPassagesBody" class="space-y-4"></div>
     </section>
 
     <section id="view-mistake-bank" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
@@ -8617,7 +8644,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "reading-passages", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -8672,6 +8699,8 @@
         document.getElementById("view-practice-tracker").classList.remove("hidden");
       } else if (state.activeTab === "jlpt-roadmap") {
         document.getElementById("view-jlpt-roadmap").classList.remove("hidden");
+      } else if (state.activeTab === "reading-passages") {
+        document.getElementById("view-reading-passages").classList.remove("hidden");
       } else if (state.activeTab === "mistake-bank") {
         document.getElementById("view-mistake-bank").classList.remove("hidden");
       } else if (state.activeTab === "phrases") {
@@ -8980,6 +9009,7 @@
         else if (state.activeTab === "aboutjp" && typeof window.renderAboutJpView === "function") window.renderAboutJpView();
         else if (state.activeTab === "practice-tracker" && typeof window.renderPracticeTrackerView === "function") window.renderPracticeTrackerView();
         else if (state.activeTab === "jlpt-roadmap" && typeof window.renderJlptRoadmapView === "function") window.renderJlptRoadmapView();
+        else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
         else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
@@ -16392,6 +16422,9 @@
           } else if (act === "jlpt-roadmap") {
             state.activeTab = "jlpt-roadmap";
             state.activeMode = "browse";
+          } else if (act === "reading-passages") {
+            state.activeTab = "reading-passages";
+            state.activeMode = "browse";
           } else if (act === "mistake-bank") {
             state.activeTab = "mistake-bank";
             state.activeMode = "browse";
@@ -19129,6 +19162,104 @@
     let activePhraseCat = "all";
     let phraseSearchQ = "";
     let phraseShowHindi = true;
+    let activePhraseStyle = "polite"; // "polite" | "casual"
+
+    const CASUAL_PHRASE_MAP = {
+      "おはようございます": { jp: "おはよう", romaji: "Ohayou" },
+      "こんにちは": { jp: "やあ / こんにちは", romaji: "Yaa / Konnichiwa" },
+      "こんばんは": { jp: "こんばんは", romaji: "Konbanwa" },
+      "おやすみなさい": { jp: "おやすみ", romaji: "Oyasumi" },
+      "さようなら": { jp: "じゃあね / バイバイ", romaji: "Jaa ne / Baibai" },
+      "またね": { jp: "またね！", romaji: "Mata ne!" },
+      "はじめまして": { jp: "はじめまして！", romaji: "Hajimemashite!" },
+      "よろしくお願いします": { jp: "よろしくね", romaji: "Yoroshiku ne" },
+      "お元気ですか": { jp: "元気？", romaji: "Genki?" },
+      "元気です": { jp: "元気だよ", romaji: "Genki da yo" },
+      "ありがとうございます": { jp: "ありがとう", romaji: "Arigatou" },
+      "どういたしまして": { jp: "いいよ / 気にしないで", romaji: "Ii yo / Ki ni shinaide" },
+      "すみません": { jp: "ごめん / わるいね", romaji: "Gomen / Warui ne" },
+      "ごめんなさい": { jp: "ごめんね", romaji: "Gomen ne" },
+      "お願いします": { jp: "お願い！", romaji: "Onegai!" },
+      "はい / いいえ": { jp: "うん / ううん", romaji: "Un / Uun" },
+      "大丈夫です": { jp: "大丈夫だよ", romaji: "Daijoubu da yo" },
+      "ちょっと待ってください": { jp: "ちょっと待って", romaji: "Chotto matte" },
+      "もう一度お願いします": { jp: "もう一回お願い", romaji: "Mou ikkai onegai" },
+      "ゆっくり話してください": { jp: "ゆっくり話して", romaji: "Yukkuri hanashite" },
+      "わかりました": { jp: "わかった", romaji: "Wakatta" },
+      "わかりません": { jp: "わからない", romaji: "Wakaranai" },
+      "日本語を勉強しています": { jp: "日本語を勉強してるよ", romaji: "Nihongo o benkyou shiteru yo" },
+      "お名前は何ですか": { jp: "名前は何？", romaji: "Namae wa nani?" },
+      "いくらですか": { jp: "いくら？", romaji: "Ikura?" },
+      "トイレはどこですか": { jp: "トイレどこ？", romaji: "Toire doko?" },
+      "助けてください": { jp: "助けて！", romaji: "Tasukete!" },
+      "お疲れ様です": { jp: "お疲れ！", romaji: "Otsukare!" },
+      "お先に失礼します": { jp: "お先に！", romaji: "Osaki ni!" },
+      "いただきます": { jp: "いただきまーす！", romaji: "Itadakimaasu!" },
+      "ごちそうさまでした": { jp: "ごちそうさま！", romaji: "Gochisousama!" },
+      "いってきます": { jp: "いってくるね", romaji: "Itte kuru ne" },
+      "いってらっしゃい": { jp: "いってらっしゃい！", romaji: "Itterasshai!" },
+      "ただいま": { jp: "ただいま！", romaji: "Tadaima!" },
+      "おかえりなさい": { jp: "おかえり！", romaji: "Okaeri!" },
+      "おめでとうございます": { jp: "おめでとう！", romaji: "Omedetou!" },
+      "気をつけてください": { jp: "気をつけてね", romaji: "Ki o tsukete ne" }
+    };
+
+    function getPhraseDisplay(p) {
+      if (activePhraseStyle !== "casual") {
+        return { jp: p.jp, romaji: p.romaji, isCasual: false, converted: false };
+      }
+      if (CASUAL_PHRASE_MAP[p.jp]) {
+        return { jp: CASUAL_PHRASE_MAP[p.jp].jp, romaji: CASUAL_PHRASE_MAP[p.jp].romaji, isCasual: true, converted: true };
+      }
+      let jp = String(p.jp || "");
+      let ro = String(p.romaji || "");
+      const origJp = jp;
+      // Rule-based polite -> casual conversion for general Japanese phrases
+      if (/てください[。！!]?$/.test(jp)) {
+        jp = jp.replace(/てください([。！!]?)$/, "て$1");
+        ro = ro.replace(/\s*kudasai([.!?]*)$/i, "$1");
+      } else if (/でください[。！!]?$/.test(jp)) {
+        jp = jp.replace(/でください([。！!]?)$/, "で$1");
+        ro = ro.replace(/\s*kudasai([.!?]*)$/i, "$1");
+      } else if (/ています[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ています([。！!]?)$/, "てる$1");
+        ro = ro.replace(/te\s*imasu([.!?]*)$/i, "teru$1");
+      } else if (/ていません[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ていません([。！!]?)$/, "てない$1");
+        ro = ro.replace(/te\s*imasen([.!?]*)$/i, "tenai$1");
+      } else if (/ませんでした[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ませんでした([。！!]?)$/, "なかった$1");
+        ro = ro.replace(/masen\s*deshita([.!?]*)$/i, "nakatta$1");
+      } else if (/ました[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ました([。！!]?)$/, "た$1");
+        ro = ro.replace(/mashita([.!?]*)$/i, "ta$1");
+      } else if (/ません[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ません([。！!]?)$/, "ない$1");
+        ro = ro.replace(/masen([.!?]*)$/i, "nai$1");
+      } else if (/ましょうか[？?]?$/.test(jp)) {
+        jp = jp.replace(/ましょうか([？?]?)$/, "ようか？");
+        ro = ro.replace(/mashou\s*ka\??$/i, "you ka?");
+      } else if (/ましょう[。！!]?$/.test(jp)) {
+        jp = jp.replace(/ましょう([。！!]?)$/, "よう$1");
+        ro = ro.replace(/mashou([.!?]*)$/i, "you$1");
+      } else if (/ですか[？?]?$/.test(jp)) {
+        jp = jp.replace(/ですか([？?]?)$/, "？");
+        ro = ro.replace(/\s*desu\s*ka\??$/i, "?");
+      } else if (/でした[。！!]?$/.test(jp)) {
+        jp = jp.replace(/でした([。！!]?)$/, "だった$1");
+        ro = ro.replace(/\s*deshita([.!?]*)$/i, " datta$1");
+      } else if (/です[。！!]?$/.test(jp)) {
+        jp = jp.replace(/です([。！!]?)$/, "だよ$1");
+        ro = ro.replace(/\s*desu([.!?]*)$/i, " da yo$1");
+      } else if (/お願いします[。！!]?$/.test(jp)) {
+        jp = jp.replace(/お願いします([。！!]?)$/, "お願い$1");
+        ro = ro.replace(/onegaishimasu([.!?]*)$/i, "onegai$1");
+      } else if (/ますか[？?]?$/.test(jp)) {
+        jp = jp.replace(/ますか([？?]?)$/, "る？");
+        ro = ro.replace(/masu\s*ka\??$/i, "ru?");
+      }
+      return { jp, romaji: ro, isCasual: true, converted: jp !== origJp };
+    }
 
     // Phrase Quiz state
     let pqLevel = "ALL";
@@ -19465,25 +19596,39 @@
       }
 
       const lvlColors = { N5: "bg-emerald-100 text-emerald-700", N4: "bg-sky-100 text-sky-700", N3: "bg-indigo-100 text-indigo-700", N2: "bg-amber-100 text-amber-800", N1: "bg-rose-100 text-rose-700" };
+      const pPolBtn = document.getElementById("phrasesStylePoliteBtn");
+      const pCasBtn = document.getElementById("phrasesStyleCasualBtn");
+      if (pPolBtn && pCasBtn) {
+        pPolBtn.className = activePhraseStyle === "polite"
+          ? "py-1.5 px-2.5 rounded-lg bg-white text-pink-700 shadow-xs text-xs font-extrabold transition"
+          : "py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-extrabold transition";
+        pCasBtn.className = activePhraseStyle === "casual"
+          ? "py-1.5 px-2.5 rounded-lg bg-white text-indigo-700 shadow-xs text-xs font-extrabold transition"
+          : "py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-extrabold transition";
+      }
+
       listBox.innerHTML = "";
       filtered.forEach(p => {
+        const disp = getPhraseDisplay(p);
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex items-center justify-between gap-3";
         card.innerHTML = `
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${lvlColors[p.lvl] || "bg-slate-100 text-slate-600"}">${p.lvl}</span>
-              <span class="kanji-font text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${p.jp}</span>
+              ${disp.isCasual ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">😎 Casual</span>` : ""}
+              <span class="kanji-font text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${disp.jp}</span>
             </div>
-            <div class="text-xs font-bold text-pink-600">${p.romaji}</div>
+            <div class="text-xs font-bold ${disp.isCasual ? "text-indigo-600" : "text-pink-600"}">${disp.romaji}</div>
             <div class="text-xs font-semibold text-slate-700">${p.en}</div>
             ${phraseShowHindi ? `<div class="text-[11px] font-medium text-slate-500">${p.hi}</div>` : ""}
+            ${disp.isCasual && disp.converted ? `<div class="text-[11px] text-slate-400 kanji-font pt-0.5">🎩 Polite: ${p.jp}</div>` : ""}
           </div>
-          <button type="button" class="phrase-speak-btn w-11 h-11 rounded-2xl bg-pink-50 hover:bg-pink-100 active:scale-95 border border-pink-200 text-pink-700 flex items-center justify-center text-lg shrink-0 transition" title="Listen Offline">🔊</button>
+          <button type="button" class="phrase-speak-btn w-11 h-11 rounded-2xl ${disp.isCasual ? "bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-700" : "bg-pink-50 hover:bg-pink-100 border-pink-200 text-pink-700"} active:scale-95 border flex items-center justify-center text-lg shrink-0 transition" title="Listen Offline">🔊</button>
         `;
         const speakBtn = card.querySelector(".phrase-speak-btn");
         speakBtn.addEventListener("click", () => {
-          const cleanSpeak = p.jp.replace(/[・\/…]/g, " ");
+          const cleanSpeak = disp.jp.split("/")[0].replace(/[・\/…]/g, " ").trim();
           if (typeof speakJapanese === "function") speakJapanese(cleanSpeak);
           recordBadgeEvent("phraseListen");
         });
@@ -19512,6 +19657,14 @@
         if (typeof renderActiveView === "function") renderActiveView();
       });
     }
+    document.getElementById("phrasesStylePoliteBtn")?.addEventListener("click", () => {
+      activePhraseStyle = "polite";
+      renderPhrasesView();
+    });
+    document.getElementById("phrasesStyleCasualBtn")?.addEventListener("click", () => {
+      activePhraseStyle = "casual";
+      renderPhrasesView();
+    });
     const phrasesBackBtn = document.getElementById("phrasesBackHomeBtn");
     if (phrasesBackBtn) {
       phrasesBackBtn.addEventListener("click", () => {
@@ -24777,6 +24930,12 @@
         });
         return true;
       }
+      // 4e. JLPT Reading Passage open -> step back to passage list cleanly
+      if (state.activeTab === "reading-passages" && document.getElementById("rpActivePassage")) {
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        if (typeof window.closeActiveReadingPassage === "function") window.closeActiveReadingPassage();
+        return true;
+      }
       // 4d. Mistake Bank Practice active question (SAVE enabled)
       if (state.activeTab === "mistake-bank" && document.getElementById("mbOptsBox")) {
         openUniversalTestPause("Mistake Practice", () => {
@@ -28029,6 +28188,645 @@
       if (typeof renderActiveView === "function") renderActiveView();
     });
     document.getElementById("roadmapDrawerBtn")?.addEventListener("click", () => {
+      document.getElementById("drawerBtn")?.click();
+    });
+  })();
+  </script>
+
+
+  <!-- BATCH 3: JLPT READING PASSAGES (読解 — N5 to N1 Offline) -->
+  <script>
+  (function initJlptReadingPassagesModule() {
+    const PASSAGES = [
+      // === N5 (3 passages) ===
+      {
+        id: "n5_1", lvl: "N5", cat: "Diary", mins: "2 min",
+        titleJp: "わたしのまいにち", titleEn: "My Daily Routine",
+        jp: [
+          "わたしは まいあさ 六時に おきます。あさごはんは パンと コーヒーです。",
+          "七時半に うちを でて、でんしゃで がっこうへ いきます。がっこうは 八時半から 三時までです。",
+          "よるは うちで 日本語を 一時間 べんきょうします。十一時に ねます。"
+        ],
+        kana: [
+          "わたしは まいあさ ろくじに おきます。あさごはんは パンと コーヒーです。",
+          "しちじはんに うちを でて、でんしゃで がっこうへ いきます。がっこうは はちじはんから さんじまでです。",
+          "よるは うちで にほんごを いちじかん べんきょうします。じゅういちじに ねます。"
+        ],
+        en: "I wake up at 6:00 every morning. Breakfast is bread and coffee. I leave home at 7:30 and go to school by train. School is from 8:30 to 3:00. At night, I study Japanese at home for one hour. I go to sleep at 11:00.",
+        hi: "मैं रोज़ सुबह 6 बजे उठता हूँ। नाश्ते में ब्रेड और कॉफ़ी होती है। मैं 7:30 बजे घर से निकलकर ट्रेन से स्कूल जाता हूँ। स्कूल 8:30 से 3:00 बजे तक रहता है। रात को घर पर 1 घंटा जापानी पढ़ता हूँ और 11 बजे सो जाता हूँ।",
+        vocab: [
+          { w: "まいあさ", r: "maiasa", m: "every morning" },
+          { w: "でんしゃ", r: "densha", m: "train" },
+          { w: "べんきょうします", r: "benkyou shimasu", m: "to study" }
+        ],
+        qs: [
+          { q: "なんじに うちを でますか？ (What time do they leave home?)", opts: ["六時 (6:00)", "七時半 (7:30)", "八時半 (8:30)", "三時 (3:00)"], ans: 1, exp: "「七時半に うちを でて」 — Leaves home at 7:30." },
+          { q: "よる、うちで なにを しますか？ (What do they do at home at night?)", opts: ["パンを たべます", "テレビを みます", "日本語を べんきょうします", "でんしゃに のります"], ans: 2, exp: "「よるは うちで 日本語を 一時間 べんきょうします」 — Studies Japanese for 1 hour." }
+        ]
+      },
+      {
+        id: "n5_2", lvl: "N5", cat: "Notice", mins: "2 min",
+        titleJp: "としょかんの おしらせ", titleEn: "Library Notice",
+        jp: [
+          "この としょかんは 火ようびから 日ようびまで あいています。月ようびは やすみです。",
+          "じかんは あさ 九時から よる 七時までです。",
+          "本は ひとり 五さつまで、二しゅうかん かりることが できます。としょかんの なかで たべないで ください。"
+        ],
+        kana: [
+          "この としょかんは かようびから にちようびまで あいています。げつようびは やすみです。",
+          "じかんは あさ くじから よる しちじまでです。",
+          "ほんは ひとり ごさつまで、にしゅうかん かりることが できます。としょかんの なかで たべないで ください。"
+        ],
+        en: "This library is open from Tuesday to Sunday. Monday is closed. Hours are from 9:00 AM to 7:00 PM. Each person can borrow up to 5 books for two weeks. Please do not eat inside the library.",
+        hi: "यह लाइब्रेरी मंगलवार से रविवार तक खुली रहती है। सोमवार को छुट्टी होती है। समय सुबह 9 बजे से शाम 7 बजे तक है। एक व्यक्ति 2 हफ़्ते के लिए ज़्यादा से ज़्यादा 5 किताबें ले सकता है। कृपया लाइब्रेरी के अंदर न खाएँ।",
+        vocab: [
+          { w: "としょかん", r: "toshokan", m: "library" },
+          { w: "やすみ", r: "yasumi", m: "closed / holiday" },
+          { w: "かりる", r: "kariru", m: "to borrow" }
+        ],
+        qs: [
+          { q: "としょかんは いつ やすみですか？ (When is the library closed?)", opts: ["火ようび (Tue)", "月ようび (Mon)", "日ようび (Sun)", "土ようび (Sat)"], ans: 1, exp: "「月ようびは やすみです」 — Closed on Monday." },
+          { q: "本は なんさつまで かりられますか？ (Up to how many books?)", opts: ["二さつ (2)", "三さつ (3)", "五さつ (5)", "七さつ (7)"], ans: 2, exp: "「ひとり 五さつまで」 — Up to 5 books per person." }
+        ]
+      },
+      {
+        id: "n5_3", lvl: "N5", cat: "Weekend", mins: "2 min",
+        titleJp: "にちようびの かいもの", titleEn: "Sunday Shopping",
+        jp: [
+          "きのうの 日ようび、ともだちの ケンさんと デパートへ いきました。",
+          "わたしは あたらしい くつを かいました。五千円でした。とても やすかったです。",
+          "そのあと、レストランで ラーメンを たべました。おいしかったです。"
+        ],
+        kana: [
+          "きのうの にちようび、ともだちの ケンさんと デパートへ いきました。",
+          "わたしは あたらしい くつを かいました。ごせんえんでした。とても やすかったです。",
+          "そのあと、レストランで ラーメンを たべました。おいしかったです。"
+        ],
+        en: "Yesterday (Sunday), I went to the department store with my friend Ken. I bought new shoes for 5,000 yen. They were very cheap. After that, we ate ramen at a restaurant. It was delicious.",
+        hi: "कल रविवार को मैं अपने दोस्त केन के साथ डिपार्टमेंट स्टोर गया। मैंने 5,000 येन में नए जूते खरीदे जो बहुत सस्ते थे। उसके बाद हमने रेस्टोरेंट में रामेन खाया, जो बहुत स्वादिष्ट था।",
+        vocab: [
+          { w: "あたらしい", r: "atarashii", m: "new" },
+          { w: "くつ", r: "kutsu", m: "shoes" },
+          { w: "やすい", r: "yasui", m: "cheap / inexpensive" }
+        ],
+        qs: [
+          { q: "だれと デパートへ いきましたか？ (Who did they go with?)", opts: ["かぞく (Family)", "せんせい (Teacher)", "ケンさん (Ken)", "ひとり (Alone)"], ans: 2, exp: "「ともだちの ケンさんと」 — Went with friend Ken." },
+          { q: "くつは いくらでしたか？ (How much were the shoes?)", opts: ["三千円", "五千円", "一万円", "二千円"], ans: 1, exp: "「五千円でした」 — They cost 5,000 yen." }
+        ]
+      },
+
+      // === N4 (3 passages) ===
+      {
+        id: "n4_1", lvl: "N4", cat: "Email", mins: "3 min",
+        titleJp: "パーティーの さそい", titleEn: "Invitation to a Party",
+        jp: [
+          "マリアさんへ。今度の 土ようびの 夕方 六時から、わたしの うちで たんじょうびパーティーを します。",
+          "ほかの クラスメートも 五人 きます。わたしは カレーと サラダを つくる つもりです。",
+          "もし じかんが あったら、ぜひ きて ください。のみものは かわなくても いいですよ。"
+        ],
+        kana: [
+          "マリアさんへ。こんどの どようびの ゆうがた ろくじから、わたしの うちで たんじょうびパーティーを します。",
+          "ほかの クラスメートも ごにん きます。わたしは カレーと サラダを つくる つもりです。",
+          "もし じかんが あったら、ぜひ きて ください。のみものは かわなくても いいですよ。"
+        ],
+        en: "Dear Maria, This coming Saturday from 6 PM, I'm hosting a birthday party at my house. Five other classmates are coming too. I plan to make curry and salad. If you have time, please definitely come. You don't need to buy drinks!",
+        hi: "प्रिय मारिया, इस शनिवार शाम 6 बजे से मेरे घर पर बर्थडे पार्टी है। 5 और क्लासमेट भी आ रहे हैं। मैं करी और सलाद बनाने की सोच रहा हूँ। अगर समय हो तो ज़रूर आना। ड्रिंक्स खरीदने की ज़रूरत नहीं है!",
+        vocab: [
+          { w: "つもり", r: "tsumori", m: "plan / intention" },
+          { w: "ぜひ", r: "zehi", m: "definitely / by all means" },
+          { w: "かわなくてもいい", r: "kawanakutemo ii", m: "don't need to buy" }
+        ],
+        qs: [
+          { q: "マリアさんは なにを かわなくても いいですか？", opts: ["カレー", "サラダ", "のみもの (Drinks)", "プレゼント"], ans: 2, exp: "「のみものは かわなくても いいですよ」 — No need to buy drinks." },
+          { q: "パーティーは どこで しますか？", opts: ["レストラン", "がっこう", "かき手の うち (Writer's house)", "こうえん"], ans: 2, exp: "「わたしの うちで」 — At the writer's house." }
+        ]
+      },
+      {
+        id: "n4_2", lvl: "N4", cat: "Travel", mins: "3 min",
+        titleJp: "京都への りょこう", titleEn: "Trip to Kyoto",
+        jp: [
+          "先月、はじめて 新幹線に のって 京都へ いきました。東京から 二時間ぐらいで つきました。",
+          "京都には ふるい お寺や 神社が たくさん あって、とても しずかでした。",
+          "つぎは 秋に いって、あかい もみじを みたいと おもっています。"
+        ],
+        kana: [
+          "せんげつ、はじめて しんかんせんに のって きょうとへ いきました。とうきょうから にじかんぐらいで つきました。",
+          "きょうとには ふるい おてらや じんじゃが たくさん あって、とても しずかでした。",
+          "つぎは あきに いって、あかい もみじを みたいと おもっています。"
+        ],
+        en: "Last month, I rode the Shinkansen for the first time to Kyoto. It took about two hours from Tokyo. Kyoto had many old temples and shrines and was very peaceful. Next time, I want to go in autumn to see the red maple leaves.",
+        hi: "पिछले महीने मैं पहली बार शिंकानसेन (बुलेट ट्रेन) से क्योटो गया। टोक्यो से लगभग 2 घंटे लगे। क्योटो में कई पुराने मंदिर और श्राइन हैं और वहाँ बहुत शांति थी। अगली बार मैं पतझड़ में लाल पत्ते (मोमिजी) देखने जाना चाहता हूँ।",
+        vocab: [
+          { w: "新幹線", r: "shinkansen", m: "bullet train" },
+          { w: "お寺 / 神社", r: "otera / jinja", m: "temple / shrine" },
+          { w: "もみじ", r: "momiji", m: "autumn maple leaves" }
+        ],
+        qs: [
+          { q: "東京から 京都まで どのぐらい かかりましたか？", opts: ["一時間", "二時間ぐらい", "五時間", "三十分"], ans: 1, exp: "「二時間ぐらいで つきました」 — About 2 hours." },
+          { q: "つぎは いつ 京都へ いきたいですか？", opts: ["春 (Spring)", "夏 (Summer)", "秋 (Autumn)", "冬 (Winter)"], ans: 2, exp: "「つぎは 秋に いって」 — Wants to go in autumn." }
+        ]
+      },
+      {
+        id: "n4_3", lvl: "N4", cat: "Life", mins: "3 min",
+        titleJp: "アルバイトの けいけん", titleEn: "Part-Time Job Experience",
+        jp: [
+          "わたしは 先週から 駅の ちかくの コンビニで アルバイトを はじめました。",
+          "さいしょは レジの つかいかたが むずかしくて、すこし たいへんでした。",
+          "でも、てんちょうが やさしく おしえて くれたので、今は ずいぶん なれました。"
+        ],
+        kana: [
+          "わたしは せんしゅうから えきの ちかくの コンビニで アルバイトを はじめました。",
+          "さいしょは レジの つかいかたが むずかしくて、すこし たいへんでした。",
+          "でも、てんちょうが やさしく おしえて くれたので、いまは ずいぶん なれました。"
+        ],
+        en: "Since last week, I started a part-time job at a convenience store near the station. At first, using the cash register was difficult and tough. However, because the store manager taught me kindly, I have gotten quite used to it now.",
+        hi: "पिछले हफ़्ते से मैंने स्टेशन के पास एक कॉनबिनी (सुविधा स्टोर) में पार्ट-टाइम जॉब शुरू की है। शुरुआत में कैश रजिस्टर चलाना थोड़ा मुश्किल था, लेकिन मैनेजर ने प्यार से सिखाया, इसलिए अब मुझे काफी आदत हो गई है।",
+        vocab: [
+          { w: "アルバイト", r: "arubaito", m: "part-time job" },
+          { w: "てんちょう", r: "tenchou", m: "store manager" },
+          { w: "なれる", r: "nareru", m: "to get used to" }
+        ],
+        qs: [
+          { q: "さいしょ、なにが たいへんでしたか？", opts: ["駅まで あるくこと", "レジの つかいかた", "てんちょうと はなすこと", "あさ おきること"], ans: 1, exp: "「レジの つかいかたが むずかしくて」 — Using the cash register." },
+          { q: "今は どうですか？", opts: ["もう やめました", "まだ ぜんぜん できません", "ずいぶん なれました", "ちがう 店に かわりました"], ans: 2, exp: "「今は ずいぶん なれました」 — Has gotten quite used to it." }
+        ]
+      },
+
+      // === N3 (3 passages) ===
+      {
+        id: "n3_1", lvl: "N3", cat: "Culture", mins: "4 min",
+        titleJp: "日本のコンビニの便利さ", titleEn: "Convenience of Japanese Konbini",
+        jp: [
+          "日本のコンビニは、ただ食べ物や飲み物を買うだけの場所ではありません。24時間開いている店が多く、深夜でも温かいお弁当を買うことができます。",
+          "さらに、電気代や水道代の支払い、荷物の発送、コピー機の利用まで、生活に必要なサービスのほとんどがここで済みます。",
+          "そのため、忙しい社会人や学生にとって、コンビニは毎日の暮らしに欠かせない存在になっています。"
+        ],
+        kana: [
+          "にほんのコンビニは、ただたべものやのみものをかうだけのばしょではありません。24じかんあいているみせがおおく、しんやでもあたたかいおべんとうをかうことができます。",
+          "さらに、でんきだいやみずどうだいのしはらい、にもつのはっそう、コピーきのりようまで、せいかつにひつようなサービスのほとんどがここですみます。",
+          "そのため、いそがしいしゃかいじんやがくせいにとって、コンビニはまいにちのくらしにかかせないそんざいになっています。"
+        ],
+        en: "Japanese convenience stores are not just places to buy food and drinks. Many are open 24 hours, so you can buy a warm bento even late at night. Furthermore, paying electricity/water bills, shipping parcels, and using copiers—most daily services can be handled there. Therefore, konbini have become indispensable to busy workers and students.",
+        hi: "जापान के कॉनबिनी सिर्फ़ खाने-पीने की चीज़ें खरीदने की जगह नहीं हैं। ज़्यादातर 24 घंटे खुले रहते हैं, जहाँ आधी रात को भी गरम बेंटो मिल जाता है। बिजली-पानी का बिल, पार्सल भेजना और फ़ोटोकॉपी जैसे ज़्यादातर काम भी यहीं हो जाते हैं। इसलिए व्यस्त छात्रों और नौकरीपेशा लोगों के लिए ये बेहद ज़रूरी बन गए हैं।",
+        vocab: [
+          { w: "支払い", r: "shiharai", m: "payment" },
+          { w: "発送", r: "hassou", m: "shipping / dispatch" },
+          { w: "欠かせない", r: "kakasenai", m: "indispensable / essential" }
+        ],
+        qs: [
+          { q: "この文章によると、コンビニでできないことはどれですか？", opts: ["電気代の支払い", "荷物の発送", "パスポートの作成 (Making a passport)", "温かいお弁当を買うこと"], ans: 2, exp: "Passports are not mentioned; bills, shipping, and bento are." },
+          { q: "なぜコンビニは欠かせない存在になっていますか？", opts: ["値段が一番安いから", "生活に必要なサービスの多くがここで済むから", "駐車場が広いから", "レストランより大きいから"], ans: 1, exp: "「生活に必要なサービスのほとんどがここで済みます」." }
+        ]
+      },
+      {
+        id: "n3_2", lvl: "N3", cat: "Habit", mins: "4 min",
+        titleJp: "早起きの効果", titleEn: "Benefits of Waking Up Early",
+        jp: [
+          "以前は夜遅くまでスマホを見てしまい、朝いつもギリギリに起きていました。その結果、午前中は頭がぼんやりして集中できませんでした。",
+          "先月から思い切って寝る前にスマホを見ないことにし、毎朝六時に起きるようにしました。",
+          "朝の静かな時間に三十分だけ勉強するようにしたところ、以前よりずっと効率よく覚えられるようになりました。"
+        ],
+        kana: [
+          "いぜんはよるおそくまでスマホをみてしまい、あさいつもギリギリにおきていました。そのけっか、ごぜんちゅうはあたまがぼんやりしてしゅうちゅうできませんでした。",
+          "せんげつからおもいきってねるまえにスマホをみないことにし、まいあさろくじにおきるようにしました。",
+          "あさのしずかなじかんにさんじゅっぷんだけべんきょうするようにしたところ、いぜんよりずっとこうりつよくおぼえられるようになりました。"
+        ],
+        en: "Previously, I watched my phone late at night and always woke up at the last minute. As a result, my head felt foggy in the morning and I couldn't focus. Last month, I decided not to use my phone before bed and started waking at 6 AM. Studying for just 30 minutes in the quiet morning allowed me to memorize much more efficiently.",
+        hi: "पहले मैं देर रात तक फ़ोन देखता था और सुबह आखिरी वक्त पर उठता था, जिससे सुबह ध्यान नहीं लगता था। पिछले महीने मैंने सोने से पहले फ़ोन छोड़ दिया और रोज़ सुबह 6 बजे उठना शुरू किया। सुबह के शांत 30 मिनट पढ़ने से याद करने की क्षमता बहुत बढ़ गई।",
+        vocab: [
+          { w: "思い切って", r: "omoikitte", m: "resolutely / taking the plunge" },
+          { w: "効率よく", r: "kouritsu yoku", m: "efficiently" },
+          { w: "集中する", r: "shuuchuu suru", m: "to concentrate" }
+        ],
+        qs: [
+          { q: "先月から変えた習慣はどれですか？", opts: ["コーヒーをやめた", "寝る前にスマホを見ないことにした", "夜に二時間勉強する", "毎日ジョギングする"], ans: 1, exp: "「寝る前にスマホを見ないことにし、毎朝六時に起きるようにしました」." },
+          { q: "朝の勉強でどんな変化がありましたか？", opts: ["眠くなった", "効率よく覚えられるようになった", "時間が足りなくなった", "スマホをまた見始めた"], ans: 1, exp: "「以前よりずっと効率よく覚えられるようになりました」." }
+        ]
+      },
+      {
+        id: "n3_3", lvl: "N3", cat: "Language", mins: "4 min",
+        titleJp: "漢字を覚えるコツ", titleEn: "Tips for Remembering Kanji",
+        jp: [
+          "漢字は形が複雑で、ただ何回も書くだけではすぐに忘れてしまいます。",
+          "そこでおすすめなのが、部首（ラジカル）の意味を知ることです。たとえば「さんずい（氵）」がつく漢字は、「海」「泳」「洗」のように水に関係するものがほとんどです。",
+          "意味のつながりを意識しながら学ぶと、初めて見る漢字でもおおよその意味が推測できるようになります。"
+        ],
+        kana: [
+          "かんじはかたちがふくざつで、ただなんかいもかくだけではすぐにわすれてしまいます。",
+          "そこでおすすめなのが、ぶしゅ（ラジカル）のいみをしることです。たとえば「さんずい（氵）」がつくかんじは、「うみ」「およぐ」「あらう」のようにみずにかんけいするものがほとんどです。",
+          "いみのつながりをいしきしながらまなぶと、はじめてみるかんじでもおおよそのいみがすいそくできるようになります。"
+        ],
+        en: "Kanji have complex shapes, so simply writing them over and over leads to forgetting quickly. What's recommended is learning the meanings of radicals. For example, kanji with the water radical (氵) like 海, 泳, 洗 almost all relate to water. By connecting meanings, you can even guess unfamiliar kanji.",
+        hi: "कांजी के आकार जटिल होते हैं, इसलिए सिर्फ़ बार-बार लिखने से वे जल्दी भूल जाते हैं। सबसे अच्छा तरीका है रैडिकल्स (部首) का मतलब समझना—जैसे 氵 वाले कांजी (海, 泳, 洗) लगभग हमेशा पानी से जुड़े होते हैं। इससे अनजान कांजी का मतलब भी अंदाज़ा लगाया जा सकता है।",
+        vocab: [
+          { w: "複雑", r: "fukuzatsu", m: "complex" },
+          { w: "部首", r: "bushu", m: "radical" },
+          { w: "推測する", r: "suisoku suru", m: "to guess / infer" }
+        ],
+        qs: [
+          { q: "筆者がおすすめしている漢字の勉強法は何ですか？", opts: ["毎日100回書くこと", "部首の意味を知ること", "辞書を丸暗記すること", "ひらがなだけ使うこと"], ans: 1, exp: "「部首（ラジカル）の意味を知ることです」." },
+          { q: "「氵」がつく漢字の多くは何に関係していますか？", opts: ["火 (Fire)", "木 (Tree)", "水 (Water)", "金 (Metal)"], ans: 2, exp: "「水に関係するものがほとんどです」." }
+        ]
+      },
+
+      // === N2 (3 passages) ===
+      {
+        id: "n2_1", lvl: "N2", cat: "Workplace", mins: "5 min",
+        titleJp: "リモートワークの光と影", titleEn: "Pros & Cons of Remote Work",
+        jp: [
+          "近年、多くの企業でリモートワークが定着しつつある。通勤時間が削減されることで、社員は家族との時間や自己投資に余裕を持てるようになったという声が多い。",
+          "一方で、対面での雑談が減ったことにより、チーム内のちょっとした相談がしにくくなり、新入社員が孤立しやすいという課題も指摘されている。",
+          "今後は、出社と在宅を柔軟に組み合わせるハイブリッド型の働き方が、生産性と心理的安全性の両立につながるだろう。"
+        ],
+        kana: [
+          "きんねん、おおくのきぎょうでリモートワークがていちゃくしつつある。つうきんじかんがさくげんされることで、しゃいんはかぞくとのじかんやじことうしによゆうをもてるようになったというこえがおおい。",
+          "いっぽうで、たいめんでのざつだんがへったことにより、チームないのちょっとしたそうだんがしにくくなり、しんにゅうしゃいんがこりつしやすいというかだいもしてきされている。",
+          "こんごは、しゅっしゃとざいたくをじゅうなんにくみあわせるハイブリッドがたのはたらきかたが、せいさんせいとしんりてきあんぜんせいのりょうりつにつながるだろう。"
+        ],
+        en: "In recent years, remote work has been taking root at many companies. Cutting commute times gives employees more room for family and self-investment. On the other hand, reduced casual face-to-face chat makes quick consultations harder and risks isolating new hires. Moving forward, flexible hybrid models combining office and home work will likely balance productivity and psychological safety.",
+        hi: "हाल के वर्षों में कई कंपनियों में रिमोट वर्क आम हो गया है। आने-जाने का समय बचने से कर्मचारियों को परिवार और खुद को बेहतर बनाने का समय मिला है। दूसरी तरफ़, आमने-सामने बातचीत कम होने से नए कर्मचारियों के अलग-थलग पड़ने की समस्या भी बढ़ी है। भविष्य में हाइब्रिड मॉडल प्रोडक्टिविटी और टीम बॉन्डिंग दोनों के बीच संतुलन बनाएगा।",
+        vocab: [
+          { w: "定着する", r: "teichaku suru", m: "to take root / become established" },
+          { w: "孤立", r: "koritsu", m: "isolation" },
+          { w: "両立", r: "ryouritsu", m: "balancing both / compatibility" }
+        ],
+        qs: [
+          { q: "リモートワークの課題として挙げられているのはどれですか？", opts: ["通勤費が増えること", "新入社員が孤立しやすいこと", "家族と過ごす時間が減ること", "パソコンが使えないこと"], ans: 1, exp: "「新入社員が孤立しやすいという課題も指摘されている」." },
+          { q: "筆者が今後の解決策として挙げている働き方は？", opts: ["完全出社", "完全在宅", "ハイブリッド型 (Hybrid)", "週休四日制"], ans: 2, exp: "「出社と在宅を柔軟に組み合わせるハイブリッド型の働き方」." }
+        ]
+      },
+      {
+        id: "n2_2", lvl: "N2", cat: "Society", mins: "5 min",
+        titleJp: "キャッシュレス社会の変化", titleEn: "Shift to a Cashless Society",
+        jp: [
+          "かつて日本は「現金主義」の国と言われていたが、ここ数年でQRコード決済やICカードの利用が急速に広まった。",
+          "会計のスピードが上がるだけでなく、利用履歴が自動で記録されるため、家計の管理がしやすくなったと感じる利用者も増えている。",
+          "ただし、災害時の停電などで通信が使えなくなった場合に備え、最低限の現金を持ち歩くべきだという意見も根強い。"
+        ],
+        kana: [
+          "かつてにほんは「げんきんしゅぎ」のくにといわれていたが、ここすうねんでQRコードけっさいやICカードのりようがきゅうそくにひろまった。",
+          "かいけいのスピードがあがるだけでなく、りようりれきがじどうできろくされるため、かけいのかんりがしやすくなったとかんじるりようしゃもふえている。",
+          "ただし、さいがいじのていでんなどでつうしんがつかえなくなったばあいにそなえ、さいていげんのげんきんをもちあるくべきだといういけんもねづよい。"
+        ],
+        en: "Japan was once called a cash-oriented country, but QR payments and IC cards have spread rapidly in recent years. Beyond faster checkout, automatic transaction history helps users manage household budgets. Still, many strongly advise carrying a minimum amount of cash in case disasters cause power or network outages.",
+        hi: "कभी जापान को 'कैश-प्रधान' देश कहा जाता था, लेकिन पिछले कुछ सालों में QR पेमेंट और IC कार्ड तेज़ी से बढ़े हैं। इससे पेमेंट तेज़ होने के साथ-साथ खर्च का हिसाब रखना भी आसान हो गया है। फिर भी, आपदा या बिजली जाने की स्थिति के लिए थोड़ा कैश साथ रखने की सलाह आज भी दी जाती है।",
+        vocab: [
+          { w: "決済", r: "kessai", m: "payment / settlement" },
+          { w: "利用履歴", r: "riyou rireki", m: "usage history" },
+          { w: "備える", r: "sonaeru", m: "to prepare for" }
+        ],
+        qs: [
+          { q: "キャッシュレス決済の利点として述べられていないのは？", opts: ["会計が速くなる", "家計の管理がしやすくなる", "停電中でも必ず使える", "利用履歴が自動で残る"], ans: 2, exp: "Power outages are cited as a risk, not a benefit." },
+          { q: "なぜ最低限の現金を持つべきだと言われていますか？", opts: ["手数料が高いから", "災害時の停電などに備えるため", "ICカードが重いから", "海外で使えないから"], ans: 1, exp: "「災害時の停電などで通信が使えなくなった場合に備え」." }
+        ]
+      },
+      {
+        id: "n2_3", lvl: "N2", cat: "Psychology", mins: "5 min",
+        titleJp: "「やり抜く力」の育て方", titleEn: "Building Grit & Consistency",
+        jp: [
+          "語学学習やスポーツにおいて、才能以上に結果を左右するのは「毎日続ける仕組み」を作れるかどうかである。",
+          "最初から完璧を目指して高い目標を立てると、一度失敗しただけでやる気を失ってしまいがちだ。",
+          "むしろ「毎日五分だけ単語を見る」といった小さなハードルを設定し、達成感を積み重ねることこそが、長期的な成長への一番の近道なのである。"
+        ],
+        kana: [
+          "ごがくがくしゅうやスポーツにおいて、さいのういじょうにけっかをさゆうするのは「まいにちつづけるしくみ」をつくれるかどうかである。",
+          "さいしょからかんぺきをめざしてたかいもくひょうをたてると、いちどしっぱいしただけでやるきをうしなってしまいがちだ。",
+          "むしろ「まいにちごふんだけたんごをみる」といったちいさなハードルをせっていし、たっせいかんをつみかさねることこそが、ちょうきてきなせいちょうへのいちばんのちかみちなのである。"
+        ],
+        en: "In language learning and sports, what determines results even more than talent is building a system to continue daily. Aiming for perfection with huge goals often leads to losing motivation after a single setback. Setting a tiny hurdle—like reviewing vocabulary for just 5 minutes a day—and stacking small wins is the true shortcut to long-term growth.",
+        hi: "भाषा सीखने या खेल में टैलेंट से भी ज़्यादा ज़रूरी है रोज़ाना जारी रखने का सिस्टम बनाना। शुरुआत में ही बहुत बड़ा लक्ष्य रखने से एक छोटी असफलता पर भी हिम्मत टूट जाती है। इसके बजाय रोज़ सिर्फ़ 5 मिनट शब्द पढ़ने जैसा छोटा लक्ष्य रखकर लगातार सफलता जोड़ना ही लंबी तरक्की का असली शॉर्टकट है।",
+        vocab: [
+          { w: "左右する", r: "sayuu suru", m: "to influence / determine" },
+          { w: "積み重ねる", r: "tsumikasaneru", m: "to accumulate / stack up" },
+          { w: "近道", r: "chikamichi", m: "shortcut" }
+        ],
+        qs: [
+          { q: "最初から高すぎる目標を立てると、どうなりがちですか？", opts: ["すぐ上達する", "一度の失敗でやる気を失いやすい", "才能が開花する", "時間が余る"], ans: 1, exp: "「一度失敗しただけでやる気を失ってしまいがちだ」." },
+          { q: "筆者が勧める長期的な成長のコツは？", opts: ["週末に十時間まとめて勉強する", "小さな目標で達成感を積み重ねる", "完璧になるまで休まない", "難しい本だけを読む"], ans: 1, exp: "「小さなハードルを設定し、達成感を積み重ねること」." }
+        ]
+      },
+
+      // === N1 (3 passages) ===
+      {
+        id: "n1_1", lvl: "N1", cat: "Essay", mins: "6 min",
+        titleJp: "AI時代における「問い」の価値", titleEn: "The Value of Asking Questions in the AI Era",
+        jp: [
+          "生成AIの飛躍的な進化により、膨大な知識を瞬時に整理し、的確な「答え」を導き出す作業は、もはや人間だけの特権ではなくなった。",
+          "しかし、どれほど高度なアルゴリズムであっても、「そもそも何を問題とみなすべきか」という本質的な問いを自ら立てることはできない。",
+          "したがって、これからの教育や仕事の現場で真に求められるのは、既知の正解を暗記する能力ではなく、常識を疑い、新たな視点から問いを紡ぎ出す力にほかならない。"
+        ],
+        kana: [
+          "せいせいAIのひやくてきなしんかにより、ぼうだいなちしきをしゅんじにせいりし、てきかくな「こたえ」をみちびきだすさぎょうは、もはやにんげんだけのとっけんではなくなった。",
+          "しかし、どれほどこうどなアルゴリズムであっても、「そもそもなにをもんだいとみなすべきか」というほんしつてきなといをみずからたてることはできない。",
+          "したがって、これからのきょういくやしごとのげんばでしんにもとめられるのは、きちのせいかいをあんきするのうりょくではなく、じょうしきをうたがい、あらたなしてんからといをつむぎだすちからにほかならない。"
+        ],
+        en: "With the rapid evolution of generative AI, organizing vast knowledge instantaneously and deriving accurate answers is no longer an exclusively human privilege. Yet no matter how advanced an algorithm becomes, it cannot independently formulate the fundamental question of what ought to be treated as a problem in the first place. Hence, what will truly be demanded in education and work is not memorizing known answers, but questioning assumptions and crafting new inquiries.",
+        hi: "जेनरेटिव AI की तेज़ प्रगति के बाद विशाल जानकारी को सेकंडों में व्यवस्थित करके सटीक 'उत्तर' निकालना अब केवल इंसानों का विशेषाधिकार नहीं रहा। फिर भी, कोई भी एल्गोरिदम स्वयं यह मौलिक प्रश्न नहीं खड़ा कर सकता कि असल में समस्या क्या है। इसलिए भविष्य में रटने की नहीं, बल्कि नए दृष्टिकोण से सही प्रश्न पूछने की क्षमता सबसे मूल्यवान होगी।",
+        vocab: [
+          { w: "飛躍的", r: "hiyakuteki", m: "rapid / dramatic leap" },
+          { w: "特権", r: "tokken", m: "privilege" },
+          { w: "〜にほかならない", r: "ni hoka naranai", m: "is nothing other than" }
+        ],
+        qs: [
+          { q: "筆者が「AIにはできない」と述べていることは何か？", opts: ["膨大な知識を整理すること", "的確な答えを導き出すこと", "本質的な問いを自ら立てること", "過去のデータを検索すること"], ans: 2, exp: "「本質的な問いを自ら立てることはできない」." },
+          { q: "これから真に求められる力とは何か？", opts: ["正解を速く暗記する力", "常識を疑い新たな問いを生み出す力", "AIを使わずに計算する力", "すべての専門書を読む力"], ans: 1, exp: "「常識を疑い、新たな視点から問いを紡ぎ出す力」." }
+        ]
+      },
+      {
+        id: "n1_2", lvl: "N1", cat: "Culture", mins: "6 min",
+        titleJp: "「間（ま）」の美学", titleEn: "The Aesthetics of 'Ma' (Negative Space)",
+        jp: [
+          "日本の伝統芸能や建築を語るうえで欠かせない概念に「間（ま）」がある。これは単なる空白や沈黙ではなく、次の動きや音を引き立てるための意味ある余白を指す。",
+          "現代社会では、予定表も会話も隙間なく埋め尽くすことが効率的だとみなされがちだが、余白を失った空間には想像力が入り込む余地がない。",
+          "あえて語らないこと、あえて置かないことによって生まれる豊かな響きこそ、私たちが立ち止まって再評価すべき知恵と言えよう。"
+        ],
+        kana: [
+          "にほんのでんとうげいのうやけんちくをかたるうえでかかせないがいねんに「ま」がある。これはたんなるくうはくやちんもくではなく、つぎのうごきやおとをひきたてるためのいみあるよはくをさす。",
+          "げんだいしゃかいでは、よていひょうもかいわもすきまなくうめつくすことがこうりつてきだとみなされがちだが、よはくをうしなったくうかんにはそうぞうりょくがはいりこむよちがない。",
+          "あえてかたらないこと、あえておかないことによってうまれるゆたかなひびきこそ、わたしたちがたちどまってさいひょうかすべきちえといえよう。"
+        ],
+        en: "An indispensable concept in Japanese traditional arts and architecture is 'Ma'—not mere emptiness or silence, but purposeful space that elevates the next movement or sound. Modern society tends to equate filling every gap in schedules and conversations with efficiency, yet a space stripped of margin leaves no room for imagination. The resonance born from deliberately leaving things unsaid or unplaced is wisdom worth rediscovering.",
+        hi: "जापानी पारंपरिक कला और वास्तुकला में 'मा (間)' एक बेहद महत्वपूर्ण अवधारणा है—यह केवल ख़ालीपन या चुप्पी नहीं, बल्कि वह अर्थपूर्ण अंतराल है जो अगले स्वर या गति को निखारता है। आधुनिक जीवन में हर पल को भर देना ही कुशलता माना जाता है, पर बिना अवकाश के कल्पना के लिए कोई जगह नहीं बचती। जानबूझकर छोड़ा गया मौन और खाली स्थान ही गहराई पैदा करता है।",
+        vocab: [
+          { w: "余白", r: "yohaku", m: "margin / blank space" },
+          { w: "余地", r: "yochi", m: "room / scope" },
+          { w: "あえて", r: "aete", m: "deliberately / intentionally" }
+        ],
+        qs: [
+          { q: "この文章における「間（ま）」の説明として最も適切なものは？", opts: ["無駄な沈黙のこと", "次の動きや音を引き立てる意味ある余白", "スケジュールを詰める技術", "建築費を減らす方法"], ans: 1, exp: "「次の動きや音を引き立てるための意味ある余白を指す」." },
+          { q: "余白を失った空間の問題点は何か？", opts: ["費用がかかる", "想像力が入り込む余地がない", "音が大きくなりすぎる", "時間が止まってしまう"], ans: 1, exp: "「想像力が入り込む余地がない」." }
+        ]
+      },
+      {
+        id: "n1_3", lvl: "N1", cat: "Science", mins: "6 min",
+        titleJp: "多言語習得と認知の柔軟性", titleEn: "Multilingualism & Cognitive Flexibility",
+        jp: [
+          "複数の言語を使い分けることは、単にコミュニケーションの手段を増やすにとどまらず、脳の認知機能にも好影響をもたらすことが近年の研究で明らかになっている。",
+          "異なる文法構造や語彙体系を状況に応じて切り替える訓練を重ねることで、注意力を制御する力や、多角的に物事を捉える柔軟性が養われるという。",
+          "異文化の言葉を学ぶ営みは、すなわち自分自身の思考の枠組みを広げ、世界を新たな解像度で見つめ直す旅に等しい。"
+        ],
+        kana: [
+          "ふくすうのげんごをつかいわけることは、たんにコミュニケーションのしゅだんをふやすにとどまらず、のうのにんちきのうにもこうえいきょうをもたらすことがきんねんのけんきゅうであきらかになっている。",
+          "ことなるぶんぽうこうぞうやごいたいけいをじょうきょうにおうじてきりかえるくんれんをかさねることで、ちゅういりょくをせいぎょするちからや、たかくてきにものごとをとらえるじゅうなんせいがやしなわれるという。",
+          "いぶんかのことばをまなぶいとなみは、すなわちじぶんじしんのしこうのわくぐみをひろげ、せかいをあらたなかいぞうどでみつめなおすたびにひとしい。"
+        ],
+        en: "Recent research reveals that switching between multiple languages goes beyond expanding communication tools—it also benefits cognitive function. Repeatedly shifting between different grammatical structures and vocabularies trains attention control and perspective-taking flexibility. Learning another culture's language is tantamount to broadening one's own mental framework and seeing the world at a higher resolution.",
+        hi: "हालिया शोध बताते हैं कि एक से अधिक भाषाओं का उपयोग केवल संवाद का माध्यम नहीं बढ़ाता, बल्कि मस्तिष्क की संज्ञानात्मक क्षमता पर भी सकारात्मक असर डालता है। अलग-अलग व्याकरण और शब्दावली के बीच स्विच करने से एकाग्रता और बहुआयामी सोच विकसित होती है। नई भाषा सीखना दुनिया को नए नज़रिए से देखने की यात्रा जैसा है।",
+        vocab: [
+          { w: "〜にとどまらず", r: "ni todomarazu", m: "not limited to" },
+          { w: "多角的", r: "takakuteki", m: "multifaceted / from multiple angles" },
+          { w: "解像度", r: "kaizoudo", m: "resolution / clarity" }
+        ],
+        qs: [
+          { q: "多言語を使い分けることで養われる力はどれか？", opts: ["筋力と持久力", "注意力制御と多角的な柔軟性", "計算速度のみ", "暗記力の低下"], ans: 1, exp: "「注意力を制御する力や、多角的に物事を捉える柔軟性が養われる」." },
+          { q: "筆者は異文化の言葉を学ぶことを何に例えているか？", opts: ["試験に合格するための競争", "世界を新たな解像度で見つめ直す旅", "辞書を作る作業", "過去の記憶を消すこと"], ans: 1, exp: "「世界を新たな解像度で見つめ直す旅に等しい」." }
+        ]
+      }
+    ];
+
+    let rpLevel = "ALL";
+    let rpActiveId = null;
+    let rpShowKana = false;
+    let rpShowTrans = false;
+    let rpAnswers = {}; // { qIdx: chosenIdx }
+    let rpSpeaking = false;
+
+    function getDoneSet() {
+      if (typeof state === "undefined") return new Set();
+      if (!Array.isArray(state.completedReadings)) state.completedReadings = [];
+      return new Set(state.completedReadings);
+    }
+
+    function markPassageDone(id) {
+      if (typeof state === "undefined") return;
+      if (!Array.isArray(state.completedReadings)) state.completedReadings = [];
+      if (!state.completedReadings.includes(id)) {
+        state.completedReadings.push(id);
+        if (typeof saveState === "function") saveState();
+      }
+    }
+
+    window.closeActiveReadingPassage = function() {
+      rpActiveId = null;
+      rpSpeaking = false;
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      window.renderReadingPassagesView();
+    };
+
+    function renderActivePassage(p) {
+      const body = document.getElementById("readingPassagesBody");
+      if (!body || !p) return;
+      const done = getDoneSet().has(p.id);
+      const lvlColors = { N5: "bg-emerald-100 text-emerald-700", N4: "bg-sky-100 text-sky-700", N3: "bg-amber-100 text-amber-800", N2: "bg-orange-100 text-orange-700", N1: "bg-rose-100 text-rose-700" };
+      const allAnswered = Object.keys(rpAnswers).length >= p.qs.length;
+      const correctCount = p.qs.reduce((acc, q, i) => acc + (rpAnswers[i] === q.ans ? 1 : 0), 0);
+
+      body.innerHTML = `
+        <div id="rpActivePassage" class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <button id="rpBackToListBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50 shadow-xs">← All Passages</button>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${lvlColors[p.lvl] || "bg-slate-100 text-slate-700"}">${p.lvl}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">${p.cat}</span>
+              ${done ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-700">✅ Done</span>` : ""}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="kanji-font text-lg sm:text-xl font-black text-slate-900">${p.titleJp}</h3>
+                <p class="text-xs font-semibold text-slate-500">${p.titleEn} · ⏱ ${p.mins}</p>
+              </div>
+              <button id="rpListenFullBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">
+                ${rpSpeaking ? "⏹ Stop" : "🔊 Listen"}
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="rpToggleKanaBtn" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                rpShowKana ? "bg-teal-600 text-white border-teal-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+              }">あ Kana Reading: ${rpShowKana ? "ON" : "OFF"}</button>
+              <button id="rpToggleTransBtn" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                rpShowTrans ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+              }">🌐 EN + हिन्दी: ${rpShowTrans ? "ON" : "OFF"}</button>
+            </div>
+
+            <div class="space-y-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              ${p.jp.map((para, idx) => `
+                <div class="space-y-1">
+                  <p class="kanji-font text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${para}</p>
+                  ${rpShowKana && p.kana[idx] ? `<p class="kanji-font text-xs sm:text-sm font-medium text-teal-700 leading-relaxed">${p.kana[idx]}</p>` : ""}
+                </div>
+              `).join("")}
+            </div>
+
+            ${rpShowTrans ? `
+              <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed">🇬🇧 ${p.en}</div>
+                <div class="text-xs sm:text-sm font-semibold text-indigo-900 leading-relaxed">🇮🇳 ${p.hi}</div>
+              </div>
+            ` : ""}
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Key Vocabulary</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${p.vocab.map(v => `
+                  <button type="button" data-rp-speak="${v.w}" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 text-left shadow-2xs transition">
+                    <span class="kanji-font text-xs font-extrabold text-slate-900">${v.w}</span>
+                    <span class="text-[10px] font-bold text-teal-600 ml-1">${v.r}</span>
+                    <span class="text-[11px] text-slate-500 ml-1">· ${v.m}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-slate-900">📝 Comprehension Check (${p.qs.length} Qs)</h4>
+              ${allAnswered ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold">Score: ${correctCount}/${p.qs.length}</span>` : ""}
+            </div>
+            <div class="space-y-4">
+              ${p.qs.map((q, qi) => {
+                const chosen = rpAnswers[qi];
+                const isAns = typeof chosen === "number";
+                return `
+                  <div class="space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="kanji-font text-sm font-extrabold text-slate-900">Q${qi + 1}. ${q.q}</div>
+                    <div class="grid grid-cols-1 gap-2">
+                      ${q.opts.map((opt, oi) => {
+                        let cls = "bg-white border-slate-200 text-slate-800 hover:border-teal-400";
+                        if (isAns) {
+                          if (oi === q.ans) cls = "bg-emerald-50 border-emerald-500 text-emerald-800";
+                          else if (oi === chosen) cls = "bg-rose-50 border-rose-500 text-rose-800";
+                          else cls = "bg-white border-slate-200 text-slate-400 opacity-75";
+                        }
+                        return `<button type="button" data-rp-q="${qi}" data-rp-o="${oi}" ${isAns ? "disabled" : ""} class="kanji-font px-3.5 py-2.5 rounded-xl border-2 text-left text-xs sm:text-sm font-bold transition ${cls}">${opt}</button>`;
+                      }).join("")}
+                    </div>
+                    ${isAns ? `<div class="text-xs font-semibold ${chosen === q.ans ? "text-emerald-700" : "text-rose-700"} pt-1">${chosen === q.ans ? "✅ Correct! " : "❌ "} ${q.exp}</div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("rpBackToListBtn")?.addEventListener("click", window.closeActiveReadingPassage);
+      document.getElementById("rpToggleKanaBtn")?.addEventListener("click", () => { rpShowKana = !rpShowKana; renderActivePassage(p); });
+      document.getElementById("rpToggleTransBtn")?.addEventListener("click", () => { rpShowTrans = !rpShowTrans; renderActivePassage(p); });
+      document.getElementById("rpListenFullBtn")?.addEventListener("click", () => {
+        if (rpSpeaking) {
+          rpSpeaking = false;
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          renderActivePassage(p);
+          return;
+        }
+        rpSpeaking = true;
+        renderActivePassage(p);
+        if (typeof speakJapanese === "function") speakJapanese(p.jp.join(" "));
+      });
+      body.querySelectorAll("[data-rp-speak]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (typeof speakJapanese === "function") speakJapanese(btn.dataset.rpSpeak);
+        });
+      });
+      body.querySelectorAll("[data-rp-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.dataset.rpQ);
+          const oi = Number(btn.dataset.rpO);
+          if (typeof rpAnswers[qi] === "number") return;
+          rpAnswers[qi] = oi;
+          if (typeof sfx !== "undefined") {
+            if (oi === p.qs[qi].ans && sfx.correct) sfx.correct();
+            else if (oi !== p.qs[qi].ans && sfx.wrong) sfx.wrong();
+          }
+          if (Object.keys(rpAnswers).length >= p.qs.length) {
+            markPassageDone(p.id);
+          }
+          renderActivePassage(p);
+        });
+      });
+    }
+
+    window.renderReadingPassagesView = function() {
+      const body = document.getElementById("readingPassagesBody");
+      if (!body) return;
+
+      if (rpActiveId) {
+        const found = PASSAGES.find(x => x.id === rpActiveId);
+        if (found) { renderActivePassage(found); return; }
+        rpActiveId = null;
+      }
+
+      const doneSet = getDoneSet();
+      const levels = ["ALL", "N5", "N4", "N3", "N2", "N1"];
+      const shown = rpLevel === "ALL" ? PASSAGES : PASSAGES.filter(p => p.lvl === rpLevel);
+      const lvlColors = { N5: "bg-emerald-100 text-emerald-700", N4: "bg-sky-100 text-sky-700", N3: "bg-amber-100 text-amber-800", N2: "bg-orange-100 text-orange-700", N1: "bg-rose-100 text-rose-700" };
+
+      body.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Completed: <strong class="text-teal-600">${doneSet.size} / ${PASSAGES.length}</strong> passages</span>
+            <span class="text-[11px] text-slate-400">100% Offline</span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            ${levels.map(lv => {
+              const cnt = lv === "ALL" ? PASSAGES.length : PASSAGES.filter(x => x.lvl === lv).length;
+              return `<button type="button" data-rp-lvl="${lv}" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold shrink-0 transition ${
+                rpLevel === lv ? "bg-teal-600 text-white border-teal-600 shadow-xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }">${lv === "ALL" ? `All (${cnt})` : `${lv} (${cnt})`}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${shown.map(p => {
+            const isDone = doneSet.has(p.id);
+            return `
+              <button type="button" data-rp-open="${p.id}" class="w-full bg-white rounded-3xl border ${isDone ? "border-emerald-200" : "border-slate-200"} p-4 shadow-xs hover:border-teal-400 text-left flex items-center justify-between gap-3 transition">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${lvlColors[p.lvl] || "bg-slate-100 text-slate-700"}">${p.lvl}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">${p.cat}</span>
+                    <span class="text-[10px] font-semibold text-slate-400">⏱ ${p.mins} · ${p.qs.length} Qs</span>
+                    ${isDone ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-700">✅ Done</span>` : ""}
+                  </div>
+                  <div class="kanji-font text-base font-extrabold text-slate-900 truncate">${p.titleJp}</div>
+                  <div class="text-xs font-semibold text-slate-500 truncate">${p.titleEn}</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 text-xs font-extrabold shrink-0">Read →</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      body.querySelectorAll("[data-rp-lvl]").forEach(b => {
+        b.addEventListener("click", () => { rpLevel = b.dataset.rpLvl; window.renderReadingPassagesView(); });
+      });
+      body.querySelectorAll("[data-rp-open]").forEach(b => {
+        b.addEventListener("click", () => {
+          rpActiveId = b.dataset.rpOpen;
+          rpShowKana = false;
+          rpShowTrans = false;
+          rpAnswers = {};
+          rpSpeaking = false;
+          window.renderReadingPassagesView();
+        });
+      });
+    };
+
+    document.getElementById("rpBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      rpActiveId = null;
+      state.activeTab = "home";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("rpDrawerBtn")?.addEventListener("click", () => {
       document.getElementById("drawerBtn")?.click();
     });
   })();
