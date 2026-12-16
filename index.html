@@ -13048,7 +13048,28 @@
               }
               const resolvedProfTs = Math.max(localProfTs, cloudProfTs);
               const platInfo = getNihonifyPlatformInfo();
-              const existingFirstSeenMs = Number(data.firstSeenMs) || (data.createdAt && data.createdAt.seconds ? data.createdAt.seconds * 1000 : 0);
+              let nativeApkVersion = "";
+              let nativeApkBuild = 0;
+              if (platInfo.code === "android_apk") {
+                try {
+                  const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+                  if (capApp && typeof capApp.getInfo === "function") {
+                    const apkInfo = await Promise.race([
+                      capApp.getInfo(),
+                      new Promise(resolve => setTimeout(() => resolve(null), 1500))
+                    ]);
+                    if (apkInfo) {
+                      nativeApkVersion = String(apkInfo.version || "").trim();
+                      nativeApkBuild = parseInt(apkInfo.build, 10) || 0;
+                    }
+                  }
+                } catch (e) {}
+              }
+              const authCreatedRaw = (user && user.metadata && user.metadata.creationTime) ? Date.parse(user.metadata.creationTime) : 0;
+              const validAuthCreatedMs = (authCreatedRaw && !isNaN(authCreatedRaw)) ? authCreatedRaw : 0;
+              const dataCreatedMs = (data.createdAt && typeof data.createdAt.seconds === "number") ? data.createdAt.seconds * 1000 : 0;
+              const candidateFirstMs = [Number(data.firstSeenMs) || 0, dataCreatedMs, validAuthCreatedMs].filter(n => n > 0);
+              const existingFirstSeenMs = candidateFirstMs.length ? Math.min(...candidateFirstMs) : 0;
               const initAct = getNihonifyCurrentActivity();
               recordNihonifyScreenTrail(initAct);
               const userPayload = {
@@ -13068,9 +13089,18 @@
                 lastActiveMs: Date.now(),
                 currentActivity: initAct,
                 lastScreenHistory: _sessionScreenTrail.slice(),
-                lastActive: firebase.firestore.FieldValue.serverTimestamp(),
-                createdAt: data.createdAt || firebase.firestore.FieldValue.serverTimestamp()
+                lastActive: firebase.firestore.FieldValue.serverTimestamp()
               };
+              if (nativeApkVersion) userPayload.nativeApkVersion = nativeApkVersion;
+              if (nativeApkBuild > 0) userPayload.nativeApkBuild = nativeApkBuild;
+              // Never overwrite valid createdAt on login; only set if missing or auto-heal if corrupted to a later date than Firebase Auth creationTime
+              if (!data.createdAt) {
+                userPayload.createdAt = (validAuthCreatedMs && firebase.firestore && firebase.firestore.Timestamp)
+                  ? firebase.firestore.Timestamp.fromDate(new Date(validAuthCreatedMs))
+                  : firebase.firestore.FieldValue.serverTimestamp();
+              } else if (validAuthCreatedMs > 0 && dataCreatedMs > validAuthCreatedMs + 86400000 && firebase.firestore && firebase.firestore.Timestamp) {
+                userPayload.createdAt = firebase.firestore.Timestamp.fromDate(new Date(validAuthCreatedMs));
+              }
               if (_sessionCountedForUid !== user.uid) {
                 _sessionCountedForUid = user.uid;
                 _fgActiveStartMs = (document.visibilityState === "visible") ? Date.now() : 0;
@@ -14045,7 +14075,17 @@
 
       function getUserPlatformMeta(u) {
         const code = String((u && u.platform) || "").trim();
-        if (code === "android_apk") return { code, short: "📱 APK", full: "📱 Android APK", cls: "bg-indigo-100 text-indigo-700 border border-indigo-200" };
+        if (code === "android_apk") {
+          const bld = Number(u && u.nativeApkBuild) || 0;
+          const ver = String((u && u.nativeApkVersion) || "").trim();
+          if (bld >= 811 || ver === "8.1.1") {
+            return { code, short: `📱 APK v${ver || "8.1.1"} ✅`, full: `📱 Android APK v${ver || "8.1.1"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
+          }
+          if (bld > 0 || ver) {
+            return { code, short: `📱 APK v${ver || "8.0.0"} ⚠️`, full: `📱 Android APK v${ver || "8.0.0"} (Needs Update)`, cls: "bg-amber-100 text-amber-800 border border-amber-300" };
+          }
+          return { code, short: "📱 APK", full: "📱 Android APK", cls: "bg-indigo-100 text-indigo-700 border border-indigo-200" };
+        }
         if (code === "pwa_installed") return { code, short: "📲 PWA", full: "📲 Installed PWA", cls: "bg-sky-100 text-sky-700 border border-sky-200" };
         if (code === "web_browser") return { code, short: "🌐 Web", full: "🌐 Web Browser", cls: "bg-slate-100 text-slate-600 border border-slate-200" };
         return { code: "unknown", short: "⏳ Legacy", full: "Pending next app open", cls: "bg-slate-100 text-slate-500" };
@@ -14131,7 +14171,7 @@
           const p = (u.profile && typeof u.profile === "object") ? u.profile : {};
           const joinDate = (u.createdAt && typeof u.createdAt.toDate === "function")
             ? u.createdAt.toDate().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-            : "—";
+            : (u.firstSeenMs ? new Date(Number(u.firstSeenMs)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
           const presence = formatLastSeenInfo(u);
           const platMeta = getUserPlatformMeta(u);
           const retMeta = computeUserRetentionMeta(u, presence);
