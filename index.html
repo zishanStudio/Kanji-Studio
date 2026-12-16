@@ -979,6 +979,17 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="mistake-bank" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-rose-50/70 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🔁</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-slate-900">Mistake Bank</span>
+                  <span id="drawerMistakeCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">0</span>
+                </div>
+                <div class="text-[11px] text-slate-500">Auto-saved wrong answers &amp; Re-practice</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="Hiragana" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center kanji-font font-bold text-sm shrink-0">あ</span>
               <div class="min-w-0 flex-1">
@@ -1202,6 +1213,18 @@
             <button id="dgCustomSaveBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Save</button>
           </div>
         </div>
+      </div>
+
+      <!-- Conditional Mistake Bank Quick Card (Only shown when mistakes > 0) -->
+      <div id="homeMistakeBankCard" class="hidden ks-home-card bg-gradient-to-r from-rose-50 to-amber-50 rounded-3xl border border-rose-200 p-4 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">🔁</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Practice Your Mistakes</div>
+            <div id="homeMistakeBankSub" class="text-[11px] font-semibold text-rose-700 truncate">0 saved mistakes ready to master</div>
+          </div>
+        </div>
+        <button id="homeMistakeBankBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition shrink-0">Practice →</button>
       </div>
 
       <!-- Today's Kanji & Continue Studying -->
@@ -1916,10 +1939,11 @@
         </div>
       </div>
 
-      <!-- 2-Tab Switcher: Study Rules | Grammar Quiz (v8.0) -->
-      <div id="grammarTopTabs" class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
-        <button id="gramTabRulesBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition">📚 Study Rules</button>
-        <button id="gramTabQuizBtn" type="button" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">📝 Grammar Quiz</button>
+      <!-- 3-Tab Switcher: Study Rules | Grammar Quiz | Sentence Builder -->
+      <div id="grammarTopTabs" class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button id="gramTabRulesBtn" type="button" class="py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-violet-600 text-white shadow-sm transition truncate">📚 Study Rules</button>
+        <button id="gramTabQuizBtn" type="button" class="py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition truncate">📝 Grammar Quiz</button>
+        <button id="gramTabBuilderBtn" type="button" class="py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition truncate">🧩 Builder</button>
       </div>
 
       <div id="grammarRulesControls" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
@@ -1934,6 +1958,22 @@
 
       <div id="grammarListContainer" class="space-y-3"></div>
       <div id="grammarQuizArena" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
+      <div id="grammarBuilderArena" class="hidden bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4"></div>
+    </section>
+
+    <!-- MISTAKE BANK VIEW (Auto-saved wrong answers + Focus Re-practice) -->
+    <section id="view-mistake-bank" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div id="mbHeaderBar" class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="mbDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">Mistake Bank <span class="text-rose-500 text-xs font-extrabold">🔁</span></h2>
+            <p id="mbSubText" class="text-xs text-slate-500 truncate">Auto-saved wrong answers · Master them to clear</p>
+          </div>
+        </div>
+        <button id="mbBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+      <div id="mistakeBankBody" class="space-y-3.5"></div>
     </section>
 
     <!-- JLPT MOCK EXAM VIEW (v8.0 - Timed N5-N1 & Mixed Exam · Hard Distractors) -->
@@ -4060,6 +4100,24 @@
           <button id="drcCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
           <button id="drcConfirmBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">Yes, Remove</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Safe Quiz Exit / Pause Confirmation Modal -->
+  <div id="quizExitConfirmModal" class="hidden fixed inset-0 z-[96] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs sm:max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2.5">
+        <span class="text-xl">⏸️</span>
+        <div class="min-w-0">
+          <h3 id="qecTitle" class="text-sm font-extrabold text-slate-900 truncate">Pause Quiz?</h3>
+          <p class="text-[11px] text-slate-500">Choose what you want to do</p>
+        </div>
+      </div>
+      <div class="p-4 space-y-2">
+        <button id="qecResumeBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume Quiz</button>
+        <button id="qecFinishBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🏁 Finish &amp; See Score</button>
+        <button id="qecExitBtn" type="button" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">🚪 Exit Quiz</button>
       </div>
     </div>
   </div>
@@ -6770,6 +6828,7 @@
       practiceCounts: {}, // { [char]: { write: number, quiz: number } }
       dailyActivity: {}, // { 'YYYY-MM-DD': count }
       dailyGoal: { target: 10, bestStreak: 0, goalCompletedDates: {} }, // v5.1 Daily Goal & Streak
+      mistakeBank: [], // Auto-saved wrong answers across Vocab, Grammar, Mock, Builder & Phrases
       srs: {}, // { [char]: { box, nextReview, wrongCount, hard, lastResult } }
       customSets: [{ id: "doubt", name: "Doubt List", chars: [], createdAt: 0 }],
       speedBest: {}, // { [poolKey]: bestScore }
@@ -6849,7 +6908,10 @@
           if (parsed.writingStats) state.writingStats = parsed.writingStats;
           if (parsed.practiceCounts) state.practiceCounts = parsed.practiceCounts;
           if (parsed.dailyActivity) state.dailyActivity = parsed.dailyActivity;
-          if (parsed.dailyGoal && typeof parsed.dailyGoal === "object") {
+          if (Array.isArray(parsed.mistakeBank)) {
+          state.mistakeBank = parsed.mistakeBank.filter(m => m && m.id && m.prompt && m.answer).slice(0, 120);
+        }
+        if (parsed.dailyGoal && typeof parsed.dailyGoal === "object") {
             state.dailyGoal = {
               target: Math.max(1, Math.min(200, Number(parsed.dailyGoal.target) || 10)),
               bestStreak: Math.max(0, Number(parsed.dailyGoal.bestStreak) || 0),
@@ -6893,6 +6955,7 @@
           practiceCounts: state.practiceCounts,
           dailyActivity: state.dailyActivity,
           dailyGoal: state.dailyGoal,
+          mistakeBank: Array.isArray(state.mistakeBank) ? state.mistakeBank.slice(0, 120) : [],
           srs: state.srs,
           customSets: state.customSets,
           speedBest: state.speedBest,
@@ -8499,7 +8562,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -8545,6 +8608,8 @@
         document.getElementById("view-aboutjp").classList.remove("hidden");
       } else if (state.activeTab === "practice-tracker") {
         document.getElementById("view-practice-tracker").classList.remove("hidden");
+      } else if (state.activeTab === "mistake-bank") {
+        document.getElementById("view-mistake-bank").classList.remove("hidden");
       } else if (state.activeTab === "phrases") {
         document.getElementById("view-phrases").classList.remove("hidden");
       } else if (state.activeTab === "grammar") {
@@ -8850,6 +8915,7 @@
         else if (state.activeTab === "settings-mascot" && typeof window.renderSettingsMascot === "function") window.renderSettingsMascot();
         else if (state.activeTab === "aboutjp" && typeof window.renderAboutJpView === "function") window.renderAboutJpView();
         else if (state.activeTab === "practice-tracker" && typeof window.renderPracticeTrackerView === "function") window.renderPracticeTrackerView();
+        else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
         else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
         else if (state.activeTab === "vocabquiz" && typeof window.renderVocabQuizSetup === "function") window.renderVocabQuizSetup();
@@ -12231,6 +12297,8 @@
         if (picked.has("streak")) {
           state.dailyActivity = {};
           state.dailyGoal = { target: (state.dailyGoal && state.dailyGoal.target) || 10, bestStreak: 0, goalCompletedDates: {} };
+      state.mistakeBank = [];
+      if (typeof window.refreshMistakeBankBadges === "function") window.refreshMistakeBankBadges();
           state.streak = 0;
           state.bestStreak = 0;
           state.totalStudySeconds = 0;
@@ -12558,6 +12626,7 @@
               practiceCounts: state.practiceCounts || {},
               dailyActivity: state.dailyActivity || {},
               dailyGoal: state.dailyGoal || { target: 10, bestStreak: 0, goalCompletedDates: {} },
+              mistakeBank: Array.isArray(state.mistakeBank) ? state.mistakeBank.slice(0, 120) : [],
               srs: state.srs || {},
               customSets: state.customSets || [],
               speedBest: state.speedBest || {},
@@ -12599,6 +12668,19 @@
                   changed = true;
                 }
               }
+            }
+            if (Array.isArray(cloud.mistakeBank) && cloud.mistakeBank.length) {
+              const curMap = new Map((Array.isArray(state.mistakeBank) ? state.mistakeBank : []).map(m => [m.id, m]));
+              cloud.mistakeBank.forEach(cm => {
+                if (!cm || !cm.id || !cm.prompt || !cm.answer) return;
+                const ex = curMap.get(cm.id);
+                if (!ex || (Number(cm.updatedAt) || 0) > (Number(ex.updatedAt) || 0)) {
+                  curMap.set(cm.id, cm);
+                  changed = true;
+                }
+              });
+              state.mistakeBank = Array.from(curMap.values()).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, 120);
+              if (typeof window.refreshMistakeBankBadges === "function") window.refreshMistakeBankBadges();
             }
             if (cloud.dailyGoal && typeof cloud.dailyGoal === "object") {
               const dg = ensureDailyGoalState();
@@ -16242,6 +16324,9 @@
               return;
             }
             state.activeTab = "practice-tracker";
+          } else if (act === "mistake-bank") {
+            state.activeTab = "mistake-bank";
+            state.activeMode = "browse";
           } else if (act === "badges") {
             if (typeof window.openBadgesFrom === "function") {
               window.openBadgesFrom("home");
@@ -18987,8 +19072,13 @@
         </div>`;
 
       arena.querySelector("#pqExitBtn")?.addEventListener("click", () => {
-        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
-        renderPhraseQuizSetup();
+        const doExit = () => {
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          renderPhraseQuizSetup();
+        };
+        if (typeof window.confirmQuizExit === "function") {
+          window.confirmQuizExit({ title: "Daily Phrases Quiz", onExit: doExit, onFinish: pqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderPhraseQuizResults(); } : null });
+        } else { doExit(); }
       });
       arena.querySelector("#pqSpeakBtn")?.addEventListener("click", () => {
         if (typeof speakJapanese === "function") speakJapanese(speakClean);
@@ -19016,6 +19106,19 @@
             b.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left";
           } else {
             pqMissed.push(t);
+            if (typeof window.recordNihonifyMistake === "function") {
+              window.recordNihonifyMistake({
+                id: "phrases:" + t.jp,
+                mod: "phrases",
+                lvl: t.cat || "Daily",
+                prompt: t.en,
+                answer: t.jp,
+                reading: t.romaji || "",
+                meaning: t.en || "",
+                hi: t.hi || "",
+                speak: cleanSpeakJp ? cleanSpeakJp(t.jp) : t.jp
+              });
+            }
             if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
             b.className = "p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left";
             optsBox.querySelectorAll("button").forEach((btn, idx) => {
@@ -19775,7 +19878,11 @@
         </div>
       `);
 
-      document.getElementById("radArenaCloseBtn").addEventListener("click", closeRadArena);
+      document.getElementById("radArenaCloseBtn").addEventListener("click", () => {
+        if (typeof window.confirmQuizExit === "function") {
+          window.confirmQuizExit({ title: "Radicals Quiz", onExit: closeRadArena });
+        } else { closeRadArena(); }
+      });
       if (rqType === "audio-to-rad") {
         const ab = document.getElementById("rqAudioReplayBtn");
         if (ab) ab.addEventListener("click", () => speakJapanese(audioText));
@@ -22310,8 +22417,13 @@
       `;
 
       document.getElementById("vq2ExitBtn")?.addEventListener("click", () => {
-        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
-        renderQuizTabSetup();
+        const doExit = () => {
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          renderQuizTabSetup();
+        };
+        if (typeof window.confirmQuizExit === "function") {
+          window.confirmQuizExit({ title: "Vocabulary Quiz", onExit: doExit, onFinish: vq2Idx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderVocabQuizResults(); } : null });
+        } else { doExit(); }
       });
 
       if (vq2Mode === "audio-to-word") {
@@ -22361,6 +22473,19 @@
               }
             });
             document.getElementById("vq2FbMsg").textContent = `Incorrect — ${q.target.jp}${q.target.kj ? " (" + q.target.kj + ")" : ""}`;
+            if (typeof window.recordNihonifyMistake === "function") {
+              window.recordNihonifyMistake({
+                id: "vocab:" + (q.target.kj || q.target.jp),
+                mod: "vocab",
+                lvl: q.target.lvl || vq2Level || "N5",
+                prompt: q.target.en + (q.target.hi && q.target.hi !== q.target.en ? " / " + q.target.hi : ""),
+                answer: q.target.kj ? `${q.target.kj} (${q.target.jp})` : q.target.jp,
+                reading: q.target.ro || "",
+                meaning: q.target.en || "",
+                hi: q.target.hi || "",
+                speak: q.target.jp
+              });
+            }
             document.getElementById("vq2FbMsg").className = "font-extrabold text-rose-700";
           }
           document.getElementById("vq2FbDet").textContent = `${q.target.jp}${q.target.kj ? " 【" + q.target.kj + "】" : ""} (${q.target.ro}) · ${q.target.en}${q.target.hi && q.target.hi !== q.target.en ? " / " + q.target.hi : ""}`;
@@ -22676,19 +22801,23 @@
     function updateGrammarTabUI() {
       const bR = document.getElementById("gramTabRulesBtn");
       const bQ = document.getElementById("gramTabQuizBtn");
+      const bB = document.getElementById("gramTabBuilderBtn");
       const ctrl = document.getElementById("grammarRulesControls");
       const list = document.getElementById("grammarListContainer");
       const arena = document.getElementById("grammarQuizArena");
+      const bArena = document.getElementById("grammarBuilderArena");
       if (!bR || !bQ || !ctrl || !list || !arena) return;
 
-      const onCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow-sm transition";
-      const offCls = "py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      const onCls = "py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-violet-600 text-white shadow-sm transition truncate";
+      const offCls = "py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition truncate";
       bR.className = gActiveTab === "rules" ? onCls : offCls;
       bQ.className = gActiveTab === "quiz" ? onCls : offCls;
+      if (bB) bB.className = gActiveTab === "builder" ? onCls : offCls;
 
       ctrl.classList.toggle("hidden", gActiveTab !== "rules");
       list.classList.toggle("hidden", gActiveTab !== "rules");
       arena.classList.toggle("hidden", gActiveTab !== "quiz");
+      if (bArena) bArena.classList.toggle("hidden", gActiveTab !== "builder");
     }
 
     function getFilteredSentencePool() {
@@ -22893,8 +23022,13 @@
         `;
 
         document.getElementById("gqExitBtn")?.addEventListener("click", () => {
-          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
-          renderGrammarQuizSetup();
+          const doExit = () => {
+            if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+            renderGrammarQuizSetup();
+          };
+          if (typeof window.confirmQuizExit === "function") {
+            window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
+          } else { doExit(); }
         });
         document.getElementById("gqKanjiToggleBtn")?.addEventListener("click", () => {
           gqUseKanji = !gqUseKanji;
@@ -22930,6 +23064,19 @@
             } else {
               if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
               gqWrong.push({ pattern: s.ansKj, lvl: s.lvl, meaning: s.en, hi: s.hi, exJp: s.fullJp, sent: s });
+              if (typeof window.recordNihonifyMistake === "function") {
+                window.recordNihonifyMistake({
+                  id: "grammar:" + (s.fullJp || s.ansKj),
+                  mod: "grammar",
+                  lvl: s.lvl || "N5",
+                  prompt: (s.qKj || s.qHira || s.en),
+                  answer: s.ansKj || s.ansHira,
+                  reading: s.fullJp || "",
+                  meaning: s.en || "",
+                  hi: s.hi || "",
+                  speak: s.fullJp || s.ansKj
+                });
+              }
             }
             renderGrammarQuizQ();
           });
@@ -23008,8 +23155,13 @@
       `;
 
       document.getElementById("gqExitBtn")?.addEventListener("click", () => {
-        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
-        renderGrammarQuizSetup();
+        const doExit = () => {
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          renderGrammarQuizSetup();
+        };
+        if (typeof window.confirmQuizExit === "function") {
+          window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
+        } else { doExit(); }
       });
 
       if (gqMode === "audio") {
@@ -23049,6 +23201,19 @@
           } else {
             if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
             gqWrong.push(q.target);
+            if (typeof window.recordNihonifyMistake === "function") {
+              window.recordNihonifyMistake({
+                id: "grammar:" + q.target.pattern,
+                mod: "grammar",
+                lvl: q.target.lvl || "N5",
+                prompt: q.target.meaning + (q.target.hi ? " · " + q.target.hi : ""),
+                answer: q.target.pattern,
+                reading: q.target.romaji || "",
+                meaning: q.target.meaning || "",
+                hi: q.target.hi || "",
+                speak: q.target.exJp || q.target.pattern
+              });
+            }
             styleBtn(btn, "✕", "border-rose-500 bg-rose-50 text-rose-900");
             optsBox.querySelectorAll("button").forEach(b => {
               if (b.dataset.gpat === q.target.pattern) styleBtn(b, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
@@ -23170,8 +23335,10 @@
     // Wire Grammar 2-tab buttons
     const tbR = document.getElementById("gramTabRulesBtn");
     const tbQ = document.getElementById("gramTabQuizBtn");
+    const tbB = document.getElementById("gramTabBuilderBtn");
     if (tbR) tbR.addEventListener("click", () => { gActiveTab = "rules"; updateGrammarTabUI(); if (typeof window.renderGrammarView === "function") window.renderGrammarView(); });
     if (tbQ) tbQ.addEventListener("click", () => { gActiveTab = "quiz"; renderGrammarQuizSetup(); });
+    if (tbB) tbB.addEventListener("click", () => { gActiveTab = "builder"; updateGrammarTabUI(); if (typeof window.renderSentenceBuilderSetup === "function") window.renderSentenceBuilderSetup(); });
 
     // -----------------------------------------------------------------------
     // PART 2: TIMED JLPT MOCK EXAM ENGINE (N5, N4, N3, N2, N1 & MIXED)
@@ -23456,6 +23623,16 @@
           } else {
             if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
             mockWrong.push(q);
+            if (typeof window.recordNihonifyMistake === "function") {
+              const t = q.target || {};
+              if (q.sec === "kanji") {
+                window.recordNihonifyMistake({ id: "mock:k:" + t.char, mod: "mock", lvl: t.level || "N5", prompt: "Kanji: " + (t.meaning || ""), answer: t.char, reading: [t.on, t.kun].filter(Boolean).join(" · "), meaning: t.meaning || "", hi: "", speak: t.char });
+              } else if (q.sec === "vocab") {
+                window.recordNihonifyMistake({ id: "mock:v:" + (t.kj || t.jp), mod: "mock", lvl: t.lvl || "N5", prompt: t.en || "", answer: t.kj ? `${t.kj} (${t.jp})` : t.jp, reading: t.ro || "", meaning: t.en || "", hi: t.hi || "", speak: t.jp });
+              } else {
+                window.recordNihonifyMistake({ id: "mock:g:" + (t.pattern || ""), mod: "mock", lvl: t.lvl || "N5", prompt: t.meaning || "", answer: t.pattern || "", reading: t.romaji || "", meaning: t.meaning || "", hi: t.hi || "", speak: t.exJp || t.pattern });
+              }
+            }
             mark(btn, "✕", "border-rose-500 bg-rose-50 text-rose-900");
             optsBox.querySelectorAll("button").forEach(b => {
               if (b.dataset.mkey === targetKey) mark(b, "✓", "border-emerald-500 bg-emerald-50 text-emerald-900");
@@ -26413,6 +26590,8 @@
           state.unlockAll = false;
           if (typeof window.normalizeCustomUnlocks === "function") state.customUnlocks = window.normalizeCustomUnlocks(null);
       if (typeof window.syncUserAdminMessages === "function") window.syncUserAdminMessages([], null);
+      state.mistakeBank = [];
+      if (typeof window.refreshMistakeBankBadges === "function") window.refreshMistakeBankBadges();
           state.isDesigner = false;
           state.currentUserEmail = "";
           state.currentUserVerified = false;
@@ -26421,6 +26600,673 @@
       };
     })();
 
+  </script>
+
+  <!-- BATCH 1: SAFE QUIZ EXIT MODAL + AUTO MISTAKE BANK + GRAMMAR SENTENCE BUILDER GAME -->
+  <script>
+  (function initBatch1Features() {
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // A. SHARED SAFE QUIZ EXIT / PAUSE CONFIRMATION MODAL
+    // =========================================================================
+    let _qecOnExit = null;
+    let _qecOnFinish = null;
+
+    window.confirmQuizExit = function(opts) {
+      const modal = document.getElementById("quizExitConfirmModal");
+      if (!modal) { if (opts && typeof opts.onExit === "function") opts.onExit(); return; }
+      const titleEl = document.getElementById("qecTitle");
+      const finBtn = document.getElementById("qecFinishBtn");
+      _qecOnExit = (opts && typeof opts.onExit === "function") ? opts.onExit : null;
+      _qecOnFinish = (opts && typeof opts.onFinish === "function") ? opts.onFinish : null;
+      if (titleEl) titleEl.textContent = (opts && opts.title) ? `Pause ${opts.title}?` : "Pause Quiz?";
+      if (finBtn) finBtn.classList.toggle("hidden", !_qecOnFinish);
+      modal.classList.remove("hidden");
+    };
+
+    const closeQec = () => {
+      const m = document.getElementById("quizExitConfirmModal");
+      if (m) m.classList.add("hidden");
+    };
+    document.getElementById("qecResumeBtn")?.addEventListener("click", closeQec);
+    document.getElementById("qecFinishBtn")?.addEventListener("click", () => {
+      const fn = _qecOnFinish;
+      closeQec();
+      if (fn) fn();
+    });
+    document.getElementById("qecExitBtn")?.addEventListener("click", () => {
+      const fn = _qecOnExit;
+      closeQec();
+      if (fn) fn();
+    });
+
+    // =========================================================================
+    // B. AUTO MISTAKE BANK ("Practice My Mistakes")
+    // =========================================================================
+    let mbFilter = "all";
+    let mbQuizList = [];
+    let mbQuizIdx = 0;
+    let mbQuizScore = 0;
+    let mbQuizMastered = 0;
+    let mbQuizAnswered = false;
+
+    function getMistakeList() {
+      if (typeof state === "undefined") return [];
+      if (!Array.isArray(state.mistakeBank)) state.mistakeBank = [];
+      return state.mistakeBank;
+    }
+
+    window.refreshMistakeBankBadges = function() {
+      const count = getMistakeList().length;
+      const dBadge = document.getElementById("drawerMistakeCountBadge");
+      if (dBadge) {
+        dBadge.textContent = String(count > 99 ? "99+" : count);
+        dBadge.classList.toggle("hidden", count === 0);
+      }
+      const hCard = document.getElementById("homeMistakeBankCard");
+      const hSub = document.getElementById("homeMistakeBankSub");
+      if (hCard) hCard.classList.toggle("hidden", count === 0);
+      if (hSub) hSub.textContent = `${count} saved mistake${count === 1 ? "" : "s"} ready to master`;
+    };
+
+    window.recordNihonifyMistake = function(item) {
+      if (!item || !item.id || !item.prompt || !item.answer) return;
+      const list = getMistakeList();
+      const idx = list.findIndex(x => x && x.id === item.id);
+      const now = Date.now();
+      if (idx >= 0) {
+        list[idx] = Object.assign({}, list[idx], item, {
+          wrongCount: (Number(list[idx].wrongCount) || 1) + 1,
+          updatedAt: now
+        });
+      } else {
+        list.unshift(Object.assign({}, item, { wrongCount: 1, updatedAt: now }));
+      }
+      if (list.length > 120) list.length = 120;
+      if (typeof saveState === "function") saveState();
+      window.refreshMistakeBankBadges();
+    };
+
+    function removeMistakeById(id) {
+      const list = getMistakeList();
+      const idx = list.findIndex(x => x && x.id === id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        if (typeof saveState === "function") saveState();
+        window.refreshMistakeBankBadges();
+      }
+    }
+
+    function buildMistakeDistractors(target, pool) {
+      const answers = new Set([String(target.answer).trim()]);
+      const dist = [];
+      const addCand = (val) => {
+        const s = String(val || "").trim();
+        if (!s || answers.has(s) || dist.length >= 3) return;
+        answers.add(s);
+        dist.push(s);
+      };
+      // 1. Prefer other mistakes from same module
+      shuffleArr(pool.filter(x => x.id !== target.id && x.mod === target.mod)).forEach(x => addCand(x.answer));
+      // 2. Any other mistakes
+      shuffleArr(pool.filter(x => x.id !== target.id)).forEach(x => addCand(x.answer));
+      // 3. Fallback from GRAMMAR_DATA or sample Japanese options
+      if (dist.length < 3 && Array.isArray(window.__NIHONIFY_GRAMMAR_DATA)) {
+        shuffleArr(window.__NIHONIFY_GRAMMAR_DATA).slice(0, 20).forEach(g => {
+          addCand(target.mod === "builder" ? g.exJp : g.pattern);
+        });
+      }
+      ["ありがとうございます", "わかりません", "すみません", "お願いします"].forEach(addCand);
+      return shuffleArr([String(target.answer).trim(), ...dist.slice(0, 3)]);
+    }
+
+    function setMistakeFocus(active) {
+      document.getElementById("mbHeaderBar")?.classList.toggle("hidden", !!active);
+    }
+
+    window.renderMistakeBankView = function() {
+      setMistakeFocus(false);
+      window.refreshMistakeBankBadges();
+      const body = document.getElementById("mistakeBankBody");
+      const sub = document.getElementById("mbSubText");
+      if (!body) return;
+      const all = getMistakeList();
+      if (sub) sub.textContent = `${all.length} saved mistake${all.length === 1 ? "" : "s"} · Answer correctly to auto-clear`;
+
+      const mods = [
+        { k: "all", lbl: `All (${all.length})` },
+        { k: "vocab", lbl: `Vocab (${all.filter(m => m.mod === "vocab").length})` },
+        { k: "grammar", lbl: `Grammar (${all.filter(m => m.mod === "grammar").length})` },
+        { k: "builder", lbl: `Builder (${all.filter(m => m.mod === "builder").length})` },
+        { k: "mock", lbl: `Mock (${all.filter(m => m.mod === "mock").length})` },
+        { k: "phrases", lbl: `Phrases (${all.filter(m => m.mod === "phrases").length})` }
+      ];
+      const filtered = mbFilter === "all" ? all : all.filter(m => m.mod === mbFilter);
+
+      if (!all.length) {
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm space-y-2.5">
+            <div class="text-4xl">🌟</div>
+            <div class="text-base font-extrabold text-slate-900">Your Mistake Bank is Empty!</div>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">Whenever you miss a question in <strong>Vocab Quiz</strong>, <strong>Grammar Quiz</strong>, <strong>Sentence Builder</strong>, <strong>Phrases</strong> or <strong>JLPT Mock Exam</strong>, it will auto-save here for 1-tap revision.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const modBadgeCls = {
+        vocab: "bg-cyan-100 text-cyan-800",
+        grammar: "bg-violet-100 text-violet-800",
+        builder: "bg-pink-100 text-pink-800",
+        mock: "bg-amber-100 text-amber-800",
+        phrases: "bg-rose-100 text-rose-800"
+      };
+
+      body.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            ${mods.map(m => `
+              <button type="button" data-mb-flt="${m.k}" class="mb-flt-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold border whitespace-nowrap transition ${
+                mbFilter === m.k ? "bg-rose-600 text-white border-rose-600 shadow-xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }">${m.lbl}</button>
+            `).join("")}
+          </div>
+          ${filtered.length ? `
+            <button id="mbStartPracticeBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-sm font-extrabold shadow-md transition">
+              ⚡ Practice My Mistakes (${filtered.length})
+            </button>
+          ` : `<div class="text-center py-4 text-xs text-slate-400 font-semibold">No saved mistakes in this category.</div>`}
+        </div>
+        <div id="mbItemsList" class="space-y-2">
+          ${filtered.map(m => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${modBadgeCls[m.mod] || "bg-slate-100 text-slate-600"}">${esc(m.mod)}</span>
+                  ${m.lvl ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${esc(m.lvl)}</span>` : ""}
+                  ${(m.wrongCount || 1) > 1 ? `<span class="text-[10px] font-bold text-rose-600">Missed ${m.wrongCount}x</span>` : ""}
+                </div>
+                <div class="kanji-font text-sm font-extrabold text-slate-900 break-words">${esc(m.answer)}</div>
+                ${m.reading ? `<div class="text-[11px] font-semibold text-indigo-600 break-words">${esc(m.reading)}</div>` : ""}
+                <div class="text-xs text-slate-600 break-words">${esc(m.prompt)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${m.speak ? `<button type="button" data-mb-speak="${esc(m.speak)}" class="mb-speak-btn w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold" title="Listen">🔊</button>` : ""}
+                <button type="button" data-mb-del="${esc(m.id)}" class="mb-del-btn w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs font-bold" title="Remove">✕</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      body.querySelectorAll(".mb-flt-btn").forEach(b => {
+        b.addEventListener("click", () => { mbFilter = b.dataset.mbFlt || "all"; window.renderMistakeBankView(); });
+      });
+      body.querySelectorAll(".mb-speak-btn").forEach(b => {
+        b.addEventListener("click", () => { if (typeof speakJapanese === "function") speakJapanese(b.dataset.mbSpeak); });
+      });
+      body.querySelectorAll(".mb-del-btn").forEach(b => {
+        b.addEventListener("click", () => { removeMistakeById(b.dataset.mbDel); window.renderMistakeBankView(); });
+      });
+      const startBtn = document.getElementById("mbStartPracticeBtn");
+      if (startBtn) {
+        startBtn.addEventListener("click", () => {
+          mbQuizList = shuffleArr(filtered).slice(0, 15).map(m => ({
+            item: m,
+            options: buildMistakeDistractors(m, all)
+          }));
+          mbQuizIdx = 0;
+          mbQuizScore = 0;
+          mbQuizMastered = 0;
+          mbQuizAnswered = false;
+          setMistakeFocus(true);
+          renderMbQuizQ();
+        });
+      }
+    };
+
+    function renderMbQuizResults() {
+      setMistakeFocus(false);
+      const body = document.getElementById("mistakeBankBody");
+      if (!body) return;
+      const total = mbQuizList.length || 1;
+      const pct = Math.round((mbQuizScore / total) * 100);
+      body.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center shadow-sm space-y-3">
+          <div class="text-4xl">${pct >= 80 ? "🏆" : "💪"}</div>
+          <div class="text-lg font-extrabold text-slate-900">Mistake Practice Complete!</div>
+          <div class="text-3xl font-black text-rose-600">${mbQuizScore} / ${total} <span class="text-base font-bold text-slate-400">(${pct}%)</span></div>
+          <p class="text-xs font-bold text-emerald-700">✅ ${mbQuizMastered} mistake${mbQuizMastered === 1 ? "" : "s"} mastered &amp; cleared automatically!</p>
+          <button id="mbBackListBtn" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">← Back to Mistake Bank</button>
+        </div>
+      `;
+      document.getElementById("mbBackListBtn")?.addEventListener("click", () => window.renderMistakeBankView());
+    }
+
+    function renderMbQuizQ() {
+      const body = document.getElementById("mistakeBankBody");
+      if (!body) return;
+      if (mbQuizIdx >= mbQuizList.length) { renderMbQuizResults(); return; }
+      const q = mbQuizList[mbQuizIdx];
+      const m = q.item;
+      mbQuizAnswered = false;
+      body.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+            <button id="mbExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span>Mistake ${mbQuizIdx + 1} / ${mbQuizList.length}</span>
+            <span class="text-emerald-600 font-extrabold">Cleared: ${mbQuizMastered}</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-center space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700 uppercase">${esc(m.mod)}${m.lvl ? " · " + esc(m.lvl) : ""}</span>
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(m.prompt)}</div>
+          </div>
+          <div id="mbOptsBox" class="grid grid-cols-1 gap-2"></div>
+          <div id="mbFbBox" class="hidden p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="mbFbMsg" class="text-xs font-extrabold"></div>
+              <div class="text-[11px] text-slate-600 truncate">${esc(m.reading || m.meaning || "")}</div>
+            </div>
+            <button id="mbNextBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">${mbQuizIdx + 1 >= mbQuizList.length ? "Results" : "Next →"}</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("mbExitBtn")?.addEventListener("click", () => {
+        window.confirmQuizExit({
+          title: "Mistake Practice",
+          onExit: () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); window.renderMistakeBankView(); },
+          onFinish: mbQuizIdx > 0 ? renderMbQuizResults : null
+        });
+      });
+
+      const optsBox = document.getElementById("mbOptsBox");
+      q.options.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "kanji-font p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left text-sm font-extrabold text-slate-800 transition";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          if (mbQuizAnswered) return;
+          mbQuizAnswered = true;
+          const ok = opt === String(m.answer).trim();
+          optsBox.querySelectorAll("button").forEach(btn => { btn.disabled = true; });
+          const fbMsg = document.getElementById("mbFbMsg");
+          if (ok) {
+            mbQuizScore++;
+            mbQuizMastered++;
+            removeMistakeById(m.id);
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            b.className = "kanji-font p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left text-sm font-extrabold text-emerald-900";
+            if (fbMsg) { fbMsg.textContent = "✅ Mastered & cleared from Mistake Bank!"; fbMsg.className = "text-xs font-extrabold text-emerald-700"; }
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            b.className = "kanji-font p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left text-sm font-extrabold text-rose-900";
+            optsBox.querySelectorAll("button").forEach(btn => {
+              if (btn.textContent === String(m.answer).trim()) {
+                btn.className = "kanji-font p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left text-sm font-extrabold text-emerald-900";
+              }
+            });
+            if (fbMsg) { fbMsg.textContent = "✕ Kept in Mistake Bank for next time"; fbMsg.className = "text-xs font-extrabold text-rose-700"; }
+          }
+          if (m.speak && typeof speakJapanese === "function") speakJapanese(m.speak);
+          document.getElementById("mbFbBox")?.classList.remove("hidden");
+        });
+        optsBox.appendChild(b);
+      });
+
+      document.getElementById("mbNextBtn")?.addEventListener("click", () => { mbQuizIdx++; renderMbQuizQ(); });
+    }
+
+    document.getElementById("mbBackHomeBtn")?.addEventListener("click", () => {
+      state.activeTab = "home"; state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("mbDrawerBtn")?.addEventListener("click", () => {
+      document.getElementById("leftDrawerBackdrop")?.classList.remove("hidden");
+    });
+    document.getElementById("homeMistakeBankBtn")?.addEventListener("click", () => {
+      state.activeTab = "mistake-bank"; state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+
+    // =========================================================================
+    // C. GRAMMAR SENTENCE BUILDER GAME (3rd Tab in Grammar Guide)
+    // =========================================================================
+    let sbLevel = "N5";
+    let sbCount = 10;
+    let sbShowRomaji = true;
+    let sbQuestions = [];
+    let sbIdx = 0;
+    let sbScore = 0;
+    let sbSelected = []; // array of tile indices
+    let sbChecked = false;
+
+    function segmentJapaneseSentence(jp) {
+      const clean = String(jp || "").trim().replace(/[。．！!？?]+$/g, "");
+      if (!clean) return [];
+      let raw = [];
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        try {
+          const seg = new Intl.Segmenter("ja", { granularity: "word" });
+          for (const part of seg.segment(clean)) {
+            const s = part.segment.trim();
+            if (!s) continue;
+            if (/^[、。・「」（）！？!?,\.]+$/.test(s) && raw.length) {
+              raw[raw.length - 1] += s;
+            } else {
+              raw.push(s);
+            }
+          }
+        } catch (e) { raw = []; }
+      }
+      if (raw.length < 3) {
+        // Fallback: split around common Japanese particles
+        raw = clean.split(/(は|が|を|に|で|へ|と|から|まで|の|も|よ|ね|か)/).map(x => x.trim()).filter(Boolean);
+      }
+      // Keep tile count comfortable (3 to 7 tiles) by merging shortest adjacent pair if > 7
+      while (raw.length > 7) {
+        let bestI = 0, bestLen = 999;
+        for (let i = 0; i < raw.length - 1; i++) {
+          const len = raw[i].length + raw[i + 1].length;
+          if (len < bestLen) { bestLen = len; bestI = i; }
+        }
+        raw.splice(bestI, 2, raw[bestI] + raw[bestI + 1]);
+      }
+      return raw;
+    }
+
+    function getSbPool(lvl) {
+      const all = Array.isArray(window.__NIHONIFY_GRAMMAR_DATA) ? window.__NIHONIFY_GRAMMAR_DATA : [];
+      const base = lvl === "MIXED" ? all : all.filter(g => g.lvl === lvl);
+      return base.filter(g => g && g.exJp && g.exEn && segmentJapaneseSentence(g.exJp).length >= 3);
+    }
+
+    function setSbFocus(active) {
+      document.getElementById("grammarTopTabs")?.classList.toggle("hidden", !!active);
+    }
+
+    window.renderSentenceBuilderSetup = function() {
+      setSbFocus(false);
+      const arena = document.getElementById("grammarBuilderArena");
+      if (!arena) return;
+      const pool = getSbPool(sbLevel);
+      arena.innerHTML = `
+        <div class="text-center space-y-1">
+          <div class="text-2xl">🧩</div>
+          <h3 class="text-base font-extrabold text-slate-900">Japanese Sentence Builder</h3>
+          <p class="text-xs text-slate-500">Tap shuffled Japanese word tiles in the right order to build real JLPT sentences!</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">JLPT Level</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${["N5", "N4", "N3", "N2", "N1", "MIXED"].map(lv => `
+              <button type="button" data-sb-lvl="${lv}" class="sb-lvl-btn px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                sbLevel === lv ? "bg-violet-600 text-white border-violet-600 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+              }">${lv === "MIXED" ? "All (N5–N1)" : lv}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">Sentences</div>
+            <div class="flex gap-1.5">
+              ${[5, 10, 15].map(n => `
+                <button type="button" data-sb-cnt="${n}" class="sb-cnt-btn px-3.5 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+                  sbCount === n ? "bg-violet-600 text-white border-violet-600 shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                }">${n}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">Romaji Hint</div>
+            <button id="sbRomajiSetupBtn" type="button" class="px-3.5 py-1.5 rounded-xl border text-xs font-extrabold transition ${
+              sbShowRomaji ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-slate-50 text-slate-600 border-slate-200"
+            }">${sbShowRomaji ? "Romaji: ON" : "Romaji: OFF"}</button>
+          </div>
+        </div>
+        <button id="sbStartBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-sm font-extrabold shadow-md transition">
+          🧩 Start Sentence Builder (${Math.min(sbCount, pool.length)} sentences)
+        </button>
+      `;
+
+      arena.querySelectorAll(".sb-lvl-btn").forEach(b => {
+        b.addEventListener("click", () => { sbLevel = b.dataset.sbLvl; window.renderSentenceBuilderSetup(); });
+      });
+      arena.querySelectorAll(".sb-cnt-btn").forEach(b => {
+        b.addEventListener("click", () => { sbCount = Number(b.dataset.sbCnt) || 10; window.renderSentenceBuilderSetup(); });
+      });
+      document.getElementById("sbRomajiSetupBtn")?.addEventListener("click", () => {
+        sbShowRomaji = !sbShowRomaji;
+        window.renderSentenceBuilderSetup();
+      });
+      document.getElementById("sbStartBtn")?.addEventListener("click", () => {
+        const picked = shuffleArr(pool).slice(0, Math.min(sbCount, pool.length));
+        if (!picked.length) { showToast("No sentences available for this level."); return; }
+        sbQuestions = picked.map(rule => {
+          const tokens = segmentJapaneseSentence(rule.exJp);
+          let shuffled = shuffleArr(tokens.map((t, i) => ({ t, origIdx: i })));
+          if (shuffled.every((x, i) => x.t === tokens[i]) && shuffled.length > 1) {
+            [shuffled[0], shuffled[shuffled.length - 1]] = [shuffled[shuffled.length - 1], shuffled[0]];
+          }
+          return { rule, tokens, shuffled };
+        });
+        sbIdx = 0;
+        sbScore = 0;
+        sbSelected = [];
+        sbChecked = false;
+        setSbFocus(true);
+        renderSbQuestion();
+      });
+    };
+
+    function renderSbResults() {
+      setSbFocus(false);
+      const arena = document.getElementById("grammarBuilderArena");
+      if (!arena) return;
+      const total = sbQuestions.length || 1;
+      const pct = Math.round((sbScore / total) * 100);
+      arena.innerHTML = `
+        <div class="text-center space-y-3 py-2">
+          <div class="text-4xl">${pct >= 80 ? "🏆" : pct >= 50 ? "🎉" : "💪"}</div>
+          <div class="text-lg font-extrabold text-slate-900">Sentence Builder Complete!</div>
+          <div class="text-3xl font-black text-violet-600">${sbScore} / ${total} <span class="text-base font-bold text-slate-400">(${pct}%)</span></div>
+          <p class="text-xs text-slate-500">Any missed sentences were auto-saved to your <strong>🔁 Mistake Bank</strong>.</p>
+          <div class="flex gap-2 pt-1">
+            <button id="sbReplayBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">🔁 Play Again</button>
+            <button id="sbSetupBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">← Change Level</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("sbReplayBtn")?.addEventListener("click", () => {
+        window.renderSentenceBuilderSetup();
+        document.getElementById("sbStartBtn")?.click();
+      });
+      document.getElementById("sbSetupBtn")?.addEventListener("click", () => window.renderSentenceBuilderSetup());
+    }
+
+    function renderSbQuestion() {
+      const arena = document.getElementById("grammarBuilderArena");
+      if (!arena) return;
+      if (sbIdx >= sbQuestions.length) { renderSbResults(); return; }
+      const q = sbQuestions[sbIdx];
+      const r = q.rule;
+
+      arena.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+          <button id="sbExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+          <span>Sentence ${sbIdx + 1} / ${sbQuestions.length}</span>
+          <div class="flex items-center gap-2">
+            <button id="sbRomajiToggleBtn" type="button" class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${sbShowRomaji ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-slate-50 text-slate-500 border-slate-200"}">Ro: ${sbShowRomaji ? "ON" : "OFF"}</button>
+            <span class="text-violet-600 font-extrabold">Score: ${sbScore}</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-1.5 text-center">
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700">${esc(r.lvl)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">Hint: ${esc(r.pattern)}</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(r.exEn)}</div>
+          ${r.exHi ? `<div class="text-xs font-semibold text-violet-800/90">${esc(r.exHi)}</div>` : ""}
+          ${sbShowRomaji && r.exRo ? `<div class="text-[11px] font-semibold text-slate-500 italic">${esc(r.exRo)}</div>` : ""}
+        </div>
+
+        <!-- Answer Tray -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">Your Japanese Sentence</span>
+            ${!sbChecked && sbSelected.length ? `<button id="sbClearBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">↺ Clear</button>` : ""}
+          </div>
+          <div id="sbAnswerTray" class="min-h-[58px] p-2.5 rounded-2xl border-2 border-dashed border-violet-300 bg-slate-50 flex flex-wrap items-center gap-1.5">
+            ${sbSelected.length ? "" : '<span class="text-xs text-slate-400 font-medium mx-auto">Tap tiles below in the right order...</span>'}
+          </div>
+        </div>
+
+        <!-- Word Tile Bank -->
+        <div id="sbTileBank" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+
+        <!-- Actions / Feedback -->
+        <div id="sbActionRow" class="${sbChecked ? "hidden" : ""}">
+          <button id="sbCheckBtn" type="button" ${sbSelected.length < q.tokens.length ? "disabled" : ""} class="w-full py-3 rounded-2xl text-sm font-extrabold transition ${
+            sbSelected.length >= q.tokens.length
+              ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md"
+              : "bg-slate-200 text-slate-400 cursor-not-allowed"
+          }">✓ Check Sentence</button>
+        </div>
+
+        <div id="sbFbBox" class="${sbChecked ? "" : "hidden"} p-3.5 rounded-2xl border space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div id="sbFbMsg" class="text-xs font-extrabold"></div>
+            <button id="sbSpeakBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-bold text-indigo-700">🔊 Listen</button>
+          </div>
+          <div class="kanji-font text-sm font-extrabold text-slate-900">${esc(r.exJp)}</div>
+          ${r.exRo ? `<div class="text-[11px] font-semibold text-slate-600">${esc(r.exRo)}</div>` : ""}
+          <button id="sbNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">${sbIdx + 1 >= sbQuestions.length ? "See Results →" : "Next Sentence →"}</button>
+        </div>
+      `;
+
+      // Render placed tiles in Answer Tray
+      const tray = document.getElementById("sbAnswerTray");
+      sbSelected.forEach((bankIdx, pos) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.disabled = sbChecked;
+        b.className = "kanji-font px-3 py-1.5 rounded-xl bg-violet-600 text-white text-sm font-extrabold shadow-xs transition active:scale-95";
+        b.textContent = q.shuffled[bankIdx].t;
+        b.addEventListener("click", () => {
+          if (sbChecked) return;
+          sbSelected.splice(pos, 1);
+          renderSbQuestion();
+        });
+        tray.appendChild(b);
+      });
+
+      // Render available tiles in Word Bank
+      const bank = document.getElementById("sbTileBank");
+      const usedSet = new Set(sbSelected);
+      q.shuffled.forEach((tile, bankIdx) => {
+        const used = usedSet.has(bankIdx);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.disabled = used || sbChecked;
+        b.className = used
+          ? "kanji-font px-3 py-2 rounded-xl border border-dashed border-slate-200 bg-slate-100 text-transparent text-sm font-extrabold select-none"
+          : "kanji-font px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 text-slate-800 text-sm font-extrabold shadow-xs transition active:scale-95";
+        b.textContent = tile.t;
+        if (!used && !sbChecked) {
+          b.addEventListener("click", () => {
+            sbSelected.push(bankIdx);
+            renderSbQuestion();
+          });
+        }
+        bank.appendChild(b);
+      });
+
+      document.getElementById("sbExitBtn")?.addEventListener("click", () => {
+        window.confirmQuizExit({
+          title: "Sentence Builder",
+          onExit: () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); window.renderSentenceBuilderSetup(); },
+          onFinish: sbIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderSbResults(); } : null
+        });
+      });
+      document.getElementById("sbRomajiToggleBtn")?.addEventListener("click", () => {
+        sbShowRomaji = !sbShowRomaji;
+        renderSbQuestion();
+      });
+      document.getElementById("sbClearBtn")?.addEventListener("click", () => {
+        sbSelected = [];
+        renderSbQuestion();
+      });
+      document.getElementById("sbSpeakBtn")?.addEventListener("click", () => {
+        if (typeof speakJapanese === "function") speakJapanese(r.exJp);
+      });
+      document.getElementById("sbNextBtn")?.addEventListener("click", () => {
+        sbIdx++;
+        sbSelected = [];
+        sbChecked = false;
+        renderSbQuestion();
+      });
+
+      const checkBtn = document.getElementById("sbCheckBtn");
+      if (checkBtn) {
+        checkBtn.addEventListener("click", () => {
+          if (sbChecked || sbSelected.length < q.tokens.length) return;
+          sbChecked = true;
+          const userStr = sbSelected.map(i => q.shuffled[i].t).join("");
+          const targetStr = q.tokens.join("");
+          const ok = userStr === targetStr;
+          const fbBox = document.getElementById("sbFbBox");
+          const fbMsg = document.getElementById("sbFbMsg");
+          document.getElementById("sbActionRow")?.classList.add("hidden");
+          if (fbBox) {
+            fbBox.classList.remove("hidden");
+            fbBox.className = ok
+              ? "p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50 space-y-2"
+              : "p-3.5 rounded-2xl border border-rose-200 bg-rose-50 space-y-2";
+          }
+          if (ok) {
+            sbScore++;
+            if (typeof sfx !== "undefined" && sfx.correct) sfx.correct();
+            if (fbMsg) { fbMsg.textContent = "✅ Perfect Japanese sentence!"; fbMsg.className = "text-xs font-extrabold text-emerald-700"; }
+          } else {
+            if (typeof sfx !== "undefined" && sfx.wrong) sfx.wrong();
+            if (fbMsg) { fbMsg.textContent = "✕ Almost! Saved to Mistake Bank"; fbMsg.className = "text-xs font-extrabold text-rose-700"; }
+            window.recordNihonifyMistake({
+              id: "builder:" + r.exJp,
+              mod: "builder",
+              lvl: r.lvl || "N5",
+              prompt: r.exEn + (r.exHi ? " · " + r.exHi : ""),
+              answer: r.exJp,
+              reading: r.exRo || "",
+              meaning: r.exEn || "",
+              hi: r.exHi || "",
+              speak: r.exJp
+            });
+          }
+          if (typeof speakJapanese === "function") speakJapanese(r.exJp);
+        });
+      }
+    }
+
+    // Initialize Mistake Bank badges on startup
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(() => window.refreshMistakeBankBadges(), 300));
+    } else {
+      setTimeout(() => window.refreshMistakeBankBadges(), 300);
+    }
+  })();
   </script>
 </body>
 
