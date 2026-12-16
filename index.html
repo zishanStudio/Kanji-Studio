@@ -100,6 +100,7 @@
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
     html.ks-no-bnav body { padding-bottom: 12px !important; }
+    html:not(.ks-no-bnav) #mainContent { padding-bottom: 108px !important; }
     html.ks-auth-locked #appFooter,
     html.ks-auth-locked #bottomNav {
       visibility: hidden !important;
@@ -980,6 +981,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="jlpt-roadmap" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-indigo-50/70 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🗺️</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">JLPT Roadmap</div>
+                <div class="text-[11px] text-slate-500">Kana → N5–N1 Readiness &amp; Next Step</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="mistake-bank" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-rose-50/70 text-left transition">
               <span class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0">🔁</span>
               <div class="min-w-0 flex-1">
@@ -1844,6 +1853,16 @@
       </div>
 
       <div id="trackerSetsPanel" class="space-y-4">
+        <button id="trackerOpenRoadmapBtn" type="button" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm flex items-center justify-between gap-3 text-left hover:opacity-95 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg shrink-0">🗺️</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold truncate">JLPT N5–N1 Readiness Roadmap</div>
+              <div class="text-[11px] text-indigo-100 truncate">See your exact % for Kana &amp; N5–N1 + Next Step</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-white/20 text-[11px] font-extrabold shrink-0">Open →</span>
+        </button>
         <!-- 30-Day Study Activity Heatmap (v7.6 - Original Nihonify Design) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -1963,6 +1982,21 @@
     </section>
 
     <!-- MISTAKE BANK VIEW (Auto-saved wrong answers + Focus Re-practice) -->
+    <!-- VISUAL JLPT N5-N1 READINESS ROADMAP VIEW (Batch 2) -->
+    <section id="view-jlpt-roadmap" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="roadmapDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">JLPT Readiness Roadmap <span class="text-indigo-600">🗺️</span></h2>
+            <p class="text-xs text-slate-500">Step-by-step mastery path from Kana to JLPT N1</p>
+          </div>
+        </div>
+        <button id="roadmapBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Home</button>
+      </div>
+      <div id="jlptRoadmapBody" class="space-y-4"></div>
+    </section>
+
     <section id="view-mistake-bank" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div id="mbHeaderBar" class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -2247,6 +2281,20 @@
         </div>
 
         <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Drill Mode</label>
+          <div class="grid grid-cols-2 gap-2" id="swModeBtns">
+            <button type="button" data-sw-mode="normal" class="sw-mode-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border transition bg-orange-500 text-white border-orange-500 text-left">
+              <div>⚡ Normal Speed</div>
+              <div class="text-[10px] font-medium opacity-85">Faint guide + Hint ON</div>
+            </button>
+            <button type="button" data-sw-mode="blind" class="sw-mode-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border transition bg-slate-50 text-slate-700 border-slate-200 text-left">
+              <div>🔥 Blind Memory</div>
+              <div class="text-[10px] font-medium opacity-80">No guide · Recall from memory</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
           <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Duration</label>
           <div class="grid grid-cols-3 gap-2" id="swTimeBtns">
             <button data-sw-time="60" class="sw-time-btn py-2 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600">60 sec</button>
@@ -2287,8 +2335,13 @@
           <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
             <div class="h-full border-l border-dashed border-slate-200"></div>
           </div>
+          <div id="swGhostOverlay" class="absolute inset-0 pointer-events-none flex items-center justify-center select-none z-0 transition-opacity duration-200">
+            <span id="swGhostChar" class="kanji-font text-[210px] leading-none text-slate-200/80 font-normal"></span>
+          </div>
+          <span id="swBlindBadge" class="hidden absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-xs">🔥 BLIND</span>
           <canvas id="swCanvas" width="320" height="320" class="draw-canvas relative z-10 w-full h-full"></canvas>
           <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+            <button id="swPeekBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 shadow-xs">👁️ Peek</button>
             <button id="swHintBtn" type="button" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700 shadow-xs">💡 Hint</button>
             <button id="swUndoBtn" type="button" class="w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-xs font-bold text-slate-600 shadow-xs flex items-center justify-center">↩</button>
             <button id="swClearBtn" type="button" class="w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-xs font-bold text-rose-500 shadow-xs flex items-center justify-center">✕</button>
@@ -8564,7 +8617,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -8617,6 +8670,8 @@
         document.getElementById("view-aboutjp").classList.remove("hidden");
       } else if (state.activeTab === "practice-tracker") {
         document.getElementById("view-practice-tracker").classList.remove("hidden");
+      } else if (state.activeTab === "jlpt-roadmap") {
+        document.getElementById("view-jlpt-roadmap").classList.remove("hidden");
       } else if (state.activeTab === "mistake-bank") {
         document.getElementById("view-mistake-bank").classList.remove("hidden");
       } else if (state.activeTab === "phrases") {
@@ -8924,6 +8979,7 @@
         else if (state.activeTab === "settings-mascot" && typeof window.renderSettingsMascot === "function") window.renderSettingsMascot();
         else if (state.activeTab === "aboutjp" && typeof window.renderAboutJpView === "function") window.renderAboutJpView();
         else if (state.activeTab === "practice-tracker" && typeof window.renderPracticeTrackerView === "function") window.renderPracticeTrackerView();
+        else if (state.activeTab === "jlpt-roadmap" && typeof window.renderJlptRoadmapView === "function") window.renderJlptRoadmapView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
         else if (state.activeTab === "grammar" && typeof window.renderGrammarView === "function") window.renderGrammarView();
@@ -16333,6 +16389,9 @@
               return;
             }
             state.activeTab = "practice-tracker";
+          } else if (act === "jlpt-roadmap") {
+            state.activeTab = "jlpt-roadmap";
+            state.activeMode = "browse";
           } else if (act === "mistake-bank") {
             state.activeTab = "mistake-bank";
             state.activeMode = "browse";
@@ -17665,6 +17724,8 @@
       // 60-SECOND SPEED WRITING CHALLENGE (v3.7)
       // =========================================================================
       let swPool = "N5";
+      let swMode = "normal"; // "normal" | "blind"
+      let swPeekTimer = null;
       let swDuration = 60;
       let swTimeLeft = 60;
       let swTimerId = null;
@@ -17688,11 +17749,11 @@
       }
 
       function updateSpeedBestUI() {
-        const key = `${swPool}_${swDuration}`;
+        const key = swMode === "blind" ? `${swPool}_${swDuration}_blind` : `${swPool}_${swDuration}`;
         const best = (state.speedBest && state.speedBest[key]) || 0;
         const lbl = document.getElementById("swBestLabel");
         const sc = document.getElementById("swBestScore");
-        if (lbl) lbl.textContent = `${swPool === "learned" ? "Studied" : swPool} · ${swDuration}s`;
+        if (lbl) lbl.textContent = `${swPool === "learned" ? "Studied" : swPool} · ${swDuration}s${swMode === "blind" ? " · 🔥 Blind" : ""}`;
         if (sc) sc.textContent = best;
         const sub = document.getElementById("drawerSpeedBestSub");
         if (sub) {
@@ -17731,6 +17792,14 @@
           ? swCurrentItem.on
           : (swCurrentItem.on !== "—" ? swCurrentItem.on.split(",")[0] : swCurrentItem.kun.split(",")[0]);
         document.getElementById("swPromptReading").textContent = rd;
+        if (swPeekTimer) { clearTimeout(swPeekTimer); swPeekTimer = null; }
+        const ghostChar = document.getElementById("swGhostChar");
+        const ghostBox = document.getElementById("swGhostOverlay");
+        if (ghostChar) ghostChar.textContent = swCurrentItem.char;
+        if (ghostBox) ghostBox.style.opacity = swMode === "blind" ? "0" : "1";
+        document.getElementById("swBlindBadge")?.classList.toggle("hidden", swMode !== "blind");
+        document.getElementById("swPeekBtn")?.classList.toggle("hidden", swMode !== "blind");
+        document.getElementById("swHintBtn")?.classList.toggle("hidden", swMode === "blind");
         if (swPad) swPad.setKanji(swCurrentItem.char);
       }
 
@@ -17820,7 +17889,7 @@
         stopSpeedTimer();
         sfx.complete();
         if (typeof window.recordBadgeEvent === "function") window.recordBadgeEvent("speedRuns");
-        const key = `${swPool}_${swDuration}`;
+        const key = swMode === "blind" ? `${swPool}_${swDuration}_blind` : `${swPool}_${swDuration}`;
         if (!state.speedBest) state.speedBest = {};
         const prevBest = state.speedBest[key] || 0;
         const isNewBest = swScore > prevBest;
@@ -17914,6 +17983,40 @@
           });
           updateSpeedBestUI();
         });
+      });
+
+      document.querySelectorAll(".sw-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          swMode = btn.dataset.swMode === "blind" ? "blind" : "normal";
+          document.querySelectorAll(".sw-mode-btn").forEach(b => {
+            const act = b.dataset.swMode === swMode;
+            b.className = `sw-mode-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border transition text-left ${
+              act
+                ? (swMode === "blind" ? "bg-rose-600 text-white border-rose-600 shadow-xs" : "bg-orange-500 text-white border-orange-500 shadow-xs")
+                : "bg-slate-50 text-slate-700 border-slate-200"
+            }`;
+          });
+          const sb = document.getElementById("swStartBtn");
+          if (sb) {
+            sb.textContent = swMode === "blind" ? "🔥 Start Blind Memory Drill" : "⚡ Start Speed Challenge";
+            sb.className = swMode === "blind"
+              ? "w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-700 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition"
+              : "w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-md transition";
+          }
+          updateSpeedBestUI();
+        });
+      });
+
+      document.getElementById("swPeekBtn")?.addEventListener("click", () => {
+        if (!swRunning || swMode !== "blind") return;
+        const ghostBox = document.getElementById("swGhostOverlay");
+        if (!ghostBox) return;
+        ghostBox.style.opacity = "0.85";
+        if (swPeekTimer) clearTimeout(swPeekTimer);
+        swPeekTimer = setTimeout(() => {
+          ghostBox.style.opacity = "0";
+          swPeekTimer = null;
+        }, 1400);
       });
 
       document.querySelectorAll(".sw-time-btn").forEach(btn => {
@@ -24619,14 +24722,12 @@
         });
         return true;
       }
-      // 2. JLPT Full Mock Exam active question (SAVE + Timer Pause/Resume enabled!)
+      // 2. JLPT Full Mock Exam active question (Timed Exam: Resume + Finish ONLY, no Save)
       if (state.activeTab === "jlptmock" && document.getElementById("mockOpts")) {
         if (typeof window._pauseJlptMockTimer === "function") window._pauseJlptMockTimer();
         openUniversalTestPause("JLPT Mock Exam", () => {
           if (typeof window._finishActiveJlptMock === "function") window._finishActiveJlptMock();
-        }, () => {
-          if (typeof window._saveActiveJlptMock === "function") window._saveActiveJlptMock();
-        }, () => {
+        }, null, () => {
           if (typeof window._resumeJlptMockTimer === "function") window._resumeJlptMockTimer();
         });
         return true;
@@ -24685,14 +24786,12 @@
         });
         return true;
       }
-      // 5b. 2-Minute Daily Warm-Up active question (SAVE + Timer Pause/Resume enabled!)
+      // 5b. 2-Minute Daily Warm-Up active question (Timed Sprint: Resume + Finish ONLY, no Save)
       if (state.activeTab === "warmup" && document.getElementById("wuOptsGrid")) {
         if (typeof window._pauseWarmupTimer === "function") window._pauseWarmupTimer();
         openUniversalTestPause("2-Minute Daily Warm-Up", () => {
           if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
-        }, () => {
-          if (typeof window._saveActiveWarmup === "function") window._saveActiveWarmup();
-        }, () => {
+        }, null, () => {
           if (typeof window._resumeWarmupTimer === "function") window._resumeWarmupTimer();
         });
         return true;
@@ -24871,8 +24970,6 @@
       phrases: { icon: "💬", label: "Phrases", cls: "bg-pink-100 text-pink-800 border-pink-200" },
       radicals: { icon: "部", label: "Radicals", cls: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200" },
       listening: { icon: "🎧", label: "Listening", cls: "bg-sky-100 text-sky-800 border-sky-200" },
-      jlptmock: { icon: "📝", label: "JLPT Mock", cls: "bg-indigo-100 text-indigo-800 border-indigo-200" },
-      warmup: { icon: "⚡", label: "Warm-Up", cls: "bg-orange-100 text-orange-800 border-orange-200" },
       speedwrite: { icon: "⏱️", label: "Speed Write", cls: "bg-teal-100 text-teal-800 border-teal-200" },
       mistake: { icon: "🔁", label: "Mistakes", cls: "bg-rose-100 text-rose-800 border-rose-200" }
     };
@@ -27753,6 +27850,190 @@
     }
   })();
   </script>
+
+  <!-- BATCH 2: VISUAL JLPT N5-N1 READINESS ROADMAP -->
+  <script>
+  (function initJlptRoadmapModule() {
+    const STAGES = [
+      { key: "Hiragana", badge: "あ", title: "Hiragana", sub: "Core Japanese Script · 71 chars", color: "from-rose-500 to-pink-500", ring: "border-rose-300", pill: "bg-rose-100 text-rose-700", isKana: true },
+      { key: "Katakana", badge: "ア", title: "Katakana", sub: "Foreign & Loanwords · 71 chars", color: "from-teal-500 to-emerald-500", ring: "border-teal-300", pill: "bg-teal-100 text-teal-700", isKana: true },
+      { key: "N5", badge: "N5", title: "JLPT N5 · Beginner", sub: "Foundation Kanji, Grammar & Daily Life", color: "from-emerald-500 to-green-600", ring: "border-emerald-300", pill: "bg-emerald-100 text-emerald-700" },
+      { key: "N4", badge: "N4", title: "JLPT N4 · Elementary", sub: "Everyday Conversations & Core Verbs", color: "from-sky-500 to-blue-600", ring: "border-sky-300", pill: "bg-sky-100 text-sky-700" },
+      { key: "N3", badge: "N3", title: "JLPT N3 · Intermediate", sub: "Natural Japanese, News & Anime Bridge", color: "from-amber-500 to-orange-500", ring: "border-amber-300", pill: "bg-amber-100 text-amber-700" },
+      { key: "N2", badge: "N2", title: "JLPT N2 · Upper-Int", sub: "Workplace, University & Fluent Reading", color: "from-orange-500 to-red-500", ring: "border-orange-300", pill: "bg-orange-100 text-orange-700" },
+      { key: "N1", badge: "N1", title: "JLPT N1 · Master", sub: "Native-Level Literacy & Academic Fluency", color: "from-rose-600 to-purple-600", ring: "border-rose-300", pill: "bg-rose-100 text-rose-700" }
+    ];
+
+    function computeStageStats(stage) {
+      const items = (typeof ALL_KANJI !== "undefined")
+        ? ALL_KANJI.filter(k => k.level === stage.key)
+        : [];
+      const total = items.length;
+      let seen = 0, known = 0, writeReps = 0, quizReps = 0;
+      for (const k of items) {
+        const st = typeof getStatus === "function" ? getStatus(k.char) : "unseen";
+        if (st === "known") { known++; seen++; }
+        else if (st === "seen") { seen++; }
+        if (typeof getPracticeCount === "function") {
+          const pc = getPracticeCount(k.char) || {};
+          writeReps += Number(pc.write) || 0;
+          quizReps += Number(pc.quiz) || 0;
+        }
+      }
+      const unlocked = stage.isKana ? true : (typeof isLevelUnlocked === "function" ? isLevelUnlocked(stage.key) : stage.key === "N5");
+      // Weighted readiness: 60% Seen/Pink+, 40% Known/Mastered
+      const seenPct = total > 0 ? (seen / total) * 100 : 0;
+      const knownPct = total > 0 ? (known / total) * 100 : 0;
+      const readiness = Math.min(100, Math.round(seenPct * 0.65 + knownPct * 0.35));
+      const grammarCount = Array.isArray(window.__NIHONIFY_GRAMMAR_DATA) && !stage.isKana
+        ? window.__NIHONIFY_GRAMMAR_DATA.filter(g => g.lvl === stage.key).length
+        : 0;
+      return { total, seen, known, writeReps, quizReps, unlocked, readiness, grammarCount };
+    }
+
+    function jumpToStage(stageKey) {
+      if (typeof pushUserNav === "function") pushUserNav();
+      if (stageKey === "Hiragana" || stageKey === "Katakana") {
+        state.activeTab = stageKey;
+        state.activeLevel = stageKey;
+        state.activeMode = "browse";
+      } else {
+        const unlocked = typeof isLevelUnlocked === "function" ? isLevelUnlocked(stageKey) : stageKey === "N5";
+        state.activeTab = "kanji";
+        state.activeMode = "browse";
+        if (unlocked) {
+          state.activeKanjiLevel = stageKey;
+          state.activeLevel = stageKey;
+        } else {
+          state.activeKanjiLevel = null;
+        }
+      }
+      if (typeof saveState === "function") saveState();
+      if (typeof renderActiveView === "function") renderActiveView();
+    }
+
+    window.renderJlptRoadmapView = function() {
+      const body = document.getElementById("jlptRoadmapBody");
+      if (!body) return;
+
+      const enriched = STAGES.map(st => ({ st, stats: computeStageStats(st) }));
+      const totalChars = enriched.reduce((a, x) => a + x.stats.total, 0);
+      const totalSeen = enriched.reduce((a, x) => a + x.stats.seen, 0);
+      const totalKnown = enriched.reduce((a, x) => a + x.stats.known, 0);
+      const overallPct = totalChars > 0 ? Math.round((totalSeen / totalChars) * 100) : 0;
+
+      // Recommended next step: first unlocked stage below 80% readiness
+      const nextTarget = enriched.find(x => x.stats.unlocked && x.stats.readiness < 80) || enriched[0];
+
+      const heroHtml = `
+        <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white rounded-3xl p-5 shadow-md space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Recommended Next Step</div>
+              <div class="text-lg sm:text-xl font-black mt-0.5">${nextTarget.st.badge} · ${nextTarget.st.title}</div>
+              <div class="text-xs text-indigo-100 mt-0.5">${nextTarget.stats.seen} / ${nextTarget.stats.total} studied · ${nextTarget.stats.readiness}% ready</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-2xl font-black">${overallPct}%</div>
+              <div class="text-[10px] font-bold text-indigo-100 uppercase">Overall</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-2xl p-2.5 text-xs">
+            <div><div class="text-base font-black">${totalSeen}</div><div class="text-[10px] text-indigo-100">Studied ★</div></div>
+            <div><div class="text-base font-black">${totalKnown}</div><div class="text-[10px] text-indigo-100">Mastered</div></div>
+            <div><div class="text-base font-black">${totalChars}</div><div class="text-[10px] text-indigo-100">Total Chars</div></div>
+          </div>
+          <button id="roadmapContinueNextBtn" type="button" data-rm-jump="${nextTarget.st.key}" class="w-full py-3 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm shadow-sm transition">
+            ▶ Continue ${nextTarget.st.title}
+          </button>
+        </div>
+      `;
+
+      const nodesHtml = enriched.map(({ st, stats }, idx) => {
+        const isDone = stats.readiness >= 80;
+        const isCurrent = nextTarget.st.key === st.key;
+        const statusPill = !stats.unlocked
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500">🔒 Locked</span>`
+          : isDone
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">✅ Exam Ready</span>`
+            : isCurrent
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700">🔥 Active Focus</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-700">🔓 Unlocked</span>`;
+
+        const connector = idx < enriched.length - 1
+          ? `<div class="w-0.5 h-5 mx-auto ${isDone ? "bg-emerald-400" : "bg-slate-200"}"></div>`
+          : "";
+
+        return `
+          <div>
+            <div class="bg-white rounded-3xl border ${isCurrent ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200"} p-4 shadow-sm space-y-3 ${!stats.unlocked ? "opacity-80" : ""}">
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${st.color} text-white flex items-center justify-center font-black text-base kanji-font shadow-sm shrink-0">${st.badge}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-sm font-extrabold text-slate-900">${st.title}</div>
+                    ${statusPill}
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${st.sub}</div>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold">
+                  <span class="text-slate-600">${stats.seen}/${stats.total} studied · ${stats.known} mastered${stats.grammarCount ? ` · ${stats.grammarCount} grammar rules` : ""}</span>
+                  <span class="text-indigo-600 font-extrabold">${stats.readiness}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r ${st.color} transition-all" style="width:${stats.readiness}%"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap pt-0.5">
+                <button type="button" data-rm-jump="${st.key}" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition ${
+                  stats.unlocked
+                    ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+                }">${stats.unlocked ? (st.isKana ? `▶ Practice ${st.title}` : `▶ Study ${st.key} Kanji`) : `🔒 View ${st.key} Folder`}</button>
+                ${!st.isKana && stats.unlocked ? `<button type="button" data-rm-grammar="${st.key}" class="py-2 px-3 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-extrabold transition">📘 Grammar</button>` : ""}
+              </div>
+            </div>
+            ${connector}
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = heroHtml + `<div class="space-y-0">${nodesHtml}</div>`;
+
+      body.querySelectorAll("[data-rm-jump]").forEach(btn => {
+        btn.addEventListener("click", () => jumpToStage(btn.dataset.rmJump));
+      });
+      body.querySelectorAll("[data-rm-grammar]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (typeof pushUserNav === "function") pushUserNav();
+          state.activeTab = "grammar";
+          state.activeMode = "browse";
+          if (typeof renderActiveView === "function") renderActiveView();
+        });
+      });
+    };
+
+    document.getElementById("trackerOpenRoadmapBtn")?.addEventListener("click", () => {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "jlpt-roadmap";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("roadmapBackHomeBtn")?.addEventListener("click", () => {
+      state.activeTab = "home";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("roadmapDrawerBtn")?.addEventListener("click", () => {
+      document.getElementById("drawerBtn")?.click();
+    });
+  })();
+  </script>
+
 </body>
 
 </html>
