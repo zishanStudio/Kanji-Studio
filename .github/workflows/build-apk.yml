@@ -70,7 +70,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/signing.keystore
           ls -lh android/app/signing.keystore
 
-      - name: Set App Version (8.1.1), Signing Config, Rounded Icon, Splash & Status Bar
+      - name: Set App Version (8.1.2), Signing Config, Mic Permission, Rounded Icon, Splash & Status Bar
         run: |
           python3 -m venv /tmp/pyvenv
           /tmp/pyvenv/bin/pip install --quiet Pillow
@@ -83,17 +83,26 @@ jobs:
               main_act_lines = [
                   "package io.github.zishanstudio.nihonify;",
                   "",
+                  "import android.Manifest;",
+                  "import android.content.pm.PackageManager;",
                   "import android.graphics.Color;",
                   "import android.os.Build;",
                   "import android.os.Bundle;",
                   "import android.view.View;",
                   "import android.view.Window;",
+                  "import android.webkit.PermissionRequest;",
                   "import android.webkit.WebView;",
                   "import androidx.activity.OnBackPressedCallback;",
+                  "import androidx.core.app.ActivityCompat;",
+                  "import androidx.core.content.ContextCompat;",
                   "import androidx.core.view.WindowInsetsControllerCompat;",
                   "import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeWebChromeClient;",
                   "",
                   "public class MainActivity extends BridgeActivity {",
+                  "    private static final int REQ_MIC_PERMISSION = 4102;",
+                  "    private PermissionRequest pendingWebPermissionRequest = null;",
+                  "",
                   "    @Override",
                   "    protected void onCreate(Bundle savedInstanceState) {",
                   "        super.onCreate(savedInstanceState);",
@@ -105,6 +114,34 @@ jobs:
                   "            WindowInsetsControllerCompat insetsCtrl = new WindowInsetsControllerCompat(window, decorView);",
                   "            insetsCtrl.setAppearanceLightStatusBars(true);",
                   "            insetsCtrl.setAppearanceLightNavigationBars(true);",
+                  "        } catch (Exception ignored) {}",
+                  "        try {",
+                  "            if (getBridge() != null && getBridge().getWebView() != null) {",
+                  "                getBridge().getWebView().setWebChromeClient(new BridgeWebChromeClient(getBridge()) {",
+                  "                    @Override",
+                  "                    public void onPermissionRequest(final PermissionRequest request) {",
+                  "                        runOnUiThread(() -> {",
+                  "                            boolean needsMic = false;",
+                  "                            for (String res : request.getResources()) {",
+                  "                                if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {",
+                  "                                    needsMic = true;",
+                  "                                    break;",
+                  "                                }",
+                  "                            }",
+                  "                            if (needsMic) {",
+                  "                                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {",
+                  "                                    request.grant(request.getResources());",
+                  "                                } else {",
+                  "                                    pendingWebPermissionRequest = request;",
+                  "                                    ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC_PERMISSION);",
+                  "                                }",
+                  "                            } else {",
+                  "                                super.onPermissionRequest(request);",
+                  "                            }",
+                  "                        });",
+                  "                    }",
+                  "                });",
+                  "            }",
                   "        } catch (Exception ignored) {}",
                   "        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {",
                   "            @Override",
@@ -124,6 +161,21 @@ jobs:
                   "            }",
                   "        });",
                   "    }",
+                  "",
+                  "    @Override",
+                  "    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {",
+                  "        if (requestCode == REQ_MIC_PERMISSION && pendingWebPermissionRequest != null) {",
+                  "            PermissionRequest req = pendingWebPermissionRequest;",
+                  "            pendingWebPermissionRequest = null;",
+                  "            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {",
+                  "                req.grant(req.getResources());",
+                  "            } else {",
+                  "                req.deny();",
+                  "            }",
+                  "            return;",
+                  "        }",
+                  "        super.onRequestPermissionsResult(requestCode, permissions, grantResults);",
+                  "    }",
                   "}",
                   ""
               ]
@@ -134,8 +186,8 @@ jobs:
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
-          g = re.sub(r"versionCode\s+\d+", "versionCode 811", g)
-          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.1"', g)
+          g = re.sub(r"versionCode\s+\d+", "versionCode 812", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.2"', g)
 
           signing_block = """    signingConfigs {
               release {
@@ -170,6 +222,13 @@ jobs:
                   mf = mf.replace(
                       "<application",
                       '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n\n    <application',
+                      1
+                  )
+                  changed_mf = True
+              if "RECORD_AUDIO" not in mf:
+                  mf = mf.replace(
+                      "<application",
+                      '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n\n    <application',
                       1
                   )
                   changed_mf = True
@@ -326,5 +385,5 @@ jobs:
       - name: Upload Signed Nihonify.apk Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nihonify-Signed-Release-APK-v8.1.1
+          name: Nihonify-Signed-Release-APK-v8.1.2
           path: Nihonify.apk
