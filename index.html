@@ -99,6 +99,7 @@
     }
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
+    html.ks-no-bnav body { padding-bottom: 12px !important; }
     html.ks-auth-locked #appFooter,
     html.ks-auth-locked #bottomNav {
       visibility: hidden !important;
@@ -4116,8 +4117,9 @@
       </div>
       <div class="p-4 space-y-2">
         <button id="qecResumeBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">▶ Resume Quiz</button>
+        <button id="qecSaveBtn" type="button" class="hidden w-full py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold shadow-sm transition">💾 Save &amp; Exit (Resume Later)</button>
         <button id="qecFinishBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🏁 Finish &amp; See Score</button>
-        <button id="qecExitBtn" type="button" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">🚪 Exit Quiz</button>
+        <button id="qecExitBtn" type="button" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">🚪 Exit Without Saving</button>
       </div>
     </div>
   </div>
@@ -8578,10 +8580,17 @@
       const headerEl = document.getElementById("appHeader");
       const footerEl = document.getElementById("appFooter");
       const mainEl = document.getElementById("mainContent");
+      const showBottomNav = state.activeMode === "browse" && (
+        state.activeTab === "home" ||
+        state.activeTab === "Hiragana" ||
+        state.activeTab === "Katakana" ||
+        (state.activeTab === "kanji" && !state.activeKanjiLevel)
+      );
+      document.documentElement.classList.toggle("ks-no-bnav", !showBottomNav);
       if (headerEl) headerEl.classList.toggle("hidden", !isHome);
-      if (footerEl) footerEl.classList.toggle("hidden", state.activeMode !== "browse");
+      if (footerEl) footerEl.classList.toggle("hidden", !isHome);
       const bnavEl = document.getElementById("bottomNav");
-      if (bnavEl) bnavEl.classList.toggle("hidden", state.activeMode !== "browse" && state.activeMode !== "setview");
+      if (bnavEl) bnavEl.classList.toggle("hidden", !showBottomNav);
       if (mainEl) {
         mainEl.className = state.activeMode === "writing"
           ? "flex-1 max-w-6xl w-full mx-auto px-2 sm:px-6 py-2"
@@ -15817,7 +15826,7 @@
             return;
           }
         }
-        const modalIds = ["editProfileModal", "nihonifyCardModal", "universalTestPauseModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
+        const modalIds = ["editProfileModal", "nihonifyCardModal", "universalTestPauseModal", "quizExitConfirmModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
         for (const mid of modalIds) {
           const el = document.getElementById(mid);
           if (el && !el.classList.contains("hidden")) {
@@ -17726,6 +17735,87 @@
       }
 
       window._finishActiveSpeedWrite = finishSpeedChallenge;
+      window._pauseSpeedWriteTimer = function() {
+        if (swTimerId) { clearInterval(swTimerId); swTimerId = null; }
+      };
+      window._resumeSpeedWriteTimer = function() {
+        if (swTimerId) { clearInterval(swTimerId); swTimerId = null; }
+        if (!swRunning || swTimeLeft <= 0) return;
+        const tBadge = document.getElementById("swTimerBadge");
+        swTimerId = setInterval(() => {
+          swTimeLeft--;
+          if (tBadge) {
+            tBadge.textContent = `⏱ ${swTimeLeft}s`;
+            if (swTimeLeft <= 10) tBadge.className = "px-3 py-1 rounded-xl bg-rose-100 text-rose-600 font-black text-sm animate-pulse";
+          }
+          if (swTimeLeft <= 0) finishSpeedChallenge();
+        }, 1000);
+      };
+      window._saveActiveSpeedWrite = function() {
+        if (!swCurrentItem || !window.NihonifySavedSessions) return;
+        stopSpeedTimer();
+        const donePct = Math.round(((swDuration - swTimeLeft) / Math.max(1, swDuration)) * 100);
+        window.NihonifySavedSessions.upsert({
+          id: `speedwrite:${swPool}_${swDuration}`,
+          type: "speedwrite",
+          setKey: `${swPool}_${swDuration}`,
+          title: `Speed Writing (${swPool === "learned" ? "Studied" : swPool} · ${swDuration}s)`,
+          subtitle: `Score: ${swScore} · Current: ${swCurrentItem.char}`,
+          progressText: `⏱ ${swTimeLeft}s left · ${swScore} pts`,
+          pct: Math.max(5, Math.min(99, donePct)),
+          savedAt: Date.now(),
+          payload: {
+            swPool, swDuration, swTimeLeft, swScore, swStreak, swMaxStreak,
+            swCorrectStrokes, swWrongStrokes,
+            swCurrentChar: swCurrentItem.char,
+            swQueueChars: swQueue.map(x => x.char),
+            swCompletedList
+          }
+        });
+        if (typeof showToast === "function") showToast(`Speed Writing saved at ${swTimeLeft}s! Resume anytime from Saved Sessions.`);
+        renderSpeedWriteSetup();
+      };
+      window._resumeSavedSpeedWrite = function(sess) {
+        if (!sess || !sess.payload) return;
+        const p = sess.payload;
+        stopSpeedTimer();
+        swPool = p.swPool || "N5";
+        swDuration = p.swDuration || 60;
+        swTimeLeft = Math.max(3, Number(p.swTimeLeft) || 30);
+        swScore = p.swScore || 0;
+        swStreak = p.swStreak || 0;
+        swMaxStreak = p.swMaxStreak || 0;
+        swCorrectStrokes = p.swCorrectStrokes || 0;
+        swWrongStrokes = p.swWrongStrokes || 0;
+        swCompletedList = Array.isArray(p.swCompletedList) ? p.swCompletedList : [];
+        swQueue = (Array.isArray(p.swQueueChars) ? p.swQueueChars : []).map(ch => KANJI_MAP[ch]).filter(Boolean);
+        swCurrentItem = KANJI_MAP[p.swCurrentChar] || swQueue.pop() || getSpeedPoolItems(swPool)[0];
+        if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+        state.activeTab = "speedwrite";
+        state.activeMode = "browse";
+        renderModeTabs();
+        swRunning = true;
+        document.getElementById("swScoreText").textContent = String(swScore);
+        document.getElementById("swStreakText").textContent = String(swStreak);
+        const tBadge = document.getElementById("swTimerBadge");
+        if (tBadge) {
+          tBadge.textContent = `⏱ ${swTimeLeft}s`;
+          tBadge.className = swTimeLeft <= 10
+            ? "px-3 py-1 rounded-xl bg-rose-100 text-rose-600 font-black text-sm animate-pulse"
+            : "px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-black text-sm";
+        }
+        document.getElementById("swSetupPanel").classList.add("hidden");
+        document.getElementById("swResultPanel").classList.add("hidden");
+        document.getElementById("swActivePanel").classList.remove("hidden");
+        if (swCurrentItem) {
+          document.getElementById("swPromptLevel").textContent = swCurrentItem.level;
+          document.getElementById("swPromptMeaning").textContent = swCurrentItem.meaning.split(",").slice(0, 2).join(", ");
+          const rd = swCurrentItem.isKana ? swCurrentItem.on : (swCurrentItem.on !== "—" ? swCurrentItem.on.split(",")[0] : swCurrentItem.kun.split(",")[0]);
+          document.getElementById("swPromptReading").textContent = rd;
+          if (swPad) swPad.setKanji(swCurrentItem.char);
+        }
+        window._resumeSpeedWriteTimer();
+      };
       function finishSpeedChallenge() {
         stopSpeedTimer();
         sfx.complete();
@@ -19077,7 +19167,7 @@
           renderPhraseQuizSetup();
         };
         if (typeof window.confirmQuizExit === "function") {
-          window.confirmQuizExit({ title: "Daily Phrases Quiz", onExit: doExit, onFinish: pqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderPhraseQuizResults(); } : null });
+          window.confirmQuizExit({ title: "Daily Phrases Quiz", onExit: doExit, onSave: () => { if (typeof window._saveActivePhrasesQuiz === "function") window._saveActivePhrasesQuiz(); }, onFinish: pqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderPhraseQuizResults(); } : null });
         } else { doExit(); }
       });
       arena.querySelector("#pqSpeakBtn")?.addEventListener("click", () => {
@@ -19142,6 +19232,48 @@
       });
     }
 
+    window._finishActivePhrasesQuiz = function() {
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      renderPhraseQuizResults();
+    };
+    window._saveActivePhrasesQuiz = function() {
+      if (!pqQs || !pqQs.length || !window.NihonifySavedSessions) return;
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      const tot = pqQs.length;
+      const done = Math.min(tot, pqIdx);
+      window.NihonifySavedSessions.upsert({
+        id: `phrases:${pqLevel || "ALL"}:${pqMode || "jp-to-en"}`,
+        type: "phrases",
+        setKey: `${pqLevel || "ALL"}:${pqMode || "jp-to-en"}`,
+        title: `Daily Phrases Quiz (${pqLevel || "ALL"})`,
+        subtitle: `Phrases · Score: ${pqScore}`,
+        progressText: `Q ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { pqQs, pqIdx, pqScore, pqMissed, pqLevel, pqMode, pqCount }
+      });
+      if (typeof showToast === "function") showToast("Phrases quiz saved! Resume anytime from Saved Sessions.");
+      renderPhraseQuizSetup();
+    };
+    window._resumeSavedPhrasesQuiz = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.pqQs)) return;
+      const p = sess.payload;
+      pqQs = p.pqQs;
+      pqIdx = p.pqIdx || 0;
+      pqScore = p.pqScore || 0;
+      pqMissed = Array.isArray(p.pqMissed) ? p.pqMissed : [];
+      if (p.pqLevel) pqLevel = p.pqLevel;
+      if (p.pqMode) pqMode = p.pqMode;
+      if (p.pqCount) pqCount = p.pqCount;
+      pqAnswered = false;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "phrases";
+      state.activeMode = "browse";
+      activePhraseMode = "quiz";
+      renderModeTabs();
+      syncPhraseModeUI();
+      renderPhraseQuizQ();
+    };
     function renderPhraseQuizResults() {
       setPhrasesQuizFocus(false);
       const arena = document.getElementById("phrasesQuizArena");
@@ -19824,6 +19956,45 @@
       document.getElementById("radQuizStartBtn").addEventListener("click", startRadQuiz);
     }
 
+    window._finishActiveRadicalsQuiz = function() {
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      if (typeof renderRadQuizResults === "function") renderRadQuizResults();
+      else closeRadArena();
+    };
+    window._saveActiveRadicalsQuiz = function() {
+      if (!rqQuestions || !rqQuestions.length || !window.NihonifySavedSessions) return;
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      const tot = rqQuestions.length;
+      const done = Math.min(tot, rqIdx);
+      window.NihonifySavedSessions.upsert({
+        id: `radicals:${rqType || "rad-to-meaning"}`,
+        type: "radicals",
+        setKey: `${rqType || "rad-to-meaning"}`,
+        title: `Radicals Quiz (${rqType === "meaning-to-rad" ? "Meaning → Radical" : (rqType === "audio-to-rad" ? "Audio → Radical" : "Radical → Meaning")})`,
+        subtitle: `Radicals · Score: ${rqScore}`,
+        progressText: `Q ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { rqQuestions, rqIdx, rqScore, rqType, rqCount }
+      });
+      if (typeof showToast === "function") showToast("Radicals quiz saved! Resume anytime from Saved Sessions.");
+      closeRadArena();
+    };
+    window._resumeSavedRadicalsQuiz = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.rqQuestions)) return;
+      const p = sess.payload;
+      rqQuestions = p.rqQuestions;
+      rqIdx = p.rqIdx || 0;
+      rqScore = p.rqScore || 0;
+      if (p.rqType) rqType = p.rqType;
+      if (p.rqCount) rqCount = p.rqCount;
+      rqAnswered = false;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "radicals";
+      state.activeMode = "browse";
+      renderModeTabs();
+      renderRadQuizQuestion();
+    };
     function startRadQuiz() {
       const pool = getRadStudyPool();
       const shuffled = typeof shuffle === "function" ? shuffle(pool) : pool.slice().sort(() => Math.random() - 0.5);
@@ -19880,7 +20051,7 @@
 
       document.getElementById("radArenaCloseBtn").addEventListener("click", () => {
         if (typeof window.confirmQuizExit === "function") {
-          window.confirmQuizExit({ title: "Radicals Quiz", onExit: closeRadArena });
+          window.confirmQuizExit({ title: "Radicals Quiz", onExit: closeRadArena, onSave: () => { if (typeof window._saveActiveRadicalsQuiz === "function") window._saveActiveRadicalsQuiz(); }, onFinish: rqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderRadQuizResults(); } : null });
         } else { closeRadArena(); }
       });
       if (rqType === "audio-to-rad") {
@@ -21715,6 +21886,57 @@
       }
 
       window._finishActiveWarmup = () => renderWarmupResults(false);
+      window._pauseWarmupTimer = stopWuTimer;
+      window._resumeWarmupTimer = function() {
+        stopWuTimer();
+        if (!wuQs.length || wuSec <= 0) return;
+        wuTimer = setInterval(() => {
+          wuSec--;
+          if (timerPill) timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          if (wuSec <= 0) { stopWuTimer(); renderWarmupResults(true); }
+        }, 1000);
+      };
+      window._saveActiveWarmup = function() {
+        if (!wuQs || !wuQs.length || !window.NihonifySavedSessions) return;
+        stopWuTimer();
+        const tot = wuQs.length;
+        const done = Math.min(tot, wuIdx);
+        window.NihonifySavedSessions.upsert({
+          id: `warmup:${wuMode || "mixed"}`,
+          type: "warmup",
+          setKey: `${wuMode || "mixed"}`,
+          title: `2-Min Daily Warm-Up (${wuMode})`,
+          subtitle: `Score: ${wuScore} · ⏱ ${fmtSec(wuSec)} left`,
+          progressText: `Q ${done + 1} / ${tot} · ⏱ ${fmtSec(wuSec)}`,
+          pct: Math.round((done / tot) * 100),
+          savedAt: Date.now(),
+          payload: { wuQs, wuIdx, wuScore, wuWrong, wuMode, wuSec }
+        });
+        if (typeof showToast === "function") showToast(`Warm-Up saved at ${fmtSec(wuSec)}! Resume anytime from Saved Sessions.`);
+        renderWarmupIntro();
+      };
+      window._resumeSavedWarmup = function(sess) {
+        if (!sess || !sess.payload || !Array.isArray(sess.payload.wuQs)) return;
+        const p = sess.payload;
+        stopWuTimer();
+        wuQs = p.wuQs;
+        wuIdx = p.wuIdx || 0;
+        wuScore = p.wuScore || 0;
+        wuWrong = Array.isArray(p.wuWrong) ? p.wuWrong : [];
+        if (p.wuMode) wuMode = p.wuMode;
+        wuSec = typeof p.wuSec === "number" ? Math.max(5, p.wuSec) : 60;
+        wuAns = false;
+        if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+        state.activeTab = "warmup";
+        state.activeMode = "browse";
+        renderModeTabs();
+        if (timerPill) {
+          timerPill.textContent = `⏱ ${fmtSec(wuSec)}`;
+          timerPill.classList.remove("hidden");
+        }
+        renderWarmupQ();
+        window._resumeWarmupTimer();
+      };
       function renderWarmupResults(timeUp) {
         stopWuTimer();
         const total = wuQs.length || 1;
@@ -22422,7 +22644,7 @@
           renderQuizTabSetup();
         };
         if (typeof window.confirmQuizExit === "function") {
-          window.confirmQuizExit({ title: "Vocabulary Quiz", onExit: doExit, onFinish: vq2Idx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderVocabQuizResults(); } : null });
+          window.confirmQuizExit({ title: "Vocabulary Quiz", onExit: doExit, onSave: () => { if (typeof window._saveActiveVocabQuiz === "function") window._saveActiveVocabQuiz(); }, onFinish: vq2Idx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); if (typeof window._finishActiveVocabQuiz === "function") window._finishActiveVocabQuiz(); } : null });
         } else { doExit(); }
       });
 
@@ -23027,7 +23249,7 @@
             renderGrammarQuizSetup();
           };
           if (typeof window.confirmQuizExit === "function") {
-            window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
+            window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onSave: () => { if (typeof window._saveActiveGrammarQuiz === "function") window._saveActiveGrammarQuiz(); }, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
           } else { doExit(); }
         });
         document.getElementById("gqKanjiToggleBtn")?.addEventListener("click", () => {
@@ -23160,7 +23382,7 @@
           renderGrammarQuizSetup();
         };
         if (typeof window.confirmQuizExit === "function") {
-          window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
+          window.confirmQuizExit({ title: "Grammar Quiz", onExit: doExit, onSave: () => { if (typeof window._saveActiveGrammarQuiz === "function") window._saveActiveGrammarQuiz(); }, onFinish: gqIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderGrammarQuizResults(); } : null });
         } else { doExit(); }
       });
 
@@ -23658,6 +23880,61 @@
     }
 
     window._finishActiveJlptMock = () => renderJlptMockResults(false);
+    window._pauseJlptMockTimer = stopMockTimer;
+    window._resumeJlptMockTimer = function() {
+      stopMockTimer();
+      if (!mockQs.length || mockSecLeft <= 0) return;
+      mockTimerId = setInterval(() => {
+        mockSecLeft--;
+        const mockSecEl = document.getElementById("view-jlptmock");
+        if (!mockSecEl || mockSecEl.classList.contains("hidden")) { stopMockTimer(); return; }
+        const clk = document.getElementById("mockClockBadge");
+        if (clk) {
+          clk.textContent = "⏱ " + fmtClock(mockSecLeft);
+          if (mockSecLeft <= 60) clk.className = "px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs animate-pulse";
+        }
+        if (mockSecLeft <= 0) { stopMockTimer(); renderJlptMockResults(true); }
+      }, 1000);
+    };
+    window._saveActiveJlptMock = function() {
+      if (!mockQs || !mockQs.length || !window.NihonifySavedSessions) return;
+      stopMockTimer();
+      const tot = mockQs.length;
+      const done = Math.min(tot, mockIdx);
+      const got = (mockSecScores.kanji[0] || 0) + (mockSecScores.vocab[0] || 0) + (mockSecScores.grammar[0] || 0);
+      window.NihonifySavedSessions.upsert({
+        id: `jlptmock:${mockLevel || "N5"}:${mockPreset || "std"}`,
+        type: "jlptmock",
+        setKey: `${mockLevel || "N5"}:${mockPreset || "std"}`,
+        title: `JLPT Mock Exam (${mockLevel || "N5"})`,
+        subtitle: `Score: ${got} · ⏱ ${fmtClock(mockSecLeft)} left`,
+        progressText: `Q ${done + 1} / ${tot} · ⏱ ${fmtClock(mockSecLeft)}`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { mockQs, mockIdx, mockSecScores, mockWrong, mockLevel, mockPreset, mockSecLeft }
+      });
+      if (typeof showToast === "function") showToast(`JLPT Mock saved at ${fmtClock(mockSecLeft)}! Resume anytime from Saved Sessions.`);
+      renderJlptMockSetup();
+    };
+    window._resumeSavedJlptMock = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.mockQs)) return;
+      const p = sess.payload;
+      stopMockTimer();
+      mockQs = p.mockQs;
+      mockIdx = p.mockIdx || 0;
+      mockSecScores = p.mockSecScores || { kanji: [0, 0], vocab: [0, 0], grammar: [0, 0] };
+      mockWrong = Array.isArray(p.mockWrong) ? p.mockWrong : [];
+      if (p.mockLevel) mockLevel = p.mockLevel;
+      if (p.mockPreset) mockPreset = p.mockPreset;
+      mockSecLeft = typeof p.mockSecLeft === "number" ? Math.max(5, p.mockSecLeft) : 600;
+      mockAns = false;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "jlptmock";
+      state.activeMode = "browse";
+      renderModeTabs();
+      renderJlptMockQ();
+      window._resumeJlptMockTimer();
+    };
     function renderJlptMockResults(timedOut) {
       if (typeof sfx !== "undefined" && sfx.complete) sfx.complete();
       const arena = document.getElementById("jlptMockArena");
@@ -24283,6 +24560,7 @@
   (function initUniversalTestExitGuard() {
     let _utpOnFinish = null;
     let _utpOnSave = null;
+    let _utpOnResume = null;
     const modal = document.getElementById("universalTestPauseModal");
     const titleEl = document.getElementById("utpTitle");
     const resumeBtn = document.getElementById("utpResumeBtn");
@@ -24290,11 +24568,12 @@
     const finishBtn = document.getElementById("utpFinishBtn");
     const btnGrid = document.getElementById("utpBtnGrid");
 
-    function openUniversalTestPause(testName, onFinishCb, onSaveCb) {
+    function openUniversalTestPause(testName, onFinishCb, onSaveCb, onResumeCb) {
       if (typeof window.stopListeningAudio === "function") window.stopListeningAudio();
       try { if (typeof window.stopAllNativeTts === "function") window.stopAllNativeTts(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
       _utpOnFinish = onFinishCb;
       _utpOnSave = typeof onSaveCb === "function" ? onSaveCb : null;
+      _utpOnResume = typeof onResumeCb === "function" ? onResumeCb : null;
       if (titleEl) titleEl.textContent = testName ? `Pause ${testName}?` : "Test in Progress";
       if (saveBtn) saveBtn.classList.toggle("hidden", !_utpOnSave);
       if (btnGrid) btnGrid.className = _utpOnSave ? "grid grid-cols-3 gap-2 pt-1" : "grid grid-cols-2 gap-2.5 pt-1";
@@ -24303,9 +24582,12 @@
     window.openUniversalTestPause = openUniversalTestPause;
 
     resumeBtn?.addEventListener("click", () => {
+      const cb = _utpOnResume;
       modal?.classList.add("hidden");
       _utpOnFinish = null;
       _utpOnSave = null;
+      _utpOnResume = null;
+      if (typeof cb === "function") cb();
     });
 
     saveBtn?.addEventListener("click", () => {
@@ -24313,6 +24595,7 @@
       modal?.classList.add("hidden");
       _utpOnFinish = null;
       _utpOnSave = null;
+      _utpOnResume = null;
       if (typeof cb === "function") cb();
     });
 
@@ -24321,6 +24604,7 @@
       modal?.classList.add("hidden");
       _utpOnFinish = null;
       _utpOnSave = null;
+      _utpOnResume = null;
       if (typeof cb === "function") cb();
     });
 
@@ -24335,11 +24619,16 @@
         });
         return true;
       }
-      // 2. JLPT Full Mock Exam active question (NO Save)
+      // 2. JLPT Full Mock Exam active question (SAVE + Timer Pause/Resume enabled!)
       if (state.activeTab === "jlptmock" && document.getElementById("mockOpts")) {
+        if (typeof window._pauseJlptMockTimer === "function") window._pauseJlptMockTimer();
         openUniversalTestPause("JLPT Mock Exam", () => {
           if (typeof window._finishActiveJlptMock === "function") window._finishActiveJlptMock();
-        }, null);
+        }, () => {
+          if (typeof window._saveActiveJlptMock === "function") window._saveActiveJlptMock();
+        }, () => {
+          if (typeof window._resumeJlptMockTimer === "function") window._resumeJlptMockTimer();
+        });
         return true;
       }
       // 3. Grammar & Sentence Quiz active question (SAVE enabled)
@@ -24348,6 +24637,15 @@
           if (typeof window._finishActiveGrammarQuiz === "function") window._finishActiveGrammarQuiz();
         }, () => {
           if (typeof window._saveActiveGrammarQuiz === "function") window._saveActiveGrammarQuiz();
+        });
+        return true;
+      }
+      // 3b. Grammar Sentence Builder active question (SAVE enabled)
+      if (state.activeTab === "grammar" && document.getElementById("sbAnswerTray")) {
+        openUniversalTestPause("Sentence Builder", () => {
+          if (typeof window._finishActiveSentenceBuilder === "function") window._finishActiveSentenceBuilder();
+        }, () => {
+          if (typeof window._saveActiveSentenceBuilder === "function") window._saveActiveSentenceBuilder();
         });
         return true;
       }
@@ -24360,18 +24658,55 @@
         });
         return true;
       }
-      // 5b. 2-Minute Daily Warm-Up active question
-      if (state.activeTab === "warmup" && document.getElementById("wuOptsGrid")) {
-        openUniversalTestPause("2-Minute Daily Warm-Up", () => {
-          if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
+      // 4b. Daily Phrases Quiz active question (SAVE enabled)
+      if (state.activeTab === "phrases" && document.getElementById("pqOpts")) {
+        openUniversalTestPause("Daily Phrases Quiz", () => {
+          if (typeof window._finishActivePhrasesQuiz === "function") window._finishActivePhrasesQuiz();
+        }, () => {
+          if (typeof window._saveActivePhrasesQuiz === "function") window._saveActivePhrasesQuiz();
         });
         return true;
       }
-      // 5. Speed Writing active challenge
+      // 4c. Radicals Quiz active question (SAVE enabled)
+      if (state.activeTab === "radicals" && document.getElementById("rqOptsBox")) {
+        openUniversalTestPause("Radicals Quiz", () => {
+          if (typeof window._finishActiveRadicalsQuiz === "function") window._finishActiveRadicalsQuiz();
+        }, () => {
+          if (typeof window._saveActiveRadicalsQuiz === "function") window._saveActiveRadicalsQuiz();
+        });
+        return true;
+      }
+      // 4d. Mistake Bank Practice active question (SAVE enabled)
+      if (state.activeTab === "mistake-bank" && document.getElementById("mbOptsBox")) {
+        openUniversalTestPause("Mistake Practice", () => {
+          if (typeof window._finishActiveMistakeQuiz === "function") window._finishActiveMistakeQuiz();
+        }, () => {
+          if (typeof window._saveActiveMistakeQuiz === "function") window._saveActiveMistakeQuiz();
+        });
+        return true;
+      }
+      // 5b. 2-Minute Daily Warm-Up active question (SAVE + Timer Pause/Resume enabled!)
+      if (state.activeTab === "warmup" && document.getElementById("wuOptsGrid")) {
+        if (typeof window._pauseWarmupTimer === "function") window._pauseWarmupTimer();
+        openUniversalTestPause("2-Minute Daily Warm-Up", () => {
+          if (typeof window._finishActiveWarmup === "function") window._finishActiveWarmup();
+        }, () => {
+          if (typeof window._saveActiveWarmup === "function") window._saveActiveWarmup();
+        }, () => {
+          if (typeof window._resumeWarmupTimer === "function") window._resumeWarmupTimer();
+        });
+        return true;
+      }
+      // 5. Speed Writing active challenge (SAVE + Timer Pause/Resume enabled!)
       const swActive = document.getElementById("swActivePanel");
       if (state.activeTab === "speedwrite" && swActive && !swActive.classList.contains("hidden")) {
+        if (typeof window._pauseSpeedWriteTimer === "function") window._pauseSpeedWriteTimer();
         openUniversalTestPause("Speed Writing", () => {
           if (typeof window._finishActiveSpeedWrite === "function") window._finishActiveSpeedWrite();
+        }, () => {
+          if (typeof window._saveActiveSpeedWrite === "function") window._saveActiveSpeedWrite();
+        }, () => {
+          if (typeof window._resumeSpeedWriteTimer === "function") window._resumeSpeedWriteTimer();
         });
         return true;
       }
@@ -24380,7 +24715,7 @@
     window.checkActiveTestAndGuard = checkActiveTestAndGuard;
 
     // Also guard the top "← Home" buttons in capture phase when a test is active
-    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn", "warmupBackHomeBtn"].forEach(btnId => {
+    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn", "mbBackHomeBtn"].forEach(btnId => {
       const btn = document.getElementById(btnId);
       if (btn) {
         btn.addEventListener("click", (e) => {
@@ -24531,8 +24866,15 @@
       writing: { icon: "✍️", label: "Writing", cls: "bg-amber-100 text-amber-800 border-amber-200" },
       quiz: { icon: "✅", label: "Quiz", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
       grammar: { icon: "📘", label: "Grammar", cls: "bg-violet-100 text-violet-800 border-violet-200" },
+      builder: { icon: "🧩", label: "Builder", cls: "bg-purple-100 text-purple-800 border-purple-200" },
       vocab: { icon: "📚", label: "Vocab", cls: "bg-cyan-100 text-cyan-800 border-cyan-200" },
-      listening: { icon: "🎧", label: "Listening", cls: "bg-sky-100 text-sky-800 border-sky-200" }
+      phrases: { icon: "💬", label: "Phrases", cls: "bg-pink-100 text-pink-800 border-pink-200" },
+      radicals: { icon: "部", label: "Radicals", cls: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200" },
+      listening: { icon: "🎧", label: "Listening", cls: "bg-sky-100 text-sky-800 border-sky-200" },
+      jlptmock: { icon: "📝", label: "JLPT Mock", cls: "bg-indigo-100 text-indigo-800 border-indigo-200" },
+      warmup: { icon: "⚡", label: "Warm-Up", cls: "bg-orange-100 text-orange-800 border-orange-200" },
+      speedwrite: { icon: "⏱️", label: "Speed Write", cls: "bg-teal-100 text-teal-800 border-teal-200" },
+      mistake: { icon: "🔁", label: "Mistakes", cls: "bg-rose-100 text-rose-800 border-rose-200" }
     };
 
     function resumeSession(sess) {
@@ -24543,10 +24885,24 @@
         window._resumeSavedMcq(sess);
       } else if (sess.type === "grammar" && typeof window._resumeSavedGrammarQuiz === "function") {
         window._resumeSavedGrammarQuiz(sess);
+      } else if (sess.type === "builder" && typeof window._resumeSavedSentenceBuilder === "function") {
+        window._resumeSavedSentenceBuilder(sess);
       } else if (sess.type === "vocab" && typeof window._resumeSavedVocabQuiz === "function") {
         window._resumeSavedVocabQuiz(sess);
+      } else if (sess.type === "phrases" && typeof window._resumeSavedPhrasesQuiz === "function") {
+        window._resumeSavedPhrasesQuiz(sess);
+      } else if (sess.type === "radicals" && typeof window._resumeSavedRadicalsQuiz === "function") {
+        window._resumeSavedRadicalsQuiz(sess);
       } else if (sess.type === "listening" && typeof window._resumeSavedListening === "function") {
         window._resumeSavedListening(sess);
+      } else if (sess.type === "jlptmock" && typeof window._resumeSavedJlptMock === "function") {
+        window._resumeSavedJlptMock(sess);
+      } else if (sess.type === "warmup" && typeof window._resumeSavedWarmup === "function") {
+        window._resumeSavedWarmup(sess);
+      } else if (sess.type === "speedwrite" && typeof window._resumeSavedSpeedWrite === "function") {
+        window._resumeSavedSpeedWrite(sess);
+      } else if (sess.type === "mistake" && typeof window._resumeSavedMistakeQuiz === "function") {
+        window._resumeSavedMistakeQuiz(sess);
       }
     }
 
@@ -24560,11 +24916,11 @@
 
       const filters = [
         { id: "all", label: `All (${all.length})` },
-        { id: "writing", label: `✍️ Writing (${all.filter(x => x.type === "writing").length})` },
-        { id: "quiz", label: `✅ Quiz (${all.filter(x => x.type === "quiz").length})` },
-        { id: "grammar", label: `📘 Grammar (${all.filter(x => x.type === "grammar").length})` },
-        { id: "vocab", label: `📚 Vocab (${all.filter(x => x.type === "vocab").length})` },
-        { id: "listening", label: `🎧 Listening (${all.filter(x => x.type === "listening").length})` }
+        ...Object.keys(TYPE_META).map(k => ({
+          id: k,
+          cnt: all.filter(x => x.type === k).length,
+          label: `${TYPE_META[k].icon} ${TYPE_META[k].label} (${all.filter(x => x.type === k).length})`
+        })).filter(f => f.cnt > 0 || ["writing", "quiz", "grammar", "vocab", "listening"].includes(f.id))
       ];
       tabsEl.innerHTML = "";
       filters.forEach(f => {
@@ -26622,16 +26978,20 @@
     // =========================================================================
     let _qecOnExit = null;
     let _qecOnFinish = null;
+    let _qecOnSave = null;
 
     window.confirmQuizExit = function(opts) {
       const modal = document.getElementById("quizExitConfirmModal");
       if (!modal) { if (opts && typeof opts.onExit === "function") opts.onExit(); return; }
       const titleEl = document.getElementById("qecTitle");
       const finBtn = document.getElementById("qecFinishBtn");
+      const saveBtn = document.getElementById("qecSaveBtn");
       _qecOnExit = (opts && typeof opts.onExit === "function") ? opts.onExit : null;
       _qecOnFinish = (opts && typeof opts.onFinish === "function") ? opts.onFinish : null;
+      _qecOnSave = (opts && typeof opts.onSave === "function") ? opts.onSave : null;
       if (titleEl) titleEl.textContent = (opts && opts.title) ? `Pause ${opts.title}?` : "Pause Quiz?";
       if (finBtn) finBtn.classList.toggle("hidden", !_qecOnFinish);
+      if (saveBtn) saveBtn.classList.toggle("hidden", !_qecOnSave);
       modal.classList.remove("hidden");
     };
 
@@ -26640,6 +27000,11 @@
       if (m) m.classList.add("hidden");
     };
     document.getElementById("qecResumeBtn")?.addEventListener("click", closeQec);
+    document.getElementById("qecSaveBtn")?.addEventListener("click", () => {
+      const fn = _qecOnSave;
+      closeQec();
+      if (fn) fn();
+    });
     document.getElementById("qecFinishBtn")?.addEventListener("click", () => {
       const fn = _qecOnFinish;
       closeQec();
@@ -26836,6 +27201,42 @@
       }
     };
 
+    window._finishActiveMistakeQuiz = renderMbQuizResults;
+    window._saveActiveMistakeQuiz = function() {
+      if (!mbQuizList || !mbQuizList.length || !window.NihonifySavedSessions) return;
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      const tot = mbQuizList.length;
+      const done = Math.min(tot, mbQuizIdx);
+      window.NihonifySavedSessions.upsert({
+        id: `mistake:${mbFilter || "all"}`,
+        type: "mistake",
+        setKey: `${mbFilter || "all"}`,
+        title: `Mistake Bank Practice (${mbFilter || "all"})`,
+        subtitle: `Cleared: ${mbQuizMastered} · Score: ${mbQuizScore}`,
+        progressText: `Q ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { mbQuizList, mbQuizIdx, mbQuizScore, mbQuizMastered, mbFilter }
+      });
+      if (typeof showToast === "function") showToast("Mistake practice saved! Resume anytime from Saved Sessions.");
+      window.renderMistakeBankView();
+    };
+    window._resumeSavedMistakeQuiz = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.mbQuizList)) return;
+      const p = sess.payload;
+      mbQuizList = p.mbQuizList;
+      mbQuizIdx = p.mbQuizIdx || 0;
+      mbQuizScore = p.mbQuizScore || 0;
+      mbQuizMastered = p.mbQuizMastered || 0;
+      if (p.mbFilter) mbFilter = p.mbFilter;
+      mbQuizAnswered = false;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "mistake-bank";
+      state.activeMode = "browse";
+      renderModeTabs();
+      setMistakeFocus(true);
+      renderMbQuizQ();
+    };
     function renderMbQuizResults() {
       setMistakeFocus(false);
       const body = document.getElementById("mistakeBankBody");
@@ -26868,17 +27269,17 @@
             <span>Mistake ${mbQuizIdx + 1} / ${mbQuizList.length}</span>
             <span class="text-emerald-600 font-extrabold">Cleared: ${mbQuizMastered}</span>
           </div>
-          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-center space-y-1.5">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700 uppercase">${esc(m.mod)}${m.lvl ? " · " + esc(m.lvl) : ""}</span>
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(m.prompt)}</div>
+          <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200 text-center space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-rose-200 text-[11px] font-extrabold text-rose-700 uppercase">${esc(m.mod)}${m.lvl ? " · " + esc(m.lvl) : ""}</span>
+            <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${esc(m.prompt)}</div>
           </div>
-          <div id="mbOptsBox" class="grid grid-cols-1 gap-2"></div>
-          <div id="mbFbBox" class="hidden p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div id="mbOptsBox" class="grid grid-cols-1 gap-2.5"></div>
+          <div id="mbFbBox" class="hidden p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div id="mbFbMsg" class="text-xs font-extrabold"></div>
-              <div class="text-[11px] text-slate-600 truncate">${esc(m.reading || m.meaning || "")}</div>
+              <div id="mbFbMsg" class="text-sm font-extrabold"></div>
+              <div class="text-xs text-slate-600 truncate">${esc(m.reading || m.meaning || "")}</div>
             </div>
-            <button id="mbNextBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">${mbQuizIdx + 1 >= mbQuizList.length ? "Results" : "Next →"}</button>
+            <button id="mbNextBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">${mbQuizIdx + 1 >= mbQuizList.length ? "Results" : "Next →"}</button>
           </div>
         </div>
       `;
@@ -26887,6 +27288,7 @@
         window.confirmQuizExit({
           title: "Mistake Practice",
           onExit: () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); window.renderMistakeBankView(); },
+          onSave: () => { if (typeof window._saveActiveMistakeQuiz === "function") window._saveActiveMistakeQuiz(); },
           onFinish: mbQuizIdx > 0 ? renderMbQuizResults : null
         });
       });
@@ -26895,7 +27297,7 @@
       q.options.forEach(opt => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "kanji-font p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left text-sm font-extrabold text-slate-800 transition";
+        b.className = "kanji-font px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left text-base font-extrabold text-slate-800 transition";
         b.textContent = opt;
         b.addEventListener("click", () => {
           if (mbQuizAnswered) return;
@@ -26956,6 +27358,13 @@
     function segmentJapaneseSentence(jp) {
       const clean = String(jp || "").trim().replace(/[。．！!？?]+$/g, "");
       if (!clean) return [];
+      const PARTICLES = new Set(["は", "が", "を", "に", "で", "へ", "と", "の", "も", "や", "か", "よ", "ね", "から", "まで", "より", "けど", "ので", "のに", "だけ", "しか", "って"]);
+      const isParticle = (t) => PARTICLES.has(t);
+      const isHiraganaOnly = (t) => /^[ぁ-ゖー]+$/.test(t);
+      const endsWithKanji = (t) => /[一-龯々]$/.test(t);
+      const startsWithKanjiOrKata = (t) => /^[一-龯々ァ-ヶ]/.test(t);
+      const isVerbAux = (t) => /^(て|で|た|だ|ない|ます|ました|ません|ましょう|ましょうか|ください|ている|ていた|てある|ておく|てみる|られる|させる|たい|そう|よう|です|でした|だった|だろう|でしょう|ながら|たり|ても|でも|ば|れば|ければ|かな|かも|んです|のです|んですか)$/.test(t);
+
       let raw = [];
       if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
         try {
@@ -26972,16 +27381,49 @@
         } catch (e) { raw = []; }
       }
       if (raw.length < 3) {
-        // Fallback: split around common Japanese particles
         raw = clean.split(/(は|が|を|に|で|へ|と|から|まで|の|も|よ|ね|か)/).map(x => x.trim()).filter(Boolean);
       }
-      // Keep tile count comfortable (3 to 7 tiles) by merging shortest adjacent pair if > 7
-      while (raw.length > 7) {
-        let bestI = 0, bestLen = 999;
-        for (let i = 0; i < raw.length - 1; i++) {
-          const len = raw[i].length + raw[i + 1].length;
-          if (len < bestLen) { bestLen = len; bestI = i; }
+
+      // Pass 1: Glue kanji stems to trailing okurigana/suffixes (e.g. 読+み方 -> 読み方, 教+え+て+ください -> 教えてください, 持+ち+ましょう+か -> 持ちましょうか)
+      // NEVER glue a standalone particle onto a following kanji/word!
+      const merged = [];
+      for (let i = 0; i < raw.length; i++) {
+        const cur = raw[i];
+        if (merged.length > 0) {
+          const prev = merged[merged.length - 1];
+          // Glue okurigana/auxiliary hiragana onto preceding kanji stem or conjugated verb/adj
+          const hasKanji = (t) => /[一-龯々]/.test(t);
+          const isQuestionKa = cur === "か" && /(ます|ました|ません|ましょう|しょう|です|でした|たい|ない)$/.test(prev);
+          const glueOkurigana = !isParticle(prev) && (
+            isQuestionKa ||
+            (!isParticle(cur) && (
+              (endsWithKanji(prev) && (isHiraganaOnly(cur) || /^[ぁ-ゖ]+[一-龯々]$/.test(cur))) ||
+              (hasKanji(prev) && isHiraganaOnly(cur) && !/[、。]$/.test(prev)) ||
+              (isVerbAux(cur) && !endsWithKanji(cur))
+            ))
+          );
+          if (glueOkurigana) {
+            merged[merged.length - 1] = prev + cur;
+            continue;
+          }
         }
+        merged.push(cur);
+      }
+      raw = merged;
+
+      // Pass 2: If still > 7 tiles, merge best pair while NEVER gluing a standalone particle onto a following kanji/katakana word
+      while (raw.length > 7) {
+        let bestI = -1, bestScore = 9999;
+        for (let i = 0; i < raw.length - 1; i++) {
+          const a = raw[i], b = raw[i + 1];
+          let penalty = 0;
+          if (isParticle(a) && startsWithKanjiOrKata(b)) penalty += 1000; // Forbidden: の + 読み方 -> の読み方
+          if (isParticle(a) && !isParticle(b)) penalty += 500;
+          if (!isParticle(a) && isParticle(b)) penalty -= 2; // Prefer noun + particle (漢字 + の -> 漢字の)
+          const score = a.length + b.length + penalty;
+          if (score < bestScore) { bestScore = score; bestI = i; }
+        }
+        if (bestI < 0) break;
         raw.splice(bestI, 2, raw[bestI] + raw[bestI + 1]);
       }
       return raw;
@@ -27071,6 +27513,48 @@
       });
     };
 
+    window._finishActiveSentenceBuilder = function() {
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      renderSbResults();
+    };
+    window._saveActiveSentenceBuilder = function() {
+      if (!sbQuestions || !sbQuestions.length || !window.NihonifySavedSessions) return;
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      const tot = sbQuestions.length;
+      const done = Math.min(tot, sbIdx);
+      window.NihonifySavedSessions.upsert({
+        id: `builder:${sbLevel || "N5"}`,
+        type: "builder",
+        setKey: `${sbLevel || "N5"}`,
+        title: `Sentence Builder (${sbLevel || "N5"})`,
+        subtitle: `JLPT Sentences · Score: ${sbScore}`,
+        progressText: `Sentence ${done + 1} / ${tot} (${Math.round((done / tot) * 100)}%)`,
+        pct: Math.round((done / tot) * 100),
+        savedAt: Date.now(),
+        payload: { sbQuestions, sbIdx, sbScore, sbSelected, sbLevel, sbCount, sbShowRomaji }
+      });
+      if (typeof showToast === "function") showToast("Sentence Builder saved! Resume anytime from Saved Sessions.");
+      window.renderSentenceBuilderSetup();
+    };
+    window._resumeSavedSentenceBuilder = function(sess) {
+      if (!sess || !sess.payload || !Array.isArray(sess.payload.sbQuestions)) return;
+      const p = sess.payload;
+      sbQuestions = p.sbQuestions;
+      sbIdx = p.sbIdx || 0;
+      sbScore = p.sbScore || 0;
+      sbSelected = Array.isArray(p.sbSelected) ? p.sbSelected : [];
+      if (p.sbLevel) sbLevel = p.sbLevel;
+      if (p.sbCount) sbCount = p.sbCount;
+      if (typeof p.sbShowRomaji === "boolean") sbShowRomaji = p.sbShowRomaji;
+      sbChecked = false;
+      if (window.NihonifySavedSessions) window.NihonifySavedSessions.remove(sess.id);
+      state.activeTab = "grammar";
+      state.activeMode = "browse";
+      renderModeTabs();
+      document.getElementById("gramTabBuilderBtn")?.click();
+      setSbFocus(true);
+      renderSbQuestion();
+    };
     function renderSbResults() {
       setSbFocus(false);
       const arena = document.getElementById("grammarBuilderArena");
@@ -27113,47 +27597,47 @@
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-1.5 text-center">
+        <div class="p-5 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-2 text-center">
           <div class="flex items-center justify-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-full bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700">${esc(r.lvl)}</span>
-            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">Hint: ${esc(r.pattern)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-xs font-extrabold text-violet-700">${esc(r.lvl)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-600">Hint: ${esc(r.pattern)}</span>
           </div>
-          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(r.exEn)}</div>
-          ${r.exHi ? `<div class="text-xs font-semibold text-violet-800/90">${esc(r.exHi)}</div>` : ""}
-          ${sbShowRomaji && r.exRo ? `<div class="text-[11px] font-semibold text-slate-500 italic">${esc(r.exRo)}</div>` : ""}
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${esc(r.exEn)}</div>
+          ${r.exHi ? `<div class="text-sm font-semibold text-violet-800/90">${esc(r.exHi)}</div>` : ""}
+          ${sbShowRomaji && r.exRo ? `<div class="text-xs font-semibold text-slate-500 italic">${esc(r.exRo)}</div>` : ""}
         </div>
 
         <!-- Answer Tray -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">Your Japanese Sentence</span>
-            ${!sbChecked && sbSelected.length ? `<button id="sbClearBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">↺ Clear</button>` : ""}
+            <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wide">Your Japanese Sentence</span>
+            ${!sbChecked && sbSelected.length ? `<button id="sbClearBtn" type="button" class="text-xs font-bold text-rose-600 hover:underline">↺ Clear</button>` : ""}
           </div>
-          <div id="sbAnswerTray" class="min-h-[58px] p-2.5 rounded-2xl border-2 border-dashed border-violet-300 bg-slate-50 flex flex-wrap items-center gap-1.5">
-            ${sbSelected.length ? "" : '<span class="text-xs text-slate-400 font-medium mx-auto">Tap tiles below in the right order...</span>'}
+          <div id="sbAnswerTray" class="min-h-[68px] p-3 rounded-2xl border-2 border-dashed border-violet-300 bg-slate-50 flex flex-wrap items-center gap-2">
+            ${sbSelected.length ? "" : '<span class="text-sm text-slate-400 font-medium mx-auto">Tap tiles below in the right order...</span>'}
           </div>
         </div>
 
         <!-- Word Tile Bank -->
-        <div id="sbTileBank" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+        <div id="sbTileBank" class="flex flex-wrap items-center justify-center gap-2.5 pt-1.5"></div>
 
         <!-- Actions / Feedback -->
         <div id="sbActionRow" class="${sbChecked ? "hidden" : ""}">
-          <button id="sbCheckBtn" type="button" ${sbSelected.length < q.tokens.length ? "disabled" : ""} class="w-full py-3 rounded-2xl text-sm font-extrabold transition ${
+          <button id="sbCheckBtn" type="button" ${sbSelected.length < q.tokens.length ? "disabled" : ""} class="w-full py-3.5 rounded-2xl text-base font-extrabold transition ${
             sbSelected.length >= q.tokens.length
               ? "bg-violet-600 hover:bg-violet-700 text-white shadow-md"
               : "bg-slate-200 text-slate-400 cursor-not-allowed"
           }">✓ Check Sentence</button>
         </div>
 
-        <div id="sbFbBox" class="${sbChecked ? "" : "hidden"} p-3.5 rounded-2xl border space-y-2">
+        <div id="sbFbBox" class="${sbChecked ? "" : "hidden"} p-4 rounded-2xl border space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div id="sbFbMsg" class="text-xs font-extrabold"></div>
-            <button id="sbSpeakBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-bold text-indigo-700">🔊 Listen</button>
+            <div id="sbFbMsg" class="text-sm font-extrabold"></div>
+            <button id="sbSpeakBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-indigo-700">🔊 Listen</button>
           </div>
-          <div class="kanji-font text-sm font-extrabold text-slate-900">${esc(r.exJp)}</div>
-          ${r.exRo ? `<div class="text-[11px] font-semibold text-slate-600">${esc(r.exRo)}</div>` : ""}
-          <button id="sbNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm transition">${sbIdx + 1 >= sbQuestions.length ? "See Results →" : "Next Sentence →"}</button>
+          <div class="kanji-font text-base sm:text-lg font-extrabold text-slate-900">${esc(r.exJp)}</div>
+          ${r.exRo ? `<div class="text-xs font-semibold text-slate-600">${esc(r.exRo)}</div>` : ""}
+          <button id="sbNextBtn" type="button" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold shadow-sm transition">${sbIdx + 1 >= sbQuestions.length ? "See Results →" : "Next Sentence →"}</button>
         </div>
       `;
 
@@ -27163,7 +27647,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.disabled = sbChecked;
-        b.className = "kanji-font px-3 py-1.5 rounded-xl bg-violet-600 text-white text-sm font-extrabold shadow-xs transition active:scale-95";
+        b.className = "kanji-font px-3.5 py-2 rounded-xl bg-violet-600 text-white text-base sm:text-lg font-extrabold shadow-xs transition active:scale-95";
         b.textContent = q.shuffled[bankIdx].t;
         b.addEventListener("click", () => {
           if (sbChecked) return;
@@ -27182,8 +27666,8 @@
         b.type = "button";
         b.disabled = used || sbChecked;
         b.className = used
-          ? "kanji-font px-3 py-2 rounded-xl border border-dashed border-slate-200 bg-slate-100 text-transparent text-sm font-extrabold select-none"
-          : "kanji-font px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 text-slate-800 text-sm font-extrabold shadow-xs transition active:scale-95";
+          ? "kanji-font px-4 py-2.5 rounded-xl border border-dashed border-slate-200 bg-slate-100 text-transparent text-base sm:text-lg font-extrabold select-none"
+          : "kanji-font px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 text-slate-800 text-base sm:text-lg font-extrabold shadow-xs transition active:scale-95";
         b.textContent = tile.t;
         if (!used && !sbChecked) {
           b.addEventListener("click", () => {
@@ -27198,6 +27682,7 @@
         window.confirmQuizExit({
           title: "Sentence Builder",
           onExit: () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); window.renderSentenceBuilderSetup(); },
+          onSave: () => { if (typeof window._saveActiveSentenceBuilder === "function") window._saveActiveSentenceBuilder(); },
           onFinish: sbIdx > 0 ? () => { if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio(); renderSbResults(); } : null
         });
       });
