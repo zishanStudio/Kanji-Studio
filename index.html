@@ -728,6 +728,7 @@
     #view-vocabquiz:has(#vq2Opts) > div:first-child,
     #view-phrases:has(#pqOpts) > div:first-child,
     #view-radicals:has(#rqOptsBox) > div:first-child,
+    #view-kanji-formulas:has(#kfQuizOpts) > div:first-child,
     #view-mistake-bank:has(#mbOptsBox) > div:first-child,
     #view-warmup:has(#wuOptsGrid) > div:first-child,
     #view-speedwrite:has(#swActivePanel:not(.hidden)) > div:first-child,
@@ -1004,6 +1005,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="kanji-formulas" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-indigo-50/70 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🧩</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Kanji Formulas <span class="text-[10px] font-extrabold text-amber-600">Zero Ratta</span></div>
+                <div class="text-[11px] text-slate-500">70 Picture Stories · Combine Quiz</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="reading-passages" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-teal-50/70 text-left transition">
               <span class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1180,6 +1189,69 @@
         </div>
         <div id="homeSearchResults" class="hidden mt-3 pt-3 border-t border-slate-200 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
       </div>
+
+      <!-- 30-Day Practice Heatmap (Moved right below Search Bar) -->
+      <div id="home30DayHeatmapCard" class="ks-home-card bg-white rounded-3xl border border-emerald-200/80 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">📊</span>
+            <div class="min-w-0">
+              <div class="ks-home-title text-xs sm:text-sm font-extrabold text-slate-900 truncate">30-Day Practice Heatmap</div>
+              <div id="homeHeatmapSummarySub" class="ks-home-muted text-[10px] font-semibold text-slate-500 truncate">Tap any day · Track 30-day consistency</div>
+            </div>
+          </div>
+          <button id="homeOpenTrackerBtn" type="button" class="ks-home-soft-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-700 shrink-0 transition">Sets ›</button>
+        </div>
+        <div id="homeHeatmapGrid" class="grid grid-cols-10 gap-1.5"></div>
+        <div id="homeHeatmapTapInfo" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5"></div>
+        <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400">
+          <span>30 days ago</span>
+          <div class="flex items-center gap-1">
+            <span>Less</span>
+            <span class="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-200 inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-xs bg-indigo-200 inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-xs bg-indigo-400 inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>
+            <span>Goal ✓</span>
+          </div>
+          <span>Today</span>
+        </div>
+      </div>
+
+      <!-- Kanji Formulas (Zero-Ratta Picture Stories) Hero Card -->
+      <button id="homeKanjiFormulasBtn" type="button" class="ks-home-card w-full text-left rounded-3xl border-2 border-indigo-200/90 bg-gradient-to-br from-indigo-50/90 via-white to-amber-50/70 p-4 shadow-sm hover:border-indigo-300 transition space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🧩</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="ks-home-title text-sm font-black text-slate-900">Kanji Formulas</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-extrabold uppercase tracking-wide">Zero Ratta</span>
+              </div>
+              <div class="ks-home-muted text-[11px] font-semibold text-slate-500 truncate">Har Kanji = Ek Picture · 70 Stories &amp; Quiz</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold shrink-0 shadow-xs">Open ›</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-amber-200/80 flex items-center justify-between gap-1">
+            <span class="kanji-font text-xs font-extrabold text-slate-800">日+月=<span class="text-indigo-600 text-sm">明</span></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">Bright</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-emerald-200/80 flex items-center justify-between gap-1">
+            <span class="kanji-font text-xs font-extrabold text-slate-800">田+力=<span class="text-indigo-600 text-sm">男</span></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">Man</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-pink-200/80 flex items-center justify-between gap-1">
+            <span class="kanji-font text-xs font-extrabold text-slate-800">女+子=<span class="text-pink-600 text-sm">好</span></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">Love</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-orange-200/80 flex items-center justify-between gap-1">
+            <span class="kanji-font text-xs font-extrabold text-slate-800">火+山=<span class="text-orange-600 text-sm">火山</span></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">Volcano</span>
+          </div>
+        </div>
+      </button>
 
       <!-- Daily Goal & Streak Tracker (v5.1) -->
       <div id="dailyGoalCard" class="ks-home-card bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -1390,14 +1462,14 @@
 
       <!-- Separate 2-Box Row: Practice Progress | Achievement Badges (Above Backup & Cloud Sync) -->
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="homePracticeTrackerBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
+        <button id="homeJlptRoadmapBtn" type="button" class="ks-home-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm text-left transition flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">📊</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Heatmap</span>
+            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🗺️</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">N5–N1</span>
           </div>
           <div>
-            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">Practice Progress</div>
-            <div id="homePracticeTrackerSub" class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">30-Day Heatmap &amp; Set History</div>
+            <div class="ks-home-title text-xs sm:text-sm font-bold text-slate-900">JLPT Roadmap</div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug">Visual N5–N1 Readiness Path</div>
           </div>
         </button>
 
@@ -2025,6 +2097,20 @@
     </section>
 
     <!-- JLPT READING PASSAGES VIEW (読解 - N5 to N1 Offline Comprehension) -->
+    <section id="view-kanji-formulas" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="kfDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Kanji Formulas <span class="text-amber-600 text-xs font-extrabold">🧩 Zero Ratta</span></h2>
+            <p class="text-xs text-slate-500">Har Kanji = Ek Picture · Hinglish Stories &amp; Quiz</p>
+          </div>
+        </div>
+        <button id="kfBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm shrink-0">← Home</button>
+      </div>
+      <div id="kanjiFormulasBody" class="space-y-4"></div>
+    </section>
+
     <section id="view-reading-passages" class="hidden max-w-2xl mx-auto space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -3283,6 +3369,7 @@
                 <div class="font-bold text-sky-600 uppercase tracking-wider text-[11px]">Kun'yomi (訓読み)</div>
                 <div id="modalKun" class="text-slate-800 font-medium mt-0.5 text-sm kanji-font">—</div>
               </div>
+              <div id="modalFormulaBox" class="hidden border-t border-indigo-200/80 pt-2.5 mt-1"></div>
             </div>
 
             <!-- Radical Breakdown (v3.4) -->
@@ -8681,7 +8768,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "reading-passages", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -8736,6 +8823,8 @@
         document.getElementById("view-practice-tracker").classList.remove("hidden");
       } else if (state.activeTab === "jlpt-roadmap") {
         document.getElementById("view-jlpt-roadmap").classList.remove("hidden");
+      } else if (state.activeTab === "kanji-formulas") {
+        document.getElementById("view-kanji-formulas").classList.remove("hidden");
       } else if (state.activeTab === "reading-passages") {
         document.getElementById("view-reading-passages").classList.remove("hidden");
       } else if (state.activeTab === "mistake-bank") {
@@ -9068,6 +9157,7 @@
         else if (state.activeTab === "aboutjp" && typeof window.renderAboutJpView === "function") window.renderAboutJpView();
         else if (state.activeTab === "practice-tracker" && typeof window.renderPracticeTrackerView === "function") window.renderPracticeTrackerView();
         else if (state.activeTab === "jlpt-roadmap" && typeof window.renderJlptRoadmapView === "function") window.renderJlptRoadmapView();
+        else if (state.activeTab === "kanji-formulas" && typeof window.renderKanjiFormulasView === "function") window.renderKanjiFormulasView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -9615,6 +9705,7 @@
       document.getElementById("modalMeaning").textContent = k.isKana ? `Romaji: "${k.meaning}"` : k.meaning;
       document.getElementById("modalOn").textContent = k.isKana ? `${k.char} (${k.on})` : k.on;
       document.getElementById("modalKun").textContent = k.kun;
+      if (typeof window.syncDetailFormulaBox === "function") window.syncDetailFormulaBox(k.char);
 
       // Populate Radical Breakdown (v3.4)
       const radBox = document.getElementById("modalRadicalsBox");
@@ -16503,6 +16594,9 @@
             state.activeTab = "practice-tracker";
           } else if (act === "jlpt-roadmap") {
             state.activeTab = "jlpt-roadmap";
+            state.activeMode = "browse";
+          } else if (act === "kanji-formulas") {
+            state.activeTab = "kanji-formulas";
             state.activeMode = "browse";
           } else if (act === "reading-passages") {
             state.activeTab = "reading-passages";
@@ -25047,6 +25141,13 @@
         });
         return true;
       }
+      // 4f. Kanji Formula Quiz active -> Pause/Exit confirmation
+      if (state.activeTab === "kanji-formulas" && document.getElementById("kfQuizOpts")) {
+        openUniversalTestPause("Kanji Formula Quiz", () => {
+          if (typeof window._finishActiveFormulaQuiz === "function") window._finishActiveFormulaQuiz();
+        }, null);
+        return true;
+      }
       // 4e. JLPT Reading Passage open -> step back to passage list cleanly
       if (state.activeTab === "reading-passages" && document.getElementById("rpActivePassage")) {
         if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
@@ -29092,6 +29193,7 @@
       ["view-vocabquiz", () => !!document.getElementById("vq2Opts")],
       ["view-phrases", () => !!document.getElementById("pqOpts")],
       ["view-radicals", () => !!document.getElementById("rqOptsBox")],
+      ["view-kanji-formulas", () => !!document.getElementById("kfQuizOpts")],
       ["view-mistake-bank", () => !!document.getElementById("mbOptsBox")],
       ["view-warmup", () => !!document.getElementById("wuOptsGrid")],
       ["view-speedwrite", () => { const el = document.getElementById("swActivePanel"); return !!(el && !el.classList.contains("hidden")); }],
@@ -29417,6 +29519,497 @@
       shTargetRo = targetRo || "";
       renderShadowSlot();
     };
+  })();
+  </script>
+  <script>
+  (function initKanjiFormulasAndHomeHeatmapModule() {
+    // =========================================================================
+    // A. HOME 30-DAY PRACTICE HEATMAP (Mirrors Practice Progress live data)
+    // =========================================================================
+    function renderHome30DayHeatmap() {
+      const grid = document.getElementById("homeHeatmapGrid");
+      const sub = document.getElementById("homeHeatmapSummarySub");
+      const tapInfo = document.getElementById("homeHeatmapTapInfo");
+      if (!grid) return;
+
+      const today = new Date();
+      let activeDays = 0;
+      let totalReps30 = 0;
+      grid.innerHTML = "";
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = typeof getDateKey === "function" ? getDateKey(d) : d.toISOString().slice(0, 10);
+        const cnt = (typeof state !== "undefined" && state.dailyActivity && state.dailyActivity[key]) ? state.dailyActivity[key] : 0;
+        const met = typeof isDayGoalCompleted === "function" ? isDayGoalCompleted(key) : (cnt >= 10);
+        if (cnt > 0) activeDays++;
+        totalReps30 += cnt;
+
+        let cls = "bg-slate-100 border-slate-200 text-slate-400";
+        if (met) cls = "bg-emerald-500 border-emerald-600 text-white shadow-2xs";
+        else if (cnt >= 5) cls = "bg-indigo-400 border-indigo-500 text-white";
+        else if (cnt > 0) cls = "bg-indigo-200 border-indigo-300 text-indigo-800";
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `aspect-square rounded-lg border text-[9px] font-bold flex items-center justify-center transition ${cls} ${i === 0 ? "ring-2 ring-amber-400 ring-offset-1" : ""}`;
+        cell.textContent = String(d.getDate());
+        cell.title = `${key}: ${cnt} practiced`;
+        cell.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (!tapInfo) return;
+          const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          tapInfo.textContent = `${label}: ${cnt} practiced${met ? " · ✓ Daily Goal Met!" : ""}`;
+          tapInfo.classList.remove("hidden");
+        });
+        grid.appendChild(cell);
+      }
+
+      if (sub) {
+        const st = (typeof window.computeDailyGoalStats === "function")
+          ? window.computeDailyGoalStats()
+          : { currentStreak: Number((typeof state !== "undefined" && state.streak) || 0), bestStreak: Number((typeof state !== "undefined" && state.bestStreak) || 0) };
+        sub.textContent = `🔥 ${st.currentStreak}d Streak · ${activeDays}/30 Active Days · ${totalReps30} Reps`;
+      }
+    }
+    window.renderHome30DayHeatmap = renderHome30DayHeatmap;
+
+    // Hook into renderHomePage so Home 30-Day Heatmap stays 100% live
+    if (typeof window.renderHomePage === "function") {
+      const _origRenderHome = window.renderHomePage;
+      window.renderHomePage = function() {
+        _origRenderHome.apply(this, arguments);
+        renderHome30DayHeatmap();
+      };
+    } else if (typeof renderHomePage === "function") {
+      const _origRH = renderHomePage;
+      window.addEventListener("DOMContentLoaded", renderHome30DayHeatmap);
+    }
+
+    // Wire Home buttons: Open Practice Tracker ("Sets ›"), Open Kanji Formulas, Open JLPT Roadmap
+    document.getElementById("homeOpenTrackerBtn")?.addEventListener("click", () => {
+      if (typeof window.openPracticeTrackerFrom === "function") window.openPracticeTrackerFrom("home");
+      else {
+        if (typeof pushUserNav === "function") pushUserNav();
+        state.activeTab = "practice-tracker";
+        state.activeMode = "browse";
+        if (typeof renderActiveView === "function") renderActiveView();
+      }
+    });
+    document.getElementById("homeKanjiFormulasBtn")?.addEventListener("click", () => {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "kanji-formulas";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("homeJlptRoadmapBtn")?.addEventListener("click", () => {
+      if (typeof pushUserNav === "function") pushUserNav();
+      state.activeTab = "jlpt-roadmap";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+
+    // =========================================================================
+    // B. 70 CURATED ZERO-RATTA KANJI FORMULAS & PICTURE COMPOUNDS (N5–N3)
+    // =========================================================================
+    const FORMULAS = [
+      // 4 Reel Featured Favorites right at the top!
+      { ch: "明", lvl: "N4", feat: true, parts: [["日","Sun (Suraj)"],["月","Moon (Chaand)"]], en: "Bright / Light", hi: "रोशनी / उजाला", rd: "あかるい (akarui)", story: "Suraj (日) aur Chaand (月) saath mile = Roshni / Bright (明)!" },
+      { ch: "男", lvl: "N5", feat: true, parts: [["田","Field (Khet)"],["力","Power (Mehnat)"]], en: "Man / Male", hi: "आदमी / पुरुष", rd: "おとこ (otoko)", story: "Khet (田) mein mehnat (力) karne wala = Aadmi / Man (男)!" },
+      { ch: "好", lvl: "N4", feat: true, parts: [["女","Mother (Maa)"],["子","Child (Bachcha)"]], en: "Love / Like", hi: "प्यार / पसंद", rd: "すき (suki)", story: "Maa (女) ke saath bachcha (子) = Pyaar / Love (好)!" },
+      { ch: "火山", lvl: "Compounds", feat: true, parts: [["火","Fire (Aag)"],["山","Mountain (Pahaad)"]], en: "Volcano", hi: "ज्वालामुखी", rd: "かざん (kazan)", story: "Aag (火) wala pahaad (山) = Volcano / Jwalamukhi (火山)!" },
+
+      // N5 Visual Formulas
+      { ch: "休", lvl: "N5", parts: [["亻","Person (Insaan)"],["木","Tree (Ped)"]], en: "Rest / Break", hi: "आराम करना", rd: "やすむ (yasumu)", story: "Insaan (亻) ped (木) ke neeche teka laga kar baitha = Rest (休)!" },
+      { ch: "林", lvl: "N5", parts: [["木","Tree"],["木","Tree"]], en: "Woods / Grove", hi: "छोटा जंगल", rd: "はやし (hayashi)", story: "Do ped (木 + 木) saath mein = Chhota jungle / Woods (林)!" },
+      { ch: "森", lvl: "N5", parts: [["木","Tree"],["林","Woods"]], en: "Deep Forest", hi: "घना जंगल", rd: "もり (mori)", story: "Teen ped (木 + 木 + 木) = Ghana jungle / Forest (森)!" },
+      { ch: "本", lvl: "N5", parts: [["木","Tree (Ped)"],["一","Root Mark"]], en: "Book / Origin", hi: "किताब / जड़", rd: "ほん (hon)", story: "Ped (木) ki jad (一) = Origin; aur kagaz ped se banta hai = Book (本)!" },
+      { ch: "見", lvl: "N5", parts: [["目","Eye (Aankh)"],["儿","Legs (Pair)"]], en: "See / Look", hi: "देखना", rd: "みる (miru)", story: "Aankh (目) jo pairon (儿) par chal kar duniya dekhe = See (見)!" },
+      { ch: "聞", lvl: "N5", parts: [["門","Gate (Darwaza)"],["耳","Ear (Kaan)"]], en: "Listen / Ask", hi: "सुनना / पूछना", rd: "きく (kiku)", story: "Darwaze (門) par kaan (耳) laga kar sunna = Listen (聞)!" },
+      { ch: "語", lvl: "N5", parts: [["言","Words"],["五","Five"],["口","Mouth"]], en: "Language", hi: "भाषा", rd: "ご (go)", story: "Words (言) jo paanch (五) munh (口) se bole jaayein = Language (語)!" },
+      { ch: "話", lvl: "N5", parts: [["言","Say (Bolna)"],["舌","Tongue (Jeebh)"]], en: "Talk / Story", hi: "बातचीत / कहानी", rd: "はなす (hanasu)", story: "Jeebh (舌) se shabd (言) bolna = Talk / Baat karna (話)!" },
+      { ch: "読", lvl: "N5", parts: [["言","Words"],["売","Sell"]], en: "Read", hi: "पढ़ना", rd: "よむ (yomu)", story: "Bechi hui kitaab (売) ke shabd (言) padhna = Read (読)!" },
+      { ch: "買", lvl: "N5", parts: [["罒","Net / Eye"],["貝","Shell (Money)"]], en: "Buy", hi: "खरीदना", rd: "かう (kau)", story: "Aankh (罒) se dekh kar paise (貝) dena = Buy (買)!" },
+      { ch: "安", lvl: "N5", parts: [["宀","Roof (Chhat)"],["女","Woman"]], en: "Safe / Cheap", hi: "सस्ता / सुरक्षित", rd: "やすい (yasui)", story: "Ghar ki chhat (宀) ke neeche sukoon (女) = Safe & Cheap (安)!" },
+      { ch: "名", lvl: "N5", parts: [["夕","Evening (Shaam)"],["口","Mouth (Munh)"]], en: "Name", hi: "नाम", rd: "な (na)", story: "Shaam ke andhere (夕) mein munh (口) se pukaarna = Name (名)!" },
+      { ch: "時", lvl: "N5", parts: [["日","Sun (Suraj)"],["寺","Temple (Mandir)"]], en: "Time / Hour", hi: "समय / वक्त", rd: "とき (toki)", story: "Mandir (寺) mein suraj (日) dekh kar samay batana = Time (時)!" },
+      { ch: "間", lvl: "N5", parts: [["門","Gate"],["日","Sun"]], en: "Space / Between", hi: "बीच में / अंतराल", rd: "あいだ (aida)", story: "Darwaze (門) ke beech se suraj (日) jhankna = Space / Between (間)!" },
+      { ch: "電", lvl: "N5", parts: [["雨","Rain (Baarish)"],["电","Lightning"]], en: "Electricity", hi: "बिजली", rd: "でん (den)", story: "Baarish (雨) mein chamakti bijli = Electricity (電)!" },
+      { ch: "雪", lvl: "N5", parts: [["雨","Rain"],["ヨ","Broom (Jhadu)"]], en: "Snow", hi: "बर्फ़", rd: "ゆき (yuki)", story: "Aisi baarish (雨) jise jhadu (ヨ) se saaf kar sakein = Snow (雪)!" },
+      { ch: "雲", lvl: "N5", parts: [["雨","Rain"],["云","Swirl (Ghumaav)"]], en: "Cloud", hi: "बादल", rd: "くも (kumo)", story: "Baarish (雨) ko ghumaa kar rakhne wala = Cloud / Baadal (雲)!" },
+      { ch: "花", lvl: "N5", parts: [["艹","Grass / Plant"],["化","Transform"]], en: "Flower", hi: "फूल", rd: "はな (hana)", story: "Paudha (艹) jab rangon mein badal (化) jaaye = Flower (花)!" },
+      { ch: "草", lvl: "N5", parts: [["艹","Plant"],["早","Early (Jaldi)"]], en: "Grass", hi: "घास", rd: "くさ (kusa)", story: "Jo paudha (艹) sabse jaldi (早) ug jaaye = Grass / Ghaas (草)!" },
+      { ch: "早", lvl: "N5", parts: [["日","Sun"],["十","Ten / Cross"]], en: "Early", hi: "जल्दी / सवेरे", rd: "はやい (hayai)", story: "Suraj (日) abhi ghaas/ped (十) se upar utha hi hai = Early (早)!" },
+      { ch: "春", lvl: "N5", parts: [["三","Three"],["人","People"],["日","Sun"]], en: "Spring", hi: "वसंत ऋतु", rd: "はる (haru)", story: "Sab log (三人) dhoop (日) mein bahar nikle = Spring (春)!" },
+      { ch: "秋", lvl: "N5", parts: [["禾","Grain (Fasal)"],["火","Fire (Aag)"]], en: "Autumn", hi: "पतझड़", rd: "あき (aki)", story: "Fasal (禾) pakkar aag (火) jaisi sunehri ho jaaye = Autumn (秋)!" },
+      { ch: "新", lvl: "N5", parts: [["立","Stand"],["木","Tree"],["斤","Axe"]], en: "New", hi: "नया", rd: "あたらしい (atarashii)", story: "Khade ped (立木) ko kulhaadi (斤) se kaat kar nayi lakdi = New (新)!" },
+      { ch: "古", lvl: "N5", parts: [["十","Ten"],["口","Mouth"]], en: "Old", hi: "पुराना", rd: "ふるい (furui)", story: "Das (十) peedhiyon ke munh (口) se suni baat = Old (古)!" },
+      { ch: "多", lvl: "N5", parts: [["夕","Evening"],["夕","Evening"]], en: "Many / Much", hi: "बहुत / ज़्यादा", rd: "おおい (ooi)", story: "Ek ke baad ek kayi shaamein (夕 + 夕) = Many / Zyada (多)!" },
+      { ch: "国", lvl: "N5", parts: [["囗","Border (Seema)"],["玉","Jewel (Ratna)"]], en: "Country", hi: "देश", rd: "くに (kuni)", story: "Seema (囗) ke andar sabse keemti ratna (玉) = Country / Desh (国)!" },
+      { ch: "店", lvl: "N5", parts: [["广","Building"],["占","Occupy"]], en: "Shop / Store", hi: "दुकान", rd: "みせ (mise)", story: "Chhat (广) ke neeche jagah gher (占) kar bechna = Shop (店)!" },
+      { ch: "校", lvl: "N5", parts: [["木","Wood"],["交","Mix / Meet"]], en: "School", hi: "स्कूल / विद्यालय", rd: "こう (kou)", story: "Jahan sab bachche (交) lakdi ki desk (木) par milte hain = School (校)!" },
+      { ch: "友", lvl: "N5", parts: [["𠂇","Hand"],["又","Another Hand"]], en: "Friend", hi: "दोस्त / मित्र", rd: "とも (tomo)", story: "Do haath (𠂇 + 又) ek dusre ko thaame = Friend / Dost (友)!" },
+      { ch: "父", lvl: "N5", parts: [["八","Hands"],["乂","Axe / Work"]], en: "Father", hi: "पिता / पापा", rd: "ちち (chichi)", story: "Parivar ke liye mehnat aur raksha karne wale haath = Father (父)!" },
+      { ch: "体", lvl: "N5", parts: [["亻","Person"],["本","Base / Root"]], en: "Body", hi: "शरीर", rd: "からだ (karada)", story: "Insaan (亻) ka asli aadhar / base (本) = Body / Shareer (体)!" },
+
+      // N4 Visual Formulas
+      { ch: "思", lvl: "N4", parts: [["田","Brain / Field"],["心","Heart (Dil)"]], en: "Think", hi: "सोचना", rd: "おもう (omou)", story: "Dimaag (田) aur dil (心) dono milkar kaam karein = Think (思)!" },
+      { ch: "忘", lvl: "N4", parts: [["亡","Gone / Lost"],["心","Heart / Mind"]], en: "Forget", hi: "भूलना", rd: "わすれる (wasureru)", story: "Dil-dimaag (心) se koi baat gayab (亡) ho jaaye = Forget (忘)!" },
+      { ch: "忙", lvl: "N4", parts: [["忄","Heart (Dil)"],["亡","Lost (Kho jaana)"]], en: "Busy", hi: "व्यस्त", rd: "いそがしい (isogashii)", story: "Itna kaam ki dil ka sukoon (忄) hi kho (亡) jaaye = Busy (忙)!" },
+      { ch: "怒", lvl: "N4", parts: [["奴","Slave / Servant"],["心","Heart"]], en: "Angry", hi: "गुस्सा", rd: "おこる (okoru)", story: "Jab dil (心) gusse ka ghulaam (奴) ban jaaye = Angry (怒)!" },
+      { ch: "悲", lvl: "N4", parts: [["非","No / Wrong"],["心","Heart"]], en: "Sad", hi: "उदास / दुःखी", rd: "かなしい (kanashii)", story: "Jab dil (心) ko lage sab galat (非) ho raha hai = Sad (悲)!" },
+      { ch: "意", lvl: "N4", parts: [["音","Sound (Aawaz)"],["心","Heart (Dil)"]], en: "Meaning / Mind", hi: "मतलब / इरादा", rd: "い (i)", story: "Dil (心) ke andar ki aawaz (音) = Meaning / Iraada (意)!" },
+      { ch: "音", lvl: "N4", parts: [["立","Stand"],["日","Sun / Mouth"]], en: "Sound", hi: "आवाज़ / ध्वनि", rd: "おと (oto)", story: "Munh (日) se bahar nikalne wali tarang (立) = Sound (音)!" },
+      { ch: "暗", lvl: "N4", parts: [["日","Sun"],["音","Sound"]], en: "Dark", hi: "अँधेरा", rd: "くらい (kurai)", story: "Suraj (日) chhup gaya, bas aawaz (音) sunai de = Dark (暗)!" },
+      { ch: "晴", lvl: "N4", parts: [["日","Sun"],["青","Blue (Neela)"]], en: "Sunny / Clear", hi: "साफ़ मौसम / धूप", rd: "はれ (hare)", story: "Neela aasmaan (青) aur chamakta suraj (日) = Sunny (晴)!" },
+      { ch: "待", lvl: "N4", parts: [["彳","Go / Step"],["寺","Temple"]], en: "Wait", hi: "इंतज़ार करना", rd: "まつ (matsu)", story: "Mandir (寺) ke paas ruk kar (彳) kisi ka intezaar = Wait (待)!" },
+      { ch: "持", lvl: "N4", parts: [["扌","Hand (Haath)"],["寺","Temple"]], en: "Hold / Carry", hi: "पकड़ना / रखना", rd: "もつ (motsu)", story: "Haath (扌) mein mandir (寺) ka prasad pakadna = Hold (持)!" },
+      { ch: "働", lvl: "N4", parts: [["亻","Person"],["動","Move (Hilna)"]], en: "Work", hi: "काम करना", rd: "はたらく (hataraku)", story: "Insaan (亻) jo active reh kar kaam mein move (動) kare = Work (働)!" },
+      { ch: "味", lvl: "N4", parts: [["口","Mouth"],["未","Not yet"]], en: "Taste / Flavor", hi: "स्वाद", rd: "あじ (aji)", story: "Munh (口) mein daal kar check karna ki paka ya nahi (未) = Taste (味)!" },
+      { ch: "知", lvl: "N4", parts: [["矢","Arrow (Teer)"],["口","Mouth"]], en: "Know", hi: "जानना", rd: "しる (shiru)", story: "Jiska jawaab munh (口) se teer (矢) ki tarah nikle = Know (知)!" },
+      { ch: "医", lvl: "N4", parts: [["匚","Box"],["矢","Arrow"]], en: "Doctor / Medicine", hi: "डॉक्टर / चिकित्सा", rd: "い (i)", story: "Box (匚) mein teer (矢) nikalne ke auzar = Doctor (医)!" },
+      { ch: "家", lvl: "N4", parts: [["宀","Roof (Chhat)"],["豕","Pig (Wealth)"]], en: "House / Family", hi: "घर / परिवार", rd: "いえ (ie)", story: "Purane waqt mein chhat (宀) ke neeche pashu (豕) hona = Ghar (家)!" },
+      { ch: "室", lvl: "N4", parts: [["宀","Roof"],["至","Arrive (Pahuchna)"]], en: "Room", hi: "कमरा", rd: "しつ (shitsu)", story: "Chhat (宀) ke andar jahan pahuch kar (至) rukte hain = Room (室)!" },
+      { ch: "字", lvl: "N4", parts: [["宀","Roof"],["子","Child"]], en: "Letter / Character", hi: "अक्षर", rd: "じ (ji)", story: "Ghar ki chhat (宀) ke neeche bachcha (子) akshar seekhe = Letter (字)!" },
+      { ch: "品", lvl: "N4", parts: [["口","Box"],["口","Box"],["口","Box"]], en: "Goods / Product", hi: "सामान / वस्तु", rd: "しな (shina)", story: "Teen boxes (口口口) ek ke upar ek rakhe = Goods / Samaan (品)!" },
+      { ch: "集", lvl: "N4", parts: [["隹","Bird (Chidiya)"],["木","Tree (Ped)"]], en: "Gather / Collect", hi: "इकट्ठा करना", rd: "あつめる (atsumeru)", story: "Saari chidiyan (隹) ek ped (木) par jama ho jaayein = Gather (集)!" },
+
+      // N3 Visual Formulas
+      { ch: "信", lvl: "N3", parts: [["亻","Person"],["言","Words (Shabd)"]], en: "Believe / Trust", hi: "विश्वास / भरोसा", rd: "しん (shin)", story: "Kisi insaan (亻) ke shabdon (言) par yakeen karna = Trust (信)!" },
+      { ch: "鳴", lvl: "N3", parts: [["口","Mouth"],["鳥","Bird (Pakshi)"]], en: "Chirp / Ring", hi: "चहचहाना / बजना", rd: "なく (naku)", story: "Pakshi (鳥) apna munh (口) khol kar gaaye = Chirp (鳴)!" },
+      { ch: "涙", lvl: "N3", parts: [["氵","Water (Paani)"],["戻","Return"]], en: "Tear (Aansu)", hi: "आँसू", rd: "なみだ (namida)", story: "Aankhon se baar-baar (戻) nikalne wala paani (氵) = Tear (涙)!" },
+      { ch: "泳", lvl: "N3", parts: [["氵","Water"],["永","Forever / Long"]], en: "Swim", hi: "तैरना", rd: "およぐ (oyogu)", story: "Paani (氵) mein lambi doori (永) tak chalna = Swim (泳)!" },
+      { ch: "汗", lvl: "N3", parts: [["氵","Water"],["干","Dry / Work"]], en: "Sweat", hi: "पसीना", rd: "あせ (ase)", story: "Dhoop/mehnat (干) se sharir se nikalne wala paani (氵) = Sweat (汗)!" },
+      { ch: "笑", lvl: "N3", parts: [["竹","Bamboo"],["夭","Bend / Sway"]], en: "Laugh / Smile", hi: "हँसना / मुस्कुराना", rd: "わらう (warau)", story: "Baans (竹) jaise hawa mein jhoom (夭) kar khush hona = Laugh (笑)!" },
+      { ch: "婚", lvl: "N3", parts: [["女","Woman"],["昏","Evening (Shaam)"]], en: "Marriage", hi: "शादी / विवाह", rd: "こん (kon)", story: "Purani parampara mein shaam (昏) ko dulhan (女) lana = Marriage (婚)!" },
+      { ch: "困", lvl: "N3", parts: [["囗","Box / Trap"],["木","Tree"]], en: "In Trouble", hi: "परेशानी में", rd: "こまる (komaru)", story: "Ped (木) ek band dabbe (囗) mein phans jaaye = In Trouble (困)!" },
+      { ch: "閉", lvl: "N3", parts: [["門","Gate"],["才","Bolt / Lock"]], en: "Close / Shut", hi: "बंद करना", rd: "しめる (shimeru)", story: "Darwaze (門) par kundi (才) laga dena = Close / Band karna (閉)!" },
+      { ch: "眠", lvl: "N3", parts: [["目","Eye"],["民","People"]], en: "Sleepy", hi: "नींद आना", rd: "ねむい (nemui)", story: "Sab logon (民) ki aankhein (目) bhari ho jaayein = Sleepy (眠)!" },
+
+      // Super Fun Compound Picture Words (just like 火山 in the Reel!)
+      { ch: "花火", lvl: "Compounds", parts: [["花","Flower (Phool)"],["火","Fire (Aag)"]], en: "Fireworks", hi: "आतिशबाज़ी / पटाखे", rd: "はなび (hanabi)", story: "Aasmaan mein aag (火) ke phool (花) = Fireworks (花火)!" },
+      { ch: "電車", lvl: "Compounds", parts: [["電","Electricity"],["車","Car / Vehicle"]], en: "Electric Train", hi: "ट्रेन / रेलगाड़ी", rd: "でんしゃ (densha)", story: "Bijli (電) se chalne wali gaadi (車) = Train (電車)!" },
+      { ch: "電話", lvl: "Compounds", parts: [["電","Electricity"],["話","Talk (Baat)"]], en: "Telephone", hi: "फ़ोन / टेलीफ़ोन", rd: "でんわ (denwa)", story: "Bijli (電) ke zariye baat (話) karna = Telephone (電話)!" },
+      { ch: "雪だるま", lvl: "Compounds", parts: [["雪","Snow (Barf)"],["だるま","Daruma Doll"]], en: "Snowman", hi: "स्नोमैन", rd: "ゆきだるま (yukidaruma)", story: "Barf (雪) se bana gol Daruma putla = Snowman (雪だるま)!" },
+      { ch: "手袋", lvl: "Compounds", parts: [["手","Hand (Haath)"],["袋","Bag (Thaila)"]], en: "Gloves", hi: "दस्ताने", rd: "てぶくろ (tebukuro)", story: "Haath (手) ka chhota thaila (袋) = Gloves / Dastaane (手袋)!" },
+      { ch: "水着", lvl: "Compounds", parts: [["水","Water (Paani)"],["着","Wear (Kapda)"]], en: "Swimsuit", hi: "स्विमसूट", rd: "みずぎ (mizugi)", story: "Paani (水) mein pehenne wale kapde (着) = Swimsuit (水着)!" },
+      { ch: "大人", lvl: "Compounds", parts: [["大","Big (Bada)"],["人","Person (Insaan)"]], en: "Adult", hi: "वयस्क / बड़े लोग", rd: "おとな (otona)", story: "Bada (大) insaan (人) = Adult (大人)!" },
+      { ch: "天気", lvl: "Compounds", parts: [["天","Heaven / Sky"],["気","Mood / Energy"]], en: "Weather", hi: "मौसम", rd: "てんき (tenki)", story: "Aasmaan (天) ka mood (気) = Weather / Mausam (天気)!" },
+      { ch: "新幹線", lvl: "Compounds", parts: [["新","New"],["幹","Main Trunk"],["線","Line"]], en: "Bullet Train (Shinkansen)", hi: "बुलेट ट्रेन", rd: "しんかんせん (shinkansen)", story: "Nayi (新) main (幹) rail line (線) = Shinkansen Bullet Train!" }
+    ];
+    window.NIHONIFY_KANJI_FORMULAS = FORMULAS;
+
+    const FORMULA_BY_CHAR = {};
+    FORMULAS.forEach(f => { FORMULA_BY_CHAR[f.ch] = f; });
+
+    // =========================================================================
+    // C. AUTO ZERO-RATTA FORMULA BOX INSIDE KANJI DETAIL (#view-detail)
+    // =========================================================================
+    function syncDetailFormulaBox(explicitChar) {
+      const charEl = document.getElementById("modalChar");
+      const box = document.getElementById("modalFormulaBox");
+      if (!box) return;
+      const ch = String(explicitChar || (charEl && charEl.textContent) || "").trim();
+      const f = FORMULA_BY_CHAR[ch];
+      if (!f) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const eqHtml = f.parts.map(p => `<span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 font-extrabold text-slate-900 kanji-font">${p[0]} <span class="text-[10px] font-sans font-semibold text-slate-500">${p[1].split(" ")[0]}</span></span>`).join('<span class="font-black text-indigo-500">+</span>');
+      box.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-gradient-to-r from-indigo-50 to-amber-50/80 border border-indigo-200/80 space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">🧩 Zero-Ratta Picture Formula</div>
+          <div class="flex items-center flex-wrap gap-1.5 text-xs">
+            ${eqHtml}
+            <span class="font-black text-indigo-500">=</span>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-black kanji-font text-sm">${f.ch}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-slate-700 leading-snug">${f.story}</div>
+        </div>
+      `;
+      box.classList.remove("hidden");
+    }
+    window.syncDetailFormulaBox = syncDetailFormulaBox;
+
+    // =========================================================================
+    // D. KANJI FORMULAS VIEW (Browse + Search + Filter + Combine Quiz)
+    // =========================================================================
+    let kfTab = "browse"; // "browse" | "quiz"
+    let kfLevel = "ALL";
+    let kfQuery = "";
+    let kfQuizQs = [];
+    let kfQuizIdx = 0;
+    let kfQuizScore = 0;
+    let kfQuizAns = false;
+
+    window._finishActiveFormulaQuiz = function() {
+      kfQuizQs = [];
+      kfTab = "browse";
+      window.renderKanjiFormulasView();
+    };
+
+    function startFormulaQuiz() {
+      const pool = FORMULAS.filter(f => f.parts.length >= 2);
+      const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+      kfQuizQs = shuffled.map(item => {
+        // Ask: "Part0 + [ ? ] = Result"
+        const given = item.parts[0];
+        const missing = item.parts[1];
+        const distractors = [];
+        const allParts = FORMULAS.flatMap(x => x.parts).filter(p => p[0] !== missing[0] && p[0] !== given[0]);
+        const seenP = new Set([missing[0]]);
+        for (const p of allParts.sort(() => Math.random() - 0.5)) {
+          if (!seenP.has(p[0])) {
+            seenP.add(p[0]);
+            distractors.push(p);
+            if (distractors.length >= 3) break;
+          }
+        }
+        const opts = [missing, ...distractors].sort(() => Math.random() - 0.5);
+        return { item, given, missing, opts, chosen: null };
+      });
+      kfQuizIdx = 0;
+      kfQuizScore = 0;
+      kfQuizAns = false;
+      renderFormulaQuizQ();
+    }
+
+    function renderFormulaQuizQ() {
+      const body = document.getElementById("kanjiFormulasBody");
+      if (!body) return;
+      const q = kfQuizQs[kfQuizIdx];
+      if (!q) {
+        const pct = Math.round((kfQuizScore / Math.max(1, kfQuizQs.length)) * 100);
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm text-center space-y-4">
+            <div class="text-4xl">${pct >= 80 ? "🎉" : (pct >= 50 ? "👏" : "💪")}</div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900">Formula Quiz Complete!</h3>
+              <p class="text-xs font-semibold text-slate-500 mt-0.5">Score: <strong class="text-indigo-600">${kfQuizScore} / ${kfQuizQs.length} (${pct}%)</strong></p>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+              <button id="kfQuizRetryBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">🔄 Play Again</button>
+              <button id="kfQuizBackBrowseBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">📖 Back to Formulas</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("kfQuizRetryBtn")?.addEventListener("click", startFormulaQuiz);
+        document.getElementById("kfQuizBackBrowseBtn")?.addEventListener("click", () => { kfTab = "browse"; window.renderKanjiFormulasView(); });
+        return;
+      }
+
+      kfQuizAns = false;
+      const total = kfQuizQs.length;
+      body.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+            <button id="kfQuizExitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0">← Exit</button>
+            <span>Formula ${kfQuizIdx + 1} / ${total}</span>
+            <span class="text-emerald-600 font-extrabold">Score: ${kfQuizScore}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 transition-all" style="width:${Math.round(((kfQuizIdx + 1) / total) * 100)}%"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-amber-50/70 border border-indigo-200/80 text-center space-y-3">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Complete the Kanji Formula</div>
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <div class="px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <div class="kanji-font text-2xl font-black text-slate-900">${q.given[0]}</div>
+                <div class="text-[10px] font-bold text-slate-500">${q.given[1]}</div>
+              </div>
+              <span class="text-xl font-black text-indigo-500">+</span>
+              <div id="kfMissingSlot" class="px-4 py-2 rounded-2xl bg-amber-100/80 border-2 border-dashed border-amber-400">
+                <div class="text-2xl font-black text-amber-700">?</div>
+                <div class="text-[10px] font-bold text-amber-700">Pick part</div>
+              </div>
+              <span class="text-xl font-black text-indigo-500">=</span>
+              <div class="px-3.5 py-2 rounded-2xl bg-indigo-600 text-white shadow-sm">
+                <div class="kanji-font text-2xl font-black">${q.item.ch}</div>
+                <div class="text-[10px] font-bold text-indigo-100">${q.item.en}</div>
+              </div>
+            </div>
+            <div class="text-xs font-semibold text-slate-600">${q.item.hi} · <span class="text-indigo-700">${q.item.rd}</span></div>
+          </div>
+
+          <div id="kfQuizOpts" class="grid grid-cols-2 gap-2.5">
+            ${q.opts.map((opt, oi) => `
+              <button type="button" data-kf-opt="${oi}" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50 transition text-center space-y-0.5">
+                <div class="kanji-font text-2xl font-black text-slate-900">${opt[0]}</div>
+                <div class="text-[11px] font-bold text-slate-600">${opt[1]}</div>
+              </button>
+            `).join("")}
+          </div>
+
+          <div id="kfQuizFb" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div id="kfQuizFbMsg" class="text-xs font-extrabold"></div>
+            <div class="text-xs font-semibold text-slate-700">💡 ${q.item.story}</div>
+            <button id="kfQuizNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">${kfQuizIdx + 1 >= total ? "See Score →" : "Next Formula →"}</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("kfQuizExitBtn")?.addEventListener("click", () => {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+      });
+
+      const optsBox = document.getElementById("kfQuizOpts");
+      optsBox.querySelectorAll("[data-kf-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (kfQuizAns) return;
+          kfQuizAns = true;
+          const oi = Number(btn.dataset.kfOpt);
+          const picked = q.opts[oi];
+          const isOk = picked[0] === q.missing[0];
+          if (isOk) kfQuizScore++;
+          if (typeof sfx !== "undefined") {
+            if (isOk && sfx.correct) sfx.correct();
+            else if (!isOk && sfx.wrong) sfx.wrong();
+          }
+          const slot = document.getElementById("kfMissingSlot");
+          if (slot) {
+            slot.className = "px-3 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-400";
+            slot.innerHTML = `<div class="kanji-font text-2xl font-black text-emerald-800">${q.missing[0]}</div><div class="text-[10px] font-bold text-emerald-700">${q.missing[1]}</div>`;
+          }
+          optsBox.querySelectorAll("[data-kf-opt]").forEach((b, idx) => {
+            b.disabled = true;
+            if (q.opts[idx][0] === q.missing[0]) b.className = "p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center space-y-0.5";
+            else if (idx === oi) b.className = "p-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-center space-y-0.5";
+            else b.className = "p-3 rounded-2xl border-2 border-slate-200 bg-white opacity-50 text-center space-y-0.5";
+          });
+          const fb = document.getElementById("kfQuizFb");
+          const msg = document.getElementById("kfQuizFbMsg");
+          if (msg) {
+            msg.className = `text-xs font-extrabold ${isOk ? "text-emerald-700" : "text-rose-700"}`;
+            msg.textContent = isOk ? "✅ Bilkul Sahi! Zero Ratta!" : `❌ Correct part: ${q.missing[0]} (${q.missing[1]})`;
+          }
+          if (fb) fb.classList.remove("hidden");
+        });
+      });
+
+      document.getElementById("kfQuizNextBtn")?.addEventListener("click", () => {
+        kfQuizIdx++;
+        renderFormulaQuizQ();
+      });
+    }
+
+    window.renderKanjiFormulasView = function() {
+      const body = document.getElementById("kanjiFormulasBody");
+      if (!body) return;
+
+      if (kfTab === "quiz" && kfQuizQs.length > 0) {
+        renderFormulaQuizQ();
+        return;
+      }
+
+      const levels = ["ALL", "N5", "N4", "N3", "Compounds"];
+      const qLower = kfQuery.trim().toLowerCase();
+      const shown = FORMULAS.filter(f => {
+        if (kfLevel !== "ALL" && f.lvl !== kfLevel) return false;
+        if (!qLower) return true;
+        return (f.ch + " " + f.en + " " + f.hi + " " + f.rd + " " + f.story + " " + f.parts.map(p => p.join(" ")).join(" ")).toLowerCase().includes(qLower);
+      });
+
+      const lvlColors = {
+        N5: "bg-emerald-100 text-emerald-700",
+        N4: "bg-sky-100 text-sky-700",
+        N3: "bg-amber-100 text-amber-800",
+        Compounds: "bg-orange-100 text-orange-700"
+      };
+
+      body.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+          <button id="kfTabBrowseBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold transition ${kfTab === "browse" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:bg-slate-50"}">📖 Formulas (${FORMULAS.length})</button>
+          <button id="kfTabQuizBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold transition ${kfTab === "quiz" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:bg-slate-50"}">🧪 Formula Quiz</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-2.5">
+          <input id="kfSearchInput" type="text" value="${kfQuery.replace(/"/g, "&quot;")}" placeholder="Search Kanji, meaning, or Hinglish story (e.g. bright, suraj, volcano)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-indigo-400" />
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            ${levels.map(lv => {
+              const cnt = lv === "ALL" ? FORMULAS.length : FORMULAS.filter(x => x.lvl === lv).length;
+              return `<button type="button" data-kf-lvl="${lv}" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold shrink-0 transition ${
+                kfLevel === lv ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }">${lv === "ALL" ? `All (${cnt})` : `${lv} (${cnt})`}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${shown.length === 0 ? `<div class="p-6 text-center text-xs font-bold text-slate-400 bg-white rounded-3xl border border-slate-200">No matching Kanji formula found.</div>` : shown.map(f => {
+            const partsHtml = f.parts.map(p => `
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="kanji-font text-lg font-black text-slate-900 leading-tight">${p[0]}</div>
+                <div class="text-[10px] font-bold text-slate-500">${p[1]}</div>
+              </div>
+            `).join('<span class="text-base font-black text-indigo-400">+</span>');
+
+            return `
+              <div class="bg-white rounded-3xl border ${f.feat ? "border-amber-300 ring-1 ring-amber-200/70" : "border-slate-200"} p-4 shadow-xs space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${lvlColors[f.lvl] || "bg-slate-100 text-slate-700"}">${f.lvl}</span>
+                    ${f.feat ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">🔥 Reel Favorite</span>` : ""}
+                    <span class="text-xs font-extrabold text-slate-800">${f.en}</span>
+                    <span class="text-[11px] font-semibold text-slate-500">· ${f.hi}</span>
+                  </div>
+                  <button type="button" data-kf-speak="${f.ch}" class="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center text-sm shrink-0 transition" title="Listen Offline">🔊</button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${partsHtml}
+                  <span class="text-base font-black text-indigo-500">=</span>
+                  <div class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-center shadow-xs">
+                    <div class="kanji-font text-xl font-black leading-tight">${f.ch}</div>
+                    <div class="text-[10px] font-bold text-indigo-100">${f.rd}</div>
+                  </div>
+                </div>
+
+                <div class="text-xs font-semibold text-slate-700 bg-indigo-50/50 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
+                  💡 ${f.story}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("kfTabBrowseBtn")?.addEventListener("click", () => { kfTab = "browse"; kfQuizQs = []; window.renderKanjiFormulasView(); });
+      document.getElementById("kfTabQuizBtn")?.addEventListener("click", () => { kfTab = "quiz"; startFormulaQuiz(); });
+      document.getElementById("kfSearchInput")?.addEventListener("input", (e) => {
+        kfQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        window.renderKanjiFormulasView();
+        const inp = document.getElementById("kfSearchInput");
+        if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (err) {} }
+      });
+      body.querySelectorAll("[data-kf-lvl]").forEach(b => {
+        b.addEventListener("click", () => { kfLevel = b.dataset.kfLvl; window.renderKanjiFormulasView(); });
+      });
+      body.querySelectorAll("[data-kf-speak]").forEach(b => {
+        b.addEventListener("click", () => {
+          if (typeof speakJapanese === "function") speakJapanese(b.dataset.kfSpeak);
+        });
+      });
+    };
+
+    document.getElementById("kfBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+      kfTab = "browse";
+      kfQuizQs = [];
+      state.activeTab = "home";
+      state.activeMode = "browse";
+      if (typeof renderActiveView === "function") renderActiveView();
+    });
+    document.getElementById("kfDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.openLeftDrawer === "function") window.openLeftDrawer();
+      else document.getElementById("leftDrawerOpenBtn")?.click();
+    });
+
+    // Initial render of Home 30-Day Heatmap
+    renderHome30DayHeatmap();
   })();
   </script>
 </body>
