@@ -344,7 +344,7 @@
     html[data-theme] #appFooter .ks-footer-ver { color: var(--ks-chrome-accent) !important; }
     html[data-theme] #appFooter .ks-footer-author { color: var(--ks-chrome-text) !important; }
     /* Home Middle Cards Theme System (v4.4 — strictly scoped to Home page) */
-    html[data-theme].ks-on-home body {
+    html[data-theme] body {
       background-color: var(--ks-home-page-bg) !important;
       color: var(--ks-home-text) !important;
     }
@@ -700,6 +700,148 @@
     }
     html[data-theme] #editProfileModal #epAvatarPreviewImg {
       border-color: var(--ks-home-accent, #4f46e5) !important;
+    }
+    /* Sync Know About Kanji / Hiragana / Katakana cards & Script Guide Modal with Active Theme */
+    html[data-theme] [data-know-about-card="kanji"] {
+      border-color: var(--ks-kanji-soft-border, var(--ks-home-soft-border, #c7d2fe)) !important;
+    }
+    html[data-theme] [data-know-about-card="kanji"] .ks-set-tile,
+    html[data-theme] [data-know-about-card="kanji"] .bg-indigo-50 {
+      background-color: var(--ks-kanji-soft-bg, var(--ks-home-soft-bg, #eef2ff)) !important;
+      border-color: var(--ks-kanji-soft-border, var(--ks-home-soft-border, #c7d2fe)) !important;
+      color: var(--ks-kanji-soft-text, var(--ks-home-soft-text, #4338ca)) !important;
+    }
+    html[data-theme] [data-know-about-card="kanji"] .sg-know-btn {
+      background-color: var(--ks-kanji-accent, var(--ks-home-accent, #4f46e5)) !important;
+      border-color: var(--ks-kanji-accent, var(--ks-home-accent, #4f46e5)) !important;
+      color: var(--ks-kanji-accent-fg, #ffffff) !important;
+    }
+    html[data-theme] [data-know-about-card="hiragana"],
+    html[data-theme] [data-know-about-card="katakana"] {
+      border-color: var(--ks-kana-soft-border, var(--ks-home-soft-border, #c7d2fe)) !important;
+    }
+    html[data-theme] [data-know-about-card="hiragana"] .ks-set-tile,
+    html[data-theme] [data-know-about-card="hiragana"] .bg-indigo-50,
+    html[data-theme] [data-know-about-card="katakana"] .ks-set-tile,
+    html[data-theme] [data-know-about-card="katakana"] .bg-indigo-50 {
+      background-color: var(--ks-kana-soft-bg, var(--ks-home-soft-bg, #eef2ff)) !important;
+      border-color: var(--ks-kana-soft-border, var(--ks-home-soft-border, #c7d2fe)) !important;
+      color: var(--ks-kana-soft-text, var(--ks-home-soft-text, #4338ca)) !important;
+    }
+    html[data-theme] [data-know-about-card="hiragana"] .sg-know-btn,
+    html[data-theme] [data-know-about-card="katakana"] .sg-know-btn {
+      background-color: var(--ks-kana-accent, var(--ks-home-accent, #4f46e5)) !important;
+      border-color: var(--ks-kana-accent, var(--ks-home-accent, #4f46e5)) !important;
+      color: var(--ks-kana-accent-fg, #ffffff) !important;
+    }
+    html[data-theme] #scriptGuideModal #sgHeaderTile,
+    html[data-theme] #scriptGuideModal .bg-indigo-50 {
+      background-color: var(--ks-home-soft-bg, #eef2ff) !important;
+      border-color: var(--ks-home-soft-border, #c7d2fe) !important;
+      color: var(--ks-home-soft-text, #4338ca) !important;
+    }
+    html[data-theme] #scriptGuideModal .bg-indigo-600 {
+      background-color: var(--ks-home-accent, #4f46e5) !important;
+      border-color: var(--ks-home-accent, #4f46e5) !important;
+      color: var(--ks-home-accent-fg, #ffffff) !important;
+    }
+    html[data-theme] #scriptGuideModal .text-indigo-600,
+    html[data-theme] #scriptGuideModal .text-indigo-700 {
+      color: var(--ks-home-accent, #4f46e5) !important;
+    }
+    /* Universal App-Wide Theme Sync across ALL 25+ Views & ALL 10 Built-in Themes */
+    html[data-theme] main section .bg-white,
+    html[data-theme] #view-settings .bg-white,
+    html[data-theme] #view-settings-themes .bg-white,
+    html[data-theme] #view-settings-mascot .bg-white {
+      background-color: var(--ks-home-card-bg, #ffffff) !important;
+      border-color: var(--ks-home-card-border, #e2e8f0) !important;
+    }
+    html[data-theme] main section .bg-indigo-600,
+    html[data-theme] main section .bg-violet-600,
+    html[data-theme] main section .bg-purple-600,
+    html[data-theme] main section .bg-blue-600,
+    html[data-theme] main section .bg-sky-600,
+    html[data-theme] main section .bg-teal-600,
+    html[data-theme] main section .bg-cyan-600,
+    html[data-theme] main section .bg-emerald-600,
+    html[data-theme] #view-settings .bg-indigo-600,
+    html[data-theme] #view-settings-themes .bg-indigo-600,
+    html[data-theme] #view-settings-mascot .bg-indigo-600,
+    html[data-theme] #view-tracker .bg-indigo-600,
+    html[data-theme] #view-tracker .bg-violet-600,
+    html[data-theme] #view-tracker .bg-purple-600,
+    html[data-theme] #view-jlpt-roadmap .bg-gradient-to-r,
+    html[data-theme] #view-jlpt-roadmap .bg-gradient-to-br,
+    html[data-theme] #view-tracker .bg-gradient-to-r,
+    html[data-theme] #view-timed-mock .bg-gradient-to-r,
+    html[data-theme] #view-listening .bg-gradient-to-r {
+      background-image: none !important;
+      background-color: var(--ks-home-accent, #4f46e5) !important;
+      border-color: var(--ks-home-accent, #4f46e5) !important;
+      color: var(--ks-home-accent-fg, #ffffff) !important;
+    }
+    html[data-theme] main section .bg-indigo-50,
+    html[data-theme] main section .bg-indigo-50\/50,
+    html[data-theme] main section .bg-violet-50,
+    html[data-theme] main section .bg-purple-50,
+    html[data-theme] main section .bg-blue-50,
+    html[data-theme] main section .bg-sky-50,
+    html[data-theme] main section .bg-teal-50,
+    html[data-theme] main section .bg-cyan-50,
+    html[data-theme] #view-settings .bg-indigo-50,
+    html[data-theme] #view-settings-themes .bg-indigo-50,
+    html[data-theme] #view-settings-themes .bg-indigo-50\/50 {
+      background-color: var(--ks-home-soft-bg, #eef2ff) !important;
+      border-color: var(--ks-home-soft-border, #c7d2fe) !important;
+      color: var(--ks-home-soft-text, #4338ca) !important;
+    }
+    html[data-theme] main section .text-indigo-600,
+    html[data-theme] main section .text-indigo-700,
+    html[data-theme] main section .text-violet-600,
+    html[data-theme] main section .text-violet-700,
+    html[data-theme] main section .text-purple-600,
+    html[data-theme] main section .text-purple-700,
+    html[data-theme] main section .text-blue-600,
+    html[data-theme] main section .text-blue-700,
+    html[data-theme] main section .text-teal-600,
+    html[data-theme] main section .text-teal-700,
+    html[data-theme] #view-settings .text-indigo-600,
+    html[data-theme] #view-settings .text-indigo-700,
+    html[data-theme] #view-settings-themes .text-indigo-600,
+    html[data-theme] #view-settings-themes .text-indigo-700 {
+      color: var(--ks-home-accent, #4f46e5) !important;
+    }
+    html[data-theme] main section .border-indigo-500,
+    html[data-theme] main section .border-indigo-400,
+    html[data-theme] main section .border-indigo-300,
+    html[data-theme] main section .border-indigo-200,
+    html[data-theme] main section .border-violet-200,
+    html[data-theme] main section .border-purple-200,
+    html[data-theme] main section .border-teal-200,
+    html[data-theme] main section .border-blue-200,
+    html[data-theme] #view-settings-themes .border-indigo-500 {
+      border-color: var(--ks-home-soft-border, #c7d2fe) !important;
+    }
+    html[data-theme] #view-settings-themes .border-indigo-500 {
+      border-color: var(--ks-home-accent, #4f46e5) !important;
+    }
+    /* Keep dark themes (Slate Dark & AMOLED Black) crisp and readable on every view */
+    html[data-theme="slate-dark"] main section .text-slate-900,
+    html[data-theme="slate-dark"] main section .text-slate-800,
+    html[data-theme="amoled-black"] main section .text-slate-900,
+    html[data-theme="amoled-black"] main section .text-slate-800,
+    html[data-theme="dark"] main section .text-slate-900,
+    html[data-theme="amoled"] main section .text-slate-900 {
+      color: var(--ks-home-text, #f8fafc) !important;
+    }
+    html[data-theme="slate-dark"] main section .text-slate-700,
+    html[data-theme="slate-dark"] main section .text-slate-600,
+    html[data-theme="amoled-black"] main section .text-slate-700,
+    html[data-theme="amoled-black"] main section .text-slate-600,
+    html[data-theme="dark"] main section .text-slate-600,
+    html[data-theme="amoled"] main section .text-slate-600 {
+      color: var(--ks-home-muted, #cbd5e1) !important;
     }
     /* Writing Challenge Chibi Anime Mascot Animations (v4.9.1) */
     @keyframes ksMascotCheer {
@@ -1708,7 +1850,7 @@
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Themes</h3>
                 <span id="settingsFolderThemeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Indigo</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">10 Built-in Color Styles · Apply to All or Any Section</p>
+              <p class="text-xs text-slate-500 mt-0.5">10 Built-in Color Styles · Applies Everywhere</p>
             </div>
           </div>
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
@@ -1894,27 +2036,13 @@
           <button id="settingsThemesBackBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">← Settings</button>
           <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">🎨 Themes</h2>
-            <p class="text-xs text-slate-500">Pick a section and tap any color style</p>
+            <p class="text-xs text-slate-500">Tap any color style — applies everywhere across the app</p>
           </div>
         </div>
         <span id="settingsActiveThemeBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 shrink-0">Indigo</span>
       </div>
 
-      <!-- Section Target Picker -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Apply Theme To</span>
-          <span id="settingsTargetLabel" class="text-[11px] font-bold text-indigo-600">All Sections</span>
-        </div>
-        <div id="settingsTargetTabs" class="flex flex-wrap gap-1.5">
-          <button type="button" data-theme-target="all" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">✨ All</button>
-          <button type="button" data-theme-target="chrome" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">🧭 Top &amp; Bottom</button>
-          <button type="button" data-theme-target="home" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">🏠 Home</button>
-          <button type="button" data-theme-target="kana" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">あ Hira / Kata</button>
-          <button type="button" data-theme-target="kanji" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">漢 Kanji</button>
-          <button type="button" data-theme-target="study" class="st-target-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">📖 Study &amp; Drawer</button>
-        </div>
-      </div>
+      
 
       <!-- Line-by-Line Rich Color Preview List -->
       <div id="settingsThemesGrid" class="flex flex-col gap-2.5"></div>
@@ -7253,13 +7381,8 @@
     }
 
     function ensureSectionThemes() {
-      const fallback = state.theme || "indigo";
-      if (!state.sectionThemes || typeof state.sectionThemes !== "object") {
-        state.sectionThemes = { chrome: fallback, home: fallback, kana: fallback, kanji: fallback, study: fallback };
-      }
-      ["chrome", "home", "kana", "kanji", "study"].forEach(k => {
-        if (!state.sectionThemes[k]) state.sectionThemes[k] = fallback;
-      });
+      const unified = state.theme || "indigo";
+      state.sectionThemes = { chrome: unified, home: unified, kana: unified, kanji: unified, study: unified };
       return state.sectionThemes;
     }
 
@@ -16294,13 +16417,31 @@
           return;
         }
         if (state.activeTab === "attempt-review") {
-          state.activeTab = window._attemptReviewReturnTab || "home";
-          renderActiveView();
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeTab = window._attemptReviewReturnTab || "home";
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
         if (state.activeTab === "kanji" && state.activeKanjiLevel) {
-          state.activeKanjiLevel = null;
-          renderActiveView();
+          // Pop any redundant kanji-levels entry on top of stack so next Back goes cleanly to previous tab/Home
+          if (Array.isArray(window._ksNavStack)) {
+            while (window._ksNavStack.length > 0) {
+              const top = window._ksNavStack[window._ksNavStack.length - 1];
+              if (top && top.tab === "kanji") window._ksNavStack.pop();
+              else break;
+            }
+          }
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeKanjiLevel = null;
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
         if (Array.isArray(window._ksNavStack) && window._ksNavStack.length > 0) {
@@ -16321,8 +16462,15 @@
           return;
         }
         if (state.activeTab !== "home") {
-          state.activeTab = "home";
-          renderActiveView();
+          window._ksNavStack = [];
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeTab = "home";
+            state.activeKanjiLevel = null;
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
 
@@ -16429,7 +16577,7 @@
         }
       }, true);
 
-      let settingsThemeTarget = "all"; // 'all' | 'chrome' | 'home' | 'kana' | 'kanji' | 'study'
+      let settingsThemeTarget = "all"; // Unified global theme // 'all' | 'chrome' | 'home' | 'kana' | 'kanji' | 'study'
       const TARGET_LABELS = {
         all: "All Sections",
         chrome: "Top Header, Bottom Nav & Footer",
