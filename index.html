@@ -9329,10 +9329,21 @@
           } else if (pMode === "browse" && state.activeMode === "browse" && (pTab !== state.activeTab || (pKanjiLvl || "") !== (state.activeKanjiLevel || ""))) {
             const fromDrawer = (Date.now() - (window._ksLastDrawerNavTs || 0)) < 700;
             window._ksLastDrawerNavTs = 0;
-            const top = window._ksNavStack[window._ksNavStack.length - 1];
-            if (!top || top.tab !== pTab || (top.kanjiLevel || "") !== (pKanjiLvl || "")) {
-              window._ksNavStack.push({ tab: pTab || "home", kanjiLevel: pKanjiLvl || null, reopenDrawer: fromDrawer });
-              if (window._ksNavStack.length > 30) window._ksNavStack.shift();
+            // Cycle-free invariant: if destination already exists in stack (e.g. clicking an on-screen "<- Settings" or "<- Back" button),
+            // truncate stack back to that entry instead of pushing the child screen back on top!
+            const curTab = state.activeTab || "home";
+            const curLvl = state.activeKanjiLevel || "";
+            const existingIdx = window._ksNavStack.findIndex(
+              (item) => item && item.tab === curTab && (item.kanjiLevel || "") === curLvl
+            );
+            if (existingIdx !== -1) {
+              window._ksNavStack = window._ksNavStack.slice(0, existingIdx);
+            } else {
+              const top = window._ksNavStack[window._ksNavStack.length - 1];
+              if (!top || top.tab !== pTab || (top.kanjiLevel || "") !== (pKanjiLvl || "")) {
+                window._ksNavStack.push({ tab: pTab || "home", kanjiLevel: pKanjiLvl || null, reopenDrawer: fromDrawer });
+                if (window._ksNavStack.length > 30) window._ksNavStack.shift();
+              }
             }
           }
         }
@@ -16400,20 +16411,43 @@
           return;
         }
 
-        // 5. Step back through sub-pages
+        // 5. Step back through sub-pages (ALL transitions guarded by _ksIsSteppingBack so zero ping-pong loops can ever occur)
         if (state.activeMode === "detail") {
-          state.activeMode = state.detailReturnMode || "browse";
-          renderActiveView();
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeMode = state.detailReturnMode || "browse";
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
         if (state.activeMode !== "browse") {
-          state.activeMode = "browse";
-          renderActiveView();
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeMode = "browse";
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
         if (state.activeTab === "settings-themes" || state.activeTab === "settings-mascot") {
-          state.activeTab = "settings";
-          renderActiveView();
+          if (Array.isArray(window._ksNavStack)) {
+            while (window._ksNavStack.length > 0) {
+              const top = window._ksNavStack[window._ksNavStack.length - 1];
+              if (top && (top.tab === "settings" || top.tab === "settings-themes" || top.tab === "settings-mascot")) {
+                window._ksNavStack.pop();
+              } else break;
+            }
+          }
+          window._ksIsSteppingBack = true;
+          try {
+            state.activeTab = "settings";
+            renderActiveView();
+          } finally {
+            window._ksIsSteppingBack = false;
+          }
           return;
         }
         if (state.activeTab === "attempt-review") {
@@ -16427,7 +16461,6 @@
           return;
         }
         if (state.activeTab === "kanji" && state.activeKanjiLevel) {
-          // Pop any redundant kanji-levels entry on top of stack so next Back goes cleanly to previous tab/Home
           if (Array.isArray(window._ksNavStack)) {
             while (window._ksNavStack.length > 0) {
               const top = window._ksNavStack[window._ksNavStack.length - 1];
@@ -16445,21 +16478,30 @@
           return;
         }
         if (Array.isArray(window._ksNavStack) && window._ksNavStack.length > 0) {
-          const prev = window._ksNavStack.pop();
-          window._ksIsSteppingBack = true;
-          try {
-            state.activeTab = prev.tab || "home";
-            state.activeMode = "browse";
-            state.activeKanjiLevel = prev.kanjiLevel || null;
-            renderActiveView();
-          } finally {
-            window._ksIsSteppingBack = false;
+          let prev = null;
+          while (window._ksNavStack.length > 0) {
+            const cand = window._ksNavStack.pop();
+            if (cand && (cand.tab !== state.activeTab || (cand.kanjiLevel || "") !== (state.activeKanjiLevel || ""))) {
+              prev = cand;
+              break;
+            }
           }
-          if (prev.reopenDrawer && lDrawer) {
-            if (typeof renderDrawerJlptList === "function") renderDrawerJlptList();
-            lDrawer.classList.remove("hidden");
+          if (prev) {
+            window._ksIsSteppingBack = true;
+            try {
+              state.activeTab = prev.tab || "home";
+              state.activeMode = "browse";
+              state.activeKanjiLevel = prev.kanjiLevel || null;
+              renderActiveView();
+            } finally {
+              window._ksIsSteppingBack = false;
+            }
+            if (prev.reopenDrawer && lDrawer) {
+              if (typeof renderDrawerJlptList === "function") renderDrawerJlptList();
+              lDrawer.classList.remove("hidden");
+            }
+            return;
           }
-          return;
         }
         if (state.activeTab !== "home") {
           window._ksNavStack = [];
