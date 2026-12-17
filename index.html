@@ -4356,6 +4356,43 @@
               <p class="text-[11px] text-slate-600 mt-0.5">Send direct messages to any user &amp; check Seen status</p>
             </div>
           </button>
+
+          <button type="button" data-designer-folder="health" class="designer-folder-card sm:col-span-2 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 hover:border-emerald-400 shadow-sm text-left transition flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">🛡️</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900">7. App Health &amp; Watchdog</span>
+                <span id="dfBadgeHealth" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Healthy</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Auto-detected crashes, login/sync fails, nav loops, audio/writing issues &amp; 1-Tap Self-Check</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Folder 7: App Health & Watchdog (Admin-Only Maintenance Monitor) -->
+      <div id="designerHealthPanel" class="hidden p-4 overflow-y-auto space-y-3 text-xs flex-1">
+        <div id="healthStatusBanner" class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div id="healthBannerTitle" class="text-xs font-extrabold text-emerald-900">✅ All Systems Healthy</div>
+            <div id="healthBannerSub" class="text-[11px] text-emerald-700 mt-0.5">Auto Watchdog is silently monitoring crashes, login, sync, nav loops &amp; writing/audio.</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="healthRunSelfCheckBtn" type="button" class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">🔍 Run Self-Check</button>
+          <button id="healthCopyAllBtn" type="button" class="py-2 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">📋 Copy for Gemini</button>
+          <button id="healthClearAllBtn" type="button" class="py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">🧹 Clear All</button>
+        </div>
+
+        <div id="healthSelfCheckResults" class="hidden rounded-2xl border border-slate-200 bg-slate-50/90 p-3 space-y-1.5"></div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">Auto-Detected Issues</span>
+            <span id="healthIssuesCountLabel" class="text-[10px] font-bold text-slate-500">0 active</span>
+          </div>
+          <div id="healthIssuesList" class="space-y-2"></div>
         </div>
       </div>
 
@@ -15955,7 +15992,8 @@
           feedback: "💬 Feedback & Bugs",
           codes: "🎟️ VIP Codes",
           unlocks: "🔑 Custom Unlock Manager",
-          messages: "✉️ Message to Users"
+          messages: "✉️ Message to Users",
+          health: "🛡️ App Health & Watchdog"
         };
         if (hdr) hdr.textContent = titles[_designerActiveFolder] || "🎛️ Designer Panel";
         if (backBtn) backBtn.classList.toggle("hidden", _designerActiveFolder === "home");
@@ -15967,10 +16005,15 @@
         if (cPanel) cPanel.classList.toggle("hidden", _designerActiveFolder !== "codes");
         if (unlEl) unlEl.classList.toggle("hidden", _designerActiveFolder !== "unlocks");
         if (msgEl) msgEl.classList.toggle("hidden", _designerActiveFolder !== "messages");
+        const healthEl = document.getElementById("designerHealthPanel");
+        if (healthEl) healthEl.classList.toggle("hidden", _designerActiveFolder !== "health");
 
         if (_designerActiveFolder === "codes") {
           loadDesignerVipCodes();
+        } else if (_designerActiveFolder === "health") {
+          if (typeof window.loadDesignerHealthLogs === "function") window.loadDesignerHealthLogs();
         } else {
+          if (_designerActiveFolder === "home" && typeof window.refreshHealthFolderBadge === "function") window.refreshHealthFolderBadge();
           loadDesignerUsersList().then(() => {
             updateDesignerFolderBadges(_designerUsersCache);
             if (_designerActiveFolder === "requests") renderDesignerRequestsFolder(_designerUsersCache);
@@ -16349,6 +16392,22 @@
       });
 
       function handleStepBack() {
+        // Watchdog: detect accidental A <-> B back-navigation ping-pong loops (4 taps in 6s)
+        try {
+          const _now = Date.now();
+          const _key = `${state.activeTab || "home"}:${state.activeKanjiLevel || ""}:${state.activeMode || "browse"}`;
+          window._ksBackAuditLog = (window._ksBackAuditLog || []).filter((x) => (_now - x.ts) < 6000);
+          window._ksBackAuditLog.push({ key: _key, ts: _now });
+          if (window._ksBackAuditLog.length >= 4) {
+            const L = window._ksBackAuditLog.slice(-4).map((x) => x.key);
+            if (L[0] === L[2] && L[1] === L[3] && L[0] !== L[1]) {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("nav_loop", `Back ping-pong loop detected: ${L[0]} <-> ${L[1]}`);
+              }
+              window._ksBackAuditLog = [];
+            }
+          }
+        } catch (e) {}
         // 0. Close header dropdown menu or left drawer if open
         const lDrawer = document.getElementById("leftDrawerBackdrop");
         if (lDrawer && !lDrawer.classList.contains("hidden")) {
@@ -30545,6 +30604,384 @@
     // Initial render of Home 30-Day Heatmap
     renderHome30DayHeatmap();
   })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // NIHONIFY AUTO BUG WATCHDOG + ADMIN APP HEALTH MONITOR (v8.1.3)
+    // =========================================================================
+    (function initAppHealthWatchdog() {
+      const HEALTH_COL = "app_health_logs";
+      const LOCAL_BUF_KEY = "nihonify_local_health_buf_v1";
+      const ADMIN_EMAIL = "zishan41965@gmail.com";
+      let sessionReportsSent = 0;
+      const MAX_REPORTS_PER_SESSION = 8;
+      let cachedHealthDocs = [];
+
+      function isNoiseError(msg) {
+        const s = String(msg || "").toLowerCase();
+        if (!s || s.length < 4) return true;
+        const ignore = [
+          "network-request-failed", "no internet", "failed to fetch", "networkerror",
+          "resizeobserver", "popup-closed-by-user", "cancelled", "wrong-password",
+          "user-not-found", "invalid-email", "script error.", "load failed", "aborterror"
+        ];
+        return ignore.some((k) => s.includes(k));
+      }
+
+      function shortHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+      }
+
+      function getCurrentScreenTag() {
+        try {
+          if (typeof state !== "undefined" && state) {
+            return `${state.activeTab || "home"}${state.activeKanjiLevel ? "/" + state.activeKanjiLevel : ""}${state.activeMode && state.activeMode !== "browse" ? " (" + state.activeMode + ")" : ""}`;
+          }
+        } catch (e) {}
+        return "unknown";
+      }
+
+      function getPlatformTag() {
+        try {
+          const isCap = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+          const hasNativeG = !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function");
+          return isCap ? (hasNativeG ? "APK v8.1.3+" : "APK Legacy") : "Web/PWA";
+        } catch (e) {
+          return "Web/PWA";
+        }
+      }
+
+      function saveLocalBuffer(entry) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(LOCAL_BUF_KEY) || "[]");
+          const idx = arr.findIndex((x) => x.id === entry.id);
+          if (idx !== -1) {
+            arr[idx].count = (arr[idx].count || 1) + 1;
+            arr[idx].lastSeenAt = entry.lastSeenAt;
+            arr[idx].lastScreen = entry.lastScreen;
+          } else {
+            arr.unshift(entry);
+            if (arr.length > 15) arr.pop();
+          }
+          localStorage.setItem(LOCAL_BUF_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      window.reportAppHealthError = function reportAppHealthError(category, message, extra) {
+        try {
+          const cleanMsg = String(message || "").trim().slice(0, 260);
+          if (isNoiseError(cleanMsg)) return;
+          const cat = String(category || "js_crash").slice(0, 32);
+          const docId = `${cat}_${shortHash(cleanMsg.toLowerCase())}`;
+          const nowIso = new Date().toISOString();
+          const userEmail = (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.email)
+            ? firebase.auth().currentUser.email
+            : ((typeof state !== "undefined" && state && state.currentUserEmail) || "guest");
+
+          const payload = {
+            id: docId,
+            category: cat,
+            message: cleanMsg,
+            extra: extra ? String(extra).slice(0, 240) : "",
+            lastScreen: getCurrentScreenTag(),
+            platform: getPlatformTag(),
+            appVersion: "8.1.3",
+            lastUser: userEmail,
+            lastSeenAt: nowIso,
+            resolved: false
+          };
+          saveLocalBuffer(Object.assign({ count: 1 }, payload));
+
+          if (sessionReportsSent >= MAX_REPORTS_PER_SESSION) return;
+          if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+          const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          if (!fbD || !fbA || !fbA.currentUser) return;
+
+          sessionReportsSent += 1;
+          fbD.collection(HEALTH_COL).doc(docId).set(
+            Object.assign({}, payload, {
+              count: firebase.firestore.FieldValue.increment(1),
+              updatedAtMs: Date.now()
+            }),
+            { merge: true }
+          ).catch(() => {});
+        } catch (e) {}
+      };
+
+      // Global Error & Unhandled Promise Rejection Listeners
+      window.addEventListener("error", (ev) => {
+        try {
+          const msg = (ev && ev.message) ? `${ev.message}${ev.lineno ? " (L" + ev.lineno + ")" : ""}` : "";
+          if (msg) window.reportAppHealthError("js_crash", msg);
+        } catch (e) {}
+      });
+      window.addEventListener("unhandledrejection", (ev) => {
+        try {
+          const r = ev && ev.reason;
+          const msg = (r && r.message) ? r.message : String(r || "");
+          if (msg) window.reportAppHealthError("promise_error", msg);
+        } catch (e) {}
+      });
+
+      // Check stroke data integrity 3s after boot
+      setTimeout(() => {
+        try {
+          if (typeof KANJI_STROKES === "undefined" && typeof window.KANJI_STROKES === "undefined") {
+            // Only flag if online and stroke file failed to load
+            if (typeof navigator !== "undefined" && navigator.onLine) {
+              window.reportAppHealthError("writing_strokes", "Stroke animation database (strokes-data.js) did not load.");
+            }
+          }
+        } catch (e) {}
+      }, 3500);
+
+      function isAdminUser() {
+        try {
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          const em = (fbA && fbA.currentUser && fbA.currentUser.email) || (typeof state !== "undefined" && state.currentUserEmail) || "";
+          return em.toLowerCase() === ADMIN_EMAIL;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function catMeta(cat) {
+        const map = {
+          js_crash: { label: "CRASH", cls: "bg-rose-100 text-rose-700" },
+          promise_error: { label: "ASYNC", cls: "bg-rose-100 text-rose-700" },
+          nav_loop: { label: "NAV LOOP", cls: "bg-amber-100 text-amber-800" },
+          auth_error: { label: "LOGIN", cls: "bg-violet-100 text-violet-700" },
+          sync_error: { label: "SYNC", cls: "bg-sky-100 text-sky-700" },
+          audio_mic: { label: "AUDIO/MIC", cls: "bg-indigo-100 text-indigo-700" },
+          writing_strokes: { label: "WRITING", cls: "bg-orange-100 text-orange-800" }
+        };
+        return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
+      }
+
+      function updateHealthBadgeUI(activeCount) {
+        const badge = document.getElementById("dfBadgeHealth");
+        const banner = document.getElementById("healthStatusBanner");
+        const bTitle = document.getElementById("healthBannerTitle");
+        const bSub = document.getElementById("healthBannerSub");
+        const cLbl = document.getElementById("healthIssuesCountLabel");
+
+        if (cLbl) cLbl.textContent = `${activeCount} active`;
+        if (badge) {
+          if (activeCount > 0) {
+            badge.textContent = `🔴 ${activeCount} Issue${activeCount > 1 ? "s" : ""}`;
+            badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700";
+          } else {
+            badge.textContent = "✅ Healthy";
+            badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          }
+        }
+        if (banner && bTitle && bSub) {
+          if (activeCount > 0) {
+            banner.className = "rounded-2xl border border-rose-200 bg-rose-50 p-3.5 flex items-center justify-between gap-2";
+            bTitle.className = "text-xs font-extrabold text-rose-900";
+            bTitle.textContent = `🔴 ${activeCount} Active Issue${activeCount > 1 ? "s" : ""} Detected`;
+            bSub.className = "text-[11px] text-rose-700 mt-0.5";
+            bSub.textContent = "Tap Copy for Gemini to paste & fix in 2 minutes.";
+          } else {
+            banner.className = "rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 flex items-center justify-between gap-2";
+            bTitle.className = "text-xs font-extrabold text-emerald-900";
+            bTitle.textContent = "✅ All Systems Healthy";
+            bSub.className = "text-[11px] text-emerald-700 mt-0.5";
+            bSub.textContent = "Zero unresolved crashes, login fails, or nav loops.";
+          }
+        }
+      }
+
+      function renderHealthList(docs) {
+        const listEl = document.getElementById("healthIssuesList");
+        if (!listEl) return;
+        const active = (docs || []).filter((d) => !d.resolved);
+        updateHealthBadgeUI(active.length);
+
+        if (active.length === 0) {
+          listEl.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-white p-5 text-center text-slate-500">
+            <div class="text-2xl mb-1">🛡️</div>
+            <div class="text-xs font-bold text-slate-700">No active bugs reported!</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Focus on your studies — Watchdog will catch anything automatically.</div>
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        active.forEach((d) => {
+          const cm = catMeta(d.category);
+          const card = document.createElement("div");
+          card.className = "rounded-2xl border border-slate-200 bg-white p-3 space-y-2 shadow-xs";
+          const when = d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cm.cls}">${cm.label}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700">×${d.count || 1}</span>
+                <span class="text-[10px] font-semibold text-slate-500">${d.platform || "App"}</span>
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">${when}</span>
+            </div>
+            <div class="text-[11px] font-bold text-slate-800 break-words leading-snug"></div>
+            <div class="text-[10px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
+              <span>📍 ${d.lastScreen || "unknown"}</span>
+              <span>👤 ${d.lastUser || "guest"}</span>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" class="hl-copy-btn flex-1 py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">📋 Copy</button>
+              <button type="button" class="hl-resolve-btn flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold transition">✓ Mark Resolved</button>
+            </div>
+          `;
+          card.querySelector(".text-slate-800").textContent = d.message || "Unknown error";
+
+          card.querySelector(".hl-copy-btn").addEventListener("click", () => {
+            const report = `[Nihonify Bug Report]\nCategory: ${d.category}\nCount: ${d.count || 1}\nPlatform: ${d.platform || "App"} (v${d.appVersion || "8.1.3"})\nScreen: ${d.lastScreen}\nUser: ${d.lastUser}\nError: ${d.message}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(report).catch(() => {});
+            }
+            const b = card.querySelector(".hl-copy-btn");
+            b.textContent = "✅ Copied!";
+            setTimeout(() => { b.textContent = "📋 Copy"; }, 1500);
+          });
+
+          card.querySelector(".hl-resolve-btn").addEventListener("click", async () => {
+            const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+            if (fbD && d.id) {
+              try { await fbD.collection(HEALTH_COL).doc(d.id).set({ resolved: true, resolvedAt: new Date().toISOString() }, { merge: true }); } catch (e) {}
+            }
+            try {
+              const localArr = JSON.parse(localStorage.getItem(LOCAL_BUF_KEY) || "[]").filter((x) => x.id !== d.id);
+              localStorage.setItem(LOCAL_BUF_KEY, JSON.stringify(localArr));
+            } catch (e) {}
+            cachedHealthDocs = cachedHealthDocs.filter((x) => x.id !== d.id);
+            renderHealthList(cachedHealthDocs);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      window.loadDesignerHealthLogs = async function loadDesignerHealthLogs() {
+        if (!isAdminUser()) return;
+        const listEl = document.getElementById("healthIssuesList");
+        if (listEl) listEl.innerHTML = `<div class="text-center py-4 text-slate-400 text-xs">Loading App Health logs...</div>`;
+        let merged = [];
+        try {
+          const localArr = JSON.parse(localStorage.getItem(LOCAL_BUF_KEY) || "[]");
+          if (Array.isArray(localArr)) merged = localArr.slice();
+        } catch (e) {}
+        try {
+          const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+          if (fbD) {
+            const snap = await fbD.collection(HEALTH_COL).orderBy("updatedAtMs", "desc").limit(30).get();
+            const map = new Map();
+            snap.forEach((doc) => {
+              const data = doc.data() || {};
+              data.id = doc.id;
+              map.set(doc.id, data);
+            });
+            merged.forEach((m) => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+            merged = Array.from(map.values()).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+          }
+        } catch (e) {}
+        cachedHealthDocs = merged;
+        renderHealthList(cachedHealthDocs);
+      };
+
+      window.refreshHealthFolderBadge = async function refreshHealthFolderBadge() {
+        if (!isAdminUser()) return;
+        try {
+          const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+          if (!fbD) return;
+          const snap = await fbD.collection(HEALTH_COL).where("resolved", "==", false).limit(25).get();
+          updateHealthBadgeUI(snap.size);
+        } catch (e) {}
+      };
+
+      window.runAppHealthSelfCheck = function runAppHealthSelfCheck() {
+        const box = document.getElementById("healthSelfCheckResults");
+        if (!box) return;
+        const checks = [
+          {
+            name: "Firebase Auth",
+            ok: !!(typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser),
+            detail: (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser) ? "Signed in" : "Offline / Not signed in"
+          },
+          {
+            name: "Firestore Cloud Sync",
+            ok: !!(typeof firebase !== "undefined" && firebase.firestore),
+            detail: (typeof firebase !== "undefined" && firebase.firestore) ? "Connected" : "Unavailable"
+          },
+          {
+            name: "Stroke & Writing Data",
+            ok: !!(typeof KANJI_STROKES !== "undefined" || typeof window.KANJI_STROKES !== "undefined"),
+            detail: (typeof KANJI_STROKES !== "undefined" || typeof window.KANJI_STROKES !== "undefined") ? "Loaded" : "Not loaded yet"
+          },
+          {
+            name: "Audio / TTS Engine",
+            ok: !!("speechSynthesis" in window || (window.Capacitor && window.Capacitor.Plugins)),
+            detail: ("speechSynthesis" in window) ? "Ready" : "Device TTS fallback"
+          },
+          {
+            name: "Local Storage",
+            ok: (() => { try { localStorage.setItem("_ks_chk", "1"); localStorage.removeItem("_ks_chk"); return true; } catch (e) { return false; } })(),
+            detail: "Read/Write OK"
+          },
+          {
+            name: "Native APK Bridge",
+            ok: !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function"),
+            detail: (window.NihonifyNativeAuth) ? "v8.1.3 Native Google Ready" : "Running in Web/PWA mode"
+          },
+          {
+            name: "Back Navigation Guard",
+            ok: Array.isArray(window._ksNavStack),
+            detail: "Cycle-free stack active"
+          }
+        ];
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="text-[11px] font-extrabold text-slate-800 mb-1">🔍 Instant 7-Point Self-Check</div>` + checks.map((c) => `
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-200/70 last:border-0">
+            <span class="text-[11px] font-semibold text-slate-700">${c.ok ? "✅" : "⚠️"} ${c.name}</span>
+            <span class="text-[10px] font-bold ${c.ok ? "text-emerald-700" : "text-amber-700"}">${c.detail}</span>
+          </div>
+        `).join("");
+      };
+
+      document.getElementById("healthRunSelfCheckBtn")?.addEventListener("click", window.runAppHealthSelfCheck);
+      document.getElementById("healthCopyAllBtn")?.addEventListener("click", () => {
+        const active = cachedHealthDocs.filter((d) => !d.resolved);
+        const text = active.length === 0
+          ? "Nihonify App Health: ✅ All Systems Healthy (0 active issues)."
+          : active.map((d, i) => `${i + 1}. [${d.category}] (×${d.count || 1}) ${d.message} | Screen: ${d.lastScreen} | ${d.platform} | User: ${d.lastUser}`).join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const btn = document.getElementById("healthCopyAllBtn");
+        if (btn) {
+          btn.textContent = "✅ Copied!";
+          setTimeout(() => { btn.textContent = "📋 Copy for Gemini"; }, 1500);
+        }
+      });
+      document.getElementById("healthClearAllBtn")?.addEventListener("click", async () => {
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        const active = cachedHealthDocs.filter((d) => !d.resolved);
+        for (const d of active) {
+          if (fbD && d.id) {
+            try { await fbD.collection(HEALTH_COL).doc(d.id).set({ resolved: true, resolvedAt: new Date().toISOString() }, { merge: true }); } catch (e) {}
+          }
+        }
+        try { localStorage.removeItem(LOCAL_BUF_KEY); } catch (e) {}
+        cachedHealthDocs = [];
+        renderHealthList([]);
+      });
+    })();
   </script>
 </body>
 
