@@ -665,6 +665,42 @@
       background-color: var(--ks-study-soft-bg) !important;
       color: var(--ks-study-soft-text) !important;
     }
+    /* Sync Kanji Formulas, JLPT Roadmap, Reading, Edit Profile & Modals with Active User Theme */
+    html[data-theme] #homeKanjiFormulasBtn {
+      background: var(--ks-home-card-bg) !important;
+      border-color: var(--ks-home-soft-border) !important;
+    }
+    html[data-theme] #homeKanjiFormulasBtn .bg-indigo-600,
+    html[data-theme] #homeJlptRoadmapBtn .bg-indigo-600,
+    html[data-theme] #view-kanji-formulas .bg-indigo-600,
+    html[data-theme] #view-jlpt-roadmap .bg-indigo-600,
+    html[data-theme] #modalFormulaBox .bg-indigo-600,
+    html[data-theme] #editProfileModal .bg-indigo-600,
+    html[data-theme] #editProfileModal #epSaveBtn {
+      background-color: var(--ks-home-accent, #4f46e5) !important;
+      border-color: var(--ks-home-accent, #4f46e5) !important;
+      color: var(--ks-home-accent-fg, #ffffff) !important;
+    }
+    html[data-theme] #homeKanjiFormulasBtn .text-indigo-600,
+    html[data-theme] #view-kanji-formulas .text-indigo-600,
+    html[data-theme] #view-kanji-formulas .text-indigo-700,
+    html[data-theme] #modalFormulaBox .text-indigo-700,
+    html[data-theme] #editProfileModal .text-indigo-600,
+    html[data-theme] #editProfileModal .text-indigo-700 {
+      color: var(--ks-home-accent, #4f46e5) !important;
+    }
+    html[data-theme] #homeJlptRoadmapBtn .bg-indigo-50,
+    html[data-theme] #view-kanji-formulas .bg-indigo-50,
+    html[data-theme] #view-kanji-formulas .bg-indigo-50\/50,
+    html[data-theme] #modalFormulaBox > div,
+    html[data-theme] #editProfileModal #epToggleAvatarGridBtn {
+      background: var(--ks-home-soft-bg, #eef2ff) !important;
+      border-color: var(--ks-home-soft-border, #c7d2fe) !important;
+      color: var(--ks-home-soft-text, #4338ca) !important;
+    }
+    html[data-theme] #editProfileModal #epAvatarPreviewImg {
+      border-color: var(--ks-home-accent, #4f46e5) !important;
+    }
     /* Writing Challenge Chibi Anime Mascot Animations (v4.9.1) */
     @keyframes ksMascotCheer {
       0% { opacity: 0; transform: scale(0.42) translateY(18px) rotate(-8deg); }
@@ -3784,6 +3820,25 @@
         <span id="authStepBadge2" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">2. Quick Profile</span>
       </div>
 
+      <!-- Primary 1-Tap Google Sign-In (Fastest · No Email Verification Needed) -->
+      <div id="authGoogleWrap" class="space-y-2.5">
+        <button id="authGoogleBtn" type="button" class="w-full py-3 px-3.5 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.99] border-2 border-indigo-200 text-slate-900 text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span id="authGoogleBtnLabel">Continue with Google</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-extrabold uppercase">1-Tap</span>
+        </button>
+        <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-400">
+          <div class="h-px flex-1 bg-slate-200"></div>
+          <span>or continue with email</span>
+          <div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+      </div>
+
       <!-- STEP 1: Email + Password (Sign In & Create Account Step 1) -->
       <div id="authStep1Wrap" class="space-y-2.5">
         <div>
@@ -3923,6 +3978,7 @@
         <div class="space-y-2 pt-1">
           <button id="authCheckVerifiedBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">✓ I've Verified — Continue</button>
           <button id="authResendVerifyBtn" type="button" class="w-full py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">📨 Resend Verification Email</button>
+          <button id="authVerifyGoogleBtn" type="button" onclick="document.getElementById('authGoogleBtn')?.click()" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-indigo-200 text-slate-800 text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-2">⚡ Continue with Google (Instant · No Email Needed)</button>
           <button id="authVerifySignOutBtn" type="button" class="w-full py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition">← Use a Different Email</button>
         </div>
       </div>
@@ -3932,22 +3988,7 @@
 
       <button id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">Sign In</button>
 
-      <div id="authGoogleWrap" class="space-y-2.5">
-        <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-400">
-          <div class="h-px flex-1 bg-slate-200"></div>
-          <span>or</span>
-          <div class="h-px flex-1 bg-slate-200"></div>
-        </div>
-        <button id="authGoogleBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 text-slate-700 text-sm font-bold shadow-sm transition flex items-center justify-center gap-2.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-          </svg>
-          <span id="authGoogleBtnLabel">Continue with Google</span>
-        </button>
-      </div>
+
 
       <div id="authSwitchRow" class="text-center text-xs text-slate-500">
         <span id="authSwitchPrompt">Don't have an account?</span>
@@ -13625,8 +13666,17 @@
               return;
             }
 
-            // v5.5 Compulsory Email Verification Gate: block app entry until Gmail/email is verified
-            if (!user.emailVerified) {
+            // v5.5 Compulsory Email Verification Gate (+ Admin Firestore manualVerified: true override)
+            let adminManualVerified = false;
+            if (!user.emailVerified && fbDb) {
+              try {
+                const mvSnap = await fbDb.collection("users").doc(user.uid).get();
+                if (mvSnap.exists && mvSnap.data() && mvSnap.data().manualVerified === true) {
+                  adminManualVerified = true;
+                }
+              } catch (e) {}
+            }
+            if (!user.emailVerified && !adminManualVerified) {
               activeCloudUid = null;
               try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
               document.documentElement.classList.add("ks-auth-locked");
@@ -21808,11 +21858,20 @@
         cell.className = `aspect-square rounded-lg border text-[9px] font-bold flex items-center justify-center transition ${cls} ${i === 0 ? "ring-2 ring-amber-400 ring-offset-1" : ""}`;
         cell.textContent = String(d.getDate());
         cell.title = `${key}: ${cnt} practiced`;
-        cell.addEventListener("click", () => {
+        cell.addEventListener("click", (ev) => {
+          ev.stopPropagation();
           if (!tapInfo) return;
+          if (!tapInfo.classList.contains("hidden") && tapInfo.dataset.activeKey === key) {
+            tapInfo.classList.add("hidden");
+            tapInfo.dataset.activeKey = "";
+            return;
+          }
           const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          tapInfo.dataset.activeKey = key;
           tapInfo.textContent = `${label}: ${cnt} practiced ${met ? "· ✓ Daily Goal Met!" : ""}`;
           tapInfo.classList.remove("hidden");
+          if (window._ptHmHideTimer) clearTimeout(window._ptHmHideTimer);
+          window._ptHmHideTimer = setTimeout(() => { tapInfo.classList.add("hidden"); tapInfo.dataset.activeKey = ""; }, 4500);
         });
         grid.appendChild(cell);
       }
@@ -29532,6 +29591,21 @@
       const tapInfo = document.getElementById("homeHeatmapTapInfo");
       if (!grid) return;
 
+      if (tapInfo) {
+        tapInfo.classList.add("hidden");
+        tapInfo.dataset.activeKey = "";
+      }
+      if (!window._homeHmOutsideBound) {
+        window._homeHmOutsideBound = true;
+        document.addEventListener("click", (e) => {
+          const ti = document.getElementById("homeHeatmapTapInfo");
+          const hg = document.getElementById("homeHeatmapGrid");
+          if (ti && !ti.classList.contains("hidden") && hg && !hg.contains(e.target) && !ti.contains(e.target)) {
+            ti.classList.add("hidden");
+            ti.dataset.activeKey = "";
+          }
+        });
+      }
       const today = new Date();
       let activeDays = 0;
       let totalReps30 = 0;
@@ -29559,9 +29633,26 @@
         cell.addEventListener("click", (ev) => {
           ev.stopPropagation();
           if (!tapInfo) return;
+          if (!tapInfo.classList.contains("hidden") && tapInfo.dataset.activeKey === key) {
+            tapInfo.classList.add("hidden");
+            tapInfo.dataset.activeKey = "";
+            if (window._homeHmHideTimer) { clearTimeout(window._homeHmHideTimer); window._homeHmHideTimer = null; }
+            return;
+          }
           const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-          tapInfo.textContent = `${label}: ${cnt} practiced${met ? " · ✓ Daily Goal Met!" : ""}`;
+          tapInfo.dataset.activeKey = key;
+          tapInfo.innerHTML = `<div class="flex items-center justify-between gap-2"><span>${label}: ${cnt} practiced${met ? " · ✓ Daily Goal Met!" : ""}</span><button type="button" class="hm-close-btn px-1.5 py-0.5 rounded-md hover:bg-emerald-100 text-emerald-700 font-black text-xs leading-none" aria-label="Close">✕</button></div>`;
+          tapInfo.querySelector(".hm-close-btn")?.addEventListener("click", (ce) => {
+            ce.stopPropagation();
+            tapInfo.classList.add("hidden");
+            tapInfo.dataset.activeKey = "";
+          });
           tapInfo.classList.remove("hidden");
+          if (window._homeHmHideTimer) clearTimeout(window._homeHmHideTimer);
+          window._homeHmHideTimer = setTimeout(() => {
+            tapInfo.classList.add("hidden");
+            tapInfo.dataset.activeKey = "";
+          }, 4500);
         });
         grid.appendChild(cell);
       }
