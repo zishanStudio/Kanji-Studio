@@ -14144,6 +14144,12 @@
       });
 
       // Handle Google Sign-In Redirect result (fallback for mobile browsers/WebViews that block popups)
+      try {
+        if (sessionStorage.getItem("nihonify_pending_google_redir") === "1") {
+          pendingFreshLoginSession = true;
+          sessionStorage.removeItem("nihonify_pending_google_redir");
+        }
+      } catch (e) {}
       if (fbAuth && typeof fbAuth.getRedirectResult === "function") {
         fbAuth.getRedirectResult().catch((err) => {
           if (err && err.code && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
@@ -14190,9 +14196,11 @@
             showAuthError("No internet connection. Please turn on mobile data or Wi-Fi and try again.");
             return;
           }
+          pendingFreshLoginSession = true;
           const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
           await fbAuth.signInWithCredential(credential);
         } catch (err) {
+          pendingFreshLoginSession = false;
           showAuthError(formatAuthError(err, "Google Sign-In failed. Please try again."));
         } finally {
           resetGoogleBtnUI();
@@ -14236,18 +14244,24 @@
 
           // 3. Standard Web Browser (Chrome / Safari / Desktop) -> Firebase Popup with Redirect fallback
           try {
+            pendingFreshLoginSession = true;
             const provider = new firebase.auth.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: "select_account" });
             await fbAuth.signInWithPopup(provider);
           } catch (err) {
+            pendingFreshLoginSession = false;
             const code = err && err.code ? String(err.code) : "";
             if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
               try {
+                pendingFreshLoginSession = true;
+                try { sessionStorage.setItem("nihonify_pending_google_redir", "1"); } catch (e) {}
                 const provider = new firebase.auth.GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: "select_account" });
                 await fbAuth.signInWithRedirect(provider);
                 return;
               } catch (redirErr) {
+                pendingFreshLoginSession = false;
+                try { sessionStorage.removeItem("nihonify_pending_google_redir"); } catch (e) {}
                 showAuthError(formatAuthError(redirErr, "Google Sign-In failed. Please try again."));
               }
             } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
