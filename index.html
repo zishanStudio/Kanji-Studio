@@ -2362,69 +2362,107 @@
         </div>
       </div>
 
-      <!-- DRILL MODE CONTAINER -->
+      <!-- DRILL MODE CONTAINER (Setup Lobby -> Active Test Arena -> Summary) -->
       <div id="conjDrillPanel" class="space-y-3">
-        <!-- Filters & Blitz Timer -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap" id="conjTypeFilters">
-              <button data-conj-type="all" type="button" class="conj-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white">All (50)</button>
-              <button data-conj-type="verbs" type="button" class="conj-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Verbs (34)</button>
-              <button data-conj-type="adjs" type="button" class="conj-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Adjectives (16)</button>
-            </div>
-            <button id="conjBlitzToggle" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">⏱️ 60s Blitz: OFF</button>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap" id="conjFormFilters">
-            <button data-conj-form="all" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">All Mix</button>
-            <button data-conj-form="te" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">て-Form</button>
-            <button data-conj-form="past" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">た-Past</button>
-            <button data-conj-form="negative" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">ない-Neg</button>
-            <button data-conj-form="polite" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Polite ます/です</button>
-            <button data-conj-form="potential" type="button" class="conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Potential Can-do</button>
-          </div>
-          <div id="conjBlitzBar" class="hidden flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-            <span id="conjBlitzTimerTxt" class="text-xs font-extrabold text-rose-600">⏱️ 60s left</span>
-            <span id="conjBlitzScoreTxt" class="text-xs font-bold text-slate-700">Score: 0 / 0</span>
-            <button id="conjBlitzRestartBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white">Restart 60s</button>
-          </div>
-        </div>
-
-        <!-- Question Card -->
-        <div id="conjQuestionCard" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <!-- 1. PRACTICE SETUP LOBBY -->
+        <div id="conjSetupCard" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <span id="conjWordTypeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Ru-Verb (一段) · N5</span>
-            <button id="conjSpeakBaseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">🔊 Listen</button>
-          </div>
-          <div class="text-center py-2">
-            <div id="conjPromptWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-wide">食べる</div>
-            <div id="conjPromptKana" class="text-sm font-semibold text-slate-500 mt-1">たべる · taberu</div>
-            <div id="conjPromptMeaning" class="text-sm font-bold text-indigo-700 mt-1">to eat</div>
-          </div>
-          <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 px-3 py-2 text-center">
-            <div class="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider">Convert to</div>
-            <div id="conjTargetFormLabel" class="text-base font-extrabold text-indigo-900 mt-0.5">て-Form (Te-Form)</div>
-          </div>
-
-          <!-- 4 Options Grid -->
-          <div id="conjOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-
-          <!-- Feedback & Rule Explanation -->
-          <div id="conjFeedbackBox" class="hidden rounded-xl p-3.5 border space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div id="conjFeedbackTitle" class="text-sm font-extrabold"></div>
-              <button id="conjSpeakAnsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-xs">🔊 Hear Answer</button>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🎯 Configure Your Practice</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Choose word group, form &amp; test mode before starting</p>
             </div>
-            <div id="conjFeedbackRule" class="text-xs leading-relaxed"></div>
-            <button id="conjNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">Next Question →</button>
+            <span id="conjPoolCountPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">50 Words</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">1. Word Category</div>
+            <div class="flex items-center gap-1.5 flex-wrap" id="conjTypeFilters">
+              <button data-conj-type="all" type="button" class="conj-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs">All (50)</button>
+              <button data-conj-type="verbs" type="button" class="conj-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Verbs (34)</button>
+              <button data-conj-type="adjs" type="button" class="conj-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Adjectives (16)</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">2. Target Conjugation Form</div>
+            <div class="flex items-center gap-1.5 flex-wrap" id="conjFormFilters">
+              <button data-conj-form="all" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs">All Mix</button>
+              <button data-conj-form="te" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">て-Form</button>
+              <button data-conj-form="past" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">た-Past</button>
+              <button data-conj-form="negative" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">ない-Neg</button>
+              <button data-conj-form="polite" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Polite ます/です</button>
+              <button data-conj-form="potential" type="button" class="conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Potential Can-do</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">3. Test Mode</div>
+            <div class="grid grid-cols-3 gap-2" id="conjModeFilters">
+              <button data-conj-mode="test10" type="button" class="conj-mode-pill p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-center transition">
+                <div class="text-sm font-extrabold">🎯 10 Qs</div>
+                <div class="text-[10px] font-semibold opacity-75">Focused Test</div>
+              </button>
+              <button data-conj-mode="blitz60" type="button" class="conj-mode-pill p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-center transition">
+                <div class="text-sm font-extrabold">⏱️ 60s Blitz</div>
+                <div class="text-[10px] font-semibold opacity-75">Speed Sprint</div>
+              </button>
+              <button data-conj-mode="endless" type="button" class="conj-mode-pill p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-center transition">
+                <div class="text-sm font-extrabold">♾️ Endless</div>
+                <div class="text-[10px] font-semibold opacity-75">Relaxed Drill</div>
+              </button>
+            </div>
+          </div>
+
+          <button id="conjStartBtn" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition">⚡ Start Practice</button>
+        </div>
+
+        <!-- 2. ACTIVE TEST ARENA -->
+        <div id="conjActivePanel" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="conjSessionProgress" class="text-xs font-extrabold text-indigo-700">Q 1 / 10</span>
+              <span id="conjSessionScore" class="text-xs font-bold text-slate-600">Score: 0</span>
+            </div>
+            <button id="conjInlineExitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold hover:bg-rose-100 transition">✕ Exit</button>
+          </div>
+
+          <div id="conjQuestionCard" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="conjWordTypeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Ru-Verb (一段) · N5</span>
+              <button id="conjSpeakBaseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">🔊 Listen</button>
+            </div>
+            <div class="text-center py-2">
+              <div id="conjPromptWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-wide">食べる</div>
+              <div id="conjPromptKana" class="text-sm font-semibold text-slate-500 mt-1">たべる · taberu</div>
+              <div id="conjPromptMeaning" class="text-sm font-bold text-indigo-700 mt-1">to eat</div>
+            </div>
+            <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 px-3 py-2 text-center">
+              <div class="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider">Convert to</div>
+              <div id="conjTargetFormLabel" class="text-base font-extrabold text-indigo-900 mt-0.5">て-Form (Te-Form)</div>
+            </div>
+
+            <div id="conjOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <div id="conjFeedbackBox" class="hidden rounded-xl p-3.5 border space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div id="conjFeedbackTitle" class="text-sm font-extrabold"></div>
+                <button id="conjSpeakAnsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-xs">🔊 Hear Answer</button>
+              </div>
+              <div id="conjFeedbackRule" class="text-xs leading-relaxed"></div>
+              <button id="conjNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">Next Question →</button>
+            </div>
           </div>
         </div>
 
-        <!-- Blitz Summary Card -->
-        <div id="conjBlitzResult" class="hidden bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm text-center space-y-3">
+        <!-- 3. SESSION SUMMARY CARD -->
+        <div id="conjSummaryCard" class="hidden bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm text-center space-y-3">
           <div class="text-3xl">🏁</div>
-          <div class="text-lg font-extrabold text-slate-900">60-Second Blitz Complete!</div>
-          <div id="conjBlitzSummaryText" class="text-sm font-semibold text-slate-600"></div>
-          <button id="conjBlitzPlayAgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm">⚡ Play Again (60s)</button>
+          <div id="conjSummaryTitle" class="text-lg font-extrabold text-slate-900">Practice Complete!</div>
+          <div id="conjSummaryText" class="text-sm font-semibold text-slate-600"></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="conjPlayAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm">⚡ Practice Again</button>
+            <button id="conjBackSetupBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">⚙️ Change Settings</button>
+          </div>
         </div>
       </div>
 
@@ -25733,18 +25771,64 @@
       if (typeof cb === "function") cb();
     });
 
+    // Smart Interaction Tracker: 0 taps in untimed quiz -> 1-tap Back; 1+ tap -> Resume/Exit Popup
+    window._ksQuizInteracted = window._ksQuizInteracted || {};
+    document.addEventListener("click", (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#lsOptsGrid button")) window._ksQuizInteracted.listening = true;
+      else if (t.closest("#gqOpts button")) window._ksQuizInteracted.grammar = true;
+      else if (t.closest("#sbWordBank button, #sbAnswerTray button")) window._ksQuizInteracted.sentence = true;
+      else if (t.closest("#vq2Opts button")) window._ksQuizInteracted.vocabquiz = true;
+      else if (t.closest("#pqOpts button")) window._ksQuizInteracted.phrases = true;
+      else if (t.closest("#rqOptsBox button")) window._ksQuizInteracted.radicals = true;
+      else if (t.closest("#kfQuizOpts button")) window._ksQuizInteracted["kanji-formulas"] = true;
+      else if (t.closest("#mbOptsBox button")) window._ksQuizInteracted["mistake-bank"] = true;
+      else if (t.closest("#conjOptionsGrid button")) window._ksQuizInteracted.conjugation = true;
+    }, true);
+
+    function clearTabInteraction(tabKey) {
+      if (window._ksQuizInteracted) window._ksQuizInteracted[tabKey] = false;
+    }
+
     function checkActiveTestAndGuard() {
       if (state.activeMode !== "browse") return false;
-      // 1. JLPT Listening active dialogue (SAVE enabled)
+
+      // 0. Conjugation Gym active practice arena
+      if (state.activeTab === "conjugation" && typeof window._conjIsSessionActive === "function" && window._conjIsSessionActive()) {
+        if (typeof window._conjNeedsExitGuard === "function" && window._conjNeedsExitGuard()) {
+          if (typeof window._pauseConjBlitzTimer === "function") window._pauseConjBlitzTimer();
+          openUniversalTestPause("Conjugation Gym", () => {
+            clearTabInteraction("conjugation");
+            if (typeof window._exitConjSession === "function") window._exitConjSession(true);
+          }, null, () => {
+            if (typeof window._resumeConjBlitzTimer === "function") window._resumeConjBlitzTimer();
+          });
+          return true;
+        }
+        // 0 taps & untimed -> 1-tap clean return to Setup Lobby
+        clearTabInteraction("conjugation");
+        if (typeof window._exitConjSession === "function") window._exitConjSession(false);
+        return true;
+      }
+
+      // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
+        if (!window._ksQuizInteracted.listening) {
+          if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+          return false;
+        }
         openUniversalTestPause("Listening Practice", () => {
+          clearTabInteraction("listening");
           if (typeof window._finishActiveListening === "function") window._finishActiveListening();
         }, () => {
+          clearTabInteraction("listening");
           if (typeof window._saveActiveListening === "function") window._saveActiveListening();
         });
         return true;
       }
-      // 2. JLPT Full Mock Exam active question (Timed Exam: Resume + Finish ONLY, no Save)
+
+      // 2. JLPT Full Mock Exam active question (Timed Exam -> ALWAYS guard)
       if (state.activeTab === "jlptmock" && document.getElementById("mockOpts")) {
         if (typeof window._pauseJlptMockTimer === "function") window._pauseJlptMockTimer();
         openUniversalTestPause("JLPT Mock Exam", () => {
@@ -25754,74 +25838,111 @@
         });
         return true;
       }
-      // 3. Grammar & Sentence Quiz active question (SAVE enabled)
+
+      // 3. Grammar & Sentence Quiz active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "grammar" && document.getElementById("gqOpts")) {
+        if (!window._ksQuizInteracted.grammar) return false;
         openUniversalTestPause("Grammar Quiz", () => {
+          clearTabInteraction("grammar");
           if (typeof window._finishActiveGrammarQuiz === "function") window._finishActiveGrammarQuiz();
         }, () => {
+          clearTabInteraction("grammar");
           if (typeof window._saveActiveGrammarQuiz === "function") window._saveActiveGrammarQuiz();
         });
         return true;
       }
-      // 3b. Grammar Sentence Builder active question (SAVE enabled)
+
+      // 3b. Grammar Sentence Builder active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "grammar" && document.getElementById("sbAnswerTray")) {
+        if (!window._ksQuizInteracted.sentence) return false;
         openUniversalTestPause("Sentence Builder", () => {
+          clearTabInteraction("sentence");
           if (typeof window._finishActiveSentenceBuilder === "function") window._finishActiveSentenceBuilder();
         }, () => {
+          clearTabInteraction("sentence");
           if (typeof window._saveActiveSentenceBuilder === "function") window._saveActiveSentenceBuilder();
         });
         return true;
       }
-      // 4. Vocabulary Quiz active question (SAVE enabled)
+
+      // 4. Vocabulary Quiz active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "vocabquiz" && document.getElementById("vq2Opts")) {
+        if (!window._ksQuizInteracted.vocabquiz) return false;
         openUniversalTestPause("Vocabulary Quiz", () => {
+          clearTabInteraction("vocabquiz");
           if (typeof window._finishActiveVocabQuiz === "function") window._finishActiveVocabQuiz();
         }, () => {
+          clearTabInteraction("vocabquiz");
           if (typeof window._saveActiveVocabQuiz === "function") window._saveActiveVocabQuiz();
         });
         return true;
       }
-      // 4b. Daily Phrases Quiz active question (SAVE enabled)
+
+      // 4b. Daily Phrases Quiz active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "phrases" && document.getElementById("pqOpts")) {
+        if (!window._ksQuizInteracted.phrases) return false;
         openUniversalTestPause("Daily Phrases Quiz", () => {
+          clearTabInteraction("phrases");
           if (typeof window._finishActivePhrasesQuiz === "function") window._finishActivePhrasesQuiz();
         }, () => {
+          clearTabInteraction("phrases");
           if (typeof window._saveActivePhrasesQuiz === "function") window._saveActivePhrasesQuiz();
         });
         return true;
       }
-      // 4c. Radicals Quiz active question (SAVE enabled)
+
+      // 4c. Radicals Quiz active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "radicals" && document.getElementById("rqOptsBox")) {
+        if (!window._ksQuizInteracted.radicals) return false;
         openUniversalTestPause("Radicals Quiz", () => {
+          clearTabInteraction("radicals");
           if (typeof window._finishActiveRadicalsQuiz === "function") window._finishActiveRadicalsQuiz();
         }, () => {
+          clearTabInteraction("radicals");
           if (typeof window._saveActiveRadicalsQuiz === "function") window._saveActiveRadicalsQuiz();
         });
         return true;
       }
-      // 4f. Kanji Formula Quiz active -> Pause/Exit confirmation
+
+      // 4f. Kanji Formula Quiz active (0 taps -> 1-tap back; 1+ tap -> Pause/Exit confirmation)
       if (state.activeTab === "kanji-formulas" && document.getElementById("kfQuizOpts")) {
+        if (!window._ksQuizInteracted["kanji-formulas"]) return false;
         openUniversalTestPause("Kanji Formula Quiz", () => {
+          clearTabInteraction("kanji-formulas");
           if (typeof window._finishActiveFormulaQuiz === "function") window._finishActiveFormulaQuiz();
         }, null);
         return true;
       }
-      // 4e. JLPT Reading Passage open -> step back to passage list cleanly
+
+      // 4e. JLPT Reading Passage open -> if mid-quiz (1+ answer, not finished) show popup; else 1-tap back to list
       if (state.activeTab === "reading-passages" && document.getElementById("rpActivePassage")) {
+        if (window._rpInProgressQuiz) {
+          openUniversalTestPause("JLPT Reading Quiz", () => {
+            window._rpInProgressQuiz = false;
+            if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+            if (typeof window.closeActiveReadingPassage === "function") window.closeActiveReadingPassage();
+          }, null);
+          return true;
+        }
         if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
         if (typeof window.closeActiveReadingPassage === "function") window.closeActiveReadingPassage();
         return true;
       }
-      // 4d. Mistake Bank Practice active question (SAVE enabled)
+
+      // 4d. Mistake Bank Practice active question (0 taps -> 1-tap back; 1+ tap -> guard)
       if (state.activeTab === "mistake-bank" && document.getElementById("mbOptsBox")) {
+        if (!window._ksQuizInteracted["mistake-bank"]) return false;
         openUniversalTestPause("Mistake Practice", () => {
+          clearTabInteraction("mistake-bank");
           if (typeof window._finishActiveMistakeQuiz === "function") window._finishActiveMistakeQuiz();
         }, () => {
+          clearTabInteraction("mistake-bank");
           if (typeof window._saveActiveMistakeQuiz === "function") window._saveActiveMistakeQuiz();
         });
         return true;
       }
-      // 5b. 2-Minute Daily Warm-Up active question (Timed Sprint: Resume + Finish ONLY, no Save)
+
+      // 5b. 2-Minute Daily Warm-Up active question (Timed Sprint -> ALWAYS guard)
       if (state.activeTab === "warmup" && document.getElementById("wuOptsGrid")) {
         if (typeof window._pauseWarmupTimer === "function") window._pauseWarmupTimer();
         openUniversalTestPause("2-Minute Daily Warm-Up", () => {
@@ -25831,7 +25952,8 @@
         });
         return true;
       }
-      // 5. Speed Writing active challenge (SAVE + Timer Pause/Resume enabled!)
+
+      // 5. Speed Writing active challenge (Timed -> ALWAYS guard)
       const swActive = document.getElementById("swActivePanel");
       if (state.activeTab === "speedwrite" && swActive && !swActive.classList.contains("hidden")) {
         if (typeof window._pauseSpeedWriteTimer === "function") window._pauseSpeedWriteTimer();
@@ -25848,10 +25970,16 @@
     }
     window.checkActiveTestAndGuard = checkActiveTestAndGuard;
 
-    // Also guard the top "← Home" buttons in capture phase when a test is active
-    ["listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn", "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn", "mbBackHomeBtn"].forEach(btnId => {
+    // Guard ALL top-bar "← Home / ← Back" buttons in capture phase when a test is active
+    window._ksGuardedBackBtns = [
+      "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
+      "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn"
+    ];
+    window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
       if (btn) {
+        btn.dataset.exitGuarded = "1";
         btn.addEventListener("click", (e) => {
           if (checkActiveTestAndGuard()) {
             e.stopImmediatePropagation();
@@ -25863,7 +25991,7 @@
   })();
   </script>
 
-  <!-- NIHONIFY_PWA_SHORTCUT_HANDLER -->
+    <!-- NIHONIFY_PWA_SHORTCUT_HANDLER -->
   <script>
   (function handlePwaShortcutLaunch() {
     try {
@@ -29760,6 +29888,7 @@
 
     window.closeActiveReadingPassage = function() {
       rpActiveId = null;
+      window._rpInProgressQuiz = false;
       stopReadingPassageAudio(false);
       if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
       window.renderReadingPassagesView();
@@ -29771,6 +29900,7 @@
       const done = getDoneSet().has(p.id);
       const lvlColors = { N5: "bg-emerald-100 text-emerald-700", N4: "bg-sky-100 text-sky-700", N3: "bg-amber-100 text-amber-800", N2: "bg-orange-100 text-orange-700", N1: "bg-rose-100 text-rose-700" };
       const allAnswered = Object.keys(rpAnswers).length >= p.qs.length;
+      window._rpInProgressQuiz = !!(Object.keys(rpAnswers).length > 0 && !allAnswered);
       const correctCount = p.qs.reduce((acc, q, i) => acc + (rpAnswers[i] === q.ans ? 1 : 0), 0);
 
       body.innerHTML = `
@@ -29881,7 +30011,10 @@
         </div>
       `;
 
-      document.getElementById("rpBackToListBtn")?.addEventListener("click", window.closeActiveReadingPassage);
+      document.getElementById("rpBackToListBtn")?.addEventListener("click", () => {
+        if (typeof window.checkActiveTestAndGuard === "function" && window.checkActiveTestAndGuard()) return;
+        window.closeActiveReadingPassage();
+      });
       document.getElementById("rpSmartFuriBtn")?.addEventListener("click", () => {
         if (typeof window.cycleSmartFuriganaMode === "function") window.cycleSmartFuriganaMode();
         renderActivePassage(p);
@@ -31209,6 +31342,20 @@
               } catch (e) { return false; }
             })(),
             detail: (Array.isArray(window.CONJ_GYM_ITEMS)) ? `${window.CONJ_GYM_ITEMS.length} Words · Verified` : "Unavailable"
+          },
+          {
+            name: "Active Test Exit Guard",
+            ok: (() => {
+              try {
+                const btns = Array.isArray(window._ksGuardedBackBtns) ? window._ksGuardedBackBtns : [];
+                const wired = btns.filter(id => document.getElementById(id)?.dataset?.exitGuarded === "1").length;
+                return typeof window.checkActiveTestAndGuard === "function"
+                  && !!document.getElementById("universalTestPauseModal")
+                  && typeof window._conjNeedsExitGuard === "function"
+                  && wired === btns.length && wired >= 12;
+              } catch (e) { return false; }
+            })(),
+            detail: `${(window._ksGuardedBackBtns || []).length} Back/Home Guards Active`
           }
         ];
         box.classList.remove("hidden");
@@ -31498,7 +31645,7 @@
     })();
   </script>
 
-  <!-- VERB & ADJECTIVE CONJUGATION GYM ENGINE (Feature #2 — 100% Offline) -->
+  <!-- VERB & ADJECTIVE CONJUGATION GYM ENGINE (Feature #2 — Setup Lobby + Exit Guard + 100% Offline) -->
   <script>
   (function initConjugationGym() {
     const CONJ_GYM_ITEMS = [
@@ -31516,7 +31663,7 @@
       { kanji: "変える", kana: "かえる", romaji: "kaeru", meaning: "to change", type: "ru", level: "N4" },
       { kanji: "続ける", kana: "つづける", romaji: "tsuzukeru", meaning: "to continue", type: "ru", level: "N4" },
 
-      // U-Verbs (Godan - 18, covering all endings + 行く & Godan-る)
+      // U-Verbs (Godan - 18)
       { kanji: "買う", kana: "かう", romaji: "kau", meaning: "to buy", type: "u", level: "N5" },
       { kanji: "使う", kana: "つかう", romaji: "tsukau", meaning: "to use", type: "u", level: "N5" },
       { kanji: "書く", kana: "かく", romaji: "kaku", meaning: "to write", type: "u", level: "N5" },
@@ -31542,7 +31689,7 @@
       { kanji: "勉強する", kana: "べんきょうする", romaji: "benkyou suru", meaning: "to study", type: "irr", level: "N5" },
       { kanji: "運転する", kana: "うんてんする", romaji: "unten suru", meaning: "to drive", type: "irr", level: "N4" },
 
-      // い-Adjectives (10, including いい exception)
+      // い-Adjectives (10)
       { kanji: "高い", kana: "たかい", romaji: "takai", meaning: "expensive / tall", type: "iadj", level: "N5" },
       { kanji: "安い", kana: "やすい", romaji: "yasui", meaning: "cheap", type: "iadj", level: "N5" },
       { kanji: "新しい", kana: "あたらしい", romaji: "atarashii", meaning: "new", type: "iadj", level: "N5" },
@@ -31554,7 +31701,7 @@
       { kanji: "寒い", kana: "さむい", romaji: "samui", meaning: "cold (weather)", type: "iadj", level: "N5" },
       { kanji: "いい", kana: "いい", romaji: "ii", meaning: "good", type: "iadj", level: "N5" },
 
-      // な-Adjectives (6, including きれい trap)
+      // な-Adjectives (6)
       { kanji: "静か", kana: "しずか", romaji: "shizuka", meaning: "quiet", type: "naadj", level: "N5" },
       { kanji: "元気", kana: "げんき", romaji: "genki", meaning: "energetic / healthy", type: "naadj", level: "N5" },
       { kanji: "便利", kana: "べんり", romaji: "benri", meaning: "convenient", type: "naadj", level: "N5" },
@@ -31585,10 +31732,7 @@
     };
 
     function conjugateJapaneseItem(item, formKey) {
-      const k = item.kanji;
-      const r = item.kana;
-      const t = item.type;
-
+      const k = item.kanji, r = item.kana, t = item.type;
       if (t === "ru") {
         const sk = k.slice(0, -1), sr = r.slice(0, -1);
         const map = {
@@ -31602,111 +31746,75 @@
         const res = map[formKey] || map.te;
         return { kanji: res[0], kana: res[1], rule: res[2] };
       }
-
       if (t === "u") {
-        const end = r.slice(-1);
-        const sk = k.slice(0, -1), sr = r.slice(0, -1);
-        if (formKey === "polite") {
-          const iCh = GODAN_I[end];
-          return { kanji: sk + iCh + "ます", kana: sr + iCh + "ます", rule: `U-verb: ${end} → ${iCh} + ます (${k} → ${sk + iCh}ます)` };
-        }
-        if (formKey === "polite_neg") {
-          const iCh = GODAN_I[end];
-          return { kanji: sk + iCh + "ません", kana: sr + iCh + "ません", rule: `U-verb: ${end} → ${iCh} + ません (${k} → ${sk + iCh}ません)` };
-        }
-        if (formKey === "negative") {
-          const aCh = GODAN_A[end];
-          const extra = end === "う" ? " (う becomes わ, not あ!)" : "";
-          return { kanji: sk + aCh + "ない", kana: sr + aCh + "ない", rule: `U-verb: ${end} → ${aCh} + ない${extra}` };
-        }
-        if (formKey === "potential") {
-          const eCh = GODAN_E[end];
-          return { kanji: sk + eCh + "る", kana: sr + eCh + "る", rule: `U-verb Potential: ${end} → ${eCh} + る (${k} → ${sk + eCh}る)` };
-        }
-        if (formKey === "te" || formKey === "past") {
-          const isTe = formKey === "te";
-          if (k === "行く" || r === "いく") {
-            const suf = isTe ? "って" : "った";
-            return { kanji: "行" + suf, kana: "い" + suf, rule: `⚠️ Exception: 行く (iku) → 行${suf} (NOT いいて/いいた!)` };
-          }
-          if ("うつる".includes(end)) {
-            const suf = isTe ? "って" : "った";
-            return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (${end}): う・つ・る → ${suf}` };
-          }
-          if ("むぶぬ".includes(end)) {
-            const suf = isTe ? "んで" : "んだ";
-            return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (${end}): む・ぶ・ぬ → ${suf}` };
-          }
-          if (end === "く") {
-            const suf = isTe ? "いて" : "いた";
-            return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (く): く → ${suf}` };
-          }
-          if (end === "ぐ") {
-            const suf = isTe ? "いで" : "いだ";
-            return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (ぐ): ぐ → ${suf}` };
-          }
-          const suf = isTe ? "して" : "した";
-          return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (す): す → ${suf}` };
-        }
+        const end = r.slice(-1), sk = k.slice(0, -1), sr = r.slice(0, -1);
+        if (formKey === "polite") { const c = GODAN_I[end]; return { kanji: sk + c + "ます", kana: sr + c + "ます", rule: `U-verb: ${end} → ${c} + ます` }; }
+        if (formKey === "polite_neg") { const c = GODAN_I[end]; return { kanji: sk + c + "ません", kana: sr + c + "ません", rule: `U-verb: ${end} → ${c} + ません` }; }
+        if (formKey === "negative") { const c = GODAN_A[end]; return { kanji: sk + c + "ない", kana: sr + c + "ない", rule: `U-verb: ${end} → ${c} + ない` + (end === "う" ? " (う becomes わ!)" : "") }; }
+        if (formKey === "potential") { const c = GODAN_E[end]; return { kanji: sk + c + "る", kana: sr + c + "る", rule: `U-verb Potential: ${end} → ${c} + る` }; }
+        const isTe = formKey === "te";
+        if (k === "行く" || r === "いく") { const suf = isTe ? "って" : "った"; return { kanji: "行" + suf, kana: "い" + suf, rule: `⚠️ Exception: 行く (iku) → 行${suf} (NOT いいて/いいた!)` }; }
+        if ("うつる".includes(end)) { const suf = isTe ? "って" : "った"; return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (${end}): う・つ・る → ${suf}` }; }
+        if ("むぶぬ".includes(end)) { const suf = isTe ? "んで" : "んだ"; return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (${end}): む・ぶ・ぬ → ${suf}` }; }
+        if (end === "く") { const suf = isTe ? "いて" : "いた"; return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (く): く → ${suf}` }; }
+        if (end === "ぐ") { const suf = isTe ? "いで" : "いだ"; return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (ぐ): ぐ → ${suf}` }; }
+        const suf = isTe ? "して" : "した";
+        return { kanji: sk + suf, kana: sr + suf, rule: `U-verb (す): す → ${suf}` };
       }
-
       if (t === "irr") {
         if (k === "来る" || r === "くる") {
           const map = {
-            polite:     ["来ます", "きます", "Irregular 来る (kuru) → 来ます (kimasu)"],
+            polite: ["来ます", "きます", "Irregular 来る (kuru) → 来ます (kimasu)"],
             polite_neg: ["来ません", "きません", "Irregular 来る (kuru) → 来ません (kimasen)"],
-            negative:   ["来ない", "こない", "Irregular 来る (kuru) → 来ない (konai)"],
-            te:         ["来て", "きて", "Irregular 来る (kuru) → 来て (kite)"],
-            past:       ["来た", "きた", "Irregular 来る (kuru) → 来た (kita)"],
-            potential:  ["来られる", "こられる", "Irregular 来る (kuru) → 来られる (korareru)"]
+            negative: ["来ない", "こない", "Irregular 来る (kuru) → 来ない (konai)"],
+            te: ["来て", "きて", "Irregular 来る (kuru) → 来て (kite)"],
+            past: ["来た", "きた", "Irregular 来る (kuru) → 来た (kita)"],
+            potential: ["来られる", "こられる", "Irregular 来る (kuru) → 来られる (korareru)"]
           };
           const res = map[formKey] || map.te;
           return { kanji: res[0], kana: res[1], rule: res[2] };
         }
         const pk = k.slice(0, -2), pr = r.slice(0, -2);
         const map = {
-          polite:     [pk + "します", pr + "します", `Irregular する → します (${k} → ${pk}します)`],
-          polite_neg: [pk + "しません", pr + "しません", `Irregular する → しません (${k} → ${pk}しません)`],
-          negative:   [pk + "しない", pr + "しない", `Irregular する → しない (${k} → ${pk}しない)`],
-          te:         [pk + "して", pr + "して", `Irregular する → して (${k} → ${pk}して)`],
-          past:       [pk + "した", pr + "した", `Irregular する → した (${k} → ${pk}した)`],
-          potential:  [pk + "できる", pr + "できる", `Irregular する → できる (${k} → ${pk}できる)`]
+          polite: [pk + "します", pr + "します", `Irregular する → します`],
+          polite_neg: [pk + "しません", pr + "しません", `Irregular する → しません`],
+          negative: [pk + "しない", pr + "しない", `Irregular する → しない`],
+          te: [pk + "して", pr + "して", `Irregular する → して`],
+          past: [pk + "した", pr + "した", `Irregular する → した`],
+          potential: [pk + "できる", pr + "できる", `Irregular する → できる`]
         };
         const res = map[formKey] || map.te;
         return { kanji: res[0], kana: res[1], rule: res[2] };
       }
-
       if (t === "iadj") {
         if (k === "いい" || r === "いい") {
           const map = {
-            polite:     ["いいです", "いいです", "い-Adjective polite: いい + です"],
+            polite: ["いいです", "いいです", "い-Adjective polite: いい + です"],
             polite_neg: ["よくありません", "よくありません", "⚠️ Exception: いい uses stem よ- → よくありません"],
-            negative:   ["よくない", "よくない", "⚠️ Exception: いい uses stem よ- → よくない (NOT いくない!)"],
-            te:         ["よくて", "よくて", "⚠️ Exception: いい uses stem よ- → よくて"],
-            past:       ["よかった", "よかった", "⚠️ Exception: いい uses stem よ- → よかった (NOT いかった!)"]
+            negative: ["よくない", "よくない", "⚠️ Exception: いい uses stem よ- → よくない (NOT いくない!)"],
+            te: ["よくて", "よくて", "⚠️ Exception: いい uses stem よ- → よくて"],
+            past: ["よかった", "よかった", "⚠️ Exception: いい uses stem よ- → よかった (NOT いかった!)"]
           };
           const res = map[formKey] || map.past;
           return { kanji: res[0], kana: res[1], rule: res[2] };
         }
         const sk = k.slice(0, -1), sr = r.slice(0, -1);
         const map = {
-          polite:     [k + "です", r + "です", `い-Adjective polite: keep い + です (${k}です)`],
+          polite: [k + "です", r + "です", `い-Adjective polite: keep い + です`],
           polite_neg: [sk + "くありません", sr + "くありません", `い-Adjective: drop い → add くありません`],
-          negative:   [sk + "くない", sr + "くない", `い-Adjective: drop い → add くない`],
-          te:         [sk + "くて", sr + "くて", `い-Adjective: drop い → add くて`],
-          past:       [sk + "かった", sr + "かった", `い-Adjective: drop い → add かった`]
+          negative: [sk + "くない", sr + "くない", `い-Adjective: drop い → add くない`],
+          te: [sk + "くて", sr + "くて", `い-Adjective: drop い → add くて`],
+          past: [sk + "かった", sr + "かった", `い-Adjective: drop い → add かった`]
         };
         const res = map[formKey] || map.past;
         return { kanji: res[0], kana: res[1], rule: res[2] };
       }
-
-      // naadj
       const map = {
-        polite:     [k + "です", r + "です", `な-Adjective polite: ${k} + です`],
+        polite: [k + "です", r + "です", `な-Adjective polite: ${k} + です`],
         polite_neg: [k + "じゃありません", r + "じゃありません", `な-Adjective polite neg: ${k} + じゃありません`],
-        negative:   [k + "じゃない", r + "じゃない", `な-Adjective negative: ${k} + じゃない` + (k === "きれい" ? " (きれい is a な-adj!)" : "")],
-        te:         [k + "で", r + "で", `な-Adjective て-form: ${k} + で`],
-        past:       [k + "だった", r + "だった", `な-Adjective past: ${k} + だった`]
+        negative: [k + "じゃない", r + "じゃない", `な-Adjective negative: ${k} + じゃない` + (k === "きれい" ? " (きれい is a な-adj!)" : "")],
+        te: [k + "で", r + "で", `な-Adjective て-form: ${k} + で`],
+        past: [k + "だった", r + "だった", `な-Adjective past: ${k} + だった`]
       };
       const res = map[formKey] || map.negative;
       return { kanji: res[0], kana: res[1], rule: res[2] };
@@ -31719,74 +31827,36 @@
         if (!dk || dk === correct.kanji) return;
         candidates.add(JSON.stringify({ kanji: dk, kana: dr || dk }));
       };
-
       if (item.type === "ru") {
-        add(sk + "って", sr + "って");
-        add(sk + "った", sr + "った");
-        add(sk + "らない", sr + "らない");
-        add(sk + "ります", sr + "ります");
-        add(sk + "れる", sr + "れる");
-        add(k + "て", r + "て");
-        add(k + "ない", r + "ない");
+        add(sk + "って", sr + "って"); add(sk + "った", sr + "った"); add(sk + "らない", sr + "らない");
+        add(sk + "ります", sr + "ります"); add(sk + "れる", sr + "れる"); add(k + "て", r + "て");
       } else if (item.type === "u") {
         const end = r.slice(-1);
         if (k === "行く") { add("行いて", "いいて"); add("行いた", "いいた"); }
-        add(sk + "て", sr + "て");
-        add(sk + "た", sr + "た");
-        add(sk + "んで", sr + "んで");
-        add(sk + "いて", sr + "いて");
-        add(sk + "って", sr + "って");
-        add(sk + "ない", sr + "ない");
+        add(sk + "て", sr + "て"); add(sk + "た", sr + "た"); add(sk + "んで", sr + "んで");
+        add(sk + "いて", sr + "いて"); add(sk + "って", sr + "って"); add(sk + "ない", sr + "ない");
         if (end === "う") add(sk + "あない", sr + "あない");
-        add(sk + (GODAN_I[end] || "") + "て", sr + (GODAN_I[end] || "") + "て");
-        add(sk + (GODAN_A[end] || "") + "ます", sr + (GODAN_A[end] || "") + "ます");
         add(sk + "られる", sr + "られる");
       } else if (item.type === "irr") {
-        if (k === "来る") {
-          add("来って", "きって"); add("来ない", "きない"); add("来ます", "くます"); add("来れる", "くれる");
-        } else {
-          const pk = k.slice(0, -2), pr = r.slice(0, -2);
-          add(pk + "すて", pr + "すて"); add(pk + "すない", pr + "すない"); add(pk + "すます", pr + "すます"); add(pk + "すられる", pr + "すられる");
-        }
+        if (k === "来る") { add("来って", "きって"); add("来ます", "くます"); add("来れる", "くれる"); }
+        else { const pk = k.slice(0, -2), pr = r.slice(0, -2); add(pk + "すて", pr + "すて"); add(pk + "すない", pr + "すない"); add(pk + "すます", pr + "すます"); }
       } else if (item.type === "iadj") {
-        if (k === "いい") {
-          add("いくない", "いくない"); add("いかった", "いかった"); add("いくて", "いくて"); add("いいじゃない", "いいじゃない");
-        } else {
-          add(k + "じゃない", r + "じゃない");
-          add(k + "かった", r + "かった");
-          add(k + "だった", r + "だった");
-          add(sk + "じゃない", sr + "じゃない");
-          add(sk + "で", sr + "で");
-        }
+        if (k === "いい") { add("いくない", "いくない"); add("いかった", "いかった"); add("いくて", "いくて"); }
+        else { add(k + "じゃない", r + "じゃない"); add(k + "かった", r + "かった"); add(sk + "じゃない", sr + "じゃない"); add(sk + "で", sr + "で"); }
       } else {
-        add(k + "くない", r + "くない");
-        add(k + "かった", r + "かった");
-        add(k + "くて", r + "くて");
-        add(k + "ない", r + "ない");
-        add(k + "て", r + "て");
+        add(k + "くない", r + "くない"); add(k + "かった", r + "かった"); add(k + "くて", r + "くて"); add(k + "ない", r + "ない");
       }
-
-      // Also add other real forms of the same item as fallback distractors
       ["te", "past", "negative", "polite", "potential"].forEach(f => {
         if (f === formKey) return;
         if (f === "potential" && (item.type === "iadj" || item.type === "naadj")) return;
         const alt = conjugateJapaneseItem(item, f);
         add(alt.kanji, alt.kana);
       });
-
       const arr = Array.from(candidates).map(s => JSON.parse(s));
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
       const opts = [{ kanji: correct.kanji, kana: correct.kana, isCorrect: true }];
-      for (let i = 0; i < arr.length && opts.length < 4; i++) {
-        opts.push({ kanji: arr[i].kanji, kana: arr[i].kana, isCorrect: false });
-      }
-      for (let i = opts.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [opts[i], opts[j]] = [opts[j], opts[i]];
-      }
+      for (let i = 0; i < arr.length && opts.length < 4; i++) opts.push({ kanji: arr[i].kanji, kana: arr[i].kana, isCorrect: false });
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
       return opts;
     }
 
@@ -31795,10 +31865,13 @@
       tab: "drill",
       typeFilter: "all",
       formFilter: "all",
-      blitzOn: false,
+      mode: "test10", // "test10" | "blitz60" | "endless"
+      sessionActive: false,
+      qIndex: 0,
+      qTotal: 10,
+      score: 0,
+      answeredCount: 0,
       blitzLeft: 60,
-      blitzScore: 0,
-      blitzTotal: 0,
       blitzTimerId: null,
       streak: 0,
       bestStreak: 0,
@@ -31814,9 +31887,7 @@
     } catch (e) {}
 
     function saveConjStats() {
-      try {
-        localStorage.setItem(STATS_KEY, JSON.stringify({ bestStreak: conjState.bestStreak }));
-      } catch (e) {}
+      try { localStorage.setItem(STATS_KEY, JSON.stringify({ bestStreak: conjState.bestStreak })); } catch (e) {}
     }
 
     function updateBadges() {
@@ -31824,43 +31895,8 @@
       const bEl = document.getElementById("conjBestBadge");
       if (sEl) sEl.textContent = `🔥 ${conjState.streak}`;
       if (bEl) bEl.textContent = `🏆 Best: ${conjState.bestStreak}`;
-    }
-
-    function stopBlitzTimer() {
-      if (conjState.blitzTimerId) {
-        clearInterval(conjState.blitzTimerId);
-        conjState.blitzTimerId = null;
-      }
-    }
-
-    function startBlitzTimer() {
-      stopBlitzTimer();
-      conjState.blitzLeft = 60;
-      conjState.blitzScore = 0;
-      conjState.blitzTotal = 0;
-      document.getElementById("conjBlitzResult")?.classList.add("hidden");
-      document.getElementById("conjQuestionCard")?.classList.remove("hidden");
-      const bar = document.getElementById("conjBlitzBar");
-      const tEl = document.getElementById("conjBlitzTimerTxt");
-      const scEl = document.getElementById("conjBlitzScoreTxt");
-      if (bar) bar.classList.remove("hidden");
-      if (tEl) tEl.textContent = `⏱️ ${conjState.blitzLeft}s left`;
-      if (scEl) scEl.textContent = `Score: 0 / 0`;
-      conjState.blitzTimerId = setInterval(() => {
-        conjState.blitzLeft -= 1;
-        if (tEl) tEl.textContent = `⏱️ ${Math.max(0, conjState.blitzLeft)}s left`;
-        if (conjState.blitzLeft <= 0) {
-          stopBlitzTimer();
-          document.getElementById("conjQuestionCard")?.classList.add("hidden");
-          const resCard = document.getElementById("conjBlitzResult");
-          const sumEl = document.getElementById("conjBlitzSummaryText");
-          if (sumEl) {
-            const acc = conjState.blitzTotal > 0 ? Math.round((conjState.blitzScore / conjState.blitzTotal) * 100) : 0;
-            sumEl.textContent = `You got ${conjState.blitzScore} / ${conjState.blitzTotal} right (${acc}% accuracy) · Best Streak: ${conjState.bestStreak}`;
-          }
-          if (resCard) resCard.classList.remove("hidden");
-        }
-      }, 1000);
+      const pEl = document.getElementById("conjPoolCountPill");
+      if (pEl) pEl.textContent = `${getFilteredPool().length} Words`;
     }
 
     function getFilteredPool() {
@@ -31870,6 +31906,83 @@
         if (conjState.typeFilter === "adjs") return it.type === "iadj" || it.type === "naadj";
         return true;
       });
+    }
+
+    function stopBlitzTimer() {
+      if (conjState.blitzTimerId) { clearInterval(conjState.blitzTimerId); conjState.blitzTimerId = null; }
+    }
+
+    function startOrResumeBlitzTimer() {
+      stopBlitzTimer();
+      if (conjState.mode !== "blitz60" || !conjState.sessionActive) return;
+      conjState.blitzTimerId = setInterval(() => {
+        conjState.blitzLeft -= 1;
+        updateSessionHeader();
+        if (conjState.blitzLeft <= 0) {
+          stopBlitzTimer();
+          showSessionSummary("⏱️ 60-Second Blitz Complete!");
+        }
+      }, 1000);
+    }
+
+    function updateSessionHeader() {
+      const prog = document.getElementById("conjSessionProgress");
+      const sc = document.getElementById("conjSessionScore");
+      if (prog) {
+        if (conjState.mode === "blitz60") prog.textContent = `⏱️ ${Math.max(0, conjState.blitzLeft)}s left`;
+        else if (conjState.mode === "test10") prog.textContent = `Q ${Math.min(conjState.qIndex + 1, conjState.qTotal)} / ${conjState.qTotal}`;
+        else prog.textContent = `Q ${conjState.qIndex + 1} · Endless`;
+      }
+      if (sc) sc.textContent = `Score: ${conjState.score} / ${conjState.answeredCount}`;
+    }
+
+    function showSetupLobby() {
+      stopBlitzTimer();
+      conjState.sessionActive = false;
+      conjState.answeredCount = 0;
+      if (window._ksQuizInteracted) window._ksQuizInteracted.conjugation = false;
+      document.getElementById("conjSetupCard")?.classList.remove("hidden");
+      document.getElementById("conjActivePanel")?.classList.add("hidden");
+      document.getElementById("conjSummaryCard")?.classList.add("hidden");
+      updateBadges();
+    }
+
+    function showSessionSummary(titleText) {
+      stopBlitzTimer();
+      conjState.sessionActive = false;
+      if (window._ksQuizInteracted) window._ksQuizInteracted.conjugation = false;
+      document.getElementById("conjSetupCard")?.classList.add("hidden");
+      document.getElementById("conjActivePanel")?.classList.add("hidden");
+      const sumCard = document.getElementById("conjSummaryCard");
+      const tEl = document.getElementById("conjSummaryTitle");
+      const sEl = document.getElementById("conjSummaryText");
+      const acc = conjState.answeredCount > 0 ? Math.round((conjState.score / conjState.answeredCount) * 100) : 0;
+      if (tEl) tEl.textContent = titleText || "Practice Complete!";
+      if (sEl) sEl.textContent = `Score: ${conjState.score} / ${conjState.answeredCount} (${acc}% accuracy) · Best Streak: ${conjState.bestStreak}`;
+      if (sumCard) sumCard.classList.remove("hidden");
+    }
+
+    function startConjugationSession() {
+      try {
+        const pool = getFilteredPool();
+        if (!pool.length) return;
+        conjState.sessionActive = true;
+        conjState.qIndex = 0;
+        conjState.qTotal = 10;
+        conjState.score = 0;
+        conjState.answeredCount = 0;
+        conjState.blitzLeft = 60;
+        if (window._ksQuizInteracted) window._ksQuizInteracted.conjugation = false;
+        document.getElementById("conjSetupCard")?.classList.add("hidden");
+        document.getElementById("conjSummaryCard")?.classList.add("hidden");
+        document.getElementById("conjActivePanel")?.classList.remove("hidden");
+        nextConjugationQuestion();
+        if (conjState.mode === "blitz60") startOrResumeBlitzTimer();
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("conjugation_gym", "startConjugationSession failed: " + (err?.message || String(err)));
+        }
+      }
     }
 
     function nextConjugationQuestion() {
@@ -31891,6 +32004,7 @@
         conjState.currentAns = ans;
         conjState.answered = false;
 
+        updateSessionHeader();
         document.getElementById("conjWordTypeBadge").textContent = `${TYPE_LABELS[item.type]} · ${item.level}`;
         document.getElementById("conjPromptWord").textContent = item.kanji;
         document.getElementById("conjPromptKana").textContent = `${item.kana} · ${item.romaji}`;
@@ -31906,7 +32020,6 @@
               <span class="text-[11px] font-medium text-slate-500">${o.kana !== o.kanji ? o.kana : ""}</span>
             </button>
           `).join("");
-
           grid.querySelectorAll(".conj-opt-btn").forEach(btn => {
             btn.addEventListener("click", () => handleConjugationAnswer(btn));
           });
@@ -31914,7 +32027,7 @@
         updateBadges();
       } catch (err) {
         if (typeof window.reportAppHealthError === "function") {
-          window.reportAppHealthError("conjugation_gym", "nextConjugationQuestion failed: " + (err && err.message ? err.message : String(err)));
+          window.reportAppHealthError("conjugation_gym", "nextConjugationQuestion failed: " + (err?.message || String(err)));
         }
       }
     }
@@ -31923,23 +32036,20 @@
       try {
         if (conjState.answered) return;
         conjState.answered = true;
+        conjState.answeredCount += 1;
         const isRight = clickedBtn.dataset.correct === "1";
 
         if (isRight) {
+          conjState.score += 1;
           conjState.streak += 1;
           if (conjState.streak > conjState.bestStreak) {
             conjState.bestStreak = conjState.streak;
             saveConjStats();
           }
-          if (conjState.blitzOn) conjState.blitzScore += 1;
         } else {
           conjState.streak = 0;
         }
-        if (conjState.blitzOn) {
-          conjState.blitzTotal += 1;
-          const scEl = document.getElementById("conjBlitzScoreTxt");
-          if (scEl) scEl.textContent = `Score: ${conjState.blitzScore} / ${conjState.blitzTotal}`;
-        }
+        updateSessionHeader();
         updateBadges();
 
         document.querySelectorAll("#conjOptionsGrid .conj-opt-btn").forEach(b => {
@@ -31956,17 +32066,23 @@
         const fb = document.getElementById("conjFeedbackBox");
         const title = document.getElementById("conjFeedbackTitle");
         const rule = document.getElementById("conjFeedbackRule");
+        const nextBtn = document.getElementById("conjNextBtn");
         if (fb && title && rule && conjState.currentAns) {
           fb.className = `rounded-xl p-3.5 border space-y-2 ${isRight ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
           title.textContent = isRight
             ? `✅ Correct! ${conjState.currentAns.kanji} (${conjState.currentAns.kana})`
             : `❌ Answer: ${conjState.currentAns.kanji} (${conjState.currentAns.kana})`;
           rule.textContent = conjState.currentAns.rule;
+          if (nextBtn) {
+            nextBtn.textContent = (conjState.mode === "test10" && conjState.qIndex + 1 >= conjState.qTotal)
+              ? "🏁 View Results →"
+              : "Next Question →";
+          }
           fb.classList.remove("hidden");
         }
       } catch (err) {
         if (typeof window.reportAppHealthError === "function") {
-          window.reportAppHealthError("conjugation_gym", "handleConjugationAnswer failed: " + (err && err.message ? err.message : String(err)));
+          window.reportAppHealthError("conjugation_gym", "handleConjugationAnswer failed: " + (err?.message || String(err)));
         }
       }
     }
@@ -31977,11 +32093,7 @@
         if (!listEl) return;
         const q = String(query || "").trim().toLowerCase();
         const filtered = CONJ_GYM_ITEMS.filter(it =>
-          !q ||
-          it.kanji.includes(q) ||
-          it.kana.includes(q) ||
-          it.romaji.toLowerCase().includes(q) ||
-          it.meaning.toLowerCase().includes(q)
+          !q || it.kanji.includes(q) || it.kana.includes(q) || it.romaji.toLowerCase().includes(q) || it.meaning.toLowerCase().includes(q)
         );
         listEl.innerHTML = filtered.map(it => {
           const isAdj = it.type === "iadj" || it.type === "naadj";
@@ -32020,12 +32132,16 @@
         });
       } catch (err) {
         if (typeof window.reportAppHealthError === "function") {
-          window.reportAppHealthError("conjugation_gym", "renderGuideList failed: " + (err && err.message ? err.message : String(err)));
+          window.reportAppHealthError("conjugation_gym", "renderGuideList failed: " + (err?.message || String(err)));
         }
       }
     }
 
     function switchConjTab(tab) {
+      if (tab === "guide" && conjState.sessionActive && typeof window._conjNeedsExitGuard === "function" && window._conjNeedsExitGuard()) {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+        return;
+      }
       conjState.tab = tab;
       const drillPanel = document.getElementById("conjDrillPanel");
       const guidePanel = document.getElementById("conjGuidePanel");
@@ -32038,6 +32154,7 @@
         if (tGuide) tGuide.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
       } else {
         stopBlitzTimer();
+        conjState.sessionActive = false;
         drillPanel?.classList.add("hidden");
         guidePanel?.classList.remove("hidden");
         if (tGuide) tGuide.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition";
@@ -32047,15 +32164,33 @@
     }
 
     // Wire UI Events
-    document.getElementById("conjDrawerBtn")?.addEventListener("click", () => window.openLeftDrawer && window.openLeftDrawer());
+    document.getElementById("conjDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && conjState.sessionActive && window._conjNeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
     document.getElementById("conjBackHomeBtn")?.addEventListener("click", () => {
-      stopBlitzTimer();
       if (typeof handleStepBack === "function") handleStepBack();
       else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
     });
+    document.getElementById("conjInlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+    });
+    document.getElementById("conjStartBtn")?.addEventListener("click", startConjugationSession);
+    document.getElementById("conjPlayAgainBtn")?.addEventListener("click", startConjugationSession);
+    document.getElementById("conjBackSetupBtn")?.addEventListener("click", showSetupLobby);
     document.getElementById("conjTabDrill")?.addEventListener("click", () => switchConjTab("drill"));
     document.getElementById("conjTabGuide")?.addEventListener("click", () => switchConjTab("guide"));
-    document.getElementById("conjNextBtn")?.addEventListener("click", () => nextConjugationQuestion());
+    document.getElementById("conjNextBtn")?.addEventListener("click", () => {
+      conjState.qIndex += 1;
+      if (conjState.mode === "test10" && conjState.qIndex >= conjState.qTotal) {
+        showSessionSummary("🎯 10-Question Test Complete!");
+      } else {
+        nextConjugationQuestion();
+      }
+    });
     document.getElementById("conjSpeakBaseBtn")?.addEventListener("click", () => {
       if (conjState.currentItem && typeof speakJapanese === "function") speakJapanese(conjState.currentItem.kana);
     });
@@ -32069,10 +32204,10 @@
         conjState.typeFilter = btn.dataset.conjType || "all";
         document.querySelectorAll("#conjTypeFilters .conj-pill").forEach(b => {
           b.className = b === btn
-            ? "conj-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white"
-            : "conj-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700";
+            ? "conj-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs"
+            : "conj-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
         });
-        nextConjugationQuestion();
+        updateBadges();
       });
     });
 
@@ -32081,48 +32216,43 @@
         conjState.formFilter = btn.dataset.conjForm || "all";
         document.querySelectorAll("#conjFormFilters .conj-form-pill").forEach(b => {
           b.className = b === btn
-            ? "conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white"
-            : "conj-form-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700";
+            ? "conj-form-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs"
+            : "conj-form-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
         });
-        nextConjugationQuestion();
+        updateBadges();
       });
     });
 
-    document.getElementById("conjBlitzToggle")?.addEventListener("click", () => {
-      conjState.blitzOn = !conjState.blitzOn;
-      const btn = document.getElementById("conjBlitzToggle");
-      if (conjState.blitzOn) {
-        if (btn) btn.textContent = "⏱️ 60s Blitz: ON";
-        startBlitzTimer();
-        nextConjugationQuestion();
-      } else {
-        if (btn) btn.textContent = "⏱️ 60s Blitz: OFF";
-        stopBlitzTimer();
-        document.getElementById("conjBlitzBar")?.classList.add("hidden");
-        document.getElementById("conjBlitzResult")?.classList.add("hidden");
-        document.getElementById("conjQuestionCard")?.classList.remove("hidden");
-      }
+    document.querySelectorAll("#conjModeFilters .conj-mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        conjState.mode = btn.dataset.conjMode || "test10";
+        document.querySelectorAll("#conjModeFilters .conj-mode-pill").forEach(b => {
+          b.className = b === btn
+            ? "conj-mode-pill p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-center transition"
+            : "conj-mode-pill p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-center transition";
+        });
+      });
     });
 
-    document.getElementById("conjBlitzRestartBtn")?.addEventListener("click", () => {
-      startBlitzTimer();
-      nextConjugationQuestion();
-    });
-    document.getElementById("conjBlitzPlayAgainBtn")?.addEventListener("click", () => {
-      startBlitzTimer();
-      nextConjugationQuestion();
-    });
-
+    // Expose hooks for Universal Active-Test Exit Guard & Watchdog
     window.CONJ_GYM_ITEMS = CONJ_GYM_ITEMS;
     window.conjugateJapaneseItem = conjugateJapaneseItem;
+    window._conjIsSessionActive = () => !!conjState.sessionActive;
+    window._conjNeedsExitGuard = () => !!(conjState.sessionActive && (conjState.answeredCount > 0 || conjState.mode === "blitz60"));
+    window._pauseConjBlitzTimer = stopBlitzTimer;
+    window._resumeConjBlitzTimer = startOrResumeBlitzTimer;
+    window._exitConjSession = (showSummary) => {
+      if (showSummary && conjState.answeredCount > 0) showSessionSummary("🏁 Session Finished");
+      else showSetupLobby();
+    };
     window.renderConjugationGymView = function renderConjugationGymView() {
       try {
         updateBadges();
-        if (!conjState.currentItem) nextConjugationQuestion();
+        if (!conjState.sessionActive && conjState.tab === "drill") showSetupLobby();
         if (conjState.tab === "guide") renderGuideList(document.getElementById("conjGuideSearch")?.value || "");
       } catch (err) {
         if (typeof window.reportAppHealthError === "function") {
-          window.reportAppHealthError("conjugation_gym", "renderConjugationGymView failed: " + (err && err.message ? err.message : String(err)));
+          window.reportAppHealthError("conjugation_gym", "renderConjugationGymView failed: " + (err?.message || String(err)));
         }
       }
     };
