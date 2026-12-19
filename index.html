@@ -3015,7 +3015,7 @@
         <!-- Join Room Panel -->
         <div id="battleJoinCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
           <div class="text-xs font-extrabold text-slate-800">Enter 6-Digit Friend Room Code</div>
-          <input id="battleJoinCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482910" class="w-full text-center text-2xl font-black tracking-[0.22em] py-3 px-4 rounded-xl border-2 border-slate-200 focus:border-rose-500 focus:outline-none text-slate-900" />
+          <input id="battleJoinCodeInput" type="text" inputmode="numeric" placeholder="e.g. 482910" class="w-full text-center text-2xl font-black tracking-[0.22em] py-3 px-4 rounded-xl border-2 border-slate-200 focus:border-rose-500 focus:outline-none text-slate-900" />
           <button id="battleJoinRoomBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">🚀 Join Live Battle</button>
           <div id="battleJoinStatus" class="text-xs font-bold text-center text-slate-500"></div>
         </div>
@@ -23888,6 +23888,7 @@
       if (typeof saveState === "function") saveState();
       if (typeof renderActiveView === "function") renderActiveView();
     }
+    window.openTab = openTab;
     const homeGramBtn = document.getElementById("homeGrammarBtn");
     if (homeGramBtn) homeGramBtn.addEventListener("click", () => openTab("grammar"));
     const homeVocabBtn = document.getElementById("homeVocabQuizBtn");
@@ -34984,6 +34985,8 @@
       meScore: 0,
       oppScore: 0,
       oppQ: 0,
+      oppDone: false,
+      summaryShowing: false,
       oppName: "🤖 Tanaka-san",
       myStreak: 0,
       qStartMs: 0,
@@ -34994,11 +34997,11 @@
       countdownInt: null
     };
 
-    function clearBattleTimers() {
+    function clearBattleTimers(keepRoomListener) {
       if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
       if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
       if (bState.countdownInt) { clearInterval(bState.countdownInt); bState.countdownInt = null; }
-      if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
+      if (!keepRoomListener && bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
     }
 
     function showPanel(which) {
@@ -35033,6 +35036,11 @@
       const pill = document.getElementById("bArenaTimerPill");
       if (meSc) meSc.textContent = bState.meScore;
       if (opSc) opSc.textContent = bState.oppScore;
+      const opNm = document.getElementById("bArenaOppName");
+      if (opNm && bState.mode === "live") {
+        const tot = bState.format === "race10" ? 10 : 25;
+        opNm.textContent = `${bState.oppName} · ${bState.oppDone ? "✅" : `Q${bState.oppQ}/${tot}`}`;
+      }
 
       const total = bState.format === "race10" ? 10 : 25;
       if (meBar) meBar.style.width = Math.min(100, Math.round((bState.qIdx / total) * 100)) + "%";
@@ -35151,13 +35159,15 @@
     }
 
     function launchCountdownAndStart() {
-      clearBattleTimers();
+      clearBattleTimers(bState.mode === "live");
       bState.active = true;
+      bState.summaryShowing = false;
       bState.qIdx = 0;
       bState.taps = 0;
       bState.meScore = 0;
       bState.oppScore = 0;
       bState.oppQ = 0;
+      bState.oppDone = false;
       bState.myStreak = 0;
       bState.timeLeft = 60;
       bState.qs = buildSeededQuestions(bState.level, bState.format, bState.seed);
@@ -35194,25 +35204,30 @@
       }, 650);
     }
 
-    function finishBattleMatch() {
-      bState.active = false;
-      syncLiveScoreToFirestore(true);
-      if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
-      if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
-
+    function renderBattleSummaryUI(recordStats) {
+      const waitingOpp = bState.mode === "live" && !bState.oppDone;
       const won = bState.meScore > bState.oppScore;
       const draw = bState.meScore === bState.oppScore;
-      const st = loadBattleStats();
-      if (won) { st.wins += 1; st.streak += 1; }
-      else if (!draw) { st.losses += 1; st.streak = 0; }
-      if (bState.meScore > st.best) st.best = bState.meScore;
-      saveBattleStats(st);
-      renderStatsBar();
-
+      if (recordStats && !waitingOpp && !bState._statsRecorded) {
+        bState._statsRecorded = true;
+        const st = loadBattleStats();
+        if (won) { st.wins += 1; st.streak += 1; }
+        else if (!draw) { st.losses += 1; st.streak = 0; }
+        if (bState.meScore > st.best) st.best = bState.meScore;
+        saveBattleStats(st);
+        renderStatsBar();
+      }
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set("bSumIcon", won ? "🏆" : (draw ? "🤝" : "💪"));
-      set("bSumTitle", won ? "Victory! You Won!" : (draw ? "It's a Draw!" : `${bState.oppName} Won!`));
-      set("bSumSub", `${bState.level} · ${bState.format === "blitz60" ? "60s Speed Blitz" : "10 Qs Race"} · Answered ${bState.qIdx} questions`);
+      if (waitingOpp) {
+        const total = bState.format === "race10" ? 10 : 25;
+        set("bSumIcon", "⏳");
+        set("bSumTitle", `Waiting for ${bState.oppName}...`);
+        set("bSumSub", `${bState.oppName} is on Q ${bState.oppQ}/${total} · Live score updates automatically!`);
+      } else {
+        set("bSumIcon", won ? "🏆" : (draw ? "🤝" : "💪"));
+        set("bSumTitle", won ? "Victory! You Won!" : (draw ? "It's a Draw!" : `${bState.oppName} Won!`));
+        set("bSumSub", `${bState.level} · ${bState.format === "blitz60" ? "60s Speed Blitz" : "10 Qs Race"} · Answered ${bState.qIdx} questions`);
+      }
       set("bSumMeLabel", getMyDisplayName());
       set("bSumOppLabel", bState.oppName);
       set("bSumMePts", bState.meScore);
@@ -35220,10 +35235,21 @@
       showPanel("battleSummaryCard");
     }
 
+    function finishBattleMatch() {
+      bState.active = false;
+      bState.summaryShowing = true;
+      bState._statsRecorded = false;
+      syncLiveScoreToFirestore(true);
+      if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
+      if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
+      renderBattleSummaryUI(true);
+    }
+
     function exitBattleToLobby() {
       bState.active = false;
+      bState.summaryShowing = false;
       bState.taps = 0;
-      clearBattleTimers();
+      clearBattleTimers(false);
       document.getElementById("battleWaitingBox")?.classList.add("hidden");
       renderStatsBar();
       showPanel("battleLobbyPanel");
@@ -35274,14 +35300,16 @@
         bState.roomUnsub = fbD.collection(BATTLE_COL).doc(code).onSnapshot((doc) => {
           if (!doc.exists) return;
           const d = doc.data() || {};
-          if (d.status === "playing" && !bState.active && bState.qIdx === 0) {
+          if (d.status === "playing" && !bState.active && !bState.summaryShowing && bState.qIdx === 0) {
             bState.oppName = d.guestName || "Friend";
             document.getElementById("battleWaitingBox")?.classList.add("hidden");
             launchCountdownAndStart();
-          } else if (bState.active) {
-            bState.oppScore = d.guestScore || 0;
-            bState.oppQ = d.guestQ || 0;
-            updateArenaHeader();
+          } else if (bState.active || bState.summaryShowing) {
+            bState.oppScore = Number(d.guestScore) || 0;
+            bState.oppQ = Number(d.guestQ) || 0;
+            bState.oppDone = !!d.guestDone;
+            if (bState.active) updateArenaHeader();
+            if (bState.summaryShowing) renderBattleSummaryUI(true);
           }
         }, (err) => {
           if (typeof window.reportAppHealthError === "function") {
@@ -35341,16 +35369,19 @@
 
         if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} }
         bState.roomUnsub = ref.onSnapshot((doc) => {
-          if (!doc.exists || !bState.active) return;
+          if (!doc.exists) return;
+          if (!bState.active && !bState.summaryShowing) return;
           const rd = doc.data() || {};
-          bState.oppScore = rd.hostScore || 0;
-          bState.oppQ = rd.hostQ || 0;
-          updateArenaHeader();
+          bState.oppScore = Number(rd.hostScore) || 0;
+          bState.oppQ = Number(rd.hostQ) || 0;
+          bState.oppDone = !!rd.hostDone;
+          if (bState.active) updateArenaHeader();
+          if (bState.summaryShowing) renderBattleSummaryUI(true);
         });
 
         launchCountdownAndStart();
       } catch (err) {
-        if (statusEl) statusEl.textContent = "❌ Failed to join room. Check internet or Firestore rules.";
+        if (statusEl) statusEl.textContent = "❌ Failed to join room: " + (err && err.code ? err.code : "Check internet or Sign-In.");
         if (typeof window.reportAppHealthError === "function") {
           window.reportAppHealthError("battle_1v1", "Join room failed: " + (err?.message || String(err)));
         }
@@ -35445,13 +35476,30 @@
     });
     document.getElementById("battleReturnLobbyBtn")?.addEventListener("click", exitBattleToLobby);
 
+    // Clean numeric input/paste for 6-digit Room Code
+    document.getElementById("battleJoinCodeInput")?.addEventListener("input", (e) => {
+      const el = e.target;
+      const m = String(el.value || "").match(/\d{6}/);
+      const cleaned = m ? m[0] : String(el.value || "").replace(/\D/g, "").slice(0, 6);
+      if (el.value !== cleaned) el.value = cleaned;
+    });
+
     // Native APK Deep-Link Handler (nihonify://battle/XXXXXX) + URL ?battle=XXXXXX
     window.onNativeDeepLink = function (rawCode) {
       try {
-        const clean = String(rawCode || "").replace(/\D/g, "").slice(0, 6);
+        const m = String(rawCode || "").match(/\d{6}/);
+        const clean = m ? m[0] : String(rawCode || "").replace(/\D/g, "").slice(0, 6);
         if (clean.length !== 6) return false;
         window.__pendingBattleCode = null;
-        if (typeof openTab === "function") openTab("battle");
+        if (typeof window.closeLeftDrawer === "function") { try { window.closeLeftDrawer(); } catch (e) {} }
+        if (typeof window.openTab === "function") {
+          window.openTab("battle");
+        } else if (typeof state !== "undefined") {
+          state.activeTab = "battle";
+          state.activeMode = "browse";
+          if (typeof renderActiveView === "function") renderActiveView();
+        }
+        showPanel("battleLobbyPanel");
         switchLobbyTab("join");
         const inp = document.getElementById("battleJoinCodeInput");
         if (inp) {
@@ -35461,21 +35509,34 @@
         const st = document.getElementById("battleJoinStatus");
         if (st) st.textContent = "⚔️ Battle Room #" + clean + " ready — tap Join Live Battle!";
         if (typeof showToast === "function") showToast("⚔️ Battle Room #" + clean + " loaded!");
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
         return true;
       } catch (e) { return false; }
     };
 
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const inviteCode = (params.get("battle") || window.__pendingBattleCode || "").replace(/\D/g, "").slice(0, 6);
-      if (inviteCode.length === 6) {
-        const inp = document.getElementById("battleJoinCodeInput");
-        if (inp) inp.value = inviteCode;
-        setTimeout(() => {
-          window.onNativeDeepLink(inviteCode);
-        }, 700);
-      }
-    } catch (e) {}
+    function checkPendingBattleDeepLink() {
+      try {
+        let code = "";
+        if (window.NihonifyWidget && typeof window.NihonifyWidget.consumePendingBattleCode === "function") {
+          code = String(window.NihonifyWidget.consumePendingBattleCode() || "");
+        }
+        if (!code) {
+          const params = new URLSearchParams(window.location.search);
+          code = params.get("battle") || window.__pendingBattleCode || "";
+        }
+        const clean = String(code).replace(/\D/g, "").slice(0, 6);
+        if (clean.length === 6) {
+          window.onNativeDeepLink(clean);
+        }
+      } catch (e) {}
+    }
+
+    setTimeout(checkPendingBattleDeepLink, 450);
+    setTimeout(checkPendingBattleDeepLink, 1500);
+    window.addEventListener("focus", checkPendingBattleDeepLink);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkPendingBattleDeepLink();
+    });
 
     window.BATTLE_QUESTION_POOL = BATTLE_QUESTION_POOL;
     window._battleBuildSeededQuestions = buildSeededQuestions;
