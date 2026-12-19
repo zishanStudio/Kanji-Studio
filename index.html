@@ -1175,6 +1175,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="roleplay" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🎭</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Japan Roleplay (ロールプレイ)</div>
+                <div class="text-[11px] text-slate-500">Konbini, Cafe, Train &amp; Anime Chat · Offline</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1683,6 +1691,21 @@
           </div>
         </div>
         <span class="text-xs font-bold text-indigo-600 shrink-0">Train ›</span>
+      </button>
+
+      <!-- Interactive Japanese Roleplay Scenarios (Feature #3 — 100% Offline) -->
+      <button id="homeRoleplayBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🎭</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Japan Roleplay Scenarios</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 shrink-0">ロールプレイ · NEW</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Konbini · Cafe · Train · Anime Friend · Chat + Audio</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-teal-600 shrink-0">Play ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -2500,6 +2523,77 @@
             <input id="conjGuideSearch" type="text" placeholder="Search word or meaning..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-44 sm:w-56 focus:outline-none focus:ring-2 focus:ring-indigo-400">
           </div>
           <div id="conjGuideList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE JAPANESE ROLEPLAY SCENARIOS (Feature #3 — 100% Offline) -->
+    <section id="view-roleplay" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="roleplayDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Japan Roleplay <span class="text-teal-600">ロールプレイ</span></h2>
+            <p class="text-xs text-slate-500">Real-Life Conversations · Audio · Cultural Tips</p>
+          </div>
+        </div>
+        <button id="roleplayBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-sm shrink-0">← Back</button>
+      </div>
+
+      <!-- 1. SCENARIO LOBBY -->
+      <div id="rp2LobbyPanel" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🇯🇵 Choose a Real Japan Situation</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Listen to the local speaker and pick the most natural Japanese reply</div>
+          </div>
+          <span id="rp2CompletedPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200 shrink-0">0 / 4 Done</span>
+        </div>
+        <div id="rp2ScenarioGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 2. ACTIVE CHAT CONVERSATION -->
+      <div id="rp2ActivePanel" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="rp2ActiveIcon" class="text-lg shrink-0">🏪</span>
+            <div class="min-w-0">
+              <div id="rp2ActiveTitle" class="text-xs font-extrabold text-slate-900 truncate">Konbini Checkout</div>
+              <div id="rp2ActiveProgress" class="text-[10px] font-bold text-teal-700">Turn 1 / 5</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="rp2FuriToggle" type="button" class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-extrabold">あ Furi: ON</button>
+            <button id="rp2HintToggle" type="button" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold">🌐 Hint: ON</button>
+            <button id="rp2InlineExitBtn" type="button" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">✕ Exit</button>
+          </div>
+        </div>
+
+        <!-- Chat Thread -->
+        <div id="rp2ChatThread" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3 max-h-[380px] overflow-y-auto"></div>
+
+        <!-- Cultural Tip Feedback -->
+        <div id="rp2TipBox" class="hidden rounded-2xl border p-3.5 space-y-2">
+          <div id="rp2TipTitle" class="text-xs font-extrabold"></div>
+          <div id="rp2TipText" class="text-xs leading-relaxed"></div>
+          <button id="rp2NextTurnBtn" type="button" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition">Continue →</button>
+        </div>
+
+        <!-- User Reply Choices -->
+        <div id="rp2ChoicesWrap" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2">
+          <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Your Reply (Choose the most natural Japanese):</div>
+          <div id="rp2ChoicesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 3. SCENARIO SUMMARY -->
+      <div id="rp2SummaryCard" class="hidden bg-white rounded-2xl border border-teal-200 p-5 shadow-sm text-center space-y-3">
+        <div id="rp2SumStars" class="text-3xl">⭐⭐⭐</div>
+        <div id="rp2SumTitle" class="text-lg font-extrabold text-slate-900">Scene Completed!</div>
+        <div id="rp2SumText" class="text-sm font-semibold text-slate-600"></div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button id="rp2ReplayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shadow-sm">🔄 Replay Scene</button>
+          <button id="rp2AllScenesBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">🎭 All Scenarios</button>
         </div>
       </div>
     </section>
@@ -9265,7 +9359,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -9332,6 +9426,8 @@
         document.getElementById("view-grammar").classList.remove("hidden");
       } else if (state.activeTab === "conjugation") {
         document.getElementById("view-conjugation").classList.remove("hidden");
+      } else if (state.activeTab === "roleplay") {
+        document.getElementById("view-roleplay").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -9669,6 +9765,7 @@
         else if (state.activeTab === "jlpt-roadmap" && typeof window.renderJlptRoadmapView === "function") window.renderJlptRoadmapView();
         else if (state.activeTab === "kanji-formulas" && typeof window.renderKanjiFormulasView === "function") window.renderKanjiFormulasView();
         else if (state.activeTab === "conjugation" && typeof window.renderConjugationGymView === "function") window.renderConjugationGymView();
+        else if (state.activeTab === "roleplay" && typeof window.renderRoleplayView === "function") window.renderRoleplayView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17259,6 +17356,8 @@
             state.activeTab = "mocktest";
           } else if (act === "phrases") {
             state.activeTab = "phrases";
+          } else if (act === "roleplay") {
+            state.activeTab = "roleplay";
           } else if (act === "conjugation") {
             state.activeTab = "conjugation";
           } else if (act === "grammar") {
@@ -23180,6 +23279,8 @@
     if (homeVocabBtn) homeVocabBtn.addEventListener("click", () => openTab("vocabquiz"));
     const homeConjBtn = document.getElementById("homeConjugationBtn");
     if (homeConjBtn) homeConjBtn.addEventListener("click", () => openTab("conjugation"));
+    const homeRp2Btn = document.getElementById("homeRoleplayBtn");
+    if (homeRp2Btn) homeRp2Btn.addEventListener("click", () => openTab("roleplay"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -25812,6 +25913,22 @@
         return true;
       }
 
+      // 0b. Interactive Roleplay active conversation (0 taps -> 1-tap back to Lobby; 1+ tap -> Resume/Exit Popup)
+      if (state.activeTab === "roleplay" && typeof window._rp2IsSceneActive === "function" && window._rp2IsSceneActive()) {
+        if (typeof window._rp2NeedsExitGuard === "function" && window._rp2NeedsExitGuard()) {
+          openUniversalTestPause("Japan Roleplay", () => {
+            clearTabInteraction("roleplay");
+            if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+            if (typeof window._rp2ExitToLobby === "function") window._rp2ExitToLobby();
+          }, null);
+          return true;
+        }
+        clearTabInteraction("roleplay");
+        if (typeof window.stopAllAppAudio === "function") window.stopAllAppAudio();
+        if (typeof window._rp2ExitToLobby === "function") window._rp2ExitToLobby();
+        return true;
+      }
+
       // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         if (!window._ksQuizInteracted.listening) {
@@ -25974,7 +26091,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -31356,6 +31473,11 @@
               } catch (e) { return false; }
             })(),
             detail: `${(window._ksGuardedBackBtns || []).length} Back/Home Guards Active`
+          },
+          {
+            name: "Roleplay Scenarios Engine",
+            ok: Array.isArray(window.ROLEPLAY_SCENARIOS) && window.ROLEPLAY_SCENARIOS.length >= 4 && typeof window.renderRoleplayView === "function",
+            detail: Array.isArray(window.ROLEPLAY_SCENARIOS) ? `${window.ROLEPLAY_SCENARIOS.length} Scenes · Offline Ready` : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -32255,6 +32377,528 @@
           window.reportAppHealthError("conjugation_gym", "renderConjugationGymView failed: " + (err?.message || String(err)));
         }
       }
+    };
+  })();
+  </script>
+
+  <!-- INTERACTIVE JAPANESE ROLEPLAY SCENARIOS ENGINE (Feature #3 — 100% Offline) -->
+  <script>
+  (function initRoleplayScenarios() {
+    const ROLEPLAY_SCENARIOS = [
+      {
+        id: "konbini",
+        icon: "🏪",
+        title: "Konbini Checkout",
+        jpTitle: "コンビニで買い物",
+        level: "N5",
+        badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        setting: "7-Eleven in Tokyo — Buying a bento & drink",
+        npcName: "Clerk (店員)",
+        npcAvatar: "🧑‍💼",
+        turns: [
+          {
+            npcRuby: "いらっしゃいませ！お<ruby>弁当<rt>べんとう</rt></ruby>は<ruby>温<rt>あたた</rt></ruby>めますか？",
+            npcPlain: "いらっしゃいませ！お弁当は温めますか？",
+            npcHint: "Welcome! Would you like your bento heated up?",
+            choices: [
+              { ruby: "はい、お<ruby>願<rt>ねが</rt></ruby>いします。", plain: "はい、お願いします。", hint: "Yes, please.", score: 2, tip: "✨ Perfect! 「はい、お願いします」 is the #1 most natural reply in Japanese konbini." },
+              { ruby: "はい、<ruby>温<rt>あたた</rt></ruby>めてください。", plain: "はい、温めてください。", hint: "Yes, please heat it.", score: 1, tip: "👍 Correct and polite! 「はい、お願いします」 sounds even smoother & more local." },
+              { ruby: "いいえ、<ruby>食<rt>た</rt></ruby>べます。", plain: "いいえ、食べます。", hint: "No, I eat.", score: 0, tip: "😅 That means 'No, I will eat.' To decline heating, say 「いいえ、大丈夫です」(No, I'm fine)." }
+            ]
+          },
+          {
+            npcRuby: "かしこまりました。レジ<ruby>袋<rt>ぶくろ</rt></ruby>はご<ruby>利用<rt>りよう</rt></ruby>ですか？",
+            npcPlain: "かしこまりました。レジ袋はご利用ですか？",
+            npcHint: "Certainly. Would you like a shopping bag?",
+            choices: [
+              { ruby: "いいえ、<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。", plain: "いいえ、大丈夫です。", hint: "No, I'm fine (don't need one).", score: 2, tip: "✨ Spot on! In Japan, 「大丈夫です」 (daijoubu desu) is the polite everyday way to decline a bag." },
+              { ruby: "袋はいりません。", plain: "袋はいりません。", hint: "I don't need a bag.", score: 1, tip: "👍 Clear and understood, though 「大丈夫です」 sounds softer and friendlier." },
+              { ruby: "はい、<ruby>温<rt>あたた</rt></ruby>めます。", plain: "はい、温めます。", hint: "Yes, I will heat it.", score: 0, tip: "😅 The clerk asked about a bag (レジ袋). Say 「お願いします」 for yes, or 「大丈夫です」 for no." }
+            ]
+          },
+          {
+            npcRuby: "お<ruby>箸<rt>はし</rt></ruby>はお<ruby>付<rt>つ</rt></ruby>けしますか？",
+            npcPlain: "お箸はお付けしますか？",
+            npcHint: "Would you like chopsticks?",
+            choices: [
+              { ruby: "はい、<ruby>一膳<rt>いちぜん</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。", plain: "はい、一膳お願いします。", hint: "Yes, one pair please.", score: 2, tip: "✨ Impressive! Counting chopsticks with 「一膳 (ichizen)」 or simply 「はい、お願いします」 sounds super natural." },
+              { ruby: "お<ruby>箸<rt>はし</rt></ruby>ください。", plain: "お箸ください。", hint: "Chopsticks please.", score: 1, tip: "👍 Totally fine and polite! Adding 「お願いします」 makes it extra smooth." },
+              { ruby: "お<ruby>水<rt>みず</rt></ruby>ください。", plain: "お水ください。", hint: "Water please.", score: 0, tip: "😅 「お箸 (ohashi)」 means chopsticks, not water (お水)." }
+            ]
+          },
+          {
+            npcRuby: "お<ruby>会計<rt>かいけい</rt></ruby>は680<ruby>円<rt>えん</rt></ruby>になります。お<ruby>支払<rt>しはら</rt></ruby>い<ruby>方法<rt>ほうほう</rt></ruby>は？",
+            npcPlain: "お会計は680円になります。お支払い方法は？",
+            npcHint: "Your total is 680 yen. How would you like to pay?",
+            choices: [
+              { ruby: "Suicaでお<ruby>願<rt>ねが</rt></ruby>いします。", plain: "スイカでお願いします。", hint: "With Suica (IC card), please.", score: 2, tip: "✨ Natural Tokyo local! Using 「[Method] でお願いします」 works for Suica, cash (現金), or card (カード)." },
+              { ruby: "カードです。", plain: "カードです。", hint: "Card.", score: 1, tip: "👍 Understood! Adding 「でお願いします」 makes it sound politer." },
+              { ruby: "680<ruby>円<rt>えん</rt></ruby>ありません。", plain: "680円ありません。", hint: "I don't have 680 yen.", score: 0, tip: "😅 Oops! To say how you'll pay, use 「現金で (cash)」 or 「Suicaでお願いします」." }
+            ]
+          },
+          {
+            npcRuby: "ありがとうございました！またお<ruby>越<rt>こ</rt></ruby>しくださいませ。",
+            npcPlain: "ありがとうございました！またお越しくださいませ。",
+            npcHint: "Thank you very much! Please come again.",
+            choices: [
+              { ruby: "ありがとうございます。", plain: "ありがとうございます。", hint: "Thank you!", score: 2, tip: "✨ Friendly & polite! A light nod with 「ありがとうございます」 (or 「どうも」) is what locals do." },
+              { ruby: "どうも。", plain: "どうも。", hint: "Thanks.", score: 1, tip: "👍 Casual and very common in Japan when leaving a konbini!" },
+              { ruby: "いらっしゃいませ！", plain: "いらっしゃいませ！", hint: "Welcome (to the store)!", score: 0, tip: "😄 Only store staff say 「いらっしゃいませ」—customers say 「ありがとうございます」!" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "cafe",
+        icon: "☕",
+        title: "Tokyo Cafe Order",
+        jpTitle: "カフェで注文",
+        level: "N5–N4",
+        badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
+        setting: "Cozy Shibuya Cafe — Ordering Matcha Latte",
+        npcName: "Barista (バリスタ)",
+        npcAvatar: "👩‍🍳",
+        turns: [
+          {
+            npcRuby: "こんにちは！ご<ruby>注文<rt>ちゅうもん</rt></ruby>はお<ruby>決<rt>き</rt></ruby>まりですか？",
+            npcPlain: "こんにちは！ご注文はお決まりですか？",
+            npcHint: "Hello! Have you decided on your order?",
+            choices: [
+              { ruby: "<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテを<ruby>一<rt>ひと</rt></ruby>つお<ruby>願<rt>ねが</rt></ruby>いします。", plain: "抹茶ラテを一つお願いします。", hint: "One matcha latte, please.", score: 2, tip: "✨ Textbook natural! 「[Item] を一つお願いします」 works at every cafe in Japan." },
+              { ruby: "<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテをください。", plain: "抹茶ラテをください。", hint: "Please give me a matcha latte.", score: 1, tip: "👍 Completely polite and natural!" },
+              { ruby: "<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテが<ruby>好<rt>す</rt></ruby>きです。", plain: "抹茶ラテが好きです。", hint: "I like matcha latte.", score: 0, tip: "😅 That just tells them you like it—add 「を一つお願いします」 to actually order!" }
+            ]
+          },
+          {
+            npcRuby: "ホットとアイス、どちらになさいますか？",
+            npcPlain: "ホットとアイス、どちらになさいますか？",
+            npcHint: "Hot or iced, which would you like?",
+            choices: [
+              { ruby: "アイスでお<ruby>願<rt>ねが</rt></ruby>いします。", plain: "アイスでお願いします。", hint: "Iced, please.", score: 2, tip: "✨ Perfect! 「〜でお願いします」 is the magic cafe phrase for choosing options." },
+              { ruby: "冷たいのがいいです。", plain: "冷たいのがいいです。", hint: "A cold one is good.", score: 1, tip: "👍 Clear! Cafes in Japan usually just use 「アイス」 (iced) and 「ホット」 (hot)." },
+              { ruby: "はい、そうです。", plain: "はい、そうです。", hint: "Yes, that's right.", score: 0, tip: "😅 They gave you two choices (ホット / アイス), so pick one with 「〜でお願いします」!" }
+            ]
+          },
+          {
+            npcRuby: "サイズはS、M、Lがございます。",
+            npcPlain: "サイズはS、M、Lがございます。",
+            npcHint: "We have sizes S, M, and L.",
+            choices: [
+              { ruby: "Mサイズでお<ruby>願<rt>ねが</rt></ruby>いします。", plain: "Mサイズでお願いします。", hint: "Medium size, please.", score: 2, tip: "✨ Smooth and effortless!" },
+              { ruby: "<ruby>大<rt>おお</rt></ruby>きいサイズください。", plain: "大きいサイズください。", hint: "Big size please.", score: 1, tip: "👍 Understood! Saying 「Lサイズでお願いします」 is even clearer." },
+              { ruby: "サイズは<ruby>三<rt>みっ</rt></ruby>つです。", plain: "サイズは三つです。", hint: "There are three sizes.", score: 0, tip: "😅 Pick S, M, or L with 「Mサイズでお願いします」." }
+            ]
+          },
+          {
+            npcRuby: "<ruby>店内<rt>てんない</rt></ruby>でお<ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がりですか？お<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>りですか？",
+            npcPlain: "店内でお召し上がりですか？お持ち帰りですか？",
+            npcHint: "For here (eat-in) or to go (takeout)?",
+            choices: [
+              { ruby: "<ruby>店内<rt>てんない</rt></ruby>でお<ruby>願<rt>ねが</rt></ruby>いします。", plain: "店内でお願いします。", hint: "For here (inside the cafe), please.", score: 2, tip: "✨ Spot on! Remember the golden pair: 「店内 (tennai)」 = for here, 「持ち帰り (mochikaeri)」 = takeout." },
+              { ruby: "ここで<ruby>飲<rt>の</rt></ruby>みます。", plain: "ここで飲みます。", hint: "I'll drink it here.", score: 1, tip: "👍 Totally clear and polite!" },
+              { ruby: "<ruby>家<rt>いえ</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。", plain: "家に行きます。", hint: "I am going to a house.", score: 0, tip: "😅 For takeout, say 「持ち帰りでお願いします」; for dining in, say 「店内でお願いします」." }
+            ]
+          },
+          {
+            npcRuby: "お<ruby>待<rt>ま</rt></ruby>たせしました！<ruby>抹茶<rt>まっちゃ</rt></ruby>ラテのMです。",
+            npcPlain: "お待たせしました！抹茶ラテのMです。",
+            npcHint: "Sorry for the wait! Here is your Medium Matcha Latte.",
+            choices: [
+              { ruby: "ありがとうございます！おいしそう！", plain: "ありがとうございます！おいしそう！", hint: "Thank you! It looks delicious!", score: 2, tip: "✨ Warm and natural! Saying 「おいしそう」 always brings a smile from Japanese staff." },
+              { ruby: "はい、どうも。", plain: "はい、どうも。", hint: "Yes, thanks.", score: 1, tip: "👍 Polite and brief." },
+              { ruby: "お<ruby>待<rt>ま</rt></ruby>たせしました！", plain: "お待たせしました！", hint: "Sorry to keep you waiting!", score: 0, tip: "😄 The barista says 「お待たせしました」 to you—reply with 「ありがとうございます」!" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "train",
+        icon: "🚃",
+        title: "Shinjuku Train Station",
+        jpTitle: "新宿駅で聞く",
+        level: "N4",
+        badgeCls: "bg-sky-50 text-sky-700 border-sky-200",
+        setting: "Shinjuku Station — Finding the right train to Shibuya",
+        npcName: "Station Staff (駅員)",
+        npcAvatar: "👮",
+        turns: [
+          {
+            npcRuby: "はい、どうなさいましたか？",
+            npcPlain: "はい、どうなさいましたか？",
+            npcHint: "Yes, how can I help you?",
+            choices: [
+              { ruby: "すみません、<ruby>渋谷<rt>しぶや</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きたいんですが、<ruby>何番線<rt>なんばんせん</rt></ruby>ですか？", plain: "すみません、渋谷へ行きたいんですが、何番線ですか？", hint: "Excuse me, I want to go to Shibuya—which platform is it?", score: 2, tip: "✨ Pro-level Japanese! 「〜へ行きたいんですが」 softens your request just like native speakers." },
+              { ruby: "<ruby>渋谷<rt>しぶや</rt></ruby>はどこですか？", plain: "渋谷はどこですか？", hint: "Where is Shibuya?", score: 1, tip: "👍 Understood! Asking 「何番線ですか？ (Which track/platform?)」 gets you the exact answer faster." },
+              { ruby: "<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>大好<rt>だいす</rt></ruby>きです。", plain: "電車が大好きです。", hint: "I love trains.", score: 0, tip: "😄 Save train talk for later—ask 「渋谷へ行きたいんですが、何番線ですか？」!" }
+            ]
+          },
+          {
+            npcRuby: "<ruby>山手線<rt>やまのてせん</rt></ruby>の14<ruby>番線<rt>ばんせん</rt></ruby>ですよ。",
+            npcPlain: "山手線の14番線ですよ。",
+            npcHint: "It's Platform 14 on the Yamanote Line.",
+            choices: [
+              { ruby: "14<ruby>番線<rt>ばんせん</rt></ruby>ですね。<ruby>急行<rt>きゅうこう</rt></ruby>でも<ruby>止<rt>と</rt></ruby>まりますか？", plain: "14番線ですね。急行でも止まりますか？", hint: "Platform 14, got it. Does the Express stop there too?", score: 2, tip: "✨ Smart traveler! Confirming with 「〜ですね」 and checking 「止まりますか？」 prevents missing stops." },
+              { ruby: "わかりました、14ですね。", plain: "わかりました、14ですね。", hint: "Got it, 14.", score: 1, tip: "👍 Clear and polite confirmation!" },
+              { ruby: "14<ruby>円<rt>えん</rt></ruby>ですか？", plain: "14円ですか？", hint: "Is it 14 yen?", score: 0, tip: "😅 「番線 (bansen)」 is platform number, not yen (円)!" }
+            ]
+          },
+          {
+            npcRuby: "<ruby>山手線<rt>やまのてせん</rt></ruby>は<ruby>全<rt>すべ</rt></ruby>て<ruby>各駅停車<rt>かくえきていしゃ</rt></ruby>なので、どれでも<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。",
+            npcPlain: "山手線は全て各駅停車なので、どれでも大丈夫です。",
+            npcHint: "All Yamanote trains are local (stop at every station), so any train is fine.",
+            choices: [
+              { ruby: "よかった！Suicaのチャージはどこでできますか？", plain: "よかった！スイカのチャージはどこでできますか？", hint: "Great! Where can I top up (charge) my Suica?", score: 2, tip: "✨ Super practical! 「チャージ (chaaji)」 is the exact word used in Japan for topping up IC cards." },
+              { ruby: "お金を<ruby>入<rt>い</rt></ruby>れたいです。", plain: "お金を入れたいです。", hint: "I want to put money in.", score: 1, tip: "👍 Understood! 「チャージはどこでできますか？」 sounds much more natural." },
+              { ruby: "スマホを<ruby>買<rt>か</rt></ruby>いたいです。", plain: "スマホを買いたいです。", hint: "I want to buy a phone.", score: 0, tip: "😅 Ask where to top up your card with 「チャージはどこでできますか？」." }
+            ]
+          },
+          {
+            npcRuby: "あちらの<ruby>券売機<rt>けんばいき</rt></ruby>でチャージできますよ。",
+            npcPlain: "あちらの券売機でチャージできますよ。",
+            npcHint: "You can top it up at the ticket machine over there.",
+            choices: [
+              { ruby: "<ruby>分<rt>わ</rt></ruby>かりました。<ruby>渋谷<rt>しぶや</rt></ruby>まで<ruby>何分<rt>なんぷん</rt></ruby>ぐらいかかりますか？", plain: "分かりました。渋谷まで何分ぐらいかかりますか？", hint: "Got it. About how many minutes does it take to Shibuya?", score: 2, tip: "✨ Classic JLPT N4 pattern: 「〜まで何分ぐらいかかりますか？」 (How long does it take to ~?)." },
+              { ruby: "<ruby>時間<rt>じかん</rt></ruby>はどのくらい？", plain: "時間はどのくらい？", hint: "How much time? (casual)", score: 1, tip: "👍 Understood, though adding 「かかりますか？」 keeps it polite with station staff." },
+              { ruby: "<ruby>今<rt>いま</rt></ruby><ruby>何時<rt>なんじ</rt></ruby>ですか？", plain: "今何時ですか？", hint: "What time is it right now?", score: 0, tip: "😅 「今何時」 asks the clock time—use 「何分ぐらいかかりますか？」 for travel duration!" }
+            ]
+          },
+          {
+            npcRuby: "だいたい7<ruby>分<rt>ふん</rt></ruby>ですよ。お<ruby>気<rt>き</rt></ruby>をつけて！",
+            npcPlain: "だいたい7分ですよ。お気をつけて！",
+            npcHint: "About 7 minutes. Take care!",
+            choices: [
+              { ruby: "<ruby>助<rt>たす</rt></ruby>かりました！ありがとうございます。", plain: "助かりました！ありがとうございます。", hint: "You really helped me! Thank you.", score: 2, tip: "✨ Native gold! 「助かりました (tasukarimashita)」 = 'You saved me / Huge help!'—Japanese people love hearing this." },
+              { ruby: "ありがとうございます。", plain: "ありがとうございます。", hint: "Thank you very much.", score: 1, tip: "👍 Always polite and appreciated!" },
+              { ruby: "さようなら、<ruby>先生<rt>せんせい</rt></ruby>。", plain: "さようなら、先生。", hint: "Goodbye, teacher.", score: 0, tip: "😄 Station staff aren't 「先生」—say 「ありがとうございます！」." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "anime_friend",
+        icon: "🎌",
+        title: "Anime & College Friend",
+        jpTitle: "友達とアニメの話",
+        level: "N4–N3",
+        badgeCls: "bg-violet-50 text-violet-700 border-violet-200",
+        setting: "Casual chat with your Japanese friend Kenji",
+        npcName: "Kenji (けんじ)",
+        npcAvatar: "🧑",
+        turns: [
+          {
+            npcRuby: "よっ、<ruby>久<rt>ひさ</rt></ruby>しぶり！<ruby>最近<rt>さいきん</rt></ruby><ruby>元気<rt>げんき</rt></ruby>？",
+            npcPlain: "よっ、久しぶり！最近元気？",
+            npcHint: "Hey, long time no see! Doing well lately?",
+            choices: [
+              { ruby: "おう、<ruby>久<rt>ひさ</rt></ruby>しぶり！めっちゃ<ruby>元気<rt>げんき</rt></ruby>だよ！", plain: "おう、久しぶり！めっちゃ元気だよ！", hint: "Hey, long time no see! Doing super well!", score: 2, tip: "✨ 100% real friend vibe! 「めっちゃ (meccha)」 = 'super/really' in everyday casual Japanese." },
+              { ruby: "はい、<ruby>元気<rt>げんき</rt></ruby>です。", plain: "はい、元気です。", hint: "Yes, I am well. (polite)", score: 1, tip: "👍 Polite and fine, though with close friends casual 「元気だよ！」 feels much warmer." },
+              { ruby: "はじめまして。", plain: "はじめまして。", hint: "Nice to meet you (first time).", score: 0, tip: "😅 「はじめまして」 is only for meeting someone for the first time!" }
+            ]
+          },
+          {
+            npcRuby: "<ruby>最近<rt>さいきん</rt></ruby>、おすすめのアニメある？",
+            npcPlain: "最近、おすすめのアニメある？",
+            npcHint: "Got any anime recommendations lately?",
+            choices: [
+              { ruby: "うん！『<ruby>呪術廻戦<rt>じゅじゅつかいせん</rt></ruby>』がめちゃくちゃ<ruby>面白<rt>おもしろ</rt></ruby>いよ！", plain: "うん！呪術廻戦がめちゃくちゃ面白いよ！", hint: "Yeah! Jujutsu Kaisen is insanely good!", score: 2, tip: "✨ Natural! Casual 「うん」 + 「めちゃくちゃ面白いよ」 sounds straight out of Tokyo." },
+              { ruby: "アニメは<ruby>面白<rt>おもしろ</rt></ruby>いです。", plain: "アニメは面白いです。", hint: "Anime is interesting.", score: 1, tip: "👍 Good, though naming one with 「〜が面白いよ！」 keeps the conversation flowing." },
+              { ruby: "アニメを<ruby>食<rt>た</rt></ruby>べます。", plain: "アニメを食べます。", hint: "I eat anime.", score: 0, tip: "😄 Remember: watch = 「観る (みる)」, eat = 「食べる (たべる)」!" }
+            ]
+          },
+          {
+            npcRuby: "それ<ruby>気<rt>き</rt></ruby>になってた！<ruby>今度<rt>こんど</rt></ruby>の<ruby>週末<rt>しゅうまつ</rt></ruby>、ラーメン<ruby>食<rt>た</rt></ruby>べに<ruby>行<rt>い</rt></ruby>かない？",
+            npcPlain: "それ気になってた！今度の週末、ラーメン食べに行かない？",
+            npcHint: "I've been curious about that one! Wanna go get ramen this weekend?",
+            choices: [
+              { ruby: "いいね！<ruby>行<rt>い</rt></ruby>こう<ruby>行<rt>い</rt></ruby>こう！", plain: "いいね！行こう行こう！", hint: "Sounds great! Let's definitely go!", score: 2, tip: "✨ Authentic casual Japanese! Repeating 「行こう行こう！」 shows genuine excitement." },
+              { ruby: "はい、<ruby>行<rt>い</rt></ruby>きます。", plain: "はい、行きます。", hint: "Yes, I will go.", score: 1, tip: "👍 Clear, though 「いいね！行こう！」 sounds way more natural with friends." },
+              { ruby: "ラーメンは<ruby>電車<rt>でんしゃ</rt></ruby>です。", plain: "ラーメンは電車です。", hint: "Ramen is a train.", score: 0, tip: "😄 Accept invitations casually with 「いいね！行こう！」." }
+            ]
+          },
+          {
+            npcRuby: "やった！<ruby>土曜日<rt>どようび</rt></ruby>の3<ruby>時<rt>じ</rt></ruby>に<ruby>渋谷駅<rt>しぶやえき</rt></ruby>でいい？",
+            npcPlain: "やった！土曜日の3時に渋谷駅でいい？",
+            npcHint: "Awesome! Is Saturday at 3 PM at Shibuya Station okay?",
+            choices: [
+              { ruby: "オッケー！ハチ<ruby>公前<rt>こうまえ</rt></ruby>で<ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせしよう！", plain: "オッケー！ハチ公前で待ち合わせしよう！", hint: "Okay! Let's meet in front of Hachiko!", score: 2, tip: "✨ Peak Tokyo local! 「ハチ公前 (Hachiko-mae)」 is the most famous meetup spot in Shibuya." },
+              { ruby: "いいですよ、3<ruby>時<rt>じ</rt></ruby>ですね。", plain: "いいですよ、3時ですね。", hint: "Sure, 3 o'clock.", score: 1, tip: "👍 Nice and clear!" },
+              { ruby: "<ruby>昨日<rt>きのう</rt></ruby>行きました。", plain: "昨日行きました。", hint: "I went yesterday.", score: 0, tip: "😅 He asked about this Saturday (土曜日)—reply with 「オッケー！」 or 「いいよ！」." }
+            ]
+          },
+          {
+            npcRuby: "了解！じゃあ、<ruby>土曜日<rt>どようび</rt></ruby>にね！またね〜！",
+            npcPlain: "了解！じゃあ、土曜日にね！またね〜！",
+            npcHint: "Got it! See you Saturday then! See ya~!",
+            choices: [
+              { ruby: "うん、<ruby>楽<rt>たの</rt></ruby>しみにしてる！またね〜！", plain: "うん、楽しみにしてる！またね〜！", hint: "Yeah, looking forward to it! See ya~!", score: 2, tip: "✨ Heartwarming & native! 「楽しみにしてる (tanoshimi ni shiteru)」 = 'Looking forward to it!'." },
+              { ruby: "じゃあね！", plain: "じゃあね！", hint: "See you!", score: 1, tip: "👍 Super common casual goodbye." },
+              { ruby: "お<ruby>疲れ様<rt>つかれさま</rt></ruby>でした、<ruby>社長<rt>しゃちょう</rt></ruby>。", plain: "お疲れ様でした、社長。", hint: "Good work today, CEO.", score: 0, tip: "😄 Way too formal for a college friend—use 「またね〜！」 or 「じゃあね！」." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DONE_KEY = "ks_roleplay_done_v1";
+    let rp2State = {
+      activeScene: null,
+      turnIdx: 0,
+      score: 0,
+      maxScore: 0,
+      answeredThisTurn: false,
+      tapsInScene: 0,
+      showFuri: true,
+      showHint: true,
+      doneIds: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+      if (Array.isArray(saved)) rp2State.doneIds = saved;
+    } catch (e) {}
+
+    function saveDoneIds() {
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(rp2State.doneIds)); } catch (e) {}
+    }
+
+    function formatJp(rubyHtml, plainTxt) {
+      return rp2State.showFuri ? rubyHtml : plainTxt;
+    }
+
+    function renderLobby() {
+      try {
+        rp2State.activeScene = null;
+        rp2State.tapsInScene = 0;
+        document.getElementById("rp2LobbyPanel")?.classList.remove("hidden");
+        document.getElementById("rp2ActivePanel")?.classList.add("hidden");
+        document.getElementById("rp2SummaryCard")?.classList.add("hidden");
+
+        const pill = document.getElementById("rp2CompletedPill");
+        if (pill) pill.textContent = `${rp2State.doneIds.length} / ${ROLEPLAY_SCENARIOS.length} Done`;
+
+        const grid = document.getElementById("rp2ScenarioGrid");
+        if (!grid) return;
+        grid.innerHTML = ROLEPLAY_SCENARIOS.map(sc => {
+          const done = rp2State.doneIds.includes(sc.id);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-2xl">${sc.icon}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${sc.badgeCls}">${sc.level}</span>
+                    ${done ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ Done</span>` : ""}
+                  </div>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900">${sc.title}</div>
+                <div class="text-xs font-bold text-teal-700">${sc.jpTitle}</div>
+                <div class="text-[11px] text-slate-500 leading-snug">${sc.setting}</div>
+              </div>
+              <button type="button" data-rp2-start="${sc.id}" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition">🎭 Start Scene (${sc.turns.length} Turns)</button>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-rp2-start]").forEach(btn => {
+          btn.addEventListener("click", () => startScene(btn.dataset.rp2Start));
+        });
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("roleplay", "renderLobby failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function appendBubble(who, avatar, name, rubyHtml, plainTxt, hintTxt, isUser) {
+      const thread = document.getElementById("rp2ChatThread");
+      if (!thread) return;
+      const row = document.createElement("div");
+      row.className = `flex items-start gap-2.5 ${isUser ? "justify-end" : "justify-start"}`;
+      row.innerHTML = isUser ? `
+        <div class="max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-600 text-white px-3.5 py-2.5 space-y-1 shadow-xs">
+          <div class="text-sm font-bold leading-relaxed rp2-jp-line" data-ruby="${rubyHtml.replace(/"/g, '&quot;')}" data-plain="${plainTxt.replace(/"/g, '&quot;')}">${formatJp(rubyHtml, plainTxt)}</div>
+          <div class="text-[11px] text-teal-100 rp2-hint-line ${rp2State.showHint ? "" : "hidden"}">${hintTxt}</div>
+          <button type="button" data-rp2-say="${plainTxt.replace(/"/g, '&quot;')}" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white">🔊 Hear</button>
+        </div>
+      ` : `
+        <span class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">${avatar}</span>
+        <div class="max-w-[82%] rounded-2xl rounded-tl-sm bg-slate-100 border border-slate-200 text-slate-900 px-3.5 py-2.5 space-y-1">
+          <div class="text-[10px] font-extrabold text-slate-500">${name}</div>
+          <div class="text-sm font-bold leading-relaxed rp2-jp-line" data-ruby="${rubyHtml.replace(/"/g, '&quot;')}" data-plain="${plainTxt.replace(/"/g, '&quot;')}">${formatJp(rubyHtml, plainTxt)}</div>
+          <div class="text-[11px] text-slate-600 rp2-hint-line ${rp2State.showHint ? "" : "hidden"}">${hintTxt}</div>
+          <button type="button" data-rp2-say="${plainTxt.replace(/"/g, '&quot;')}" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">🔊 Listen</button>
+        </div>
+      `;
+      row.querySelector("[data-rp2-say]")?.addEventListener("click", (e) => {
+        try { if (typeof speakJapanese === "function") speakJapanese(e.currentTarget.dataset.rp2Say); } catch (err) {}
+      });
+      thread.appendChild(row);
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    function refreshLiveToggles() {
+      const fBtn = document.getElementById("rp2FuriToggle");
+      const hBtn = document.getElementById("rp2HintToggle");
+      if (fBtn) fBtn.textContent = rp2State.showFuri ? "あ Furi: ON" : "あ Furi: OFF";
+      if (hBtn) hBtn.textContent = rp2State.showHint ? "🌐 Hint: ON" : "🌐 Hint: OFF";
+      document.querySelectorAll("#view-roleplay .rp2-jp-line").forEach(el => {
+        el.innerHTML = rp2State.showFuri ? el.dataset.ruby : el.dataset.plain;
+      });
+      document.querySelectorAll("#view-roleplay .rp2-hint-line").forEach(el => {
+        el.classList.toggle("hidden", !rp2State.showHint);
+      });
+    }
+
+    function renderTurn() {
+      try {
+        const sc = rp2State.activeScene;
+        if (!sc) return;
+        const turn = sc.turns[rp2State.turnIdx];
+        if (!turn) { showSummary(); return; }
+
+        rp2State.answeredThisTurn = false;
+        document.getElementById("rp2ActiveProgress").textContent = `Turn ${rp2State.turnIdx + 1} / ${sc.turns.length}`;
+        document.getElementById("rp2TipBox")?.classList.add("hidden");
+        document.getElementById("rp2ChoicesWrap")?.classList.remove("hidden");
+
+        appendBubble("npc", sc.npcAvatar, sc.npcName, turn.npcRuby, turn.npcPlain, turn.npcHint, false);
+
+        // Shuffle choices cleanly
+        const shuffled = turn.choices.map((c, idx) => Object.assign({ _idx: idx }, c));
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        const list = document.getElementById("rp2ChoicesList");
+        if (list) {
+          list.innerHTML = shuffled.map((ch, i) => `
+            <button type="button" data-rp2-ch="${i}" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 text-left transition space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900 rp2-jp-line" data-ruby="${ch.ruby.replace(/"/g, '&quot;')}" data-plain="${ch.plain.replace(/"/g, '&quot;')}">${formatJp(ch.ruby, ch.plain)}</div>
+              <div class="text-[11px] text-slate-500 rp2-hint-line ${rp2State.showHint ? "" : "hidden"}">${ch.hint}</div>
+            </button>
+          `).join("");
+
+          list.querySelectorAll("[data-rp2-ch]").forEach((btn, idx) => {
+            btn.addEventListener("click", () => handleChoicePick(shuffled[idx]));
+          });
+        }
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("roleplay", "renderTurn failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function handleChoicePick(choice) {
+      try {
+        if (rp2State.answeredThisTurn || !rp2State.activeScene) return;
+        rp2State.answeredThisTurn = true;
+        rp2State.tapsInScene += 1;
+        rp2State.score += choice.score;
+
+        appendBubble("user", "🙋", "You", choice.ruby, choice.plain, choice.hint, true);
+        document.getElementById("rp2ChoicesWrap")?.classList.add("hidden");
+
+        const tipBox = document.getElementById("rp2TipBox");
+        const tipTitle = document.getElementById("rp2TipTitle");
+        const tipText = document.getElementById("rp2TipText");
+        const nextBtn = document.getElementById("rp2NextTurnBtn");
+        if (tipBox && tipTitle && tipText) {
+          const cls = choice.score === 2
+            ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+            : (choice.score === 1 ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-rose-50 border-rose-200 text-rose-900");
+          tipBox.className = `rounded-2xl border p-3.5 space-y-2 ${cls}`;
+          tipTitle.textContent = choice.score === 2 ? "🌟 Most Natural Reply! (+2)" : (choice.score === 1 ? "👍 Good & Polite (+1)" : "💡 Cultural Tip (+0)");
+          tipText.textContent = choice.tip;
+          if (nextBtn) {
+            nextBtn.textContent = (rp2State.turnIdx + 1 >= rp2State.activeScene.turns.length) ? "🏁 Finish Scene →" : "Continue →";
+          }
+          tipBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("roleplay", "handleChoicePick failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function showSummary() {
+      const sc = rp2State.activeScene;
+      if (!sc) return;
+      if (!rp2State.doneIds.includes(sc.id)) {
+        rp2State.doneIds.push(sc.id);
+        saveDoneIds();
+      }
+      const pct = rp2State.maxScore > 0 ? Math.round((rp2State.score / rp2State.maxScore) * 100) : 100;
+      const stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 55 ? "⭐⭐" : "⭐");
+      document.getElementById("rp2ActivePanel")?.classList.add("hidden");
+      document.getElementById("rp2SummaryCard")?.classList.remove("hidden");
+      document.getElementById("rp2SumStars").textContent = stars;
+      document.getElementById("rp2SumTitle").textContent = `${sc.icon} ${sc.title} Completed!`;
+      document.getElementById("rp2SumText").textContent = `Naturalness Score: ${rp2State.score} / ${rp2State.maxScore} (${pct}%)`;
+      rp2State.tapsInScene = 0;
+    }
+
+    function startScene(sceneId) {
+      const sc = ROLEPLAY_SCENARIOS.find(x => x.id === sceneId);
+      if (!sc) return;
+      rp2State.activeScene = sc;
+      rp2State.turnIdx = 0;
+      rp2State.score = 0;
+      rp2State.maxScore = sc.turns.length * 2;
+      rp2State.tapsInScene = 0;
+
+      document.getElementById("rp2LobbyPanel")?.classList.add("hidden");
+      document.getElementById("rp2SummaryCard")?.classList.add("hidden");
+      document.getElementById("rp2ActivePanel")?.classList.remove("hidden");
+      document.getElementById("rp2ActiveIcon").textContent = sc.icon;
+      document.getElementById("rp2ActiveTitle").textContent = sc.title;
+      const thread = document.getElementById("rp2ChatThread");
+      if (thread) thread.innerHTML = "";
+      refreshLiveToggles();
+      renderTurn();
+    }
+
+    // Wire UI Controls
+    document.getElementById("roleplayDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && window._rp2NeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("roleplayBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("rp2InlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+    });
+    document.getElementById("rp2FuriToggle")?.addEventListener("click", () => {
+      rp2State.showFuri = !rp2State.showFuri;
+      refreshLiveToggles();
+    });
+    document.getElementById("rp2HintToggle")?.addEventListener("click", () => {
+      rp2State.showHint = !rp2State.showHint;
+      refreshLiveToggles();
+    });
+    document.getElementById("rp2NextTurnBtn")?.addEventListener("click", () => {
+      rp2State.turnIdx += 1;
+      renderTurn();
+    });
+    document.getElementById("rp2ReplayBtn")?.addEventListener("click", () => {
+      if (rp2State.activeScene) startScene(rp2State.activeScene.id);
+    });
+    document.getElementById("rp2AllScenesBtn")?.addEventListener("click", renderLobby);
+
+    // Expose hooks for Exit Guard & Watchdog
+    window.ROLEPLAY_SCENARIOS = ROLEPLAY_SCENARIOS;
+    window._rp2IsSceneActive = () => !!(rp2State.activeScene && !document.getElementById("rp2ActivePanel")?.classList.contains("hidden"));
+    window._rp2NeedsExitGuard = () => !!(window._rp2IsSceneActive() && rp2State.tapsInScene > 0);
+    window._rp2ExitToLobby = renderLobby;
+    window.renderRoleplayView = function renderRoleplayView() {
+      if (!window._rp2IsSceneActive()) renderLobby();
     };
   })();
   </script>
