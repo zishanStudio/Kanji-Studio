@@ -1183,6 +1183,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="slang" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-fuchsia-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🔥</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Anime &amp; Daily Slang (スラング)</div>
+                <div class="text-[11px] text-slate-500">32 Real Expressions · Safety Meter &amp; Quiz</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1706,6 +1714,21 @@
           </div>
         </div>
         <span class="text-xs font-bold text-teal-600 shrink-0">Play ›</span>
+      </button>
+
+      <!-- Anime & Daily Slang Corner (Feature #4 — 100% Offline) -->
+      <button id="homeSlangBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-fuchsia-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🔥</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Anime &amp; Daily Slang</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 shrink-0">スラング · NEW</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">32 Real Expressions · Safety Meter · Vibe Quiz</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-fuchsia-600 shrink-0">Explore ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -2594,6 +2617,105 @@
         <div class="flex items-center justify-center gap-2 pt-1">
           <button id="rp2ReplayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shadow-sm">🔄 Replay Scene</button>
           <button id="rp2AllScenesBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">🎭 All Scenarios</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANIME & DAILY SLANG CORNER (Feature #4 — 100% Offline) -->
+    <section id="view-slang" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="slangDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Anime &amp; Daily Slang <span class="text-fuchsia-600">スラング</span></h2>
+            <p class="text-xs text-slate-500">32 Real-World Expressions · Safety Meter · Audio</p>
+          </div>
+        </div>
+        <button id="slangBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-sm shrink-0">← Back</button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="slangTabBrowse" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-xs transition">🔥 Explore (32)</button>
+          <button id="slangTabQuiz" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚡ Slang Quiz</button>
+        </div>
+        <span id="slangSavedPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">⭐ 0 Saved</span>
+      </div>
+
+      <!-- 1. EXPLORE PANEL -->
+      <div id="slangBrowsePanel" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+          <input id="slangSearchInput" type="text" placeholder="Search やばい, めっちゃ, oshi, vibe..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-400">
+          <div class="flex items-center gap-1.5 flex-wrap" id="slangCatFilters">
+            <button data-slang-cat="all" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-fuchsia-600 text-white">All (32)</button>
+            <button data-slang-cat="anime" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">🎌 Anime</button>
+            <button data-slang-cat="daily" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">🗣️ Daily Tokyo</button>
+            <button data-slang-cat="genz" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">🔥 Gen-Z</button>
+            <button data-slang-cat="friends" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">🤝 Friends</button>
+            <button data-slang-cat="saved" type="button" class="slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">⭐ Saved</button>
+          </div>
+        </div>
+        <div id="slangCardsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 2. SLANG QUIZ PANEL (Setup Lobby -> Active Arena -> Summary) -->
+      <div id="slangQuizPanel" class="hidden space-y-3">
+        <!-- Quiz Setup Lobby -->
+        <div id="slangQuizSetup" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">⚡ Slang Vibe Check Quiz</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Test if you understand real anime &amp; street Japanese (10 Questions)</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Choose Category</div>
+            <div class="flex items-center gap-1.5 flex-wrap" id="slangQuizCatPills">
+              <button data-sq-cat="all" type="button" class="sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white">All Mix (32)</button>
+              <button data-sq-cat="anime" type="button" class="sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">🎌 Anime</button>
+              <button data-sq-cat="daily" type="button" class="sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">🗣️ Daily</button>
+              <button data-sq-cat="genz" type="button" class="sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">🔥 Gen-Z</button>
+              <button data-sq-cat="friends" type="button" class="sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">🤝 Friends</button>
+            </div>
+          </div>
+          <button id="slangStartQuizBtn" type="button" class="w-full py-3 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-extrabold shadow-sm transition">⚡ Start Slang Quiz</button>
+        </div>
+
+        <!-- Quiz Active Arena -->
+        <div id="slangQuizActive" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="sqProgressTxt" class="text-xs font-extrabold text-fuchsia-700">Q 1 / 10</span>
+              <span id="sqScoreTxt" class="text-xs font-bold text-slate-600">Score: 0</span>
+            </div>
+            <button id="sqInlineExitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold">✕ Exit</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="sqCatBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">🎌 Anime</span>
+              <button id="sqSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 Listen</button>
+            </div>
+            <div class="text-center py-2">
+              <div id="sqPromptJp" class="text-3xl sm:text-4xl font-extrabold text-slate-900">やばい</div>
+              <div id="sqPromptSub" class="text-xs font-semibold text-slate-500 mt-1">やばい · yabai</div>
+            </div>
+            <div id="sqOptsGrid" class="grid grid-cols-1 gap-2"></div>
+            <div id="sqFeedbackBox" class="hidden rounded-xl border p-3.5 space-y-2">
+              <div id="sqFeedbackTitle" class="text-xs font-extrabold"></div>
+              <div id="sqFeedbackDetail" class="text-xs leading-relaxed"></div>
+              <button id="sqNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-extrabold">Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Summary -->
+        <div id="slangQuizSummary" class="hidden bg-white rounded-2xl border border-fuchsia-200 p-5 shadow-sm text-center space-y-3">
+          <div class="text-3xl">🔥</div>
+          <div class="text-lg font-extrabold text-slate-900">Slang Quiz Complete!</div>
+          <div id="sqSummaryText" class="text-sm font-semibold text-slate-600"></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="sqPlayAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-xs font-extrabold shadow-sm">⚡ Play Again</button>
+            <button id="sqBackSetupBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">⚙️ Change Category</button>
+          </div>
         </div>
       </div>
     </section>
@@ -9359,7 +9481,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -9428,6 +9550,8 @@
         document.getElementById("view-conjugation").classList.remove("hidden");
       } else if (state.activeTab === "roleplay") {
         document.getElementById("view-roleplay").classList.remove("hidden");
+      } else if (state.activeTab === "slang") {
+        document.getElementById("view-slang").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -9766,6 +9890,7 @@
         else if (state.activeTab === "kanji-formulas" && typeof window.renderKanjiFormulasView === "function") window.renderKanjiFormulasView();
         else if (state.activeTab === "conjugation" && typeof window.renderConjugationGymView === "function") window.renderConjugationGymView();
         else if (state.activeTab === "roleplay" && typeof window.renderRoleplayView === "function") window.renderRoleplayView();
+        else if (state.activeTab === "slang" && typeof window.renderSlangCornerView === "function") window.renderSlangCornerView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17356,6 +17481,8 @@
             state.activeTab = "mocktest";
           } else if (act === "phrases") {
             state.activeTab = "phrases";
+          } else if (act === "slang") {
+            state.activeTab = "slang";
           } else if (act === "roleplay") {
             state.activeTab = "roleplay";
           } else if (act === "conjugation") {
@@ -23281,6 +23408,8 @@
     if (homeConjBtn) homeConjBtn.addEventListener("click", () => openTab("conjugation"));
     const homeRp2Btn = document.getElementById("homeRoleplayBtn");
     if (homeRp2Btn) homeRp2Btn.addEventListener("click", () => openTab("roleplay"));
+    const homeSlangBtn = document.getElementById("homeSlangBtn");
+    if (homeSlangBtn) homeSlangBtn.addEventListener("click", () => openTab("slang"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -25929,6 +26058,20 @@
         return true;
       }
 
+      // 0c. Anime & Daily Slang active quiz (0 taps -> 1-tap back to Quiz Setup; 1+ tap -> Resume/Exit Popup)
+      if (state.activeTab === "slang" && typeof window._slangIsQuizActive === "function" && window._slangIsQuizActive()) {
+        if (typeof window._slangNeedsExitGuard === "function" && window._slangNeedsExitGuard()) {
+          openUniversalTestPause("Slang Vibe Quiz", () => {
+            clearTabInteraction("slang");
+            if (typeof window._slangExitQuiz === "function") window._slangExitQuiz(true);
+          }, null);
+          return true;
+        }
+        clearTabInteraction("slang");
+        if (typeof window._slangExitQuiz === "function") window._slangExitQuiz(false);
+        return true;
+      }
+
       // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         if (!window._ksQuizInteracted.listening) {
@@ -26091,7 +26234,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -31478,6 +31621,11 @@
             name: "Roleplay Scenarios Engine",
             ok: Array.isArray(window.ROLEPLAY_SCENARIOS) && window.ROLEPLAY_SCENARIOS.length >= 4 && typeof window.renderRoleplayView === "function",
             detail: Array.isArray(window.ROLEPLAY_SCENARIOS) ? `${window.ROLEPLAY_SCENARIOS.length} Scenes · Offline Ready` : "Unavailable"
+          },
+          {
+            name: "Anime & Slang Corner",
+            ok: Array.isArray(window.ANIME_SLANG_ITEMS) && window.ANIME_SLANG_ITEMS.length >= 30 && typeof window.renderSlangCornerView === "function",
+            detail: Array.isArray(window.ANIME_SLANG_ITEMS) ? `${window.ANIME_SLANG_ITEMS.length} Expressions · Verified` : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -32899,6 +33047,348 @@
     window._rp2ExitToLobby = renderLobby;
     window.renderRoleplayView = function renderRoleplayView() {
       if (!window._rp2IsSceneActive()) renderLobby();
+    };
+  })();
+  </script>
+
+  <!-- ANIME & DAILY SLANG CORNER ENGINE (Feature #4 — 100% Offline) -->
+  <script>
+  (function initAnimeSlangCorner() {
+    const ANIME_SLANG_ITEMS = [
+      // Anime Classics (8)
+      { id: "yabai", jp: "やばい", kana: "やばい", romaji: "yabai", meaning: "Insane / Crazy / Awesome / Oh no!", cat: "anime", safety: "yellow", safetyTxt: "🟡 Casual Only (Friends)", textbook: "すごい / 危ない", exJp: "このラーメン、やばいほど美味しい！", exEn: "This ramen is insanely delicious!" },
+      { id: "masaka", jp: "まさか", kana: "まさか", romaji: "masaka", meaning: "No way! / Don't tell me...", cat: "anime", safety: "green", safetyTxt: "🟢 Safe Everyday", textbook: "ありえない", exJp: "まさか、テストに合格したの！？", exEn: "No way, you actually passed the test?!" },
+      { id: "makasete", jp: "任せて！", kana: "まかせて", romaji: "makasete", meaning: "Leave it to me!", cat: "anime", safety: "green", safetyTxt: "🟢 Safe with Friends", textbook: "お任せください", exJp: "大丈夫、僕に任せて！", exEn: "Don't worry, leave it to me!" },
+      { id: "shouganai", jp: "しょうがない", kana: "しょうがない", romaji: "shouganai", meaning: "It can't be helped / Oh well", cat: "anime", safety: "green", safetyTxt: "🟢 Safe Everyday", textbook: "仕方がない", exJp: "雨だからしょうがないね。", exEn: "It's raining, so it can't be helped." },
+      { id: "naruhodo", jp: "なるほど", kana: "なるほど", romaji: "naruhodo", meaning: "I see! / That makes sense!", cat: "anime", safety: "yellow", safetyTxt: "🟡 Peer/Casual (Avoid to Boss)", textbook: "おっしゃる通りです", exJp: "なるほど、そういう意味か！", exEn: "I see, so that's what it means!" },
+      { id: "urusai", jp: "うるさい", kana: "うるさい", romaji: "urusai", meaning: "Noisy! / Shut up!", cat: "anime", safety: "red", safetyTxt: "🔴 Rude — Anime / Close Friends Only", textbook: "静かにしてください", exJp: "もう、うるさいなあ！", exEn: "Ugh, you're so noisy!" },
+      { id: "temee", jp: "てめえ / お前", kana: "てめえ", romaji: "temee / omae", meaning: "You bastard! / Hey you (rough)", cat: "anime", safety: "red", safetyTxt: "🔴 Anime Only — NEVER use in real life!", textbook: "あなた / [Name]さん", exJp: "てめえ、何やってんだ！", exEn: "Hey you, what do you think you're doing!" },
+      { id: "baka", jp: "バカ / アホ", kana: "ばか", romaji: "baka / aho", meaning: "Idiot / Silly (teasing or insult)", cat: "anime", safety: "red", safetyTxt: "🔴 Close Friends / Anime Only", textbook: "気をつけて", exJp: "バカだなあ、傘忘れたの？", exEn: "Silly, you forgot your umbrella?" },
+
+      // Daily Tokyo Casual (8)
+      { id: "meccha", jp: "めっちゃ", kana: "めっちゃ", romaji: "meccha", meaning: "Super / Really / So much", cat: "daily", safety: "yellow", safetyTxt: "🟡 Casual Everyday", textbook: "とても / 非常に", exJp: "今日めっちゃ寒いね！", exEn: "It's super cold today, right!" },
+      { id: "majide", jp: "マジで？", kana: "まじで", romaji: "maji de?", meaning: "Seriously?! / For real?!", cat: "daily", safety: "yellow", safetyTxt: "🟡 Casual Friends", textbook: "本当ですか？", exJp: "マジで？日本に行くの？", exEn: "For real?! You're going to Japan?" },
+      { id: "ryoukai", jp: "了解 / りょ", kana: "りょうかい", romaji: "ryoukai / ryo", meaning: "Roger / Got it / Copy that", cat: "daily", safety: "green", safetyTxt: "🟢 Safe with Peers (りょ = text slang)", textbook: "承知しました", exJp: "3時に駅ね？了解！", exEn: "Station at 3? Got it!" },
+      { id: "uso", jp: "うそ！", kana: "うそ", romaji: "uso!", meaning: "No way! / You're kidding!", cat: "daily", safety: "green", safetyTxt: "🟢 Safe Casual Reaction", textbook: "信じられません", exJp: "うそ！それ本当？", exEn: "No way! Is that true?" },
+      { id: "toriaezu", jp: "とりあえず", kana: "とりあえず", romaji: "toriaezu", meaning: "For now / First of all", cat: "daily", safety: "green", safetyTxt: "🟢 Safe Everyday (#1 Izakaya word)", textbook: "まず最初に", exJp: "とりあえず、コーヒーにしよう。", exEn: "For now, let's get coffee." },
+      { id: "bimyou", jp: "微妙", kana: "びみょう", romaji: "bimyou", meaning: "Meh / Kinda iffy / Not great", cat: "daily", safety: "yellow", safetyTxt: "🟡 Casual Honest Reaction", textbook: "あまり良くない", exJp: "あの映画、ちょっと微妙だった。", exEn: "That movie was kinda meh." },
+      { id: "otsukare", jp: "お疲れ！", kana: "おつかれ", romaji: "otsukare!", meaning: "Good work today! / Hey (after class/work)", cat: "daily", safety: "green", safetyTxt: "🟢 Safe with Friends/Classmates", textbook: "お疲れ様でした", exJp: "今日もバイトお疲れ！", exEn: "Good work at your part-time job today!" },
+      { id: "chotto", jp: "ちょっと…", kana: "ちょっと", romaji: "chotto...", meaning: "Um, that's a bit... (polite 'No')", cat: "daily", safety: "green", safetyTxt: "🟢 Essential Japanese Politeness!", textbook: "すみません、難しいです", exJp: "明日はちょっと…", exEn: "Tomorrow is a bit... (can't make it)." },
+
+      // Gen-Z & Internet Reactions (8)
+      { id: "emoi", jp: "エモい", kana: "えもい", romaji: "emoi", meaning: "Nostalgic / Aesthetic / Hits in the feels", cat: "genz", safety: "green", safetyTxt: "🟢 Trendy & Safe", textbook: "感動的 / 懐かしい", exJp: "夕焼けの海、めっちゃエモい！", exEn: "The ocean at sunset is so aesthetic/nostalgic!" },
+      { id: "oshi", jp: "推し", kana: "おし", romaji: "oshi", meaning: "Favorite character / Idol / Bias", cat: "genz", safety: "green", safetyTxt: "🟢 Super Popular & Safe", textbook: "一番好きなキャラ", exJp: "私の推しは五条悟です！", exEn: "My favorite character (oshi) is Satoru Gojo!" },
+      { id: "toutoi", jp: "尊い", kana: "とうとい", romaji: "toutoi", meaning: "Too precious! / Pure perfection!", cat: "genz", safety: "green", safetyTxt: "🟢 Anime Fandom Favorite", textbook: "素晴らしい", exJp: "このシーン、尊すぎる…！", exEn: "This scene is way too precious...!" },
+      { id: "kusa", jp: "草 / www", kana: "くさ", romaji: "kusa", meaning: "LOL / LMAO (www looks like grass)", cat: "genz", safety: "yellow", safetyTxt: "🟡 Texting / Online Slang", textbook: "面白い / 笑", exJp: "それ面白すぎて草", exEn: "That's so funny LOL" },
+      { id: "gachi", jp: "ガチ", kana: "がち", romaji: "gachi", meaning: "Legit / 100% serious / Hardcore", cat: "genz", safety: "yellow", safetyTxt: "🟡 Casual Youth Slang", textbook: "本気", exJp: "日本語の勉強、ガチで頑張る！", exEn: "I'm going to study Japanese seriously for real!" },
+      { id: "kami", jp: "神", kana: "かみ", romaji: "kami", meaning: "God-tier / GOAT / Masterpiece", cat: "genz", safety: "green", safetyTxt: "🟢 Fun Compliment", textbook: "最高 / 素晴らしい", exJp: "このアニメの曲、神すぎる！", exEn: "This anime song is god-tier!" },
+      { id: "sorena", jp: "それな", kana: "それな", romaji: "sore na", meaning: "Right?! / Facts! / I totally agree!", cat: "genz", safety: "yellow", safetyTxt: "🟡 Friends & Texting", textbook: "本当にそうですね", exJp: "月曜日って眠いよね。— それな！", exEn: "Mondays are so sleepy. — Facts!" },
+      { id: "donmai", jp: "ドンマイ", kana: "どんまい", romaji: "donmai", meaning: "Don't mind / Shake it off / No worries!", cat: "genz", safety: "green", safetyTxt: "🟢 Encouraging & Friendly", textbook: "気にしないでください", exJp: "ミスしてもドンマイ！次頑張ろう！", exEn: "Don't sweat the mistake! Let's crush the next one!" },
+
+      // Friend & Hangout (8)
+      { id: "saikou", jp: "最高！", kana: "さいこう", romaji: "saikou!", meaning: "The best! / Amazing!", cat: "friends", safety: "green", safetyTxt: "🟢 Safe Everywhere", textbook: "とても良いです", exJp: "日本の夏祭り、最高だった！", exEn: "Japan's summer festival was the best!" },
+      { id: "iijan", jp: "いいじゃん！", kana: "いいじゃん", romaji: "ii jan!", meaning: "Nice! / Looks great! / Why not!", cat: "friends", safety: "yellow", safetyTxt: "🟡 Casual Friends", textbook: "いいですね", exJp: "新しいスニーカー、いいじゃん！", exEn: "Your new sneakers look awesome!" },
+      { id: "ukeru", jp: "ウケる！", kana: "うける", romaji: "ukeru!", meaning: "Hilarious! / Cracking me up!", cat: "friends", safety: "yellow", safetyTxt: "🟡 Casual Friends", textbook: "とても面白い", exJp: "その話、めっちゃウケる！", exEn: "That story is hilarious!" },
+      { id: "darui", jp: "だるい", kana: "だるい", romaji: "darui", meaning: "Ugh, so tiring / Can't be bothered", cat: "friends", safety: "yellow", safetyTxt: "🟡 Casual Venting", textbook: "疲れた / 面倒です", exJp: "宿題多すぎてだるい〜。", exEn: "Too much homework, I'm so drained~" },
+      { id: "matane", jp: "またね！", kana: "またね", romaji: "mata ne!", meaning: "See ya later!", cat: "friends", safety: "green", safetyTxt: "🟢 Friendly Goodbye", textbook: "またお会いしましょう", exJp: "今日楽しかった！またね！", exEn: "Today was fun! See ya!" },
+      { id: "ojama", jp: "お邪魔します", kana: "おじゃまします", romaji: "ojama shimasu", meaning: "Excuse me for intruding (entering a home)", cat: "friends", safety: "green", safetyTxt: "🟢 Essential Japanese Etiquette!", textbook: "失礼します", exJp: "わあ、広い部屋！お邪魔します！", exEn: "Whoa, spacious room! Thanks for having me!" },
+      { id: "sasuga", jp: "さすが！", kana: "さすが", romaji: "sasuga!", meaning: "As expected of you! / Classic you!", cat: "friends", safety: "green", safetyTxt: "🟢 Awesome Compliment", textbook: "素晴らしいですね", exJp: "100点取ったの？さすが！", exEn: "You got 100%? Expected nothing less!" },
+      { id: "yatta", jp: "やったー！", kana: "やったー", romaji: "yattaa!", meaning: "Yay! / I did it! / Let's go!", cat: "friends", safety: "green", safetyTxt: "🟢 Pure Joy Expression", textbook: "嬉しいです", exJp: "やったー！JLPT N4受かった！", exEn: "Yay! I passed JLPT N4!" }
+    ];
+
+    const CAT_LABELS = {
+      anime: "🎌 Anime",
+      daily: "🗣️ Daily Tokyo",
+      genz: "🔥 Gen-Z",
+      friends: "🤝 Friends"
+    };
+
+    const SAVED_KEY = "ks_slang_saved_v1";
+    let slangState = {
+      tab: "browse",
+      cat: "all",
+      query: "",
+      savedIds: [],
+      quizCat: "all",
+      quizActive: false,
+      quizQs: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizTaps: 0
+    };
+
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      if (Array.isArray(s)) slangState.savedIds = s;
+    } catch (e) {}
+
+    function saveSlangBookmarks() {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(slangState.savedIds)); } catch (e) {}
+      const pill = document.getElementById("slangSavedPill");
+      if (pill) pill.textContent = `⭐ ${slangState.savedIds.length} Saved`;
+    }
+
+    function renderBrowseCards() {
+      try {
+        saveSlangBookmarks();
+        const listEl = document.getElementById("slangCardsList");
+        if (!listEl) return;
+        const q = slangState.query.trim().toLowerCase();
+        const items = ANIME_SLANG_ITEMS.filter(it => {
+          if (slangState.cat === "saved" && !slangState.savedIds.includes(it.id)) return false;
+          if (slangState.cat !== "all" && slangState.cat !== "saved" && it.cat !== slangState.cat) return false;
+          if (!q) return true;
+          return (it.jp + " " + it.kana + " " + it.romaji + " " + it.meaning + " " + it.exJp + " " + it.exEn).toLowerCase().includes(q);
+        });
+
+        if (!items.length) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">${slangState.cat === "saved" ? "No saved slang yet — tap ⭐ on any card to bookmark it!" : "No matching expressions found."}</div>`;
+          return;
+        }
+
+        const safetyBg = {
+          green: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          yellow: "bg-amber-50 text-amber-800 border-amber-200",
+          red: "bg-rose-50 text-rose-700 border-rose-200"
+        };
+
+        listEl.innerHTML = items.map(it => {
+          const isSaved = slangState.savedIds.includes(it.id);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-lg font-extrabold text-slate-900">${it.jp}</span>
+                    <span class="text-xs font-semibold text-slate-500">${it.romaji}</span>
+                  </div>
+                  <div class="text-xs font-extrabold text-fuchsia-700 mt-0.5">${it.meaning}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-slang-say="${it.kana}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700" title="Listen">🔊</button>
+                  <button type="button" data-slang-save="${it.id}" class="px-2 py-1 rounded-lg border text-xs font-bold ${isSaved ? "bg-amber-50 border-amber-300 text-amber-700" : "bg-white border-slate-200 text-slate-500"}" title="Bookmark">${isSaved ? "⭐" : "☆"}</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-extrabold">
+                <span class="px-2 py-0.5 rounded-full border ${safetyBg[it.safety]}">${it.safetyTxt}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Textbook: ${it.textbook}</span>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800">${it.exJp}</div>
+                  <div class="text-[11px] text-slate-500">${it.exEn}</div>
+                </div>
+                <button type="button" data-slang-say="${it.exJp}" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shrink-0">🔊</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-slang-say]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            try { if (typeof speakJapanese === "function") speakJapanese(btn.dataset.slangSay); } catch (e) {}
+          });
+        });
+        listEl.querySelectorAll("[data-slang-save]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.slangSave;
+            if (slangState.savedIds.includes(id)) slangState.savedIds = slangState.savedIds.filter(x => x !== id);
+            else slangState.savedIds.push(id);
+            renderBrowseCards();
+          });
+        });
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("slang_corner", "renderBrowseCards failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function showQuizSetup() {
+      slangState.quizActive = false;
+      slangState.quizTaps = 0;
+      document.getElementById("slangQuizSetup")?.classList.remove("hidden");
+      document.getElementById("slangQuizActive")?.classList.add("hidden");
+      document.getElementById("slangQuizSummary")?.classList.add("hidden");
+    }
+
+    function showQuizSummary() {
+      slangState.quizActive = false;
+      slangState.quizTaps = 0;
+      document.getElementById("slangQuizSetup")?.classList.add("hidden");
+      document.getElementById("slangQuizActive")?.classList.add("hidden");
+      const total = slangState.quizQs.length || 1;
+      const pct = Math.round((slangState.quizScore / total) * 100);
+      document.getElementById("sqSummaryText").textContent = `Score: ${slangState.quizScore} / ${total} (${pct}% Street Fluency!)`;
+      document.getElementById("slangQuizSummary")?.classList.remove("hidden");
+    }
+
+    function startSlangQuiz() {
+      try {
+        const pool = ANIME_SLANG_ITEMS.filter(it => slangState.quizCat === "all" || it.cat === slangState.quizCat);
+        const shuffled = pool.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        slangState.quizQs = shuffled.slice(0, Math.min(10, shuffled.length));
+        slangState.quizIdx = 0;
+        slangState.quizScore = 0;
+        slangState.quizTaps = 0;
+        slangState.quizActive = true;
+
+        document.getElementById("slangQuizSetup")?.classList.add("hidden");
+        document.getElementById("slangQuizSummary")?.classList.add("hidden");
+        document.getElementById("slangQuizActive")?.classList.remove("hidden");
+        renderQuizQ();
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("slang_corner", "startSlangQuiz failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function renderQuizQ() {
+      const q = slangState.quizQs[slangState.quizIdx];
+      if (!q) { showQuizSummary(); return; }
+      slangState.quizAnswered = false;
+      document.getElementById("sqProgressTxt").textContent = `Q ${slangState.quizIdx + 1} / ${slangState.quizQs.length}`;
+      document.getElementById("sqScoreTxt").textContent = `Score: ${slangState.quizScore}`;
+      document.getElementById("sqCatBadge").textContent = CAT_LABELS[q.cat] || "🔥 Slang";
+      document.getElementById("sqPromptJp").textContent = q.jp;
+      document.getElementById("sqPromptSub").textContent = `${q.kana} · ${q.romaji}`;
+      document.getElementById("sqFeedbackBox")?.classList.add("hidden");
+
+      const others = ANIME_SLANG_ITEMS.filter(x => x.id !== q.id);
+      for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+      const opts = [{ meaning: q.meaning, isCorrect: true }, ...others.slice(0, 3).map(x => ({ meaning: x.meaning, isCorrect: false }))];
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+
+      const grid = document.getElementById("sqOptsGrid");
+      if (grid) {
+        grid.innerHTML = opts.map((o, idx) => `
+          <button type="button" data-sq-opt="${idx}" data-correct="${o.isCorrect ? "1" : "0"}" class="sq-opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-fuchsia-50 hover:border-fuchsia-300 text-xs sm:text-sm font-bold text-slate-800 text-left transition">${o.meaning}</button>
+        `).join("");
+        grid.querySelectorAll(".sq-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => handleQuizPick(btn, q));
+        });
+      }
+    }
+
+    function handleQuizPick(btn, q) {
+      if (slangState.quizAnswered) return;
+      slangState.quizAnswered = true;
+      slangState.quizTaps += 1;
+      const isRight = btn.dataset.correct === "1";
+      if (isRight) slangState.quizScore += 1;
+      document.getElementById("sqScoreTxt").textContent = `Score: ${slangState.quizScore}`;
+
+      document.querySelectorAll("#sqOptsGrid .sq-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "1") b.className = "sq-opt-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-extrabold text-left";
+        else if (b === btn && !isRight) b.className = "sq-opt-btn p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-xs sm:text-sm font-extrabold text-left";
+      });
+
+      const fb = document.getElementById("sqFeedbackBox");
+      const ft = document.getElementById("sqFeedbackTitle");
+      const fd = document.getElementById("sqFeedbackDetail");
+      const nb = document.getElementById("sqNextBtn");
+      if (fb && ft && fd) {
+        fb.className = `rounded-xl border p-3.5 space-y-2 ${isRight ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
+        ft.textContent = isRight ? `✅ Nice! ${q.jp} = ${q.meaning}` : `❌ Answer: ${q.meaning}`;
+        fd.textContent = `${q.safetyTxt} · Example: ${q.exJp} (${q.exEn})`;
+        if (nb) nb.textContent = (slangState.quizIdx + 1 >= slangState.quizQs.length) ? "🏁 View Results →" : "Next Question →";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function switchSlangTab(tab) {
+      if (tab === "browse" && slangState.quizActive && window._slangNeedsExitGuard()) {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+        return;
+      }
+      slangState.tab = tab;
+      const bPanel = document.getElementById("slangBrowsePanel");
+      const qPanel = document.getElementById("slangQuizPanel");
+      const tb = document.getElementById("slangTabBrowse");
+      const tq = document.getElementById("slangTabQuiz");
+      if (tab === "browse") {
+        slangState.quizActive = false;
+        bPanel?.classList.remove("hidden");
+        qPanel?.classList.add("hidden");
+        if (tb) tb.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-xs transition";
+        if (tq) tq.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        renderBrowseCards();
+      } else {
+        bPanel?.classList.add("hidden");
+        qPanel?.classList.remove("hidden");
+        if (tq) tq.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-xs transition";
+        if (tb) tb.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        if (!slangState.quizActive) showQuizSetup();
+      }
+    }
+
+    // Wire UI Controls
+    document.getElementById("slangDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && window._slangNeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("slangBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("slangTabBrowse")?.addEventListener("click", () => switchSlangTab("browse"));
+    document.getElementById("slangTabQuiz")?.addEventListener("click", () => switchSlangTab("quiz"));
+    document.getElementById("slangSearchInput")?.addEventListener("input", (e) => { slangState.query = e.target.value; renderBrowseCards(); });
+    document.getElementById("slangStartQuizBtn")?.addEventListener("click", startSlangQuiz);
+    document.getElementById("sqPlayAgainBtn")?.addEventListener("click", startSlangQuiz);
+    document.getElementById("sqBackSetupBtn")?.addEventListener("click", showQuizSetup);
+    document.getElementById("sqInlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+    });
+    document.getElementById("sqSpeakBtn")?.addEventListener("click", () => {
+      const q = slangState.quizQs[slangState.quizIdx];
+      if (q && typeof speakJapanese === "function") speakJapanese(q.kana);
+    });
+    document.getElementById("sqNextBtn")?.addEventListener("click", () => {
+      slangState.quizIdx += 1;
+      renderQuizQ();
+    });
+
+    document.querySelectorAll("#slangCatFilters .slang-cat-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        slangState.cat = btn.dataset.slangCat || "all";
+        document.querySelectorAll("#slangCatFilters .slang-cat-pill").forEach(b => {
+          b.className = b === btn
+            ? "slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-fuchsia-600 text-white"
+            : "slang-cat-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700";
+        });
+        renderBrowseCards();
+      });
+    });
+
+    document.querySelectorAll("#slangQuizCatPills .sq-cat-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        slangState.quizCat = btn.dataset.sqCat || "all";
+        document.querySelectorAll("#slangQuizCatPills .sq-cat-pill").forEach(b => {
+          b.className = b === btn
+            ? "sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white"
+            : "sq-cat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+        });
+      });
+    });
+
+    window.ANIME_SLANG_ITEMS = ANIME_SLANG_ITEMS;
+    window._slangIsQuizActive = () => !!slangState.quizActive;
+    window._slangNeedsExitGuard = () => !!(slangState.quizActive && slangState.quizTaps > 0);
+    window._slangExitQuiz = (showSum) => {
+      if (showSum && slangState.quizTaps > 0) showQuizSummary();
+      else showQuizSetup();
+    };
+    window.renderSlangCornerView = function renderSlangCornerView() {
+      if (slangState.tab === "browse") renderBrowseCards();
+      else if (!slangState.quizActive) showQuizSetup();
     };
   })();
   </script>
