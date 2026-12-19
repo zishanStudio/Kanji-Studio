@@ -1191,6 +1191,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="pitch" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📈</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Pitch Accent Graph (ピッチ)</div>
+                <div class="text-[11px] text-slate-500">SVG Pitch Curves · Minimal Pairs &amp; Quiz</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1729,6 +1737,21 @@
           </div>
         </div>
         <span class="text-xs font-bold text-fuchsia-600 shrink-0">Explore ›</span>
+      </button>
+
+      <!-- Pitch Accent SVG Graph (Feature #5 — 100% Offline) -->
+      <button id="homePitchBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">📈</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Pitch Accent SVG Graph</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 shrink-0">ピッチ · NEW</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Visual High/Low Graphs · 橋 vs 箸 · 雨 vs 飴 · Quiz</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-sky-600 shrink-0">View ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -2715,6 +2738,103 @@
           <div class="flex items-center justify-center gap-2 pt-1">
             <button id="sqPlayAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-xs font-extrabold shadow-sm">⚡ Play Again</button>
             <button id="sqBackSetupBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">⚙️ Change Category</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PITCH ACCENT SVG GRAPH (Feature #5 — 100% Offline) -->
+    <section id="view-pitch" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="pitchDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Pitch Accent Graph <span class="text-sky-600">ピッチ</span></h2>
+            <p class="text-xs text-slate-500">Tokyo Standard SVG Curves · Minimal Pairs · 100% Offline</p>
+          </div>
+        </div>
+        <button id="pitchBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-sm shrink-0">← Back</button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="pitchTabExplore" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow-xs transition">📈 Visual Graphs (24)</button>
+          <button id="pitchTabQuiz" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚡ Pitch Quiz</button>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">○ = particle が</span>
+      </div>
+
+      <!-- 1. EXPLORE PANEL -->
+      <div id="pitchExplorePanel" class="space-y-3">
+        <!-- 4-Pattern Quick Legend -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px]">
+            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><b class="text-emerald-800">平板 Heiban [0]</b><div class="text-emerald-700">L-H-H (no drop)</div></div>
+            <div class="p-2 rounded-xl bg-rose-50 border border-rose-200"><b class="text-rose-800">頭高 Atamadaka [1]</b><div class="text-rose-700">H-L-L (drop after 1)</div></div>
+            <div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><b class="text-amber-800">中高 Nakadaka</b><div class="text-amber-700">L-H-L (mid drop)</div></div>
+            <div class="p-2 rounded-xl bg-violet-50 border border-violet-200"><b class="text-violet-800">尾高 Odaka</b><div class="text-violet-700">L-H (drops on が)</div></div>
+          </div>
+          <input id="pitchSearchInput" type="text" placeholder="Search はし, あめ, bridge, rain, tokyo..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <div class="flex items-center gap-1.5 flex-wrap" id="pitchFilters">
+            <button data-pitch-f="all" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-600 text-white">All (24)</button>
+            <button data-pitch-f="pair" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">⚔️ Minimal Pairs</button>
+            <button data-pitch-f="heiban" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">平板 Heiban</button>
+            <button data-pitch-f="atamadaka" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">頭高 Atamadaka</button>
+            <button data-pitch-f="nakadaka" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">中高 Nakadaka</button>
+            <button data-pitch-f="odaka" type="button" class="pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">尾高 Odaka</button>
+          </div>
+        </div>
+        <div id="pitchCardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 2. PITCH QUIZ PANEL (Setup Lobby -> Active Arena -> Summary) -->
+      <div id="pitchQuizPanel" class="hidden space-y-3">
+        <div id="pitchQuizSetup" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">⚡ Pitch Accent Visual Quiz</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Read the SVG pitch curve &amp; pick the exact matching meaning or pattern (10 Questions)</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap" id="pitchQuizModePills">
+            <button data-pq-mode="all" type="button" class="pq-mode-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white">All 24 Words</button>
+            <button data-pq-mode="pair" type="button" class="pq-mode-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">⚔️ Minimal Pairs Only</button>
+          </div>
+          <button id="pitchStartQuizBtn" type="button" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-extrabold shadow-sm transition">⚡ Start Pitch Quiz</button>
+        </div>
+
+        <div id="pitchQuizActive" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="pq2ProgressTxt" class="text-xs font-extrabold text-sky-700">Q 1 / 10</span>
+              <span id="pq2ScoreTxt" class="text-xs font-bold text-slate-600">Score: 0</span>
+            </div>
+            <button id="pq2InlineExitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold">✕ Exit</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="pq2TypeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Identify the Word</span>
+              <button id="pq2SpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 Listen</button>
+            </div>
+            <div class="text-center space-y-2">
+              <div id="pq2SvgBox" class="flex justify-center"></div>
+              <div id="pq2PromptSub" class="text-xs font-bold text-slate-500">Which word matches this pitch graph?</div>
+            </div>
+            <div id="pq2OptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="pq2FeedbackBox" class="hidden rounded-xl border p-3.5 space-y-2">
+              <div id="pq2FeedbackTitle" class="text-xs font-extrabold"></div>
+              <div id="pq2FeedbackDetail" class="text-xs leading-relaxed"></div>
+              <button id="pq2NextBtn" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pitchQuizSummary" class="hidden bg-white rounded-2xl border border-sky-200 p-5 shadow-sm text-center space-y-3">
+          <div class="text-3xl">📈</div>
+          <div class="text-lg font-extrabold text-slate-900">Pitch Quiz Complete!</div>
+          <div id="pq2SummaryText" class="text-sm font-semibold text-slate-600"></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="pq2PlayAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-sm">⚡ Play Again</button>
+            <button id="pq2BackSetupBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">⚙️ Change Mode</button>
           </div>
         </div>
       </div>
@@ -9481,7 +9601,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -9552,6 +9672,8 @@
         document.getElementById("view-roleplay").classList.remove("hidden");
       } else if (state.activeTab === "slang") {
         document.getElementById("view-slang").classList.remove("hidden");
+      } else if (state.activeTab === "pitch") {
+        document.getElementById("view-pitch").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -9891,6 +10013,7 @@
         else if (state.activeTab === "conjugation" && typeof window.renderConjugationGymView === "function") window.renderConjugationGymView();
         else if (state.activeTab === "roleplay" && typeof window.renderRoleplayView === "function") window.renderRoleplayView();
         else if (state.activeTab === "slang" && typeof window.renderSlangCornerView === "function") window.renderSlangCornerView();
+        else if (state.activeTab === "pitch" && typeof window.renderPitchAccentView === "function") window.renderPitchAccentView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17481,6 +17604,8 @@
             state.activeTab = "mocktest";
           } else if (act === "phrases") {
             state.activeTab = "phrases";
+          } else if (act === "pitch") {
+            state.activeTab = "pitch";
           } else if (act === "slang") {
             state.activeTab = "slang";
           } else if (act === "roleplay") {
@@ -23410,6 +23535,8 @@
     if (homeRp2Btn) homeRp2Btn.addEventListener("click", () => openTab("roleplay"));
     const homeSlangBtn = document.getElementById("homeSlangBtn");
     if (homeSlangBtn) homeSlangBtn.addEventListener("click", () => openTab("slang"));
+    const homePitchBtn = document.getElementById("homePitchBtn");
+    if (homePitchBtn) homePitchBtn.addEventListener("click", () => openTab("pitch"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -26072,6 +26199,20 @@
         return true;
       }
 
+      // 0d. Pitch Accent SVG active quiz (0 taps -> 1-tap back to Quiz Setup; 1+ tap -> Resume/Exit Popup)
+      if (state.activeTab === "pitch" && typeof window._pitchIsQuizActive === "function" && window._pitchIsQuizActive()) {
+        if (typeof window._pitchNeedsExitGuard === "function" && window._pitchNeedsExitGuard()) {
+          openUniversalTestPause("Pitch Accent Quiz", () => {
+            clearTabInteraction("pitch");
+            if (typeof window._pitchExitQuiz === "function") window._pitchExitQuiz(true);
+          }, null);
+          return true;
+        }
+        clearTabInteraction("pitch");
+        if (typeof window._pitchExitQuiz === "function") window._pitchExitQuiz(false);
+        return true;
+      }
+
       // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         if (!window._ksQuizInteracted.listening) {
@@ -26234,7 +26375,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -31626,6 +31767,16 @@
             name: "Anime & Slang Corner",
             ok: Array.isArray(window.ANIME_SLANG_ITEMS) && window.ANIME_SLANG_ITEMS.length >= 30 && typeof window.renderSlangCornerView === "function",
             detail: Array.isArray(window.ANIME_SLANG_ITEMS) ? `${window.ANIME_SLANG_ITEMS.length} Expressions · Verified` : "Unavailable"
+          },
+          {
+            name: "Pitch Accent SVG Engine",
+            ok: (() => {
+              try {
+                if (!Array.isArray(window.PITCH_ACCENT_ITEMS) || window.PITCH_ACCENT_ITEMS.length < 20 || typeof window.renderPitchSvg !== "function") return false;
+                return window.renderPitchSvg(["は", "し"], 1).includes("<svg");
+              } catch (e) { return false; }
+            })(),
+            detail: Array.isArray(window.PITCH_ACCENT_ITEMS) ? `${window.PITCH_ACCENT_ITEMS.length} SVG Curves · Verified` : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -33389,6 +33540,372 @@
     window.renderSlangCornerView = function renderSlangCornerView() {
       if (slangState.tab === "browse") renderBrowseCards();
       else if (!slangState.quizActive) showQuizSetup();
+    };
+  })();
+  </script>
+
+  <!-- PITCH ACCENT SVG GRAPH ENGINE (Feature #5 — 100% Offline) -->
+  <script>
+  (function initPitchAccentGraph() {
+    // drop: 0 = Heiban (no drop), 1 = Atamadaka (drop after mora 1), n = Odaka (drop after last mora onto particle), 1<k<n = Nakadaka
+    const PITCH_ACCENT_ITEMS = [
+      // Famous Minimal Pairs (14)
+      { id: "hashi_chop", kanji: "箸", kana: "はし", morae: ["は","し"], drop: 1, type: "atamadaka", meaning: "Chopsticks", pair: "はし", note: "Starts HIGH on は, drops on し (H-L)." },
+      { id: "hashi_bridge", kanji: "橋", kana: "はし", morae: ["は","し"], drop: 2, type: "odaka", meaning: "Bridge", pair: "はし", note: "L-H, then drops on particle が (はし↓が)." },
+      { id: "hashi_edge", kanji: "端", kana: "はし", morae: ["は","し"], drop: 0, type: "heiban", meaning: "Edge / End", pair: "はし", note: "L-H, stays HIGH on particle が (はしが)." },
+
+      { id: "ame_rain", kanji: "雨", kana: "あめ", morae: ["あ","め"], drop: 1, type: "atamadaka", meaning: "Rain", pair: "あめ", note: "HIGH on あ, drops on め (H-L)." },
+      { id: "ame_candy", kanji: "飴", kana: "あめ", morae: ["あ","め"], drop: 0, type: "heiban", meaning: "Candy", pair: "あめ", note: "L-H, flat high onto particle が." },
+
+      { id: "kami_god", kanji: "神", kana: "かみ", morae: ["か","み"], drop: 1, type: "atamadaka", meaning: "God / Spirit", pair: "かみ", note: "Starts HIGH on か, drops on み (H-L)." },
+      { id: "kami_paper", kanji: "紙", kana: "かみ", morae: ["か","み"], drop: 2, type: "odaka", meaning: "Paper", pair: "かみ", note: "L-H, drops after み onto particle が." },
+      { id: "kami_hair", kanji: "髪", kana: "かみ", morae: ["か","み"], drop: 2, type: "odaka", meaning: "Hair", pair: "かみ", note: "Same pitch as 紙 (L-H↓が) — context tells them apart!" },
+
+      { id: "sake_salmon", kanji: "鮭", kana: "さけ", morae: ["さ","け"], drop: 1, type: "atamadaka", meaning: "Salmon", pair: "さけ", note: "Starts HIGH on さ, drops on け (H-L)." },
+      { id: "sake_drink", kanji: "酒", kana: "さけ", morae: ["さ","け"], drop: 0, type: "heiban", meaning: "Sake / Alcohol", pair: "さけ", note: "L-H, stays high on particle が." },
+
+      { id: "kaki_oyster", kanji: "牡蠣", kana: "かき", morae: ["か","き"], drop: 1, type: "atamadaka", meaning: "Oyster", pair: "かき", note: "H-L drop right after か." },
+      { id: "kaki_persimmon", kanji: "柿", kana: "かき", morae: ["か","き"], drop: 0, type: "heiban", meaning: "Persimmon (fruit)", pair: "かき", note: "L-H flat, stays high on particle が." },
+
+      { id: "kiru_cut", kanji: "切る", kana: "きる", morae: ["き","る"], drop: 1, type: "atamadaka", meaning: "To cut", pair: "きる", note: "H-L (き↓る) — Godan verb." },
+      { id: "kiru_wear", kanji: "着る", kana: "きる", morae: ["き","る"], drop: 0, type: "heiban", meaning: "To wear", pair: "きる", note: "L-H flat (きる) — Ichidan verb." },
+
+      // Essential JLPT Everyday Words (10)
+      { id: "nihon", kanji: "日本", kana: "にほん", morae: ["に","ほ","ん"], drop: 2, type: "nakadaka", meaning: "Japan", pair: null, note: "L-H-L: peaks on ほ, drops on ん!" },
+      { id: "tokyo", kanji: "東京", kana: "とうきょう", morae: ["と","う","きょ","う"], drop: 0, type: "heiban", meaning: "Tokyo", pair: null, note: "Classic Heiban [0]: L-H-H-H (smooth & flat)." },
+      { id: "sensei", kanji: "先生", kana: "せんせい", morae: ["せ","ん","せ","い"], drop: 3, type: "nakadaka", meaning: "Teacher", pair: null, note: "L-H-H-L: drops right before the final い." },
+      { id: "gakusei", kanji: "学生", kana: "がくせい", morae: ["が","く","せ","い"], drop: 0, type: "heiban", meaning: "Student", pair: null, note: "Heiban [0]: rises after が and stays high." },
+      { id: "taberu", kanji: "食べる", kana: "たべる", morae: ["た","べ","る"], drop: 2, type: "nakadaka", meaning: "To eat", pair: null, note: "L-H-L: peak on べ, drops on る." },
+      { id: "nomu", kanji: "飲む", kana: "のむ", morae: ["の","む"], drop: 1, type: "atamadaka", meaning: "To drink", pair: null, note: "Atamadaka [1]: H-L." },
+      { id: "sakura", kanji: "桜", kana: "さくら", morae: ["さ","く","ら"], drop: 0, type: "heiban", meaning: "Cherry Blossom", pair: null, note: "Heiban [0]: L-H-H, stays high on particle が." },
+      { id: "kokoro", kanji: "心", kana: "こころ", morae: ["こ","こ","ろ"], drop: 2, type: "nakadaka", meaning: "Heart / Mind", pair: null, note: "Nakadaka [2]: L-H-L." },
+      { id: "otoko", kanji: "男", kana: "おとこ", morae: ["お","と","こ"], drop: 3, type: "odaka", meaning: "Man", pair: null, note: "Odaka [3]: L-H-H, then drops on particle が!" },
+      { id: "onna", kanji: "女", kana: "おんな", morae: ["お","ん","な"], drop: 3, type: "odaka", meaning: "Woman", pair: null, note: "Odaka [3]: L-H-H, then drops on particle が!" }
+    ];
+
+    const TYPE_BADGE = {
+      heiban:    { label: "平板 Heiban [0]", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", stroke: "#059669" },
+      atamadaka: { label: "頭高 Atamadaka [1]", cls: "bg-rose-50 text-rose-700 border-rose-200", stroke: "#e11d48" },
+      nakadaka:  { label: "中高 Nakadaka", cls: "bg-amber-50 text-amber-800 border-amber-200", stroke: "#d97706" },
+      odaka:     { label: "尾高 Odaka", cls: "bg-violet-50 text-violet-700 border-violet-200", stroke: "#7c3aed" }
+    };
+
+    // Compute High(1) / Low(0) for each mora + trailing particle が
+    function computePitchLevels(moraCount, drop) {
+      const levels = [];
+      for (let i = 1; i <= moraCount + 1; i++) {
+        if (drop === 0) levels.push(i === 1 ? 0 : 1);
+        else if (drop === 1) levels.push(i === 1 ? 1 : 0);
+        else levels.push(i === 1 ? 0 : (i <= drop ? 1 : 0));
+      }
+      return levels;
+    }
+
+    function renderPitchSvg(morae, drop, strokeColor) {
+      const n = morae.length;
+      const levels = computePitchLevels(n, drop);
+      const stepX = 44;
+      const padX = 24;
+      const w = padX * 2 + n * stepX;
+      const h = 76;
+      const yHi = 18;
+      const yLo = 44;
+      const col = strokeColor || "#0284c7";
+
+      const pts = levels.map((lv, idx) => ({
+        x: padX + idx * stepX,
+        y: lv === 1 ? yHi : yLo,
+        label: idx < n ? morae[idx] : "が",
+        isParticle: idx === n,
+        isDropPoint: drop > 0 && idx === drop - 1
+      }));
+
+      let lines = "";
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dash = b.isParticle ? ' stroke-dasharray="4 3"' : "";
+        lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"${dash}/>`;
+      }
+
+      let nodes = "";
+      pts.forEach(p => {
+        if (p.isParticle) {
+          nodes += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#ffffff" stroke="${col}" stroke-width="2" stroke-dasharray="2.5 2"/>`;
+        } else if (p.isDropPoint) {
+          nodes += `<circle cx="${p.x}" cy="${p.y}" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>`;
+          nodes += `<text x="${p.x + 10}" y="${p.y - 4}" font-size="10" font-weight="800" fill="#e11d48">↓</text>`;
+        } else {
+          nodes += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${col}" stroke="#ffffff" stroke-width="1.8"/>`;
+        }
+        const txtCol = p.isParticle ? "#94a3b8" : "#1e293b";
+        nodes += `<text x="${p.x}" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="${txtCol}">${p.label}</text>`;
+      });
+
+      return `<svg viewBox="0 0 ${w} ${h}" width="${Math.min(w, 260)}" height="${h}" class="max-w-full overflow-visible" role="img" aria-label="Pitch accent graph">${lines}${nodes}</svg>`;
+    }
+
+    let pitchState = {
+      tab: "explore",
+      filter: "all",
+      query: "",
+      quizMode: "all",
+      quizActive: false,
+      quizQs: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizTaps: 0
+    };
+
+    function renderExploreCards() {
+      try {
+        const listEl = document.getElementById("pitchCardsList");
+        if (!listEl) return;
+        const q = pitchState.query.trim().toLowerCase();
+        const items = PITCH_ACCENT_ITEMS.filter(it => {
+          if (pitchState.filter === "pair" && !it.pair) return false;
+          if (pitchState.filter !== "all" && pitchState.filter !== "pair" && it.type !== pitchState.filter) return false;
+          if (!q) return true;
+          return (it.kanji + " " + it.kana + " " + it.meaning + " " + it.type + " " + it.note).toLowerCase().includes(q);
+        });
+
+        if (!items.length) {
+          listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">No matching pitch words found.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(it => {
+          const tb = TYPE_BADGE[it.type];
+          const svg = renderPitchSvg(it.morae, it.drop, tb.stroke);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-lg font-extrabold text-slate-900">${it.kanji}</span>
+                    <span class="text-xs font-bold text-sky-700">${it.meaning}</span>
+                  </div>
+                  <div class="flex items-center gap-1 mt-1 flex-wrap">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${tb.cls}">${tb.label}</span>
+                    ${it.pair ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">⚔️ ${it.pair} pair</span>` : ""}
+                  </div>
+                </div>
+                <button type="button" data-pitch-say="${it.kana}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">🔊</button>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 py-2 px-2 flex justify-center">${svg}</div>
+              <div class="text-[11px] text-slate-600 leading-snug">${it.note}</div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-pitch-say]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            try { if (typeof speakJapanese === "function") speakJapanese(btn.dataset.pitchSay); } catch (e) {}
+          });
+        });
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("pitch_accent", "renderExploreCards failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function showPitchQuizSetup() {
+      pitchState.quizActive = false;
+      pitchState.quizTaps = 0;
+      document.getElementById("pitchQuizSetup")?.classList.remove("hidden");
+      document.getElementById("pitchQuizActive")?.classList.add("hidden");
+      document.getElementById("pitchQuizSummary")?.classList.add("hidden");
+    }
+
+    function showPitchQuizSummary() {
+      pitchState.quizActive = false;
+      pitchState.quizTaps = 0;
+      document.getElementById("pitchQuizSetup")?.classList.add("hidden");
+      document.getElementById("pitchQuizActive")?.classList.add("hidden");
+      const tot = pitchState.quizQs.length || 1;
+      const pct = Math.round((pitchState.quizScore / tot) * 100);
+      document.getElementById("pq2SummaryText").textContent = `Score: ${pitchState.quizScore} / ${tot} (${pct}% Pitch Accuracy!)`;
+      document.getElementById("pitchQuizSummary")?.classList.remove("hidden");
+    }
+
+    function startPitchQuiz() {
+      try {
+        const pool = PITCH_ACCENT_ITEMS.filter(it => pitchState.quizMode === "all" || !!it.pair);
+        const sh = pool.slice();
+        for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
+        pitchState.quizQs = sh.slice(0, Math.min(10, sh.length));
+        pitchState.quizIdx = 0;
+        pitchState.quizScore = 0;
+        pitchState.quizTaps = 0;
+        pitchState.quizActive = true;
+
+        document.getElementById("pitchQuizSetup")?.classList.add("hidden");
+        document.getElementById("pitchQuizSummary")?.classList.add("hidden");
+        document.getElementById("pitchQuizActive")?.classList.remove("hidden");
+        renderPitchQuizQ();
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("pitch_accent", "startPitchQuiz failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function renderPitchQuizQ() {
+      const q = pitchState.quizQs[pitchState.quizIdx];
+      if (!q) { showPitchQuizSummary(); return; }
+      pitchState.quizAnswered = false;
+      const tb = TYPE_BADGE[q.type];
+
+      document.getElementById("pq2ProgressTxt").textContent = `Q ${pitchState.quizIdx + 1} / ${pitchState.quizQs.length}`;
+      document.getElementById("pq2ScoreTxt").textContent = `Score: ${pitchState.quizScore}`;
+      document.getElementById("pq2TypeBadge").textContent = q.pair ? `⚔️ Minimal Pair (${q.pair})` : "Identify the Pitch Curve";
+      document.getElementById("pq2SvgBox").innerHTML = renderPitchSvg(q.morae, q.drop, tb.stroke);
+      document.getElementById("pq2PromptSub").textContent = `Which word & meaning matches this [${q.drop}] pitch graph?`;
+      document.getElementById("pq2FeedbackBox")?.classList.add("hidden");
+
+      // Prefer same-kana minimal pair distractors first!
+      const samePair = PITCH_ACCENT_ITEMS.filter(x => x.id !== q.id && q.pair && x.pair === q.pair);
+      const others = PITCH_ACCENT_ITEMS.filter(x => x.id !== q.id && (!q.pair || x.pair !== q.pair));
+      for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+      const distractors = [...samePair, ...others].slice(0, 3);
+      const opts = [
+        { label: `${q.kanji} — ${q.meaning}`, sub: TYPE_BADGE[q.type].label, isCorrect: true },
+        ...distractors.map(d => ({ label: `${d.kanji} — ${d.meaning}`, sub: TYPE_BADGE[d.type].label, isCorrect: false }))
+      ];
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+
+      const grid = document.getElementById("pq2OptsGrid");
+      if (grid) {
+        grid.innerHTML = opts.map((o, idx) => `
+          <button type="button" data-pq2-opt="${idx}" data-correct="${o.isCorrect ? "1" : "0"}" class="pq2-opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-left transition">
+            <div class="text-sm font-extrabold text-slate-900">${o.label}</div>
+            <div class="text-[10px] font-semibold text-slate-500 mt-0.5">${o.sub}</div>
+          </button>
+        `).join("");
+        grid.querySelectorAll(".pq2-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => handlePitchQuizPick(btn, q));
+        });
+      }
+    }
+
+    function handlePitchQuizPick(btn, q) {
+      if (pitchState.quizAnswered) return;
+      pitchState.quizAnswered = true;
+      pitchState.quizTaps += 1;
+      const isRight = btn.dataset.correct === "1";
+      if (isRight) pitchState.quizScore += 1;
+      document.getElementById("pq2ScoreTxt").textContent = `Score: ${pitchState.quizScore}`;
+
+      document.querySelectorAll("#pq2OptsGrid .pq2-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "1") b.className = "pq2-opt-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-left";
+        else if (b === btn && !isRight) b.className = "pq2-opt-btn p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-left";
+      });
+
+      const fb = document.getElementById("pq2FeedbackBox");
+      const ft = document.getElementById("pq2FeedbackTitle");
+      const fd = document.getElementById("pq2FeedbackDetail");
+      const nb = document.getElementById("pq2NextBtn");
+      if (fb && ft && fd) {
+        fb.className = `rounded-xl border p-3.5 space-y-2 ${isRight ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
+        ft.textContent = isRight ? `✅ Exact Match! ${q.kanji} (${q.meaning})` : `❌ Answer: ${q.kanji} (${q.meaning})`;
+        fd.textContent = `${TYPE_BADGE[q.type].label} · ${q.note}`;
+        if (nb) nb.textContent = (pitchState.quizIdx + 1 >= pitchState.quizQs.length) ? "🏁 View Results →" : "Next Question →";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function switchPitchTab(tab) {
+      if (tab === "explore" && pitchState.quizActive && window._pitchNeedsExitGuard()) {
+        if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+        return;
+      }
+      pitchState.tab = tab;
+      const ePanel = document.getElementById("pitchExplorePanel");
+      const qPanel = document.getElementById("pitchQuizPanel");
+      const te = document.getElementById("pitchTabExplore");
+      const tq = document.getElementById("pitchTabQuiz");
+      if (tab === "explore") {
+        pitchState.quizActive = false;
+        ePanel?.classList.remove("hidden");
+        qPanel?.classList.add("hidden");
+        if (te) te.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow-xs transition";
+        if (tq) tq.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        renderExploreCards();
+      } else {
+        ePanel?.classList.add("hidden");
+        qPanel?.classList.remove("hidden");
+        if (tq) tq.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow-xs transition";
+        if (te) te.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        if (!pitchState.quizActive) showPitchQuizSetup();
+      }
+    }
+
+    // Wire Controls
+    document.getElementById("pitchDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && window._pitchNeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("pitchBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("pitchTabExplore")?.addEventListener("click", () => switchPitchTab("explore"));
+    document.getElementById("pitchTabQuiz")?.addEventListener("click", () => switchPitchTab("quiz"));
+    document.getElementById("pitchSearchInput")?.addEventListener("input", (e) => { pitchState.query = e.target.value; renderExploreCards(); });
+    document.getElementById("pitchStartQuizBtn")?.addEventListener("click", startPitchQuiz);
+    document.getElementById("pq2PlayAgainBtn")?.addEventListener("click", startPitchQuiz);
+    document.getElementById("pq2BackSetupBtn")?.addEventListener("click", showPitchQuizSetup);
+    document.getElementById("pq2InlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+    });
+    document.getElementById("pq2SpeakBtn")?.addEventListener("click", () => {
+      const q = pitchState.quizQs[pitchState.quizIdx];
+      if (q && typeof speakJapanese === "function") speakJapanese(q.kana);
+    });
+    document.getElementById("pq2NextBtn")?.addEventListener("click", () => {
+      pitchState.quizIdx += 1;
+      renderPitchQuizQ();
+    });
+
+    document.querySelectorAll("#pitchFilters .pitch-f-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pitchState.filter = btn.dataset.pitchF || "all";
+        document.querySelectorAll("#pitchFilters .pitch-f-pill").forEach(b => {
+          b.className = b === btn
+            ? "pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-600 text-white"
+            : "pitch-f-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700";
+        });
+        renderExploreCards();
+      });
+    });
+
+    document.querySelectorAll("#pitchQuizModePills .pq-mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pitchState.quizMode = btn.dataset.pqMode || "all";
+        document.querySelectorAll("#pitchQuizModePills .pq-mode-pill").forEach(b => {
+          b.className = b === btn
+            ? "pq-mode-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white"
+            : "pq-mode-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+        });
+      });
+    });
+
+    window.PITCH_ACCENT_ITEMS = PITCH_ACCENT_ITEMS;
+    window.renderPitchSvg = renderPitchSvg;
+    window._pitchIsQuizActive = () => !!pitchState.quizActive;
+    window._pitchNeedsExitGuard = () => !!(pitchState.quizActive && pitchState.quizTaps > 0);
+    window._pitchExitQuiz = (showSum) => {
+      if (showSum && pitchState.quizTaps > 0) showPitchQuizSummary();
+      else showPitchQuizSetup();
+    };
+    window.renderPitchAccentView = function renderPitchAccentView() {
+      if (pitchState.tab === "explore") renderExploreCards();
+      else if (!pitchState.quizActive) showPitchQuizSetup();
     };
   })();
   </script>
