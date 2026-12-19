@@ -954,66 +954,6 @@
       display: none !important;
     }
   
-    /* Home Screen Long-Press Customizer & Per-Card Shapes */
-    #homeCustomGrid > .hc-item { position: relative; transition: transform 0.16s ease, box-shadow 0.16s ease; }
-    #homeCustomGrid > .hc-item.hc-shape-wide   { grid-column: span 6 / span 6; }
-    #homeCustomGrid > .hc-item.hc-shape-square { grid-column: span 3 / span 3; min-height: 118px; }
-    #homeCustomGrid > .hc-item.hc-shape-circle { grid-column: span 2 / span 2; }
-    #homeCustomGrid > .hc-item.hc-hidden { display: none !important; }
-
-    /* Compact Square tile adaptation */
-    #homeCustomGrid > .hc-item.hc-shape-square.ks-home-card {
-      flex-direction: column !important;
-      align-items: flex-start !important;
-      justify-content: space-between !important;
-      padding: 12px !important;
-      gap: 8px !important;
-    }
-    #homeCustomGrid > .hc-item.hc-shape-square.ks-home-card > span:last-child { display: none; }
-
-    /* Compact Circle App-Icon tile adaptation */
-    #homeCustomGrid > .hc-item.hc-shape-circle {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      text-align: center !important;
-      padding: 10px 6px !important;
-      border-radius: 9999px !important;
-      aspect-ratio: 1 / 1;
-      max-height: 112px;
-      margin: 0 auto;
-      width: 100%;
-      max-width: 112px;
-      overflow: hidden;
-    }
-    #homeCustomGrid > .hc-item.hc-shape-circle p,
-    #homeCustomGrid > .hc-item.hc-shape-circle > span:last-child,
-    #homeCustomGrid > .hc-item.hc-shape-circle .text-\[10px\],
-    #homeCustomGrid > .hc-item.hc-shape-circle .text-\[11px\] { display: none !important; }
-    #homeCustomGrid > .hc-item.hc-shape-circle > div { flex-direction: column !important; align-items: center !important; gap: 4px !important; }
-
-    /* Edit Mode Wiggle & Drag Feedback */
-    @keyframes hcWiggle {
-      0%, 100% { transform: rotate(-0.55deg); }
-      50%      { transform: rotate(0.55deg); }
-    }
-    #homeCustomGrid.hc-edit-mode > .hc-item {
-      outline: 2px dashed rgba(79, 70, 229, 0.55);
-      outline-offset: 2px;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      animation: hcWiggle 0.42s ease-in-out infinite;
-    }
-    #homeCustomGrid.hc-edit-mode > .hc-item.hc-dragging {
-      opacity: 0.55;
-      transform: scale(1.03);
-      outline: 2.5px solid #4f46e5;
-      animation: none;
-      z-index: 30;
-    }
   </style>
   <script src="strokes-data.js" async></script>
   <script>
@@ -1433,19 +1373,11 @@
 
         <!-- Settings & Home Layout -->
         <div class="border-t border-slate-100 pt-3">
-          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Settings &amp; Home Layout</div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Tools &amp; Settings</div>
           <div class="space-y-1">
             <button data-drawer-action="home" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm shrink-0">🏠</span>
               <span class="text-xs font-bold text-slate-700">Home Dashboard</span>
-            </button>
-            <button data-drawer-action="customize-home" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200/70 text-left transition">
-              <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0">🎨</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-extrabold text-indigo-900">Customize Home Screen</div>
-                <div class="text-[10px] text-indigo-600">Long-Press Move · Shape &amp; Size</div>
-              </div>
-              <span class="text-indigo-400 text-xs">›</span>
             </button>
             <button data-drawer-action="search" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm shrink-0">🔍</span>
@@ -1591,20 +1523,7 @@
         </div>
       </div>
 
-      <!-- Home Screen Edit Mode Toolbar (Hidden until Long-Press or Settings -> Customize Home) -->
-      <div id="homeEditToolbar" class="hidden sticky top-2 z-40 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-3.5 py-2.5 shadow-lg border border-slate-700 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold truncate">✏️ Edit Home Screen</div>
-          <div class="text-[10px] text-slate-300 truncate">Drag to move · Tap card for Shape/Size</div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="homeEditAddBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-extrabold">➕ Add</button>
-          <button id="homeEditResetBtn" type="button" class="px-2 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold">↺</button>
-          <button id="homeEditDoneBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-extrabold">✓ Done</button>
-        </div>
-      </div>
-
-      <div id="homeCustomGrid" class="grid grid-cols-6 gap-3.5 items-stretch">
+      
       <!-- Kanji Formulas (Zero-Ratta Picture Stories) Hero Card -->
       <button id="homeKanjiFormulasBtn" type="button" class="ks-home-card w-full text-left rounded-3xl border-2 border-indigo-200/90 bg-gradient-to-br from-indigo-50/90 via-white to-amber-50/70 p-4 shadow-sm hover:border-indigo-300 transition space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -1832,111 +1751,6 @@
         </button>
       </div>
 
-      <!-- Verb & Adjective Conjugation Gym (Feature #2 — 100% Offline) -->
-      <button id="homeConjugationBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">⚡</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Verb &amp; Adj Conjugation Gym</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">活用ジム · NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">て・た・ない・Polite・Potential · 60s Blitz &amp; Cheat Sheet</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-indigo-600 shrink-0">Train ›</span>
-      </button>
-
-      <!-- Interactive Japanese Roleplay Scenarios (Feature #3 — 100% Offline) -->
-      <button id="homeRoleplayBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🎭</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Japan Roleplay Scenarios</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 shrink-0">ロールプレイ · NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Konbini · Cafe · Train · Anime Friend · Chat + Audio</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-teal-600 shrink-0">Play ›</span>
-      </button>
-
-      <!-- Anime & Daily Slang Corner (Feature #4 — 100% Offline) -->
-      <button id="homeSlangBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-fuchsia-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🔥</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Anime &amp; Daily Slang</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 shrink-0">スラング · NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">32 Real Expressions · Safety Meter · Vibe Quiz</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-fuchsia-600 shrink-0">Explore ›</span>
-      </button>
-
-      <!-- Pitch Accent SVG Graph (Feature #5 — 100% Offline) -->
-      <button id="homePitchBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">📈</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Pitch Accent SVG Graph</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 shrink-0">ピッチ · NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Visual High/Low Graphs · 橋 vs 箸 · 雨 vs 飴 · Quiz</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-sky-600 shrink-0">View ›</span>
-      </button>
-
-      <!-- Japan Map Journey SVG (Feature #6 — 100% Offline) -->
-      <button id="homeJapanMapBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🗾</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Japan Map Journey</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">日本マップ · NEW</span>
-            </div>
-            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Tokyo → Kyoto → Osaka → Hokkaido → Okinawa · Stamps</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-emerald-600 shrink-0">Travel ›</span>
-      </button>
-
-      <!-- 1v1 Friend Battle (Feature #7 — Live Room + Offline AI Bot) -->
-      <button id="homeBattleBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">⚔️</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-sm font-extrabold text-slate-900">1v1 Friend Battle</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">1v1 バトル</span>
-            </div>
-            <p class="text-[11px] text-slate-500 truncate">Live 6-digit Room Code vs Friend · 60s Blitz · Offline Bot</p>
-          </div>
-        </div>
-        <span class="text-xs font-extrabold text-rose-600 shrink-0">Battle ›</span>
-      </button>
-
-      <!-- Sentence Breakdown Tool (Feature #9 — 100% Offline Analyzer) -->
-      <button id="homeBreakdownBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🔍</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-sm font-extrabold text-slate-900">Sentence Breakdown</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">文の分解</span>
-            </div>
-            <p class="text-[11px] text-slate-500 truncate">Paste any Japanese sentence · Words, Particles &amp; Verb Forms</p>
-          </div>
-        </div>
-        <span class="text-xs font-extrabold text-indigo-600 shrink-0">Analyze ›</span>
-      </button>
-
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
       <button id="homePhrasesBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
         <div class="flex items-center gap-3 min-w-0">
@@ -2017,56 +1831,6 @@
       </div>
 
     
-      </div>
-
-      <!-- Floating Per-Card Shape & Size Picker Modal -->
-      <div id="homeShapePopover" class="hidden fixed inset-0 z-[140] bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-sm p-4 shadow-2xl space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div id="hcShapeTitle" class="text-sm font-extrabold text-slate-900">Card Shape &amp; Size</div>
-              <div class="text-[11px] text-slate-500">Choose how this card sits on your Home Screen</div>
-            </div>
-            <button id="hcShapeCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold">✕</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-hc-shape="wide" class="hc-shape-opt p-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 text-center space-y-1 transition">
-              <div class="text-lg">▬</div>
-              <div class="text-xs font-extrabold text-slate-800">Long</div>
-              <div class="text-[10px] text-slate-500">Full Row</div>
-            </button>
-            <button type="button" data-hc-shape="square" class="hc-shape-opt p-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 text-center space-y-1 transition">
-              <div class="text-lg">⬜</div>
-              <div class="text-xs font-extrabold text-slate-800">Square</div>
-              <div class="text-[10px] text-slate-500">2 per Row</div>
-            </button>
-            <button type="button" data-hc-shape="circle" class="hc-shape-opt p-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 text-center space-y-1 transition">
-              <div class="text-lg">⚪</div>
-              <div class="text-xs font-extrabold text-slate-800">Circle</div>
-              <div class="text-[10px] text-slate-500">3 Icons</div>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="hcMoveUpBtn" type="button" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">↑ Move Up</button>
-            <button id="hcMoveDownBtn" type="button" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">↓ Move Down</button>
-          </div>
-          <button id="hcRemoveCardBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ Hide from Home (Stays in ☰ Menu)</button>
-        </div>
-      </div>
-
-      <!-- Add Cards to Home Modal -->
-      <div id="homeAddWidgetModal" class="hidden fixed inset-0 z-[140] bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-        <div class="bg-white rounded-3xl border border-slate-200 w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-sm font-extrabold text-slate-900">➕ Add to Home Screen</div>
-              <div class="text-[11px] text-slate-500">Tap any feature to add it to your Home Screen</div>
-            </div>
-            <button id="hcAddCloseBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold">✕</button>
-          </div>
-          <div id="hcAddList" class="p-3 overflow-y-auto space-y-2"></div>
-        </div>
-      </div>
     </section>
 
     <!-- 2-MINUTE WEEKLY WARM-UP FULL-PAGE VIEW -->
@@ -2182,17 +1946,6 @@
           <span class="text-slate-400 text-xl font-bold shrink-0">›</span>
         </button>
 
-        <!-- Customize Home Screen Layout (Long-Press Drag & Shapes) -->
-        <button id="settingsCustomizeHomeBtn" type="button" class="w-full text-left bg-white hover:border-indigo-300 rounded-3xl border border-indigo-200/80 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <span class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">🎨</span>
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-slate-900">Customize Home Screen</div>
-              <div class="text-[11px] text-slate-500">Add / Hide Cards · Long-Press Move · Wide / Square / Circle</div>
-            </div>
-          </div>
-          <span class="text-indigo-500 font-extrabold text-sm shrink-0">Edit ›</span>
-        </button>
 
         <!-- Folder 0.5: Daily Study Reminder Notifications -->
         <div id="settingsReminderCard" class="w-full bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -18183,13 +17936,6 @@
             renderActiveView();
             return;
           }
-          if (act === "customize-home") {
-            state.activeTab = "home";
-            state.activeMode = "browse";
-            renderActiveView();
-            setTimeout(() => { if (typeof window.enterHomeEditMode === "function") window.enterHomeEditMode(); }, 80);
-            return;
-          }
           if (act === "settings") {
             pushUserNav();
             state.activeTab = "settings";
@@ -32442,9 +32188,9 @@
             detail: typeof window.analyzeJapaneseSentence === "function" ? "Offline Tokenizer + De-Conjugator Ready" : "Unavailable"
           },
           {
-            name: "Home Customizer & Clean Drawer",
-            ok: typeof window.enterHomeEditMode === "function" && !!document.getElementById("homeCustomGrid") && !!document.querySelector('[data-drawer-action="saved-sessions"]'),
-            detail: typeof window.enterHomeEditMode === "function" ? "Long-Press Drag + Shapes · Clean Drawer OK" : "Unavailable"
+            name: "Clean Categorized Drawer",
+            ok: !!document.querySelector('[data-drawer-action="saved-sessions"]') && !!document.querySelector('[data-drawer-action="battle"]') && !!document.querySelector('[data-drawer-action="breakdown"]'),
+            detail: "Study + Kana + Kanji + JLPT + Tools + Online OK"
           }
         ];
         box.classList.remove("hidden");
@@ -36229,357 +35975,6 @@
   })();
   </script>
 
-  <!-- HOME SCREEN LONG-PRESS CUSTOMIZER ENGINE (Drag & Drop + Wide/Square/Circle Shapes) -->
-  <script>
-  (function initHomeScreenCustomizer() {
-    const LAYOUT_KEY = "ks_home_layout_v1";
-
-    // Default hidden IDs: newly added roadmap cards stay in Left Drawer by default & can be added with 1 tap!
-    const DEFAULT_HIDDEN = [
-      "hc_conjugation",
-      "hc_roleplay",
-      "hc_slang",
-      "hc_pitch",
-      "hc_japanmap",
-      "hc_battle",
-      "hc_breakdown"
-    ];
-
-    const CARD_META = [
-      { key: "hc_formulas",    matchId: "homeKanjiFormulasBtn", icon: "🧩", label: "Kanji Formulas (Zero Ratta)" },
-      { key: "hc_dailygoal",   matchId: "dailyGoalCard",        icon: "🎯", label: "Daily Goal & Streak" },
-      { key: "hc_mistakes",    matchId: "homeMistakeBankCard",  icon: "🔁", label: "Mistake Bank Alert" },
-      { key: "hc_wotd",        matchChildId: "wotdChar",        icon: "✨", label: "Today's Kanji & Continue" },
-      { key: "hc_weekly",      matchChildId: "weeklyDaysGrid",  icon: "📅", label: "Weekly Study Activity" },
-      { key: "hc_quick",       matchId: "homeQuickCards",       icon: "あ", label: "Hiragana · Katakana · Kanji" },
-      { key: "hc_aboutjp",     matchId: "homeAboutJpBtn",       icon: "🇯🇵", label: "About Japanese" },
-      { key: "hc_warmup",      matchId: "homeDailyWarmupBtn",   icon: "🔥", label: "Daily Smart Warm-Up" },
-      { key: "hc_gramvocab",   matchChildId: "homeGrammarBtn",  icon: "📖", label: "JLPT Grammar & Vocab" },
-      { key: "hc_conjugation", matchId: "homeConjugationBtn",   icon: "⚡", label: "Conjugation Gym (活用ジム)" },
-      { key: "hc_roleplay",    matchId: "homeRoleplayBtn",      icon: "🎭", label: "Japan Roleplay (ロールプレイ)" },
-      { key: "hc_slang",       matchId: "homeSlangBtn",         icon: "🔥", label: "Anime & Daily Slang" },
-      { key: "hc_pitch",       matchId: "homePitchBtn",         icon: "📈", label: "Pitch Accent Graph (ピッチ)" },
-      { key: "hc_japanmap",    matchId: "homeJapanMapBtn",      icon: "🗾", label: "Japan Map Journey (日本旅)" },
-      { key: "hc_battle",      matchId: "homeBattleBtn",        icon: "⚔️", label: "1v1 Friend Battle" },
-      { key: "hc_breakdown",   matchId: "homeBreakdownBtn",     icon: "🔍", label: "Sentence Breakdown (文の分解)" },
-      { key: "hc_phrases",     matchId: "homePhrasesBtn",       icon: "💬", label: "Daily Japanese Phrases" },
-      { key: "hc_roadmapbadg", matchChildId: "homeJlptRoadmapBtn", icon: "🗺️", label: "JLPT Roadmap & Badges" },
-      { key: "hc_saved",       matchId: "homeSavedSessionsBtn", icon: "💾", label: "Saved Sessions Folder" },
-      { key: "hc_cloudsync",   matchChildId: "syncCloudNowBtn", icon: "☁️", label: "Cloud Sync Card" }
-    ];
-
-    let editMode = false;
-    let activeEditKey = null;
-    let layout = null;
-
-    function getGrid() { return document.getElementById("homeCustomGrid"); }
-
-    function tagGridChildren() {
-      const grid = getGrid();
-      if (!grid) return;
-      const children = Array.from(grid.children);
-      children.forEach((el, idx) => {
-        if (el.dataset.hcId) return;
-        let found = null;
-        for (const m of CARD_META) {
-          if (m.matchId && el.id === m.matchId) { found = m; break; }
-          if (m.matchChildId && el.querySelector("#" + m.matchChildId)) { found = m; break; }
-        }
-        el.dataset.hcId = found ? found.key : ("hc_extra_" + idx);
-        el.dataset.hcLabel = found ? found.label : ("Card " + (idx + 1));
-        el.classList.add("hc-item");
-      });
-    }
-
-    function defaultLayout() {
-      return {
-        order: CARD_META.map(m => m.key),
-        hidden: DEFAULT_HIDDEN.slice(),
-        shapes: {}
-      };
-    }
-
-    function loadLayout() {
-      try {
-        const raw = localStorage.getItem(LAYOUT_KEY);
-        if (!raw) return defaultLayout();
-        const parsed = JSON.parse(raw);
-        const def = defaultLayout();
-        const order = Array.isArray(parsed.order) ? parsed.order.slice() : def.order;
-        // Append any newly added keys not yet in saved order
-        def.order.forEach(k => { if (!order.includes(k)) order.push(k); });
-        return {
-          order,
-          hidden: Array.isArray(parsed.hidden) ? parsed.hidden : def.hidden,
-          shapes: (parsed.shapes && typeof parsed.shapes === "object") ? parsed.shapes : {}
-        };
-      } catch (e) {
-        return defaultLayout();
-      }
-    }
-
-    function saveLayout() {
-      try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {}
-    }
-
-    function applyLayout() {
-      const grid = getGrid();
-      if (!grid) return;
-      tagGridChildren();
-      if (!layout) layout = loadLayout();
-
-      const map = new Map();
-      Array.from(grid.children).forEach(el => {
-        if (el.dataset.hcId) map.set(el.dataset.hcId, el);
-      });
-
-      layout.order.forEach(key => {
-        const el = map.get(key);
-        if (!el) return;
-        grid.appendChild(el);
-        const isHidden = layout.hidden.includes(key);
-        el.classList.toggle("hc-hidden", isHidden);
-        const sh = layout.shapes[key] || "wide";
-        el.classList.remove("hc-shape-wide", "hc-shape-square", "hc-shape-circle");
-        el.classList.add("hc-shape-" + sh);
-      });
-    }
-
-    function enterHomeEditMode() {
-      editMode = true;
-      const grid = getGrid();
-      grid?.classList.add("hc-edit-mode");
-      document.getElementById("homeEditToolbar")?.classList.remove("hidden");
-      if (typeof showToast === "function") showToast("✏️ Edit Mode ON — Drag to move, Tap card for Shape/Size!");
-    }
-
-    function exitHomeEditMode() {
-      editMode = false;
-      const grid = getGrid();
-      grid?.classList.remove("hc-edit-mode");
-      document.getElementById("homeEditToolbar")?.classList.add("hidden");
-      document.getElementById("homeShapePopover")?.classList.add("hidden");
-      document.getElementById("homeAddWidgetModal")?.classList.add("hidden");
-      saveLayout();
-    }
-
-    function openShapePopover(key) {
-      activeEditKey = key;
-      const meta = CARD_META.find(m => m.key === key);
-      const titleEl = document.getElementById("hcShapeTitle");
-      if (titleEl) titleEl.textContent = meta ? `${meta.icon} ${meta.label}` : "Card Shape & Size";
-      const curShape = (layout.shapes && layout.shapes[key]) || "wide";
-      document.querySelectorAll("#homeShapePopover .hc-shape-opt").forEach(btn => {
-        const active = btn.dataset.hcShape === curShape;
-        btn.className = active
-          ? "hc-shape-opt p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-center space-y-1 transition"
-          : "hc-shape-opt p-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 text-center space-y-1 transition";
-      });
-      document.getElementById("homeShapePopover")?.classList.remove("hidden");
-    }
-
-    function openAddWidgetModal() {
-      const list = document.getElementById("hcAddList");
-      if (!list) return;
-      const hiddenKeys = layout.order.filter(k => layout.hidden.includes(k));
-      if (!hiddenKeys.length) {
-        list.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500">✅ All cards are already on your Home Screen!</div>`;
-      } else {
-        list.innerHTML = hiddenKeys.map(k => {
-          const m = CARD_META.find(x => x.key === k) || { icon: "✨", label: k };
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-base shrink-0">${m.icon}</span>
-                <span class="text-xs font-extrabold text-slate-800 truncate">${m.label}</span>
-              </div>
-              <button type="button" data-hc-add-key="${k}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0">+ Add</button>
-            </div>
-          `;
-        }).join("");
-        list.querySelectorAll("[data-hc-add-key]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const k = btn.dataset.hcAddKey;
-            layout.hidden = layout.hidden.filter(x => x !== k);
-            // Put newly added card near top so user sees it immediately
-            layout.order = [k, ...layout.order.filter(x => x !== k)];
-            saveLayout();
-            applyLayout();
-            openAddWidgetModal();
-            if (typeof showToast === "function") showToast("✅ Added to Home Screen!");
-          });
-        });
-      }
-      document.getElementById("homeAddWidgetModal")?.classList.remove("hidden");
-    }
-
-    function moveCardBy(key, delta) {
-      const visOrder = layout.order.filter(k => !layout.hidden.includes(k));
-      const vi = visOrder.indexOf(key);
-      if (vi === -1) return;
-      const targetVi = vi + delta;
-      if (targetVi < 0 || targetVi >= visOrder.length) return;
-      const otherKey = visOrder[targetVi];
-      const i1 = layout.order.indexOf(key);
-      const i2 = layout.order.indexOf(otherKey);
-      [layout.order[i1], layout.order[i2]] = [layout.order[i2], layout.order[i1]];
-      saveLayout();
-      applyLayout();
-    }
-
-    // Long-Press (450ms) + Smooth Pointer/Touch Drag-and-Drop on #homeCustomGrid
-    function wireLongPressAndDrag() {
-      const grid = getGrid();
-      if (!grid || grid.dataset.hcWired) return;
-      grid.dataset.hcWired = "1";
-
-      let lpTimer = null;
-      let draggingEl = null;
-      let startX = 0, startY = 0;
-      let moved = false;
-
-      function clearLp() {
-        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
-      }
-
-      // Prevent normal navigation clicks while in Edit Mode; open Shape Picker on tap instead!
-      grid.addEventListener("click", (e) => {
-        if (!editMode) return;
-        const item = e.target.closest("#homeCustomGrid > .hc-item");
-        if (!item) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (!moved) openShapePopover(item.dataset.hcId);
-      }, true);
-
-      function onStart(clientX, clientY, target) {
-        const item = target.closest("#homeCustomGrid > .hc-item");
-        if (!item) return;
-        startX = clientX;
-        startY = clientY;
-        moved = false;
-        if (editMode) {
-          draggingEl = item;
-          item.classList.add("hc-dragging");
-        } else {
-          clearLp();
-          lpTimer = setTimeout(() => {
-            if (!moved) {
-              enterHomeEditMode();
-              if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
-            }
-          }, 450);
-        }
-      }
-
-      function onMove(clientX, clientY, e) {
-        if (Math.hypot(clientX - startX, clientY - startY) > 10) {
-          moved = true;
-          clearLp();
-        }
-        if (!editMode || !draggingEl || !moved) return;
-        if (e && e.cancelable) e.preventDefault();
-        const over = document.elementFromPoint(clientX, clientY)?.closest("#homeCustomGrid > .hc-item");
-        if (over && over !== draggingEl && over.parentElement === grid) {
-          const dragKey = draggingEl.dataset.hcId;
-          const overKey = over.dataset.hcId;
-          const i1 = layout.order.indexOf(dragKey);
-          const i2 = layout.order.indexOf(overKey);
-          if (i1 !== -1 && i2 !== -1 && i1 !== i2) {
-            layout.order.splice(i1, 1);
-            layout.order.splice(i2, 0, dragKey);
-            applyLayout();
-          }
-        }
-      }
-
-      function onEnd() {
-        clearLp();
-        if (draggingEl) {
-          draggingEl.classList.remove("hc-dragging");
-          draggingEl = null;
-          if (moved) saveLayout();
-        }
-      }
-
-      grid.addEventListener("touchstart", (e) => {
-        if (e.touches.length !== 1) return;
-        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
-      }, { passive: true });
-      grid.addEventListener("touchmove", (e) => {
-        if (e.touches.length !== 1) return;
-        onMove(e.touches[0].clientX, e.touches[0].clientY, e);
-      }, { passive: false });
-      grid.addEventListener("touchend", onEnd);
-      grid.addEventListener("touchcancel", onEnd);
-
-      grid.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        onStart(e.clientX, e.clientY, e.target);
-      });
-      window.addEventListener("mousemove", (e) => {
-        if (draggingEl || lpTimer) onMove(e.clientX, e.clientY, e);
-      });
-      window.addEventListener("mouseup", onEnd);
-    }
-
-    // Wire Toolbar & Modal Controls
-    document.getElementById("homeEditDoneBtn")?.addEventListener("click", exitHomeEditMode);
-    document.getElementById("homeEditAddBtn")?.addEventListener("click", openAddWidgetModal);
-    document.getElementById("homeEditResetBtn")?.addEventListener("click", () => {
-      layout = defaultLayout();
-      saveLayout();
-      applyLayout();
-      if (typeof showToast === "function") showToast("↺ Home Screen reset to clean default!");
-    });
-
-    document.getElementById("hcShapeCloseBtn")?.addEventListener("click", () => {
-      document.getElementById("homeShapePopover")?.classList.add("hidden");
-    });
-    document.getElementById("hcAddCloseBtn")?.addEventListener("click", () => {
-      document.getElementById("homeAddWidgetModal")?.classList.add("hidden");
-    });
-    document.querySelectorAll("#homeShapePopover .hc-shape-opt").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (!activeEditKey) return;
-        layout.shapes[activeEditKey] = btn.dataset.hcShape || "wide";
-        saveLayout();
-        applyLayout();
-        document.getElementById("homeShapePopover")?.classList.add("hidden");
-      });
-    });
-    document.getElementById("hcMoveUpBtn")?.addEventListener("click", () => {
-      if (activeEditKey) moveCardBy(activeEditKey, -1);
-    });
-    document.getElementById("hcMoveDownBtn")?.addEventListener("click", () => {
-      if (activeEditKey) moveCardBy(activeEditKey, 1);
-    });
-    document.getElementById("hcRemoveCardBtn")?.addEventListener("click", () => {
-      if (!activeEditKey) return;
-      if (!layout.hidden.includes(activeEditKey)) layout.hidden.push(activeEditKey);
-      saveLayout();
-      applyLayout();
-      document.getElementById("homeShapePopover")?.classList.add("hidden");
-      if (typeof showToast === "function") showToast("Hidden from Home (always available in ☰ Menu)");
-    });
-
-    document.getElementById("settingsCustomizeHomeBtn")?.addEventListener("click", () => {
-      if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; }
-      if (typeof renderActiveView === "function") renderActiveView();
-      setTimeout(enterHomeEditMode, 80);
-    });
-
-    // Init on load
-    tagGridChildren();
-    layout = loadLayout();
-    applyLayout();
-    wireLongPressAndDrag();
-
-    window.enterHomeEditMode = enterHomeEditMode;
-    window.exitHomeEditMode = exitHomeEditMode;
-    window.applyHomeCustomLayout = applyLayout;
-  })();
-  </script>
 </body>
 
 </html>
