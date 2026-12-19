@@ -2129,7 +2129,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.1.4</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.1.5</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -2141,7 +2141,7 @@
         <div id="settingsOfficialNoticeCard" class="bg-emerald-50/80 rounded-3xl border border-emerald-200 p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-xs font-extrabold text-emerald-900">✅ Official Support &amp; Bug Report</div>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.1.4 · Official</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.1.5 · Official</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">
             If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
@@ -4520,7 +4520,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.1.4</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.1.5</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -5520,7 +5520,7 @@
           </div>
         </div>
         <div id="fbBugMetaBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
-          Auto-attached: <strong id="fbBugMetaText">v8.1.4</strong>
+          Auto-attached: <strong id="fbBugMetaText">v8.1.5</strong>
         </div>
         <div>
           <label id="fbMsgLabel" class="block text-[11px] font-extrabold text-slate-700 mb-1">Your message</label>
@@ -5573,7 +5573,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.1.4 · Created by Nihonify Official Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.1.5 · Created by Nihonify Official Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -14000,9 +14000,9 @@
         } catch (_) {}
         const ua = String(navigator.userAgent || "");
         const os = /android/i.test(ua) ? "Android" : (/iphone|ipad|ipod/i.test(ua) ? "iOS" : "Desktop");
-        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.1.4" };
-        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.1.4" };
-        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.1.4" };
+        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.1.5" };
+        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.1.5" };
+        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.1.5" };
       }
       window.getNihonifyPlatformInfo = getNihonifyPlatformInfo;
 
@@ -14707,6 +14707,9 @@
               }
               // Push current merged state so cloud is always up to date
               pushCloudState(false);
+              if (typeof window._resumePendingBattleDeepLink === "function") {
+                setTimeout(() => window._resumePendingBattleDeepLink(), 120);
+              }
 
               // Real-time listener: if Designer taps Unlock VIP / Lock VIP / Remove, update this user IMMEDIATELY!
               userDocUnsub = docRef.onSnapshot(async (liveSnap) => {
@@ -15704,8 +15707,8 @@
         if (code === "android_apk") {
           const bld = Number(u && u.nativeApkBuild) || 0;
           const ver = String((u && u.nativeApkVersion) || "").trim();
-          if (bld >= 814 || ver === "8.1.4") {
-            return { code, short: `📱 APK v${ver || "8.1.4"} ✅`, full: `📱 Android APK v${ver || "8.1.4"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
+          if (bld >= 815 || ver === "8.1.5") {
+            return { code, short: `📱 APK v${ver || "8.1.5"} ✅`, full: `📱 Android APK v${ver || "8.1.5"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
           }
           if (bld > 0 || ver) {
             return { code, short: `📱 APK v${ver || "8.0.0"} ⚠️`, full: `📱 Android APK v${ver || "8.0.0"} (Needs Update)`, cls: "bg-amber-100 text-amber-800 border border-amber-300" };
@@ -17158,7 +17161,7 @@
         if (bugTxt) {
           const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
           const scr = typeof window.getNihonifyCurrentActivity === "function" ? window.getNihonifyCurrentActivity() : "App";
-          bugTxt.textContent = `${plat} · ${scr} · v8.1.4`;
+          bugTxt.textContent = `${plat} · ${scr} · v8.1.5`;
         }
         if (msgInp) msgInp.placeholder = isBug ? "Describe the bug and steps to reproduce..." : "Share what you liked or what we should improve...";
         if (subBtn) {
@@ -18166,7 +18169,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v8.1.4</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v8.1.5</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -18365,9 +18368,10 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v8.1.4 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.1.4)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v8.1.5 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.1.5)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v8.1.5:</strong> ${hi ? "1v1 Friend Battle Share Link Auto-Join (WhatsApp/Chrome से सीधे Battle Room में जुड़ें), Host Background Sync Auto-Recovery और Live Score Polling फिक्स!" : "1v1 Friend Battle Share Link Auto-Join (instant room launch from WhatsApp/Chrome), Host Background Sync Auto-Recovery &amp; Live Score Fallback Polling fix!"}</li>
                 <li><strong>v8.1.4:</strong> ${hi ? "नया Android Home Screen Widget (Word of the Day + Live Streak), 1v1 Friend Battle Deep Linking (nihonify://), Verb Conjugation Gym, Japan Roleplay, Anime Slang, Pitch Accent Graph, Japan Map Journey, Sentence Breakdown Tool और Clean Homepage + Drawer!" : "New Android Home Screen Widget (Word of the Day + Live Streak), 1v1 Friend Battle Deep Linking (nihonify://), Verb Conjugation Gym, Japan Roleplay, Anime Slang, Pitch Accent Graph, Japan Map Journey, Sentence Breakdown Tool &amp; Clean Homepage + Drawer!"}</li>
                 <li><strong>v8.1.3:</strong> ${hi ? "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) में Live Word-by-Word Karaoke Highlighting, नया गोल App Icon व Splash Screen फिक्स और तेज़ Offline/Online अपडेट!" : "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) Live Word-by-Word Karaoke Highlighting, New Rounded App Icon &amp; Splash Screen Fix, plus faster Online/Offline updates!"}</li>
                 <li><strong>v8.0:</strong> ${hi ? "असली JLPT Exam Engine — नया 🏆 Timed JLPT Mock Exam (N5–N1 + Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide में 📝 Grammar Quiz (Fill-in-the-Blank + Audio) और Smart Hard Distractors!" : "Real JLPT Exam Engine — New 🏆 Timed JLPT Mock Exam (N5–N1 &amp; Mixed · Kanji+Vocab+Grammar · Pass/Fail Scorecard), Grammar Guide 📝 Quiz (Fill-in-the-Blank + Audio) &amp; Smart Hard Distractors!"}</li>
@@ -28246,7 +28250,7 @@
   <script>
     (function () {
       const LATEST_NATIVE_APK_BUILD = 812; // Bump this when releasing a newer Native APK (matches versionCode in build-apk.yml)
-      const LATEST_NATIVE_APK_VERSION = "8.1.4";
+      const LATEST_NATIVE_APK_VERSION = "8.1.5";
       const APK_DOWNLOAD_URL = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
 
       function isNativeCap() {
@@ -31788,7 +31792,7 @@
 
   <script>
     // =========================================================================
-    // NIHONIFY AUTO BUG WATCHDOG + ADMIN APP HEALTH MONITOR (v8.1.4)
+    // NIHONIFY AUTO BUG WATCHDOG + ADMIN APP HEALTH MONITOR (v8.1.5)
     // =========================================================================
     (function initAppHealthWatchdog() {
       const HEALTH_COL = "app_health_logs";
@@ -31831,7 +31835,7 @@
         try {
           const isCap = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
           const hasNativeG = !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function");
-          return isCap ? (hasNativeG ? "APK v8.1.4+" : "APK Legacy") : "Web/PWA";
+          return isCap ? (hasNativeG ? "APK v8.1.5+" : "APK Legacy") : "Web/PWA";
         } catch (e) {
           return "Web/PWA";
         }
@@ -31871,7 +31875,7 @@
             extra: extra ? String(extra).slice(0, 240) : "",
             lastScreen: getCurrentScreenTag(),
             platform: getPlatformTag(),
-            appVersion: "8.1.4",
+            appVersion: "8.1.5",
             lastUser: userEmail,
             lastSeenAt: nowIso,
             resolved: false
@@ -32022,7 +32026,7 @@
           card.querySelector(".text-slate-800").textContent = d.message || "Unknown error";
 
           card.querySelector(".hl-copy-btn").addEventListener("click", () => {
-            const report = `[Nihonify Bug Report]\nCategory: ${d.category}\nCount: ${d.count || 1}\nPlatform: ${d.platform || "App"} (v${d.appVersion || "8.1.4"})\nScreen: ${d.lastScreen}\nUser: ${d.lastUser}\nError: ${d.message}`;
+            const report = `[Nihonify Bug Report]\nCategory: ${d.category}\nCount: ${d.count || 1}\nPlatform: ${d.platform || "App"} (v${d.appVersion || "8.1.5"})\nScreen: ${d.lastScreen}\nUser: ${d.lastUser}\nError: ${d.message}`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(report).catch(() => {});
             }
@@ -32117,7 +32121,7 @@
           {
             name: "Native APK Bridge",
             ok: !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function"),
-            detail: (window.NihonifyNativeAuth) ? "v8.1.4 Native Google Ready" : "Running in Web/PWA mode"
+            detail: (window.NihonifyNativeAuth) ? "v8.1.5 Native Google Ready" : "Running in Web/PWA mode"
           },
           {
             name: "Back Navigation Guard",
@@ -34994,14 +34998,107 @@
       timeLeft: 60,
       timerInt: null,
       botInt: null,
-      countdownInt: null
+      countdownInt: null,
+      pollInt: null,
+      waitingRoom: false,
+      roomSyncInFlight: false,
+      joinInFlight: false,
+      pendingInviteCode: "",
+      lastAutoJoinedCode: ""
     };
 
     function clearBattleTimers(keepRoomListener) {
       if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
       if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
       if (bState.countdownInt) { clearInterval(bState.countdownInt); bState.countdownInt = null; }
-      if (!keepRoomListener && bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
+      if (!keepRoomListener) {
+        bState.waitingRoom = false;
+        if (bState.pollInt) { clearInterval(bState.pollInt); bState.pollInt = null; }
+        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
+      }
+    }
+
+    function applyLiveRoomData(d) {
+      if (!d || bState.mode !== "live") return;
+      if (bState.role === "host") {
+        if (d.status === "playing" && !bState.active && !bState.summaryShowing && bState.qIdx === 0) {
+          bState.waitingRoom = false;
+          bState.oppName = d.guestName || "Friend";
+          document.getElementById("battleWaitingBox")?.classList.add("hidden");
+          launchCountdownAndStart();
+          return;
+        }
+        if (bState.active || bState.summaryShowing) {
+          bState.oppScore = Number(d.guestScore) || 0;
+          bState.oppQ = Number(d.guestQ) || 0;
+          bState.oppDone = !!d.guestDone;
+          if (bState.active) updateArenaHeader();
+          if (bState.summaryShowing) renderBattleSummaryUI(true);
+        }
+      } else if (bState.role === "guest") {
+        if (bState.active || bState.summaryShowing) {
+          bState.oppScore = Number(d.hostScore) || 0;
+          bState.oppQ = Number(d.hostQ) || 0;
+          bState.oppDone = !!d.hostDone;
+          if (bState.active) updateArenaHeader();
+          if (bState.summaryShowing) renderBattleSummaryUI(true);
+        }
+      }
+    }
+
+    function attachLiveRoomListener(code) {
+      try {
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbD || !code) return;
+        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
+        bState.roomUnsub = fbD.collection(BATTLE_COL).doc(code).onSnapshot((doc) => {
+          if (!doc.exists) return;
+          applyLiveRoomData(doc.data() || {});
+        }, (err) => {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_1v1", "Live room listener error: " + (err?.message || String(err)));
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function pollLiveRoomNow(rebindListener) {
+      if (bState.mode !== "live" || !bState.roomCode) return;
+      if (!bState.waitingRoom && !bState.active && !bState.summaryShowing) return;
+      if (bState.summaryShowing && bState.oppDone) {
+        if (bState.pollInt) { clearInterval(bState.pollInt); bState.pollInt = null; }
+        return;
+      }
+      if (rebindListener) {
+        attachLiveRoomListener(bState.roomCode);
+      }
+      if (bState.roomSyncInFlight) return;
+      bState.roomSyncInFlight = true;
+      try {
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbD) return;
+        const ref = fbD.collection(BATTLE_COL).doc(bState.roomCode);
+        let snap = null;
+        try {
+          snap = await ref.get({ source: "server" });
+        } catch (e) {
+          snap = await ref.get();
+        }
+        if (snap && snap.exists) {
+          applyLiveRoomData(snap.data() || {});
+        }
+      } catch (e) {
+      } finally {
+        bState.roomSyncInFlight = false;
+      }
+    }
+
+    function startLiveRoomPolling() {
+      if (bState.pollInt) { clearInterval(bState.pollInt); bState.pollInt = null; }
+      bState.pollInt = setInterval(() => {
+        if (document.hidden) return;
+        pollLiveRoomNow(false);
+      }, 2000);
     }
 
     function showPanel(which) {
@@ -35292,30 +35389,17 @@
           updatedAt: Date.now()
         });
 
+        bState.waitingRoom = true;
+        bState.active = false;
+        bState.summaryShowing = false;
+        bState.qIdx = 0;
+
         document.getElementById("battleRoomCodeDisp").textContent = code;
         document.getElementById("battleWaitStatus").textContent = "⏳ Waiting for friend to join...";
         document.getElementById("battleWaitingBox")?.classList.remove("hidden");
 
-        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} }
-        bState.roomUnsub = fbD.collection(BATTLE_COL).doc(code).onSnapshot((doc) => {
-          if (!doc.exists) return;
-          const d = doc.data() || {};
-          if (d.status === "playing" && !bState.active && !bState.summaryShowing && bState.qIdx === 0) {
-            bState.oppName = d.guestName || "Friend";
-            document.getElementById("battleWaitingBox")?.classList.add("hidden");
-            launchCountdownAndStart();
-          } else if (bState.active || bState.summaryShowing) {
-            bState.oppScore = Number(d.guestScore) || 0;
-            bState.oppQ = Number(d.guestQ) || 0;
-            bState.oppDone = !!d.guestDone;
-            if (bState.active) updateArenaHeader();
-            if (bState.summaryShowing) renderBattleSummaryUI(true);
-          }
-        }, (err) => {
-          if (typeof window.reportAppHealthError === "function") {
-            window.reportAppHealthError("battle_1v1", "Host room listener error: " + (err?.message || String(err)));
-          }
-        });
+        attachLiveRoomListener(code);
+        startLiveRoomPolling();
       } catch (err) {
         if (typeof showToast === "function") showToast("Could not create live room. Check internet or Firestore rules.");
         if (typeof window.reportAppHealthError === "function") {
@@ -35326,7 +35410,9 @@
 
     // Live Firebase Room: Join
     async function handleJoinLiveRoom() {
+      if (bState.joinInFlight) return;
       const statusEl = document.getElementById("battleJoinStatus");
+      bState.joinInFlight = true;
       try {
         const code = (document.getElementById("battleJoinCodeInput")?.value || "").replace(/\D/g, "").trim();
         if (code.length !== 6) {
@@ -35341,8 +35427,13 @@
         }
         if (statusEl) statusEl.textContent = "🔎 Connecting to Room " + code + "...";
         const ref = fbD.collection(BATTLE_COL).doc(code);
-        const snap = await ref.get();
-        if (!snap.exists) {
+        let snap = null;
+        try {
+          snap = await ref.get({ source: "server" });
+        } catch (e) {
+          snap = await ref.get();
+        }
+        if (!snap || !snap.exists) {
           if (statusEl) statusEl.textContent = "❌ Room not found. Double-check the 6-digit code.";
           return;
         }
@@ -35362,22 +35453,16 @@
         bState.mode = "live";
         bState.role = "guest";
         bState.roomCode = code;
+        bState.waitingRoom = false;
+        bState.pendingInviteCode = "";
+        try { sessionStorage.removeItem("nihonify_pending_battle"); } catch (e) {}
         bState.seed = d.seed || 123456;
         bState.level = d.level || "N5";
         bState.format = d.format || "race10";
         bState.oppName = d.hostName || "Host";
 
-        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} }
-        bState.roomUnsub = ref.onSnapshot((doc) => {
-          if (!doc.exists) return;
-          if (!bState.active && !bState.summaryShowing) return;
-          const rd = doc.data() || {};
-          bState.oppScore = Number(rd.hostScore) || 0;
-          bState.oppQ = Number(rd.hostQ) || 0;
-          bState.oppDone = !!rd.hostDone;
-          if (bState.active) updateArenaHeader();
-          if (bState.summaryShowing) renderBattleSummaryUI(true);
-        });
+        attachLiveRoomListener(code);
+        startLiveRoomPolling();
 
         launchCountdownAndStart();
       } catch (err) {
@@ -35385,6 +35470,8 @@
         if (typeof window.reportAppHealthError === "function") {
           window.reportAppHealthError("battle_1v1", "Join room failed: " + (err?.message || String(err)));
         }
+      } finally {
+        bState.joinInFlight = false;
       }
     }
 
@@ -35485,12 +35572,41 @@
     });
 
     // Native APK Deep-Link Handler (nihonify://battle/XXXXXX) + URL ?battle=XXXXXX
+    function tryAutoJoinPendingInvite(clean) {
+      if (!clean || clean.length !== 6) return;
+      if (bState.active && bState.roomCode === clean) return;
+      if (bState.lastAutoJoinedCode === clean) return;
+      const isAuthLocked = document.documentElement.classList.contains("ks-auth-locked");
+      const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+      const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+      const st = document.getElementById("battleJoinStatus");
+      if (!isAuthLocked && fbA && fbD && fbA.currentUser) {
+        bState.lastAutoJoinedCode = clean;
+        bState.pendingInviteCode = "";
+        try { sessionStorage.removeItem("nihonify_pending_battle"); } catch (e) {}
+        if (st) st.textContent = "⚔️ Joining Room #" + clean + "...";
+        handleJoinLiveRoom();
+      } else {
+        if (st) st.textContent = "⚔️ Battle Room #" + clean + " ready — connecting account...";
+      }
+    }
+
     window.onNativeDeepLink = function (rawCode) {
       try {
         const m = String(rawCode || "").match(/\d{6}/);
         const clean = m ? m[0] : String(rawCode || "").replace(/\D/g, "").slice(0, 6);
         if (clean.length !== 6) return false;
+        if (bState.active && bState.roomCode === clean) {
+          try {
+            if (window.NihonifyWidget && typeof window.NihonifyWidget.clearPendingBattleCode === "function") {
+              window.NihonifyWidget.clearPendingBattleCode();
+            }
+          } catch (e) {}
+          return true;
+        }
         window.__pendingBattleCode = null;
+        bState.pendingInviteCode = clean;
+        try { sessionStorage.setItem("nihonify_pending_battle", clean); } catch (e) {}
         if (typeof window.closeLeftDrawer === "function") { try { window.closeLeftDrawer(); } catch (e) {} }
         if (typeof window.openTab === "function") {
           window.openTab("battle");
@@ -35504,12 +35620,21 @@
         const inp = document.getElementById("battleJoinCodeInput");
         if (inp) {
           inp.value = clean;
-          try { inp.focus(); } catch (e) {}
         }
         const st = document.getElementById("battleJoinStatus");
-        if (st) st.textContent = "⚔️ Battle Room #" + clean + " ready — tap Join Live Battle!";
-        if (typeof showToast === "function") showToast("⚔️ Battle Room #" + clean + " loaded!");
+        if (st) st.textContent = "⚔️ Battle Room #" + clean + " loaded — joining...";
+        if (typeof showToast === "function" && bState.lastAutoJoinedCode !== clean) {
+          showToast("⚔️ Battle Room #" + clean + " loaded!");
+        }
+        try {
+          if (window.NihonifyWidget && typeof window.NihonifyWidget.clearPendingBattleCode === "function") {
+            window.NihonifyWidget.clearPendingBattleCode();
+          } else if (window.NihonifyWidget && typeof window.NihonifyWidget.consumePendingBattleCode === "function") {
+            window.NihonifyWidget.consumePendingBattleCode();
+          }
+        } catch (e) {}
         try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+        tryAutoJoinPendingInvite(clean);
         return true;
       } catch (e) { return false; }
     };
@@ -35517,8 +35642,16 @@
     function checkPendingBattleDeepLink() {
       try {
         let code = "";
-        if (window.NihonifyWidget && typeof window.NihonifyWidget.consumePendingBattleCode === "function") {
+        if (window.NihonifyWidget && typeof window.NihonifyWidget.peekPendingBattleCode === "function") {
+          code = String(window.NihonifyWidget.peekPendingBattleCode() || "");
+        } else if (window.NihonifyWidget && typeof window.NihonifyWidget.consumePendingBattleCode === "function") {
           code = String(window.NihonifyWidget.consumePendingBattleCode() || "");
+        }
+        if (!code && bState.pendingInviteCode) {
+          code = bState.pendingInviteCode;
+        }
+        if (!code) {
+          try { code = sessionStorage.getItem("nihonify_pending_battle") || ""; } catch (e) {}
         }
         if (!code) {
           const params = new URLSearchParams(window.location.search);
@@ -35531,11 +35664,31 @@
       } catch (e) {}
     }
 
-    setTimeout(checkPendingBattleDeepLink, 450);
-    setTimeout(checkPendingBattleDeepLink, 1500);
-    window.addEventListener("focus", checkPendingBattleDeepLink);
+    window._resumePendingBattleDeepLink = function () {
+      checkPendingBattleDeepLink();
+      if (bState.pendingInviteCode && bState.pendingInviteCode.length === 6) {
+        tryAutoJoinPendingInvite(bState.pendingInviteCode);
+      }
+    };
+
+    window.onNativeAppResume = function () {
+      pollLiveRoomNow(true);
+      checkPendingBattleDeepLink();
+    };
+
+    setTimeout(checkPendingBattleDeepLink, 350);
+    setTimeout(checkPendingBattleDeepLink, 1200);
+    setTimeout(checkPendingBattleDeepLink, 2800);
+    setTimeout(checkPendingBattleDeepLink, 5500);
+    window.addEventListener("focus", () => {
+      pollLiveRoomNow(true);
+      checkPendingBattleDeepLink();
+    });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) checkPendingBattleDeepLink();
+      if (!document.hidden) {
+        pollLiveRoomNow(true);
+        checkPendingBattleDeepLink();
+      }
     });
 
     window.BATTLE_QUESTION_POOL = BATTLE_QUESTION_POOL;
@@ -35545,7 +35698,14 @@
     window._battleExitToLobby = exitBattleToLobby;
     window.renderBattleView = function renderBattleView() {
       renderStatsBar();
-      if (!bState.active) showPanel("battleLobbyPanel");
+      if (!bState.active) {
+        showPanel("battleLobbyPanel");
+        if (bState.pendingInviteCode && bState.pendingInviteCode.length === 6) {
+          switchLobbyTab("join");
+          const inp = document.getElementById("battleJoinCodeInput");
+          if (inp) inp.value = bState.pendingInviteCode;
+        }
+      }
     };
   })();
   </script>
