@@ -1207,6 +1207,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="battle" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0">⚔️</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-800 truncate">1v1 Friend Battle</div>
+                <div class="text-[11px] text-slate-500 truncate">Live Room Code · Offline Bot</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1775,6 +1783,21 @@
           </div>
         </div>
         <span class="text-xs font-bold text-emerald-600 shrink-0">Travel ›</span>
+      </button>
+
+      <!-- 1v1 Friend Battle (Feature #7 — Live Room + Offline AI Bot) -->
+      <button id="homeBattleBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">⚔️</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-extrabold text-slate-900">1v1 Friend Battle</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">1v1 バトル</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">Live 6-digit Room Code vs Friend · 60s Blitz · Offline Bot</p>
+          </div>
+        </div>
+        <span class="text-xs font-extrabold text-rose-600 shrink-0">Battle ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -2939,6 +2962,177 @@
         <div class="flex items-center justify-center gap-2 pt-1">
           <button id="jmapReturnMapBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm">🗾 Back to Japan Map</button>
           <button id="jmapRetryCityBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">🔄 Retry City</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1v1 FRIEND BATTLE VIEW (Feature #7 — Live Room + Offline AI Bot) -->
+    <section id="view-battle" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="battleDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shrink-0 shadow-xs">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">⚔️ 1v1 Friend Battle <span class="text-rose-600">バトル</span></h2>
+            <p class="text-[11px] text-slate-500 truncate">Live 6-digit Room Code · Speed Bonus · Offline Bot</p>
+          </div>
+        </div>
+        <button id="battleBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shrink-0">← Back</button>
+      </div>
+
+      <!-- LOBBY PANEL -->
+      <div id="battleLobbyPanel" class="space-y-3.5">
+        <!-- Personal Stats Strip -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200/70 py-2 px-1">
+            <div id="bStatWins" class="text-base font-extrabold text-emerald-700">0</div>
+            <div class="text-[10px] font-bold text-emerald-600">Wins</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200/70 py-2 px-1">
+            <div id="bStatLosses" class="text-base font-extrabold text-rose-700">0</div>
+            <div class="text-[10px] font-bold text-rose-600">Losses</div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200/70 py-2 px-1">
+            <div id="bStatStreak" class="text-base font-extrabold text-amber-700">0🔥</div>
+            <div class="text-[10px] font-bold text-amber-600">Streak</div>
+          </div>
+          <div class="rounded-xl bg-sky-50 border border-sky-200/70 py-2 px-1">
+            <div id="bStatBest" class="text-base font-extrabold text-sky-700">0</div>
+            <div class="text-[10px] font-bold text-sky-600">Best Pts</div>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-1.5 grid grid-cols-3 gap-1.5 shadow-xs">
+          <button id="battleTabBot" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition">🤖 vs AI Bot</button>
+          <button id="battleTabCreate" type="button" class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚔️ Create Room</button>
+          <button id="battleTabJoin" type="button" class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔗 Join Room</button>
+        </div>
+
+        <!-- Shared Settings (used by Bot & Create Room) -->
+        <div id="battleSettingsCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">JLPT Level</div>
+            <div id="battleLevelPills" class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-blvl="N5" class="blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white">N5</button>
+              <button type="button" data-blvl="N4" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N4</button>
+              <button type="button" data-blvl="N3" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N3</button>
+              <button type="button" data-blvl="MIX" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Mix All</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">Match Format</div>
+            <div id="battleFormatPills" class="grid grid-cols-2 gap-2">
+              <button type="button" data-bfmt="race10" class="bfmt-pill py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white">🏁 10 Qs Race</button>
+              <button type="button" data-bfmt="blitz60" class="bfmt-pill py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">⚡ 60s Speed Blitz</button>
+            </div>
+          </div>
+
+          <!-- Bot Difficulty (visible only in Bot tab) -->
+          <div id="battleBotDiffRow">
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">Opponent: 🤖 Tanaka-san Difficulty</div>
+            <div id="battleDiffPills" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-bdiff="easy" class="bdiff-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">🌱 Easy</button>
+              <button type="button" data-bdiff="normal" class="bdiff-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white">🔥 Normal</button>
+              <button type="button" data-bdiff="pro" class="bdiff-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">⚡ Pro</button>
+            </div>
+          </div>
+
+          <!-- Bot Start Action -->
+          <div id="battleBotActionBox" class="pt-1">
+            <button id="battleStartBotBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">⚔️ Start Battle vs Tanaka-san</button>
+          </div>
+
+          <!-- Live Create Room Action -->
+          <div id="battleCreateActionBox" class="hidden pt-1 space-y-2.5">
+            <button id="battleCreateRoomBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">📡 Create Live 6-Digit Room</button>
+            <div id="battleWaitingBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-center space-y-2.5">
+              <div class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Share Room Code with Friend</div>
+              <div id="battleRoomCodeDisp" class="text-3xl font-black tracking-[0.22em] text-slate-900 select-all">------</div>
+              <div id="battleWaitStatus" class="text-xs font-bold text-rose-600 animate-pulse">⏳ Waiting for opponent to join...</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="battleCopyCodeBtn" type="button" class="py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-extrabold">📋 Copy Code</button>
+                <button id="battleShareLinkBtn" type="button" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📲 Share Link</button>
+              </div>
+              <button id="battleCancelRoomBtn" type="button" class="w-full py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">✕ Cancel Room</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Join Room Panel -->
+        <div id="battleJoinCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="text-xs font-extrabold text-slate-800">Enter 6-Digit Friend Room Code</div>
+          <input id="battleJoinCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 482910" class="w-full text-center text-2xl font-black tracking-[0.22em] py-3 px-4 rounded-xl border-2 border-slate-200 focus:border-rose-500 focus:outline-none text-slate-900" />
+          <button id="battleJoinRoomBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">🚀 Join Live Battle</button>
+          <div id="battleJoinStatus" class="text-xs font-bold text-center text-slate-500"></div>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN OVERLAY CARD -->
+      <div id="battleCountdownCard" class="hidden bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center space-y-2">
+        <div id="battleMatchupLabel" class="text-xs font-extrabold text-rose-600 uppercase tracking-wider">You vs 🤖 Tanaka-san</div>
+        <div id="battleCountdownNum" class="text-6xl font-black text-slate-900">3</div>
+        <div class="text-xs text-slate-500 font-semibold">Get ready! Faster answers earn Speed Bonus ⚡</div>
+      </div>
+
+      <!-- ACTIVE ARENA PANEL -->
+      <div id="battleArenaPanel" class="hidden space-y-3">
+        <!-- Live Scoreboard -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div id="bArenaMeName" class="font-extrabold text-slate-900 truncate">You</div>
+              <div id="bArenaMeScore" class="text-lg font-black text-emerald-600">0</div>
+            </div>
+            <div class="text-center shrink-0">
+              <div id="bArenaTimerPill" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-xs font-extrabold">Q 1/10</div>
+              <button id="battleInlineExitBtn" type="button" class="mt-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">✕ Exit</button>
+            </div>
+            <div class="text-right min-w-0">
+              <div id="bArenaOppName" class="font-extrabold text-slate-900 truncate">🤖 Tanaka-san</div>
+              <div id="bArenaOppScore" class="text-lg font-black text-rose-600">0</div>
+            </div>
+          </div>
+          <!-- Dual Progress Bars -->
+          <div class="space-y-1">
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="bArenaMeBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div></div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="bArenaOppBar" class="h-full bg-rose-500 transition-all duration-300" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="bArenaQTag" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">N5 · Kanji</span>
+            <button id="bArenaSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">🔊 Listen</button>
+          </div>
+          <div class="text-center py-2 space-y-1">
+            <div id="bArenaQPrompt" class="text-3xl sm:text-4xl font-black text-slate-900">水</div>
+            <div id="bArenaQSub" class="text-xs font-semibold text-slate-500">Choose the correct meaning</div>
+          </div>
+          <div id="bArenaOptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div id="bArenaFlashMsg" class="text-center text-xs font-extrabold min-h-[18px]"></div>
+        </div>
+      </div>
+
+      <!-- SUMMARY / WINNER CARD -->
+      <div id="battleSummaryCard" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-center space-y-3">
+        <div id="bSumIcon" class="text-5xl">🏆</div>
+        <h3 id="bSumTitle" class="text-xl font-black text-slate-900">You Win!</h3>
+        <p id="bSumSub" class="text-xs text-slate-600 font-semibold"></p>
+        <div class="grid grid-cols-2 gap-2.5 max-w-sm mx-auto pt-1">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <div id="bSumMeLabel" class="text-[11px] font-bold text-emerald-700">You</div>
+            <div id="bSumMePts" class="text-2xl font-black text-emerald-800">0</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+            <div id="bSumOppLabel" class="text-[11px] font-bold text-rose-700">Opponent</div>
+            <div id="bSumOppPts" class="text-2xl font-black text-rose-800">0</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button id="battleRematchBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">⚔️ Rematch</button>
+          <button id="battleReturnLobbyBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">← Battle Lobby</button>
         </div>
       </div>
     </section>
@@ -9733,7 +9927,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "japanmap", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "japanmap", "battle", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -9808,6 +10002,8 @@
         document.getElementById("view-pitch").classList.remove("hidden");
       } else if (state.activeTab === "japanmap") {
         document.getElementById("view-japanmap").classList.remove("hidden");
+      } else if (state.activeTab === "battle") {
+        document.getElementById("view-battle").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -10149,6 +10345,7 @@
         else if (state.activeTab === "slang" && typeof window.renderSlangCornerView === "function") window.renderSlangCornerView();
         else if (state.activeTab === "pitch" && typeof window.renderPitchAccentView === "function") window.renderPitchAccentView();
         else if (state.activeTab === "japanmap" && typeof window.renderJapanMapView === "function") window.renderJapanMapView();
+        else if (state.activeTab === "battle" && typeof window.renderBattleView === "function") window.renderBattleView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17741,6 +17938,8 @@
             state.activeTab = "phrases";
           } else if (act === "japanmap") {
             state.activeTab = "japanmap";
+          } else if (act === "battle") {
+            state.activeTab = "battle";
           } else if (act === "pitch") {
             state.activeTab = "pitch";
           } else if (act === "slang") {
@@ -23676,6 +23875,8 @@
     if (homePitchBtn) homePitchBtn.addEventListener("click", () => openTab("pitch"));
     const homeJmapBtn = document.getElementById("homeJapanMapBtn");
     if (homeJmapBtn) homeJmapBtn.addEventListener("click", () => openTab("japanmap"));
+    const homeBattleBtnEl = document.getElementById("homeBattleBtn");
+    if (homeBattleBtnEl) homeBattleBtnEl.addEventListener("click", () => openTab("battle"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -26366,6 +26567,19 @@
         return true;
       }
 
+      if (state.activeTab === "battle" && typeof window._battleIsActive === "function" && window._battleIsActive()) {
+        if (typeof window._battleNeedsExitGuard === "function" && window._battleNeedsExitGuard()) {
+          openUniversalTestPause("1v1 Battle", () => {
+            clearTabInteraction("battle");
+            if (typeof window._battleExitToLobby === "function") window._battleExitToLobby();
+          }, null);
+          return true;
+        }
+        clearTabInteraction("battle");
+        if (typeof window._battleExitToLobby === "function") window._battleExitToLobby();
+        return true;
+      }
+
       // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         if (!window._ksQuizInteracted.listening) {
@@ -26528,7 +26742,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn", "jmapBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn", "jmapBackHomeBtn", "battleBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -31935,6 +32149,11 @@
             name: "Japan Map Journey SVG",
             ok: Array.isArray(window.JAPAN_MAP_CITIES) && window.JAPAN_MAP_CITIES.length === 5 && typeof window.renderJapanMapView === "function",
             detail: Array.isArray(window.JAPAN_MAP_CITIES) ? `${window.JAPAN_MAP_CITIES.length} Regions · Shinkansen Ready` : "Unavailable"
+          },
+          {
+            name: "1v1 Friend Battle Engine",
+            ok: Array.isArray(window.BATTLE_QUESTION_POOL) && window.BATTLE_QUESTION_POOL.length >= 50 && typeof window.renderBattleView === "function",
+            detail: Array.isArray(window.BATTLE_QUESTION_POOL) ? `${window.BATTLE_QUESTION_POOL.length} Qs · Live Room + Bot Ready` : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -34556,6 +34775,659 @@
     window._jmapExitToMap = renderMapExplorer;
     window.renderJapanMapView = function renderJapanMapView() {
       if (!jmapState.quizActive) renderMapExplorer();
+    };
+  })();
+  </script>
+
+  <!-- 1v1 FRIEND BATTLE ENGINE (Feature #7 — Live Firestore Room + Offline AI Bot) -->
+  <script>
+  (function initBattle1v1Engine() {
+    const BATTLE_COL = "battle_rooms";
+    const STATS_KEY = "ks_battle_stats_v1";
+
+    // Curated 60 JLPT N5-N3 Battle Questions (Kanji, Vocab, Grammar, Reading)
+    const BATTLE_QUESTION_POOL = [
+      // N5 (24)
+      { lvl:"N5", tag:"Kanji", q:"水", sub:"Choose the meaning", say:"みず", opts:["Water","Fire","Wind","Mountain"], ans:0 },
+      { lvl:"N5", tag:"Kanji", q:"火", sub:"Choose the meaning", say:"ひ", opts:["Tree","Fire","Gold","Earth"], ans:1 },
+      { lvl:"N5", tag:"Kanji", q:"山", sub:"Choose the meaning", say:"やま", opts:["River","Sea","Mountain","Sky"], ans:2 },
+      { lvl:"N5", tag:"Kanji", q:"川", sub:"Choose the meaning", say:"かわ", opts:["Field","Bridge","Rain","River"], ans:3 },
+      { lvl:"N5", tag:"Kanji", q:"食べる", sub:"Choose the reading", say:"たべる", opts:["たべる","のむ","みる","いく"], ans:0 },
+      { lvl:"N5", tag:"Kanji", q:"飲む", sub:"Choose the reading", say:"のむ", opts:["よむ","のむ","かく","きく"], ans:1 },
+      { lvl:"N5", tag:"Kanji", q:"大きい", sub:"Choose the meaning", say:"おおきい", opts:["Small","New","Big","Old"], ans:2 },
+      { lvl:"N5", tag:"Kanji", q:"小さい", sub:"Choose the meaning", say:"ちいさい", opts:["Long","High","Fast","Small"], ans:3 },
+      { lvl:"N5", tag:"Kanji", q:"学校", sub:"Choose the reading", say:"がっこう", opts:["がっこう","せんせい","がくせい","でんしゃ"], ans:0 },
+      { lvl:"N5", tag:"Kanji", q:"先生", sub:"Choose the meaning", say:"せんせい", opts:["Student","Teacher","Doctor","Friend"], ans:1 },
+      { lvl:"N5", tag:"Kanji", q:"電車", sub:"Choose the meaning", say:"でんしゃ", opts:["Car","Bicycle","Train","Bus"], ans:2 },
+      { lvl:"N5", tag:"Kanji", q:"時間", sub:"Choose the meaning", say:"じかん", opts:["Money","Weather","Place","Time"], ans:3 },
+      { lvl:"N5", tag:"Vocab", q:"ありがとう", sub:"Choose the meaning", say:"ありがとう", opts:["Thank you","Excuse me","Goodbye","Good morning"], ans:0 },
+      { lvl:"N5", tag:"Vocab", q:"あした", sub:"Choose the meaning", say:"あした", opts:["Yesterday","Tomorrow","Today","Tonight"], ans:1 },
+      { lvl:"N5", tag:"Vocab", q:"きのう", sub:"Choose the meaning", say:"きのう", opts:["Today","Next week","Yesterday","Morning"], ans:2 },
+      { lvl:"N5", tag:"Vocab", q:"ともだち", sub:"Choose the meaning", say:"ともだち", opts:["Family","Teacher","Brother","Friend"], ans:3 },
+      { lvl:"N5", tag:"Grammar", q:"学校 ___ 行きます。", sub:"Pick the right particle", say:"がっこうへいきます", opts:["へ","を","が","の"], ans:0 },
+      { lvl:"N5", tag:"Grammar", q:"りんご ___ 食べます。", sub:"Pick the right particle", say:"りんごをたべます", opts:["に","を","で","へ"], ans:1 },
+      { lvl:"N5", tag:"Grammar", q:"バス ___ 行きます。", sub:"Pick the right particle", say:"ばすでいきます", opts:["を","が","で","の"], ans:2 },
+      { lvl:"N5", tag:"Grammar", q:"わたし ___ 名前はケンです。", sub:"Pick the right particle", say:"わたしのなまえはけんです", opts:["は","に","を","の"], ans:3 },
+      { lvl:"N5", tag:"Kanji", q:"友達", sub:"Choose the reading", say:"ともだち", opts:["ともだち","かぞく","こども","おとな"], ans:0 },
+      { lvl:"N5", tag:"Kanji", q:"天気", sub:"Choose the meaning", say:"てんき", opts:["Electricity","Weather","Air","Season"], ans:1 },
+      { lvl:"N5", tag:"Kanji", q:"新しい", sub:"Choose the meaning", say:"あたらしい", opts:["Old","Cheap","New","Expensive"], ans:2 },
+      { lvl:"N5", tag:"Kanji", q:"読む", sub:"Choose the reading", say:"よむ", opts:["かく","きく","はなす","よむ"], ans:3 },
+
+      // N4 (18)
+      { lvl:"N4", tag:"Kanji", q:"勉強", sub:"Choose the meaning", say:"べんきょう", opts:["Study","Work","Travel","Exercise"], ans:0 },
+      { lvl:"N4", tag:"Kanji", q:"旅行", sub:"Choose the meaning", say:"りょこう", opts:["Meeting","Travel","Cooking","Shopping"], ans:1 },
+      { lvl:"N4", tag:"Kanji", q:"病院", sub:"Choose the meaning", say:"びょういん", opts:["Bank","Library","Hospital","Station"], ans:2 },
+      { lvl:"N4", tag:"Kanji", q:"図書館", sub:"Choose the meaning", say:"としょかん", opts:["Museum","Park","Post Office","Library"], ans:3 },
+      { lvl:"N4", tag:"Kanji", q:"運転", sub:"Choose the meaning", say:"うんてん", opts:["Driving","Walking","Swimming","Flying"], ans:0 },
+      { lvl:"N4", tag:"Kanji", q:"音楽", sub:"Choose the reading", say:"おんがく", opts:["えいが","おんがく","しゅみ","うんどう"], ans:1 },
+      { lvl:"N4", tag:"Kanji", q:"映画", sub:"Choose the meaning", say:"えいが", opts:["Book","Song","Movie","Photo"], ans:2 },
+      { lvl:"N4", tag:"Kanji", q:"写真", sub:"Choose the reading", say:"しゃしん", opts:["てがみ","しんぶん","ざっし","しゃしん"], ans:3 },
+      { lvl:"N4", tag:"Vocab", q:"やくそく", sub:"Choose the meaning", say:"やくそく", opts:["Promise / Appointment","Mistake","Reason","Preparation"], ans:0 },
+      { lvl:"N4", tag:"Vocab", q:"けいけん", sub:"Choose the meaning", say:"けいけん", opts:["Plan","Experience","Opinion","Future"], ans:1 },
+      { lvl:"N4", tag:"Vocab", q:"じゅんび", sub:"Choose the meaning", say:"じゅんび", opts:["Cleaning","Rest","Preparation","Delivery"], ans:2 },
+      { lvl:"N4", tag:"Vocab", q:"あんぜん", sub:"Choose the meaning", say:"あんぜん", opts:["Dangerous","Strict","Quiet","Safe"], ans:3 },
+      { lvl:"N4", tag:"Grammar", q:"雨が降る ___ 傘を持ちます。", sub:"Choose the connector", say:"あめがふるからかさをもちます", opts:["から","のに","しか","ばかり"], ans:0 },
+      { lvl:"N4", tag:"Grammar", q:"日本語が話せる ___ なりました。", sub:"Fill the blank", say:"にほんごがはなせるようになりました", opts:["ことに","ように","ために","そうに"], ans:1 },
+      { lvl:"N4", tag:"Grammar", q:"ここに座って ___ いいですか。", sub:"Ask permission", say:"ここにすわってもいいですか", opts:["は","が","も","を"], ans:2 },
+      { lvl:"N4", tag:"Kanji", q:"説明", sub:"Choose the meaning", say:"せつめい", opts:["Question","Answer","Practice","Explanation"], ans:3 },
+      { lvl:"N4", tag:"Kanji", q:"特別", sub:"Choose the reading", say:"とくべつ", opts:["とくべつ","ふつう","たいせつ","べんり"], ans:0 },
+      { lvl:"N4", tag:"Kanji", q:"便利", sub:"Choose the meaning", say:"べんり", opts:["Polite","Convenient","Famous","Necessary"], ans:1 },
+
+      // N3 (18)
+      { lvl:"N3", tag:"Kanji", q:"影響", sub:"Choose the meaning", say:"えいきょう", opts:["Influence / Impact","Result","Cause","Effort"], ans:0 },
+      { lvl:"N3", tag:"Kanji", q:"確認", sub:"Choose the meaning", say:"かくにん", opts:["Cancel","Confirmation","Promise","Report"], ans:1 },
+      { lvl:"N3", tag:"Kanji", q:"解決", sub:"Choose the meaning", say:"かいけつ", opts:["Problem","Discussion","Solution","Decision"], ans:2 },
+      { lvl:"N3", tag:"Kanji", q:"環境", sub:"Choose the meaning", say:"かんきょう", opts:["Economy","Culture","Society","Environment"], ans:3 },
+      { lvl:"N3", tag:"Kanji", q:"努力", sub:"Choose the reading", say:"どりょく", opts:["どりょく","きょうりょく","のうりょく","いりょく"], ans:0 },
+      { lvl:"N3", tag:"Kanji", q:"責任", sub:"Choose the meaning", say:"せきにん", opts:["Freedom","Responsibility","Confidence","Permission"], ans:1 },
+      { lvl:"N3", tag:"Kanji", q:"参加", sub:"Choose the meaning", say:"さんか", opts:["Absence","Invitation","Participation","Preparation"], ans:2 },
+      { lvl:"N3", tag:"Kanji", q:"成功", sub:"Choose the reading", say:"せいこう", opts:["しっぱい","けいかく","きぼう","せいこう"], ans:3 },
+      { lvl:"N3", tag:"Vocab", q:"ぐたいてき", sub:"Choose the meaning", say:"ぐたいてき", opts:["Concrete / Specific","Abstract","Temporary","Sudden"], ans:0 },
+      { lvl:"N3", tag:"Vocab", q:"ひ교く → 比較", sub:"Choose the meaning of 比較", say:"ひかく", opts:["Choice","Comparison","Change","Increase"], ans:1 },
+      { lvl:"N3", tag:"Vocab", q:"おうえん", sub:"Choose the meaning", say:"おうえん", opts:["Warning","Complaint","Cheering / Support","Refusal"], ans:2 },
+      { lvl:"N3", tag:"Vocab", q:"きちょう", sub:"Choose the meaning", say:"きちょう", opts:["Ordinary","Useless","Simple","Precious / Valuable"], ans:3 },
+      { lvl:"N3", tag:"Grammar", q:"日本へ行く ___、お金を貯めています。", sub:"Express purpose", say:"にほんへいくためにおかねをためています", opts:["ために","おかげで","せいで","わりに"], ans:0 },
+      { lvl:"N3", tag:"Grammar", q:"先生 ___ 合格できました。", sub:"Thanks to teacher", say:"せんせいのおかげでごうかくできました", opts:["のせいで","のおかげで","のかわりに","について"], ans:1 },
+      { lvl:"N3", tag:"Grammar", q:"寝坊した ___ 電車に遅れた。", sub:"Blame / negative cause", say:"ねぼうしたせいででんしゃにおくれた", opts:["おかげで","ために","せいで","うちに"], ans:2 },
+      { lvl:"N3", tag:"Kanji", q:"想像", sub:"Choose the meaning", say:"そうぞう", opts:["Memory","Reality","Experience","Imagination"], ans:3 },
+      { lvl:"N3", tag:"Kanji", q:"複雑", sub:"Choose the reading", say:"ふくざつ", opts:["ふくざつ","かんたん","せい確","しんせつ"], ans:0 },
+      { lvl:"N3", tag:"Kanji", q:"感謝", sub:"Choose the meaning", say:"かんしゃ", opts:["Apology","Gratitude","Surprise","Regret"], ans:1 }
+    ];
+    // Clean up any typo in N3 item 10 & 17
+    BATTLE_QUESTION_POOL.forEach(item => {
+      if (item.q.includes("ひ교く")) item.q = "比較";
+      item.opts = item.opts.map(o => o === "せい確" ? "せいかく" : o);
+    });
+
+    // Deterministic Seeded PRNG (mulberry32) so Host & Guest get IDENTICAL questions & option order
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildSeededQuestions(level, format, seed) {
+      const rand = mulberry32(Number(seed) || 123456);
+      const base = BATTLE_QUESTION_POOL.filter(x => level === "MIX" || x.lvl === level);
+      const pool = base.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const needed = format === "blitz60" ? 25 : 10;
+      const out = [];
+      for (let k = 0; k < needed; k++) {
+        const src = pool[k % pool.length];
+        const indexed = src.opts.map((txt, idx) => ({ txt, isAns: idx === src.ans }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+        out.push({
+          lvl: src.lvl,
+          tag: src.tag,
+          q: src.q,
+          sub: src.sub,
+          say: src.say,
+          opts: indexed.map(x => x.txt),
+          ans: indexed.findIndex(x => x.isAns)
+        });
+      }
+      return out;
+    }
+
+    function loadBattleStats() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+        return { wins: s.wins || 0, losses: s.losses || 0, streak: s.streak || 0, best: s.best || 0 };
+      } catch (e) {
+        return { wins: 0, losses: 0, streak: 0, best: 0 };
+      }
+    }
+    function saveBattleStats(st) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+    function renderStatsBar() {
+      const st = loadBattleStats();
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("bStatWins", st.wins);
+      set("bStatLosses", st.losses);
+      set("bStatStreak", st.streak + "🔥");
+      set("bStatBest", st.best);
+    }
+
+    function getMyDisplayName() {
+      try {
+        const u = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+        if (u && u.displayName) return u.displayName.split(" ")[0];
+        if (u && u.email) return u.email.split("@")[0].slice(0, 12);
+      } catch (e) {}
+      return "You";
+    }
+
+    const bState = {
+      lobbyTab: "bot", // bot | create | join
+      level: "N5",
+      format: "race10", // race10 | blitz60
+      botDiff: "normal", // easy | normal | pro
+      active: false,
+      mode: "bot", // bot | live
+      role: "host", // host | guest
+      roomCode: null,
+      roomUnsub: null,
+      seed: 0,
+      qs: [],
+      qIdx: 0,
+      taps: 0,
+      meScore: 0,
+      oppScore: 0,
+      oppQ: 0,
+      oppName: "🤖 Tanaka-san",
+      myStreak: 0,
+      qStartMs: 0,
+      locked: false,
+      timeLeft: 60,
+      timerInt: null,
+      botInt: null,
+      countdownInt: null
+    };
+
+    function clearBattleTimers() {
+      if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
+      if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
+      if (bState.countdownInt) { clearInterval(bState.countdownInt); bState.countdownInt = null; }
+      if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} bState.roomUnsub = null; }
+    }
+
+    function showPanel(which) {
+      ["battleLobbyPanel", "battleCountdownCard", "battleArenaPanel", "battleSummaryCard"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== which);
+      });
+    }
+
+    function switchLobbyTab(tab) {
+      bState.lobbyTab = tab;
+      const tabs = { bot: "battleTabBot", create: "battleTabCreate", join: "battleTabJoin" };
+      Object.entries(tabs).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === tab
+          ? "py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow-xs transition"
+          : "py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      document.getElementById("battleSettingsCard")?.classList.toggle("hidden", tab === "join");
+      document.getElementById("battleJoinCard")?.classList.toggle("hidden", tab !== "join");
+      document.getElementById("battleBotDiffRow")?.classList.toggle("hidden", tab !== "bot");
+      document.getElementById("battleBotActionBox")?.classList.toggle("hidden", tab !== "bot");
+      document.getElementById("battleCreateActionBox")?.classList.toggle("hidden", tab !== "create");
+    }
+
+    function updateArenaHeader() {
+      const meSc = document.getElementById("bArenaMeScore");
+      const opSc = document.getElementById("bArenaOppScore");
+      const meBar = document.getElementById("bArenaMeBar");
+      const opBar = document.getElementById("bArenaOppBar");
+      const pill = document.getElementById("bArenaTimerPill");
+      if (meSc) meSc.textContent = bState.meScore;
+      if (opSc) opSc.textContent = bState.oppScore;
+
+      const total = bState.format === "race10" ? 10 : 25;
+      if (meBar) meBar.style.width = Math.min(100, Math.round((bState.qIdx / total) * 100)) + "%";
+      if (opBar) opBar.style.width = Math.min(100, Math.round((bState.oppQ / total) * 100)) + "%";
+      if (pill) {
+        pill.textContent = bState.format === "blitz60"
+          ? `⏱️ ${bState.timeLeft}s · Q${bState.qIdx + 1}`
+          : `Q ${Math.min(bState.qIdx + 1, 10)} / 10`;
+      }
+    }
+
+    function renderBattleQuestion() {
+      if (bState.qIdx >= bState.qs.length) {
+        finishBattleMatch();
+        return;
+      }
+      const q = bState.qs[bState.qIdx];
+      bState.locked = false;
+      bState.qStartMs = Date.now();
+      updateArenaHeader();
+
+      const tagEl = document.getElementById("bArenaQTag");
+      const qEl = document.getElementById("bArenaQPrompt");
+      const subEl = document.getElementById("bArenaQSub");
+      const flashEl = document.getElementById("bArenaFlashMsg");
+      const grid = document.getElementById("bArenaOptsGrid");
+      if (tagEl) tagEl.textContent = `${q.lvl} · ${q.tag}`;
+      if (qEl) qEl.textContent = q.q;
+      if (subEl) subEl.textContent = q.sub;
+      if (flashEl) flashEl.textContent = "";
+
+      if (grid) {
+        grid.innerHTML = q.opts.map((opt, idx) => `
+          <button type="button" data-bopt="${idx}" data-correct="${idx === q.ans ? "1" : "0"}" class="b-opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-300 text-sm font-extrabold text-slate-800 text-left transition">
+            ${opt}
+          </button>
+        `).join("");
+        grid.querySelectorAll(".b-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => handleBattlePick(btn, q));
+        });
+      }
+    }
+
+    function syncLiveScoreToFirestore(finished) {
+      if (bState.mode !== "live" || !bState.roomCode) return;
+      try {
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbD) return;
+        const patch = bState.role === "host"
+          ? { hostScore: bState.meScore, hostQ: bState.qIdx, hostDone: !!finished, updatedAt: Date.now() }
+          : { guestScore: bState.meScore, guestQ: bState.qIdx, guestDone: !!finished, updatedAt: Date.now() };
+        fbD.collection(BATTLE_COL).doc(bState.roomCode).update(patch).catch(() => {});
+      } catch (e) {}
+    }
+
+    function handleBattlePick(btn, q) {
+      if (bState.locked || !bState.active) return;
+      bState.locked = true;
+      bState.taps += 1;
+
+      const isRight = btn.dataset.correct === "1";
+      const elapsedSec = (Date.now() - bState.qStartMs) / 1000;
+      const speedBonus = Math.max(0, Math.round((5 - elapsedSec) * 10));
+      const flashEl = document.getElementById("bArenaFlashMsg");
+
+      document.querySelectorAll("#bArenaOptsGrid .b-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "1") b.className = "b-opt-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-extrabold text-left";
+        else if (b === btn && !isRight) b.className = "b-opt-btn p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-extrabold text-left";
+      });
+
+      if (isRight) {
+        bState.myStreak += 1;
+        const streakBonus = bState.myStreak >= 3 ? 25 : 0;
+        const pts = 100 + speedBonus + streakBonus;
+        bState.meScore += pts;
+        if (flashEl) {
+          flashEl.className = "text-center text-xs font-extrabold text-emerald-600 min-h-[18px]";
+          flashEl.textContent = `✅ +${pts} pts${speedBonus >= 25 ? " ⚡ Fast!" : ""}${streakBonus ? " 🔥 Streak!" : ""}`;
+        }
+      } else {
+        bState.myStreak = 0;
+        if (flashEl) {
+          flashEl.className = "text-center text-xs font-extrabold text-rose-600 min-h-[18px]";
+          flashEl.textContent = `❌ Correct: ${q.opts[q.ans]}`;
+        }
+      }
+
+      bState.qIdx += 1;
+      updateArenaHeader();
+      syncLiveScoreToFirestore(bState.qIdx >= bState.qs.length);
+
+      setTimeout(() => {
+        if (!bState.active) return;
+        renderBattleQuestion();
+      }, 520);
+    }
+
+    function startBotLoop() {
+      const cfg = {
+        easy:   { acc: 0.62, ms: 3400 },
+        normal: { acc: 0.78, ms: 2500 },
+        pro:    { acc: 0.92, ms: 1750 }
+      }[bState.botDiff] || { acc: 0.78, ms: 2500 };
+
+      const total = bState.format === "race10" ? 10 : 25;
+      bState.botInt = setInterval(() => {
+        if (!bState.active) return;
+        if (bState.oppQ >= total) return;
+        bState.oppQ += 1;
+        if (Math.random() < cfg.acc) {
+          bState.oppScore += 100 + Math.floor(Math.random() * 40);
+        }
+        updateArenaHeader();
+      }, cfg.ms);
+    }
+
+    function launchCountdownAndStart() {
+      clearBattleTimers();
+      bState.active = true;
+      bState.qIdx = 0;
+      bState.taps = 0;
+      bState.meScore = 0;
+      bState.oppScore = 0;
+      bState.oppQ = 0;
+      bState.myStreak = 0;
+      bState.timeLeft = 60;
+      bState.qs = buildSeededQuestions(bState.level, bState.format, bState.seed);
+
+      const meName = getMyDisplayName();
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("bArenaMeName", meName);
+      set("bArenaOppName", bState.oppName);
+      set("battleMatchupLabel", `${meName} vs ${bState.oppName} · ${bState.level}`);
+      set("battleCountdownNum", "3");
+      showPanel("battleCountdownCard");
+
+      let c = 3;
+      bState.countdownInt = setInterval(() => {
+        c -= 1;
+        if (c > 0) {
+          set("battleCountdownNum", String(c));
+        } else {
+          clearInterval(bState.countdownInt);
+          bState.countdownInt = null;
+          if (!bState.active) return;
+          showPanel("battleArenaPanel");
+          renderBattleQuestion();
+          if (bState.mode === "bot") startBotLoop();
+          if (bState.format === "blitz60") {
+            bState.timerInt = setInterval(() => {
+              if (!bState.active) return;
+              bState.timeLeft -= 1;
+              updateArenaHeader();
+              if (bState.timeLeft <= 0) finishBattleMatch();
+            }, 1000);
+          }
+        }
+      }, 650);
+    }
+
+    function finishBattleMatch() {
+      bState.active = false;
+      syncLiveScoreToFirestore(true);
+      if (bState.timerInt) { clearInterval(bState.timerInt); bState.timerInt = null; }
+      if (bState.botInt) { clearInterval(bState.botInt); bState.botInt = null; }
+
+      const won = bState.meScore > bState.oppScore;
+      const draw = bState.meScore === bState.oppScore;
+      const st = loadBattleStats();
+      if (won) { st.wins += 1; st.streak += 1; }
+      else if (!draw) { st.losses += 1; st.streak = 0; }
+      if (bState.meScore > st.best) st.best = bState.meScore;
+      saveBattleStats(st);
+      renderStatsBar();
+
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("bSumIcon", won ? "🏆" : (draw ? "🤝" : "💪"));
+      set("bSumTitle", won ? "Victory! You Won!" : (draw ? "It's a Draw!" : `${bState.oppName} Won!`));
+      set("bSumSub", `${bState.level} · ${bState.format === "blitz60" ? "60s Speed Blitz" : "10 Qs Race"} · Answered ${bState.qIdx} questions`);
+      set("bSumMeLabel", getMyDisplayName());
+      set("bSumOppLabel", bState.oppName);
+      set("bSumMePts", bState.meScore);
+      set("bSumOppPts", bState.oppScore);
+      showPanel("battleSummaryCard");
+    }
+
+    function exitBattleToLobby() {
+      bState.active = false;
+      bState.taps = 0;
+      clearBattleTimers();
+      document.getElementById("battleWaitingBox")?.classList.add("hidden");
+      renderStatsBar();
+      showPanel("battleLobbyPanel");
+    }
+
+    // Live Firebase Room: Create
+    async function handleCreateLiveRoom() {
+      try {
+        const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbA || !fbD || !fbA.currentUser) {
+          if (typeof showToast === "function") showToast("Sign in & stay online for Live Friend Room — or play 🤖 AI Bot offline!");
+          return;
+        }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const seed = Math.floor(100000 + Math.random() * 899999);
+        const myName = getMyDisplayName();
+        bState.mode = "live";
+        bState.role = "host";
+        bState.roomCode = code;
+        bState.seed = seed;
+
+        await fbD.collection(BATTLE_COL).doc(code).set({
+          code,
+          seed,
+          level: bState.level,
+          format: bState.format,
+          status: "waiting",
+          hostUid: fbA.currentUser.uid,
+          hostName: myName,
+          hostScore: 0,
+          hostQ: 0,
+          hostDone: false,
+          guestUid: "",
+          guestName: "",
+          guestScore: 0,
+          guestQ: 0,
+          guestDone: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        document.getElementById("battleRoomCodeDisp").textContent = code;
+        document.getElementById("battleWaitStatus").textContent = "⏳ Waiting for friend to join...";
+        document.getElementById("battleWaitingBox")?.classList.remove("hidden");
+
+        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} }
+        bState.roomUnsub = fbD.collection(BATTLE_COL).doc(code).onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const d = doc.data() || {};
+          if (d.status === "playing" && !bState.active && bState.qIdx === 0) {
+            bState.oppName = d.guestName || "Friend";
+            document.getElementById("battleWaitingBox")?.classList.add("hidden");
+            launchCountdownAndStart();
+          } else if (bState.active) {
+            bState.oppScore = d.guestScore || 0;
+            bState.oppQ = d.guestQ || 0;
+            updateArenaHeader();
+          }
+        }, (err) => {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_1v1", "Host room listener error: " + (err?.message || String(err)));
+          }
+        });
+      } catch (err) {
+        if (typeof showToast === "function") showToast("Could not create live room. Check internet or Firestore rules.");
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_1v1", "Create room failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    // Live Firebase Room: Join
+    async function handleJoinLiveRoom() {
+      const statusEl = document.getElementById("battleJoinStatus");
+      try {
+        const code = (document.getElementById("battleJoinCodeInput")?.value || "").replace(/\D/g, "").trim();
+        if (code.length !== 6) {
+          if (statusEl) statusEl.textContent = "⚠️ Please enter a valid 6-digit Room Code.";
+          return;
+        }
+        const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbA || !fbD || !fbA.currentUser) {
+          if (statusEl) statusEl.textContent = "⚠️ Please Sign in & connect to internet to join a Live Room.";
+          return;
+        }
+        if (statusEl) statusEl.textContent = "🔎 Connecting to Room " + code + "...";
+        const ref = fbD.collection(BATTLE_COL).doc(code);
+        const snap = await ref.get();
+        if (!snap.exists) {
+          if (statusEl) statusEl.textContent = "❌ Room not found. Double-check the 6-digit code.";
+          return;
+        }
+        const d = snap.data() || {};
+        if (d.status !== "waiting") {
+          if (statusEl) statusEl.textContent = "⚠️ This room has already started or expired.";
+          return;
+        }
+        const myName = getMyDisplayName();
+        await ref.update({
+          guestUid: fbA.currentUser.uid,
+          guestName: myName,
+          status: "playing",
+          updatedAt: Date.now()
+        });
+
+        bState.mode = "live";
+        bState.role = "guest";
+        bState.roomCode = code;
+        bState.seed = d.seed || 123456;
+        bState.level = d.level || "N5";
+        bState.format = d.format || "race10";
+        bState.oppName = d.hostName || "Host";
+
+        if (bState.roomUnsub) { try { bState.roomUnsub(); } catch (e) {} }
+        bState.roomUnsub = ref.onSnapshot((doc) => {
+          if (!doc.exists || !bState.active) return;
+          const rd = doc.data() || {};
+          bState.oppScore = rd.hostScore || 0;
+          bState.oppQ = rd.hostQ || 0;
+          updateArenaHeader();
+        });
+
+        launchCountdownAndStart();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "❌ Failed to join room. Check internet or Firestore rules.";
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_1v1", "Join room failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    // Wire UI Events
+    document.getElementById("battleDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && window._battleNeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("battleBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("battleTabBot")?.addEventListener("click", () => switchLobbyTab("bot"));
+    document.getElementById("battleTabCreate")?.addEventListener("click", () => switchLobbyTab("create"));
+    document.getElementById("battleTabJoin")?.addEventListener("click", () => switchLobbyTab("join"));
+
+    document.querySelectorAll("#battleLevelPills .blvl-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        bState.level = btn.dataset.blvl || "N5";
+        document.querySelectorAll("#battleLevelPills .blvl-pill").forEach(b => {
+          b.className = b === btn ? "blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+        });
+      });
+    });
+    document.querySelectorAll("#battleFormatPills .bfmt-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        bState.format = btn.dataset.bfmt || "race10";
+        document.querySelectorAll("#battleFormatPills .bfmt-pill").forEach(b => {
+          b.className = b === btn ? "bfmt-pill py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "bfmt-pill py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+        });
+      });
+    });
+    document.querySelectorAll("#battleDiffPills .bdiff-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        bState.botDiff = btn.dataset.bdiff || "normal";
+        document.querySelectorAll("#battleDiffPills .bdiff-pill").forEach(b => {
+          b.className = b === btn ? "bdiff-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "bdiff-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+        });
+      });
+    });
+
+    document.getElementById("battleStartBotBtn")?.addEventListener("click", () => {
+      bState.mode = "bot";
+      bState.roomCode = null;
+      bState.seed = Math.floor(100000 + Math.random() * 899999);
+      bState.oppName = bState.botDiff === "pro" ? "⚡ Tanaka-san (Pro)" : (bState.botDiff === "easy" ? "🌱 Tanaka-san (Easy)" : "🤖 Tanaka-san");
+      launchCountdownAndStart();
+    });
+
+    document.getElementById("battleCreateRoomBtn")?.addEventListener("click", handleCreateLiveRoom);
+    document.getElementById("battleJoinRoomBtn")?.addEventListener("click", handleJoinLiveRoom);
+    document.getElementById("battleCancelRoomBtn")?.addEventListener("click", exitBattleToLobby);
+
+    document.getElementById("battleCopyCodeBtn")?.addEventListener("click", () => {
+      if (!bState.roomCode) return;
+      try { navigator.clipboard.writeText(bState.roomCode); } catch (e) {}
+      if (typeof showToast === "function") showToast("📋 Room Code " + bState.roomCode + " copied!");
+    });
+    document.getElementById("battleShareLinkBtn")?.addEventListener("click", () => {
+      if (!bState.roomCode) return;
+      const url = "https://zishanstudio.github.io/Kanji-Studio/?battle=" + bState.roomCode;
+      const text = `⚔️ Challenge me in Nihonify 1v1 Japanese Battle! Room Code: ${bState.roomCode}\n${url}`;
+      if (navigator.share) {
+        navigator.share({ title: "Nihonify 1v1 Battle", text, url }).catch(() => {});
+      } else {
+        try { navigator.clipboard.writeText(text); } catch (e) {}
+        if (typeof showToast === "function") showToast("📲 Battle invite link copied!");
+      }
+    });
+
+    document.getElementById("bArenaSpeakBtn")?.addEventListener("click", () => {
+      const q = bState.qs[bState.qIdx];
+      if (q && typeof speakJapanese === "function") speakJapanese(q.say || q.q);
+    });
+    document.getElementById("battleInlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+      else exitBattleToLobby();
+    });
+    document.getElementById("battleRematchBtn")?.addEventListener("click", () => {
+      if (bState.mode === "bot") {
+        bState.seed = Math.floor(100000 + Math.random() * 899999);
+        launchCountdownAndStart();
+      } else {
+        exitBattleToLobby();
+      }
+    });
+    document.getElementById("battleReturnLobbyBtn")?.addEventListener("click", exitBattleToLobby);
+
+    // Check URL query ?battle=XXXXXX on load to pre-fill Join Room
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const inviteCode = (params.get("battle") || "").replace(/\D/g, "");
+      if (inviteCode.length === 6) {
+        const inp = document.getElementById("battleJoinCodeInput");
+        if (inp) inp.value = inviteCode;
+        setTimeout(() => {
+          if (typeof openTab === "function") openTab("battle");
+          switchLobbyTab("join");
+        }, 700);
+      }
+    } catch (e) {}
+
+    window.BATTLE_QUESTION_POOL = BATTLE_QUESTION_POOL;
+    window._battleBuildSeededQuestions = buildSeededQuestions;
+    window._battleIsActive = () => !!bState.active;
+    window._battleNeedsExitGuard = () => !!(bState.active && (bState.taps > 0 || bState.format === "blitz60"));
+    window._battleExitToLobby = exitBattleToLobby;
+    window.renderBattleView = function renderBattleView() {
+      renderStatsBar();
+      if (!bState.active) showPanel("battleLobbyPanel");
     };
   })();
   </script>
