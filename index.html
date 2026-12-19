@@ -16781,10 +16781,14 @@
           }
           return;
         }
-        /* TEMP_WATCHDOG_KANJI_BUG_TEST_START */
         if (state.activeTab === "kanji" && state.activeKanjiLevel) {
-          // Intentionally re-introduced Kanji <-> Level Back ping-pong bug for live Watchdog test
-          const _bugLvl = state.activeKanjiLevel;
+          if (Array.isArray(window._ksNavStack)) {
+            while (window._ksNavStack.length > 0) {
+              const top = window._ksNavStack[window._ksNavStack.length - 1];
+              if (top && top.tab === "kanji") window._ksNavStack.pop();
+              else break;
+            }
+          }
           window._ksIsSteppingBack = true;
           try {
             state.activeKanjiLevel = null;
@@ -16792,12 +16796,8 @@
           } finally {
             window._ksIsSteppingBack = false;
           }
-          if (Array.isArray(window._ksNavStack)) {
-            window._ksNavStack.push({ tab: "kanji", kanjiLevel: _bugLvl, reopenDrawer: false });
-          }
           return;
         }
-        /* TEMP_WATCHDOG_KANJI_BUG_TEST_END */
         if (Array.isArray(window._ksNavStack) && window._ksNavStack.length > 0) {
           let prev = null;
           while (window._ksNavStack.length > 0) {
