@@ -1215,6 +1215,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="breakdown" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🔍</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-800 truncate">Sentence Breakdown</div>
+                <div class="text-[11px] text-slate-500 truncate">Words · Particles · Verb Forms</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1798,6 +1806,21 @@
           </div>
         </div>
         <span class="text-xs font-extrabold text-rose-600 shrink-0">Battle ›</span>
+      </button>
+
+      <!-- Sentence Breakdown Tool (Feature #9 — 100% Offline Analyzer) -->
+      <button id="homeBreakdownBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🔍</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-extrabold text-slate-900">Sentence Breakdown</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">文の分解</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">Paste any Japanese sentence · Words, Particles &amp; Verb Forms</p>
+          </div>
+        </div>
+        <span class="text-xs font-extrabold text-indigo-600 shrink-0">Analyze ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -3133,6 +3156,66 @@
         <div class="grid grid-cols-2 gap-2 pt-2">
           <button id="battleRematchBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">⚔️ Rematch</button>
           <button id="battleReturnLobbyBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">← Battle Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SENTENCE BREAKDOWN TOOL VIEW (Feature #9 — 100% Offline Japanese Analyzer) -->
+    <section id="view-breakdown" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="sbDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shrink-0 shadow-xs">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">🔍 Sentence Breakdown <span class="text-indigo-600">文の分解</span></h2>
+            <p class="text-[11px] text-slate-500 truncate">100% Offline · Words, Particles &amp; Conjugated Verb Forms</p>
+          </div>
+        </div>
+        <button id="sbBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shrink-0">← Back</button>
+      </div>
+
+      <!-- Input Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="sbInput" class="text-xs font-extrabold text-slate-700">Paste or Type a Japanese Sentence</label>
+          <button id="sbClearBtn" type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">Clear</button>
+        </div>
+        <textarea id="sbInput" rows="2" placeholder="e.g. 私は明日友達と新宿で新しい映画を見たいです。" class="w-full rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none p-3 text-base font-bold text-slate-900 leading-relaxed resize-none"></textarea>
+        <div class="flex items-center gap-2">
+          <button id="sbAnalyzeBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">🔍 Break Down Sentence</button>
+          <button id="sbSpeakFullBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold shrink-0">🔊 Listen</button>
+        </div>
+
+        <!-- Quick Sample Chips -->
+        <div class="pt-1 space-y-1.5">
+          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Quick Try Examples (Tap to Test)</div>
+          <div id="sbSampleChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center gap-1.5 px-1 text-[10px] font-extrabold">
+        <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Noun</span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Particle</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Verb</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Adjective</span>
+        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Grammar / Time</span>
+      </div>
+
+      <!-- Visual Token Chips Card -->
+      <div id="sbResultCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div id="sbTokenCountLabel" class="text-xs font-extrabold text-slate-700">Breakdown (0 parts)</div>
+          <span class="text-[10px] font-bold text-slate-400">Tap any block for details</span>
+        </div>
+        <div id="sbTokenChips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Selected Token Inspector -->
+        <div id="sbInspectorBox" class="hidden rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-1.5"></div>
+
+        <!-- Detailed List -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Step-by-Step Breakdown</div>
+          <div id="sbDetailList" class="space-y-2"></div>
         </div>
       </div>
     </section>
@@ -9927,7 +10010,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "japanmap", "battle", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "japanmap", "battle", "breakdown", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -10004,6 +10087,8 @@
         document.getElementById("view-japanmap").classList.remove("hidden");
       } else if (state.activeTab === "battle") {
         document.getElementById("view-battle").classList.remove("hidden");
+      } else if (state.activeTab === "breakdown") {
+        document.getElementById("view-breakdown").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -10346,6 +10431,7 @@
         else if (state.activeTab === "pitch" && typeof window.renderPitchAccentView === "function") window.renderPitchAccentView();
         else if (state.activeTab === "japanmap" && typeof window.renderJapanMapView === "function") window.renderJapanMapView();
         else if (state.activeTab === "battle" && typeof window.renderBattleView === "function") window.renderBattleView();
+        else if (state.activeTab === "breakdown" && typeof window.renderBreakdownView === "function") window.renderBreakdownView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17940,6 +18026,8 @@
             state.activeTab = "japanmap";
           } else if (act === "battle") {
             state.activeTab = "battle";
+          } else if (act === "breakdown") {
+            state.activeTab = "breakdown";
           } else if (act === "pitch") {
             state.activeTab = "pitch";
           } else if (act === "slang") {
@@ -23877,6 +23965,8 @@
     if (homeJmapBtn) homeJmapBtn.addEventListener("click", () => openTab("japanmap"));
     const homeBattleBtnEl = document.getElementById("homeBattleBtn");
     if (homeBattleBtnEl) homeBattleBtnEl.addEventListener("click", () => openTab("battle"));
+    const homeBreakdownBtnEl = document.getElementById("homeBreakdownBtn");
+    if (homeBreakdownBtnEl) homeBreakdownBtnEl.addEventListener("click", () => openTab("breakdown"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -26742,7 +26832,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn", "jmapBackHomeBtn", "battleBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn", "jmapBackHomeBtn", "battleBackHomeBtn", "sbBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -32154,6 +32244,11 @@
             name: "1v1 Friend Battle Engine",
             ok: Array.isArray(window.BATTLE_QUESTION_POOL) && window.BATTLE_QUESTION_POOL.length >= 50 && typeof window.renderBattleView === "function",
             detail: Array.isArray(window.BATTLE_QUESTION_POOL) ? `${window.BATTLE_QUESTION_POOL.length} Qs · Live Room + Bot Ready` : "Unavailable"
+          },
+          {
+            name: "Sentence Breakdown Engine",
+            ok: typeof window.analyzeJapaneseSentence === "function" && window.analyzeJapaneseSentence("私は映画を見ます").length >= 4,
+            detail: typeof window.analyzeJapaneseSentence === "function" ? "Offline Tokenizer + De-Conjugator Ready" : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -35428,6 +35523,512 @@
     window.renderBattleView = function renderBattleView() {
       renderStatsBar();
       if (!bState.active) showPanel("battleLobbyPanel");
+    };
+  })();
+  </script>
+
+  <!-- SENTENCE BREAKDOWN ENGINE (Feature #9 — 100% Offline Tokenizer + De-Conjugator) -->
+  <script>
+  (function initSentenceBreakdownEngine() {
+    const SB_SAMPLES = [
+      { label: "N5 · Daily", text: "私は明日友達と映画を見ます。" },
+      { label: "N5 · Want to", text: "私は明日友達と新宿で新しい映画を見たいです。" },
+      { label: "N4 · Although", text: "雨が降っていたのに、傘を持たないで学校へ行きました。" },
+      { label: "N4 · Goal", text: "日本語が上手になるために、毎日漢字を勉強しています。" },
+      { label: "N3 · Thanks to", text: "先生のおかげで、難しい試験に合格できました。" },
+      { label: "N3 · Regret", text: "寝坊したせいで、大事な電車に遅れてしまいました。" }
+    ];
+
+    // Core offline dictionary: [surface, reading, pos, meaning, note]
+    // pos: noun | particle | verb | adj | grammar | punct
+    const CORE_DICT = [
+      // Multi-char Grammar & Expressions (longest first)
+      ["なければなりません", "なければなりません", "grammar", "must / have to", "Obligation grammar pattern"],
+      ["てしまいました", "てしまいました", "grammar", "ended up doing / completely did (past)", "Expresses regret or completion (〜てしまう past)"],
+      ["てしまいます", "てしまいます", "grammar", "will end up doing / finish completely", "Completion or accidental action (〜てしまう)"],
+      ["てもいいですか", "てもいいですか", "grammar", "may I...? / is it okay to...?", "Asking permission pattern"],
+      ["てもいいです", "てもいいです", "grammar", "it is okay to...", "Permission pattern"],
+      ["てください", "てください", "grammar", "please do...", "Polite request pattern"],
+      ["のおかげで", "のおかげで", "grammar", "thanks to...", "Positive cause / gratitude (N3)"],
+      ["おかげで", "おかげで", "grammar", "thanks to...", "Positive cause / gratitude (N3)"],
+      ["のせいで", "のせいで", "grammar", "because of (blame)...", "Negative cause / blame (N3)"],
+      ["せいで", "せいで", "grammar", "because of (blame)...", "Negative cause / blame (N3)"],
+      ["ために", "ために", "grammar", "in order to / for the sake of", "Purpose connector (N4/N3)"],
+      ["について", "について", "grammar", "about / regarding", "Topic specification (N4)"],
+      ["ながら", "ながら", "grammar", "while doing...", "Simultaneous action (N4)"],
+      ["けれど", "けれど", "particle", "but / although", "Soft contrast connector"],
+      ["ないで", "ないで", "grammar", "without doing...", "Negative te-form (〜ないで)"],
+      ["のに", "のに", "particle", "even though / although", "Unexpected contrast (N4)"],
+      ["ので", "ので", "particle", "because / so (polite)", "Soft reason connector (N4)"],
+      ["から", "から", "particle", "because / from", "Reason or starting point"],
+      ["まで", "まで", "particle", "until / up to", "Ending point in time or space"],
+      ["より", "より", "particle", "than / compared to", "Comparison particle"],
+      ["だけ", "だけ", "particle", "only / just", "Limiting particle"],
+      ["しか", "しか", "particle", "only (with negative)", "Nothing but... (pairs with ない/ません)"],
+      ["ばかり", "ばかり", "particle", "only / just finished", "Excess or recency"],
+      ["でも", "でも", "particle", "even / but / or something", "Contrast or suggestion"],
+      ["には", "には", "particle", "in / for (topic contrast)", "Combination of に + は"],
+      ["では", "では", "particle", "at / by (topic contrast)", "Combination of で + は"],
+      ["とは", "とは", "particle", "as for / means", "Definition or contrast"],
+
+      // Single-char Particles
+      ["は", "わ", "particle", "Topic marker (as for...)", "Pronounced 'wa' as a particle"],
+      ["が", "が", "particle", "Subject marker", "Marks grammatical subject / new info"],
+      ["を", "お", "particle", "Direct object marker", "Marks what receives the verb's action"],
+      ["に", "に", "particle", "to / at / in / on (time & target)", "Destination, specific time, or indirect object"],
+      ["で", "で", "particle", "at / by / with (action place & means)", "Where an action happens or tool/transport used"],
+      ["へ", "え", "particle", "toward / to (direction)", "Pronounced 'e' as a particle"],
+      ["と", "と", "particle", "with / and (exhaustive)", "Companion or quoting particle"],
+      ["も", "も", "particle", "also / too", "Inclusive particle"],
+      ["の", "の", "particle", "of / 's (possessive)", "Connects two nouns"],
+      ["や", "や", "particle", "and (non-exhaustive, etc.)", "Lists sample items"],
+      ["か", "か", "particle", "question marker / or", "Turns statement into a question"],
+      ["ね", "ね", "particle", "right? / isn't it?", "Seeks agreement"],
+      ["よ", "よ", "particle", "you know! (emphasis)", "Shares new info with emphasis"],
+
+      // Common Pronouns, Time, Adverbs & Nouns
+      ["私", "わたし", "noun", "I / me", "Standard polite first-person pronoun"],
+      ["わたし", "わたし", "noun", "I / me", "First-person pronoun"],
+      ["僕", "ぼく", "noun", "I / me (male casual)", "Male first-person pronoun"],
+      ["あなた", "あなた", "noun", "you", "Second-person pronoun"],
+      ["みんな", "みんな", "noun", "everyone", "Pronoun"],
+      ["今日", "きょう", "grammar", "today", "Time noun"],
+      ["きょう", "きょう", "grammar", "today", "Time noun"],
+      ["明日", "あした", "grammar", "tomorrow", "Time noun"],
+      ["あした", "あした", "grammar", "tomorrow", "Time noun"],
+      ["昨日", "きのう", "grammar", "yesterday", "Time noun"],
+      ["きのう", "きのう", "grammar", "yesterday", "Time noun"],
+      ["毎日", "まいにち", "grammar", "every day", "Frequency / Time noun"],
+      ["まいにち", "まいにち", "grammar", "every day", "Frequency / Time noun"],
+      ["今", "いま", "grammar", "now", "Time noun"],
+      ["いつも", "いつも", "grammar", "always", "Adverb"],
+      ["とても", "とても", "grammar", "very", "Adverb of degree"],
+      ["すごく", "すごく", "grammar", "really / super", "Adverb"],
+      ["もう", "もう", "grammar", "already / anymore", "Adverb"],
+      ["まだ", "まだ", "grammar", "still / not yet", "Adverb"],
+
+      // High-Frequency JLPT Nouns (N5-N3)
+      ["日本語", "にほんご", "noun", "Japanese language", "N5 Noun"],
+      ["日本", "にほん", "noun", "Japan", "N5 Proper Noun"],
+      ["東京", "とうきょう", "noun", "Tokyo", "Proper Noun"],
+      ["新宿", "しんじゅく", "noun", "Shinjuku (Tokyo)", "Proper Noun"],
+      ["京都", "きょうと", "noun", "Kyoto", "Proper Noun"],
+      ["大阪", "おおさか", "noun", "Osaka", "Proper Noun"],
+      ["友達", "ともだち", "noun", "friend", "N5 Noun"],
+      ["ともだち", "ともだち", "noun", "friend", "N5 Noun"],
+      ["先生", "せんせい", "noun", "teacher", "N5 Noun"],
+      ["学生", "がくせい", "noun", "student", "N5 Noun"],
+      ["学校", "がっこう", "noun", "school", "N5 Noun"],
+      ["会社", "かいしゃ", "noun", "company", "N5 Noun"],
+      ["仕事", "しごと", "noun", "work / job", "N5 Noun"],
+      ["映画", "えいが", "noun", "movie", "N5 Noun"],
+      ["音楽", "おんがく", "noun", "music", "N5 Noun"],
+      ["漢字", "かんじ", "noun", "Kanji", "N5 Noun"],
+      ["試験", "しけん", "noun", "exam / test", "N4 Noun"],
+      ["テスト", "てすと", "noun", "test", "Loanword Noun"],
+      ["電車", "でんしゃ", "noun", "train", "N5 Noun"],
+      ["駅", "えき", "noun", "station", "N5 Noun"],
+      ["バス", "ばす", "noun", "bus", "Loanword Noun"],
+      ["雨", "あめ", "noun", "rain", "N5 Noun"],
+      ["傘", "かさ", "noun", "umbrella", "N5 Noun"],
+      ["水", "みず", "noun", "water", "N5 Noun"],
+      ["コーヒー", "こーひー", "noun", "coffee", "Loanword Noun"],
+      ["ラーメン", "らーめん", "noun", "ramen", "Loanword Noun"],
+      ["ご飯", "ごはん", "noun", "meal / cooked rice", "N5 Noun"],
+      ["朝ご飯", "あさごはん", "noun", "breakfast", "N5 Noun"],
+      ["お金", "おかね", "noun", "money", "N5 Noun"],
+      ["時間", "じかん", "noun", "time", "N5 Noun"],
+      ["本", "ほん", "noun", "book", "N5 Noun"],
+      ["図書館", "としょかん", "noun", "library", "N5 Noun"],
+      ["病院", "びょういん", "noun", "hospital", "N5 Noun"],
+      ["家族", "かぞく", "noun", "family", "N5 Noun"],
+      ["母", "はは", "noun", "mother", "N5 Noun"],
+      ["父", "ちち", "noun", "father", "N5 Noun"],
+      ["猫", "ねこ", "noun", "cat", "N5 Noun"],
+      ["犬", "いぬ", "noun", "dog", "N5 Noun"],
+      ["天気", "てんき", "noun", "weather", "N5 Noun"],
+      ["写真", "しゃしん", "noun", "photo", "N5 Noun"],
+      ["旅行", "りょこう", "noun", "travel / trip", "N5 Noun"],
+      ["約束", "やくそく", "noun", "promise / appointment", "N4 Noun"],
+      ["経験", "けいけん", "noun", "experience", "N4 Noun"],
+      ["準備", "じゅんび", "noun", "preparation", "N4 Noun"],
+      ["説明", "せつめい", "noun", "explanation", "N4 Noun"],
+      ["環境", "かんきょう", "noun", "environment", "N3 Noun"],
+      ["努力", "どりょく", "noun", "effort", "N3 Noun"],
+      ["責任", "せきにん", "noun", "responsibility", "N3 Noun"],
+      ["成功", "せいこう", "noun", "success", "N3 Noun"],
+      ["影響", "えいきょう", "noun", "influence / impact", "N3 Noun"],
+      ["問題", "もんだい", "noun", "problem / question", "N5 Noun"],
+      ["意味", "いみ", "noun", "meaning", "N5 Noun"],
+      ["夢", "ゆめ", "noun", "dream", "N4 Noun"],
+      ["心", "こころ", "noun", "heart / mind", "N4 Noun"],
+
+      // Common Adjectives (い & な)
+      ["新しい", "あたらしい", "adj", "new", "い-adjective"],
+      ["古い", "ふるい", "adj", "old", "い-adjective"],
+      ["大きい", "おおきい", "adj", "big", "い-adjective"],
+      ["小さい", "ちいさい", "adj", "small", "い-adjective"],
+      ["難しい", "むずかしい", "adj", "difficult / hard", "い-adjective"],
+      ["易しい", "やさしい", "adj", "easy", "い-adjective"],
+      ["楽しい", "たのしい", "adj", "fun / enjoyable", "い-adjective"],
+      ["嬉しい", "うれしい", "adj", "happy / glad", "い-adjective"],
+      ["美味しい", "おいしい", "adj", "delicious", "い-adjective"],
+      ["おいしい", "おいしい", "adj", "delicious", "い-adjective"],
+      ["高い", "たかい", "adj", "expensive / tall", "い-adjective"],
+      ["安い", "やすい", "adj", "cheap", "い-adjective"],
+      ["早い", "はやい", "adj", "early / fast", "い-adjective"],
+      ["遅い", "おそい", "adj", "late / slow", "い-adjective"],
+      ["忙しい", "いそがしい", "adj", "busy", "い-adjective"],
+      ["寒い", "さむい", "adj", "cold (weather)", "い-adjective"],
+      ["暑い", "あつい", "adj", "hot (weather)", "い-adjective"],
+      ["いい", "いい", "adj", "good", "Irregular い-adjective"],
+      ["よい", "よい", "adj", "good", "Formal い-adjective"],
+      ["上手な", "じょうずな", "adj", "skillful / good at", "な-adjective + な"],
+      ["上手", "じょうず", "adj", "skillful / good at", "な-adjective"],
+      ["大事な", "だいじな", "adj", "important / precious", "な-adjective + な"],
+      ["大切", "たいせつ", "adj", "important", "な-adjective"],
+      ["好きな", "すきな", "adj", "favorite / liked", "な-adjective + な"],
+      ["好き", "すき", "adj", "like / fond of", "な-adjective"],
+      ["有名な", "ゆうめいな", "adj", "famous", "な-adjective + な"],
+      ["便利な", "べんりな", "adj", "convenient", "な-adjective + な"],
+      ["静かな", "しずかな", "adj", "quiet", "な-adjective + な"],
+      ["元気", "げんき", "adj", "energetic / healthy", "な-adjective"],
+
+      // Verbs (Conjugated + Dictionary forms for high accuracy)
+      ["勉強しています", "べんきょうしています", "verb", "am/is studying", "勉強する → ている (ongoing action)"],
+      ["勉強しました", "べんきょうしました", "verb", "studied", "勉強する → polite past (-ました)"],
+      ["勉強します", "べんきょうします", "verb", "study / will study", "勉強する → polite (-ます)"],
+      ["勉強する", "べんきょうする", "verb", "to study", "する-verb (dictionary form)"],
+      ["合格できました", "ごうかくできました", "verb", "was able to pass (exam)", "合格できる → potential polite past"],
+      ["合格しました", "ごうかくしました", "verb", "passed (exam)", "合格する → polite past"],
+      ["合格する", "ごうかくする", "verb", "to pass an exam", "する-verb"],
+      ["寝坊した", "ねぼうした", "verb", "overslept", "寝坊する → casual past (-た)"],
+      ["寝坊しました", "ねぼうしました", "verb", "overslept (polite)", "寝坊する → polite past"],
+      ["遅れて", "おくれて", "verb", "being late / getting delayed", "遅れる → て-form"],
+      ["遅れました", "おくれました", "verb", "was late", "遅れる → polite past"],
+      ["降っていた", "ふっていた", "verb", "was falling (rain/snow)", "降る → ていた (past continuous)"],
+      ["降っています", "ふっています", "verb", "is falling (rain/snow)", "降る → ている (continuous)"],
+      ["降ります", "ふります", "verb", "falls (rain/snow)", "降る → polite (-ます)"],
+      ["持たないで", "もたないで", "verb", "without holding/bringing", "持つ → ないで (without doing)"],
+      ["持ちます", "もちます", "verb", "hold / carry", "持つ → polite (-ます)"],
+      ["行きました", "いきました", "verb", "went", "行く → polite past (-ました)"],
+      ["行きます", "いきます", "verb", "go / will go", "行く → polite (-ます)"],
+      ["行きたいです", "いきたいです", "verb", "want to go", "行く → たいです (desire)"],
+      ["行く", "いく", "verb", "to go", "Godan verb (dictionary)"],
+      ["見たいです", "みたいです", "verb", "want to watch / see", "見る → たいです (desire)"],
+      ["見ます", "みます", "verb", "watch / see", "見る → polite (-ます)"],
+      ["見ました", "みました", "verb", "watched / saw", "見る → polite past"],
+      ["見る", "みる", "verb", "to see / watch", "Ichidan verb"],
+      ["食べます", "たべます", "verb", "eat / will eat", "食べる → polite (-ます)"],
+      ["食べました", "たべました", "verb", "ate", "食べる → polite past"],
+      ["食べたいです", "たべたいです", "verb", "want to eat", "食べる → たいです (desire)"],
+      ["食べる", "たべる", "verb", "to eat", "Ichidan verb"],
+      ["飲みます", "のみます", "verb", "drink", "飲む → polite (-ます)"],
+      ["飲みました", "のみました", "verb", "drank", "飲む → polite past"],
+      ["飲む", "のむ", "verb", "to drink", "Godan verb"],
+      ["読みます", "よみます", "verb", "read", "読む → polite (-ます)"],
+      ["読みました", "よみました", "verb", "read (past)", "読む → polite past"],
+      ["読む", "よむ", "verb", "to read", "Godan verb"],
+      ["書きます", "かきます", "verb", "write", "書く → polite (-ます)"],
+      ["話せます", "はなせます", "verb", "can speak", "話す → potential polite"],
+      ["話します", "はなします", "verb", "speak", "話す → polite (-ます)"],
+      ["買います", "かいます", "verb", "buy", "買う → polite (-ます)"],
+      ["買いました", "かいました", "verb", "bought", "買う → polite past"],
+      ["来ます", "きます", "verb", "come", "来る → polite (-ます)"],
+      ["来ました", "きました", "verb", "came", "来る → polite past"],
+      ["します", "します", "verb", "do / will do", "する → polite (-ます)"],
+      ["しました", "しました", "verb", "did", "する → polite past"],
+      ["しています", "しています", "verb", "am/is doing", "する → ている (ongoing)"],
+      ["なる", "なる", "verb", "to become", "Godan verb (dictionary)"],
+      ["なります", "なります", "verb", "becomes", "なる → polite (-ます)"],
+      ["なりました", "なりました", "verb", "became", "なる → polite past"],
+      ["あります", "あります", "verb", "exists (objects)", "ある → polite (-ます)"],
+      ["います", "います", "verb", "exists (people/animals)", "いる → polite (-ます)"],
+      ["できました", "できました", "verb", "was able to do / finished", "できる → polite past"],
+      ["できます", "できます", "verb", "can do", "できる → polite (-ます)"],
+      ["です", "です", "grammar", "is / am / are (polite copula)", "Polite sentence ending"],
+      ["でした", "でした", "grammar", "was / were (polite past)", "Polite past copula"],
+      ["だ", "だ", "grammar", "is / am / are (casual)", "Casual copula"]
+    ];
+
+    // Sort dictionary longest surface first for greedy longest-match
+    CORE_DICT.sort((a, b) => b[0].length - a[0].length);
+
+    // Verb/Adj suffix fallback patterns for unknown verbs/adjectives
+    const SUFFIX_RULES = [
+      { suf: "ています", pos: "verb", form: "Polite Continuous (〜ている)" },
+      { suf: "ていました", pos: "verb", form: "Polite Past Continuous (〜ていた)" },
+      { suf: "ました", pos: "verb", form: "Polite Past (〜ました)" },
+      { suf: "ません", pos: "verb", form: "Polite Negative (〜ません)" },
+      { suf: "ます", pos: "verb", form: "Polite Non-Past (〜ます)" },
+      { suf: "たいです", pos: "verb", form: "Desire Form (want to 〜たい)" },
+      { suf: "かった", pos: "adj", form: "Past い-Adjective (〜かった)" },
+      { suf: "くない", pos: "adj", form: "Negative い-Adjective (〜くない)" }
+    ];
+
+    const POS_STYLE = {
+      noun:     { label: "Noun",     chip: "bg-sky-50 border-sky-200 text-sky-900",         badge: "bg-sky-100 text-sky-700" },
+      particle: { label: "Particle", chip: "bg-rose-50 border-rose-200 text-rose-900",      badge: "bg-rose-100 text-rose-700" },
+      verb:     { label: "Verb",     chip: "bg-emerald-50 border-emerald-200 text-emerald-900", badge: "bg-emerald-100 text-emerald-700" },
+      adj:      { label: "Adjective",chip: "bg-amber-50 border-amber-200 text-amber-900",   badge: "bg-amber-100 text-amber-800" },
+      grammar:  { label: "Grammar",  chip: "bg-purple-50 border-purple-200 text-purple-900",badge: "bg-purple-100 text-purple-700" },
+      punct:    { label: "Punct",    chip: "bg-slate-50 border-slate-200 text-slate-500",   badge: "bg-slate-100 text-slate-600" }
+    };
+
+    // Build fast lookup map from app's Kanji data if available
+    let _kanjiFallbackMap = null;
+    function getKanjiFallback(ch) {
+      if (!_kanjiFallbackMap) {
+        _kanjiFallbackMap = new Map();
+        try {
+          if (typeof KANJI_DATA !== "undefined" && Array.isArray(KANJI_DATA)) {
+            KANJI_DATA.forEach(k => { if (k && k.char) _kanjiFallbackMap.set(k.char, k); });
+          } else if (typeof allKanji !== "undefined" && Array.isArray(allKanji)) {
+            allKanji.forEach(k => { if (k && k.char) _kanjiFallbackMap.set(k.char, k); });
+          }
+        } catch (e) {}
+      }
+      return _kanjiFallbackMap.get(ch) || null;
+    }
+
+    function analyzeJapaneseSentence(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return [];
+      const tokens = [];
+      let i = 0;
+
+      while (i < text.length) {
+        const ch = text[i];
+        // Skip spaces
+        if (/\s/.test(ch)) { i += 1; continue; }
+        // Punctuation
+        if (/[。、！？!?.,・「」『』（）()]/.test(ch)) {
+          tokens.push({ surface: ch, reading: ch, pos: "punct", meaning: ch === "。" ? "Period (sentence end)" : (ch === "、" ? "Pause / comma" : "Punctuation"), note: "Punctuation mark" });
+          i += 1;
+          continue;
+        }
+
+        // 1. Greedy longest-match in CORE_DICT
+        let matched = null;
+        for (let d = 0; d < CORE_DICT.length; d++) {
+          const entry = CORE_DICT[d];
+          if (text.startsWith(entry[0], i)) {
+            matched = entry;
+            break;
+          }
+        }
+        if (matched) {
+          tokens.push({ surface: matched[0], reading: matched[1], pos: matched[2], meaning: matched[3], note: matched[4] });
+          i += matched[0].length;
+          continue;
+        }
+
+        // 2. Suffix-based Verb/Adjective detector (Kanji/Kana stem + known ending)
+        let sufHit = null;
+        const rest = text.slice(i);
+        const mChunk = rest.match(/^[\u4E00-\u9FFF々\u3040-\u309F]{1,8}/);
+        if (mChunk) {
+          const chunk = mChunk[0];
+          for (const sr of SUFFIX_RULES) {
+            const idxS = chunk.indexOf(sr.suf);
+            if (idxS >= 1) {
+              const surf = chunk.slice(0, idxS + sr.suf.length);
+              sufHit = { surface: surf, reading: surf, pos: sr.pos, meaning: sr.form, note: `Detected via ${sr.suf} ending` };
+              break;
+            }
+          }
+        }
+        if (sufHit) {
+          tokens.push(sufHit);
+          i += sufHit.surface.length;
+          continue;
+        }
+
+        // 3. Katakana word chunk
+        const kataMatch = rest.match(/^[\u30A0-\u30FFー]+/);
+        if (kataMatch) {
+          tokens.push({ surface: kataMatch[0], reading: kataMatch[0], pos: "noun", meaning: "Katakana word / loanword", note: "Katakana noun" });
+          i += kataMatch[0].length;
+          continue;
+        }
+
+        // 4. Single Kanji fallback using app's Kanji database
+        if (/[\u4E00-\u9FFF]/.test(ch)) {
+          const kInfo = getKanjiFallback(ch);
+          if (kInfo) {
+            const rd = typeof window.extractCleanJapaneseForTts === "function"
+              ? window.extractCleanJapaneseForTts(kInfo.kun !== "—" ? kInfo.kun : kInfo.on)
+              : ch;
+            tokens.push({ surface: ch, reading: rd || ch, pos: "noun", meaning: kInfo.meaning || "Kanji word", note: `Kanji (${kInfo.level || "JLPT"})` });
+          } else {
+            tokens.push({ surface: ch, reading: ch, pos: "noun", meaning: "Kanji character", note: "Kanji" });
+          }
+          i += 1;
+          continue;
+        }
+
+        // 5. Fallback: group consecutive unknown hiragana/alphanumeric until next particle or Kanji
+        let end = i + 1;
+        while (end < text.length && /[\u3040-\u309FA-Za-z0-9]/.test(text[end])) {
+          // Stop if next position starts a CORE_DICT entry
+          let startsKnown = false;
+          for (let d = 0; d < CORE_DICT.length; d++) {
+            if (text.startsWith(CORE_DICT[d][0], end)) { startsKnown = true; break; }
+          }
+          if (startsKnown) break;
+          end += 1;
+        }
+        const rawTok = text.slice(i, end);
+        tokens.push({ surface: rawTok, reading: rawTok, pos: "noun", meaning: "Word / expression", note: "Tap 🔊 to hear pronunciation" });
+        i = end;
+      }
+      return tokens;
+    }
+
+    let currentTokens = [];
+
+    function renderInspector(tok) {
+      const box = document.getElementById("sbInspectorBox");
+      if (!box || !tok) return;
+      const st = POS_STYLE[tok.pos] || POS_STYLE.noun;
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl font-black text-slate-900">${tok.surface}</span>
+              ${tok.reading && tok.reading !== tok.surface ? `<span class="text-xs font-bold text-indigo-700">(${tok.reading})</span>` : ""}
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${st.badge}">${st.label}</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-800 mt-1">${tok.meaning}</div>
+            <div class="text-[11px] font-semibold text-slate-600 mt-0.5">${tok.note || ""}</div>
+          </div>
+          ${tok.pos !== "punct" ? `<button id="sbInspectSpeakBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 text-xs font-extrabold shrink-0">🔊 Hear</button>` : ""}
+        </div>
+      `;
+      box.classList.remove("hidden");
+      document.getElementById("sbInspectSpeakBtn")?.addEventListener("click", () => {
+        try { if (typeof speakJapanese === "function") speakJapanese(tok.surface); } catch (e) {}
+      });
+    }
+
+    function runBreakdown(textOverride) {
+      try {
+        const inp = document.getElementById("sbInput");
+        if (typeof textOverride === "string" && inp) inp.value = textOverride;
+        const val = (inp?.value || "").trim();
+        if (!val) {
+          document.getElementById("sbResultCard")?.classList.add("hidden");
+          return;
+        }
+        currentTokens = analyzeJapaneseSentence(val);
+        const card = document.getElementById("sbResultCard");
+        const chipsEl = document.getElementById("sbTokenChips");
+        const listEl = document.getElementById("sbDetailList");
+        const cntEl = document.getElementById("sbTokenCountLabel");
+        if (!card || !chipsEl || !listEl) return;
+
+        const nonPunctCount = currentTokens.filter(t => t.pos !== "punct").length;
+        if (cntEl) cntEl.textContent = `Breakdown (${nonPunctCount} parts)`;
+
+        chipsEl.innerHTML = currentTokens.map((t, idx) => {
+          const st = POS_STYLE[t.pos] || POS_STYLE.noun;
+          if (t.pos === "punct") {
+            return `<span class="px-1.5 py-1.5 text-base font-black text-slate-400 self-center">${t.surface}</span>`;
+          }
+          return `
+            <button type="button" data-sb-tok="${idx}" class="sb-tok-chip px-2.5 py-1.5 rounded-xl border ${st.chip} text-left transition hover:scale-[1.03] shadow-2xs">
+              <div class="text-[9px] font-bold opacity-75 leading-none">${t.reading !== t.surface ? t.reading : st.label}</div>
+              <div class="text-sm font-black leading-tight mt-0.5">${t.surface}</div>
+            </button>
+          `;
+        }).join("");
+
+        chipsEl.querySelectorAll(".sb-tok-chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.sbTok);
+            renderInspector(currentTokens[idx]);
+          });
+        });
+
+        // Auto-inspect first non-punct token
+        const firstReal = currentTokens.find(t => t.pos !== "punct");
+        if (firstReal) renderInspector(firstReal);
+
+        listEl.innerHTML = currentTokens.filter(t => t.pos !== "punct").map((t, idx) => {
+          const st = POS_STYLE[t.pos] || POS_STYLE.noun;
+          return `
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-black text-slate-900">${t.surface}</span>
+                  ${t.reading && t.reading !== t.surface ? `<span class="text-[11px] font-bold text-slate-500">(${t.reading})</span>` : ""}
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${st.badge}">${st.label}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-700 mt-0.5">${t.meaning}</div>
+                <div class="text-[10px] text-slate-500">${t.note || ""}</div>
+              </div>
+              <button type="button" data-sb-say="${t.surface}" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 shrink-0">🔊</button>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-sb-say]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            try { if (typeof speakJapanese === "function") speakJapanese(btn.dataset.sbSay); } catch (e) {}
+          });
+        });
+
+        card.classList.remove("hidden");
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("sentence_breakdown", "runBreakdown failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function renderSampleChips() {
+      const box = document.getElementById("sbSampleChips");
+      if (!box || box.dataset.wired) return;
+      box.dataset.wired = "1";
+      box.innerHTML = SB_SAMPLES.map((s, idx) => `
+        <button type="button" data-sb-sample="${idx}" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 transition">
+          ${s.label}
+        </button>
+      `).join("");
+      box.querySelectorAll("[data-sb-sample]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sm = SB_SAMPLES[Number(btn.dataset.sbSample)];
+          if (sm) runBreakdown(sm.text);
+        });
+      });
+    }
+
+    // Wire buttons
+    document.getElementById("sbDrawerBtn")?.addEventListener("click", () => {
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("sbBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("sbAnalyzeBtn")?.addEventListener("click", () => runBreakdown());
+    document.getElementById("sbClearBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("sbInput");
+      if (inp) inp.value = "";
+      document.getElementById("sbResultCard")?.classList.add("hidden");
+    });
+    document.getElementById("sbSpeakFullBtn")?.addEventListener("click", () => {
+      const val = (document.getElementById("sbInput")?.value || "").trim();
+      if (val && typeof speakJapanese === "function") speakJapanese(val);
+    });
+
+    window.analyzeJapaneseSentence = analyzeJapaneseSentence;
+    window.renderBreakdownView = function renderBreakdownView() {
+      renderSampleChips();
+      const inp = document.getElementById("sbInput");
+      if (inp && !inp.value.trim()) {
+        runBreakdown(SB_SAMPLES[0].text);
+      }
     };
   })();
   </script>
