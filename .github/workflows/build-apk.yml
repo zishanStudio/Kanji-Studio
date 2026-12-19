@@ -80,7 +80,7 @@ jobs:
           keytool -list -v -keystore android/app/signing.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:" || true
           echo "=========================================================="
 
-      - name: Set App Version (8.1.4), Widget, Deep Links, Native Google Sign-In, Signing Config, Mic Permission, Rounded Icon, Splash & Status Bar
+      - name: Set App Version (8.1.5), Widget, Deep Links, Native Google Sign-In, Signing Config, Mic Permission, Rounded Icon, Splash & Status Bar
         run: |
           python3 -m venv /tmp/pyvenv
           /tmp/pyvenv/bin/pip install --quiet Pillow
@@ -161,16 +161,22 @@ jobs:
                   "        return null;",
                   "    }",
                   "",
+                  "    private void dispatchPendingDeepLink(final String code) {",
+                  "        if (code == null || code.length() != 6) return;",
+                  '        final String jsTry = "if(typeof window.onNativeDeepLink===\'function\'){window.onNativeDeepLink(" + JSONObject.quote(code) + ");}";',
+                  "        sendJsToWebView(jsTry);",
+                  "        Handler h = new Handler(Looper.getMainLooper());",
+                  "        int[] delays = {500, 1400, 2800, 5000, 8000};",
+                  "        for (int d : delays) {",
+                  "            h.postDelayed(() -> { if (code.equals(pendingBattleCode)) sendJsToWebView(jsTry); }, d);",
+                  "        }",
+                  "    }",
+                  "",
                   "    private void handleDeepLinkIntent(Intent intent) {",
                   "        final String code = extractBattleCode(intent);",
                   "        if (code == null || code.length() != 6) return;",
                   "        pendingBattleCode = code;",
-                  '        final String jsTry = "if(typeof window.onNativeDeepLink===\'function\'){window.onNativeDeepLink(" + JSONObject.quote(code) + ");}";',
-                  "        sendJsToWebView(jsTry);",
-                  "        Handler h = new Handler(Looper.getMainLooper());",
-                  "        h.postDelayed(() -> { if (code.equals(pendingBattleCode)) sendJsToWebView(jsTry); }, 800);",
-                  "        h.postDelayed(() -> { if (code.equals(pendingBattleCode)) sendJsToWebView(jsTry); }, 2500);",
-                  "        h.postDelayed(() -> { if (code.equals(pendingBattleCode)) sendJsToWebView(jsTry); }, 5000);",
+                  "        dispatchPendingDeepLink(code);",
                   "    }",
                   "",
                   "    private class NihonifyWidgetBridge {",
@@ -189,6 +195,17 @@ jobs:
                   "                    sendBroadcast(upd);",
                   "                }",
                   "            } catch (Exception ignored) {}",
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public String peekPendingBattleCode() {",
+                  "            String c = pendingBattleCode;",
+                  '            return c != null ? c : "";',
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public void clearPendingBattleCode() {",
+                  "            pendingBattleCode = null;",
                   "        }",
                   "",
                   "        @JavascriptInterface",
@@ -323,6 +340,16 @@ jobs:
                   "    }",
                   "",
                   "    @Override",
+                  "    public void onResume() {",
+                  "        super.onResume();",
+                  '        sendJsToWebView("if(typeof window.onNativeAppResume===\'function\'){window.onNativeAppResume();}");',
+                  "        final String pending = pendingBattleCode;",
+                  "        if (pending != null && pending.length() == 6) {",
+                  "            dispatchPendingDeepLink(pending);",
+                  "        }",
+                  "    }",
+                  "",
+                  "    @Override",
                   "    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {",
                   "        if (requestCode == REQ_MIC_PERMISSION && pendingWebPermissionRequest != null) {",
                   "            PermissionRequest req = pendingWebPermissionRequest;",
@@ -420,8 +447,8 @@ jobs:
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
-          g = re.sub(r"versionCode\s+\d+", "versionCode 814", g)
-          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.4"', g)
+          g = re.sub(r"versionCode\s+\d+", "versionCode 815", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.5"', g)
 
           signing_block = """    signingConfigs {
               release {
@@ -737,5 +764,5 @@ jobs:
       - name: Upload Signed Nihonify.apk Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nihonify-Signed-Release-APK-v8.1.4
+          name: Nihonify-Signed-Release-APK-v8.1.5
           path: Nihonify.apk
