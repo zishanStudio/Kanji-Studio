@@ -1199,6 +1199,14 @@
               </div>
               <span class="text-slate-400 text-sm">›</span>
             </button>
+            <button data-drawer-action="japanmap" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
+              <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">🗾</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900">Japan Map Journey (日本旅)</div>
+                <div class="text-[11px] text-slate-500">Interactive SVG Map · 5 City Passport Stamps</div>
+              </div>
+              <span class="text-slate-400 text-sm">›</span>
+            </button>
             <button data-drawer-action="grammar" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-slate-50 text-left transition">
               <span class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-sm shrink-0">📖</span>
               <div class="min-w-0 flex-1">
@@ -1752,6 +1760,21 @@
           </div>
         </div>
         <span class="text-xs font-bold text-sky-600 shrink-0">View ›</span>
+      </button>
+
+      <!-- Japan Map Journey SVG (Feature #6 — 100% Offline) -->
+      <button id="homeJapanMapBtn" type="button" class="ks-home-card w-full bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3 text-left transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🗾</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="ks-home-title text-xs sm:text-sm font-bold text-slate-900 truncate">Japan Map Journey</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">日本マップ · NEW</span>
+            </div>
+            <div class="ks-home-muted text-[11px] text-slate-500 mt-0.5 leading-snug truncate">Tokyo → Kyoto → Osaka → Hokkaido → Okinawa · Stamps</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-emerald-600 shrink-0">Travel ›</span>
       </button>
 
       <!-- Daily Japanese Phrases Shortcut (Full-Width Row) -->
@@ -2836,6 +2859,83 @@
             <button id="pq2PlayAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-sm">⚡ Play Again</button>
             <button id="pq2BackSetupBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">⚙️ Change Mode</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAPAN MAP JOURNEY (Feature #6 — Interactive SVG Map, 100% Offline) -->
+    <section id="view-japanmap" class="hidden max-w-2xl mx-auto space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="jmapDrawerBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex items-center justify-center font-bold text-base shrink-0" title="Menu">☰</button>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Japan Map Journey <span class="text-emerald-600">日本旅</span></h2>
+            <p class="text-xs text-slate-500">Unlock 5 Iconic Regions &amp; Collect Passport Stamps</p>
+          </div>
+        </div>
+        <button id="jmapBackHomeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-sm shrink-0">← Back</button>
+      </div>
+
+      <!-- 1. MAP & PASSPORT VIEW -->
+      <div id="jmapExplorePanel" class="space-y-3">
+        <!-- Passport Stamp Progress Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🛂 Nihonify Travel Passport</div>
+            <div class="text-[11px] text-slate-500">Pass each city's 5-question challenge (3/5+) to unlock the next stop</div>
+          </div>
+          <div id="jmapStampTray" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Interactive SVG Japan Map -->
+        <div class="bg-gradient-to-b from-sky-50 to-indigo-50 rounded-2xl border border-sky-200 p-3 shadow-sm">
+          <div id="jmapSvgContainer" class="w-full flex justify-center"></div>
+          <div class="flex items-center justify-center gap-3 text-[10px] font-bold text-slate-600 mt-2 flex-wrap">
+            <span>🟢 Unlocked</span>
+            <span>🏆 Stamp Earned</span>
+            <span>🔒 Complete Previous City</span>
+          </div>
+        </div>
+
+        <!-- Selected City Detail & Guide Card -->
+        <div id="jmapCityDetailCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"></div>
+      </div>
+
+      <!-- 2. CITY STAMP CHALLENGE QUIZ -->
+      <div id="jmapQuizPanel" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="jmqCityBadge" class="text-xs font-extrabold text-emerald-700 truncate">🗼 Tokyo Stamp Challenge</span>
+            <span id="jmqProgressTxt" class="text-xs font-bold text-slate-600 shrink-0">Q 1 / 5</span>
+          </div>
+          <button id="jmqInlineExitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold shrink-0">✕ Exit</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="jmqScorePill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Score: 0 / 5</span>
+            <button id="jmqSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 Listen</button>
+          </div>
+          <div class="text-center py-2 space-y-1">
+            <div id="jmqPromptJp" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></div>
+            <div id="jmqPromptQ" class="text-xs sm:text-sm font-bold text-slate-600"></div>
+          </div>
+          <div id="jmqOptsGrid" class="grid grid-cols-1 gap-2"></div>
+          <div id="jmqFeedbackBox" class="hidden rounded-xl border p-3.5 space-y-2">
+            <div id="jmqFeedbackTitle" class="text-xs font-extrabold"></div>
+            <div id="jmqFeedbackFact" class="text-xs leading-relaxed"></div>
+            <button id="jmqNextBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. STAMP EARNED / SUMMARY CARD -->
+      <div id="jmapSummaryCard" class="hidden bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm text-center space-y-3">
+        <div id="jmapSumIcon" class="text-4xl">🏆</div>
+        <div id="jmapSumTitle" class="text-lg font-extrabold text-slate-900">Passport Stamp Earned!</div>
+        <div id="jmapSumText" class="text-sm font-semibold text-slate-600"></div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button id="jmapReturnMapBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm">🗾 Back to Japan Map</button>
+          <button id="jmapRetryCityBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">🔄 Retry City</button>
         </div>
       </div>
     </section>
@@ -9601,7 +9701,7 @@
     }
 
     function renderModeTabs() {
-      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
+      ["home", "saved-sessions", "kanji-folders", "settings", "settings-themes", "settings-mascot", "aboutjp", "practice-tracker", "jlpt-roadmap", "kanji-formulas", "reading-passages", "mistake-bank", "phrases", "grammar", "conjugation", "roleplay", "slang", "pitch", "japanmap", "vocabquiz", "radicals", "customsets", "lookalikes", "speedwrite", "mocktest", "jlptmock", "listening", "warmup", "attempt-review", "browse", "setview", "detail", "flashcards", "quiz", "writing", "reading"].forEach(m => {
         const sec = document.getElementById(`view-${m}`);
         if (sec) sec.classList.add("hidden");
       });
@@ -9674,6 +9774,8 @@
         document.getElementById("view-slang").classList.remove("hidden");
       } else if (state.activeTab === "pitch") {
         document.getElementById("view-pitch").classList.remove("hidden");
+      } else if (state.activeTab === "japanmap") {
+        document.getElementById("view-japanmap").classList.remove("hidden");
       } else if (state.activeTab === "vocabquiz") {
         document.getElementById("view-vocabquiz").classList.remove("hidden");
       } else if (state.activeTab === "jlptmock") {
@@ -10014,6 +10116,7 @@
         else if (state.activeTab === "roleplay" && typeof window.renderRoleplayView === "function") window.renderRoleplayView();
         else if (state.activeTab === "slang" && typeof window.renderSlangCornerView === "function") window.renderSlangCornerView();
         else if (state.activeTab === "pitch" && typeof window.renderPitchAccentView === "function") window.renderPitchAccentView();
+        else if (state.activeTab === "japanmap" && typeof window.renderJapanMapView === "function") window.renderJapanMapView();
         else if (state.activeTab === "reading-passages" && typeof window.renderReadingPassagesView === "function") window.renderReadingPassagesView();
         else if (state.activeTab === "mistake-bank" && typeof window.renderMistakeBankView === "function") window.renderMistakeBankView();
         else if (state.activeTab === "phrases" && typeof window.renderPhrasesView === "function") window.renderPhrasesView();
@@ -17604,6 +17707,8 @@
             state.activeTab = "mocktest";
           } else if (act === "phrases") {
             state.activeTab = "phrases";
+          } else if (act === "japanmap") {
+            state.activeTab = "japanmap";
           } else if (act === "pitch") {
             state.activeTab = "pitch";
           } else if (act === "slang") {
@@ -23537,6 +23642,8 @@
     if (homeSlangBtn) homeSlangBtn.addEventListener("click", () => openTab("slang"));
     const homePitchBtn = document.getElementById("homePitchBtn");
     if (homePitchBtn) homePitchBtn.addEventListener("click", () => openTab("pitch"));
+    const homeJmapBtn = document.getElementById("homeJapanMapBtn");
+    if (homeJmapBtn) homeJmapBtn.addEventListener("click", () => openTab("japanmap"));
 
     const gramBack = document.getElementById("grammarBackHomeBtn");
     if (gramBack) gramBack.addEventListener("click", () => openTab("home"));
@@ -26213,6 +26320,20 @@
         return true;
       }
 
+      // 0e. Japan Map Journey active city challenge (0 taps -> 1-tap back to Map; 1+ tap -> Resume/Exit Popup)
+      if (state.activeTab === "japanmap" && typeof window._jmapIsQuizActive === "function" && window._jmapIsQuizActive()) {
+        if (typeof window._jmapNeedsExitGuard === "function" && window._jmapNeedsExitGuard()) {
+          openUniversalTestPause("Japan Map Challenge", () => {
+            clearTabInteraction("japanmap");
+            if (typeof window._jmapExitToMap === "function") window._jmapExitToMap();
+          }, null);
+          return true;
+        }
+        clearTabInteraction("japanmap");
+        if (typeof window._jmapExitToMap === "function") window._jmapExitToMap();
+        return true;
+      }
+
       // 1. JLPT Listening active dialogue (0 taps -> 1-tap back; 1+ tap -> Pause/Save/Exit)
       if (state.activeTab === "listening" && document.getElementById("lsOptsGrid")) {
         if (!window._ksQuizInteracted.listening) {
@@ -26375,7 +26496,7 @@
     window._ksGuardedBackBtns = [
       "listeningBackHomeBtn", "mockBackHomeBtn", "grammarBackHomeBtn", "vocabBackHomeBtn",
       "swBackHomeBtn", "warmupBackHomeBtn", "phrasesBackHomeBtn", "radicalsBackHomeBtn",
-      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn"
+      "mbBackHomeBtn", "kfBackHomeBtn", "rpBackHomeBtn", "conjBackHomeBtn", "roleplayBackHomeBtn", "slangBackHomeBtn", "pitchBackHomeBtn", "jmapBackHomeBtn"
     ];
     window._ksGuardedBackBtns.forEach(btnId => {
       const btn = document.getElementById(btnId);
@@ -31777,6 +31898,11 @@
               } catch (e) { return false; }
             })(),
             detail: Array.isArray(window.PITCH_ACCENT_ITEMS) ? `${window.PITCH_ACCENT_ITEMS.length} SVG Curves · Verified` : "Unavailable"
+          },
+          {
+            name: "Japan Map Journey SVG",
+            ok: Array.isArray(window.JAPAN_MAP_CITIES) && window.JAPAN_MAP_CITIES.length === 5 && typeof window.renderJapanMapView === "function",
+            detail: Array.isArray(window.JAPAN_MAP_CITIES) ? `${window.JAPAN_MAP_CITIES.length} Regions · Shinkansen Ready` : "Unavailable"
           }
         ];
         box.classList.remove("hidden");
@@ -33906,6 +34032,431 @@
     window.renderPitchAccentView = function renderPitchAccentView() {
       if (pitchState.tab === "explore") renderExploreCards();
       else if (!pitchState.quizActive) showPitchQuizSetup();
+    };
+  })();
+  </script>
+
+  <!-- JAPAN MAP JOURNEY ENGINE (Feature #6 — Interactive SVG Map, 100% Offline) -->
+  <script>
+  (function initJapanMapJourney() {
+    const JAPAN_MAP_CITIES = [
+      {
+        id: "tokyo",
+        order: 0,
+        icon: "🗼",
+        name: "Tokyo",
+        jp: "東京",
+        kana: "とうきょう",
+        level: "N5",
+        x: 245, y: 175,
+        tagline: "Neon Capital · Shibuya, Shinjuku & Asakusa",
+        food: "🍜 Shoyu Ramen & Sushi",
+        fact: "Tokyo literally means 'Eastern Capital' (東 East + 京 Capital), and Shinjuku Station is the busiest station on Earth!",
+        words: [
+          { jp: "東京", kana: "とうきょう", en: "Tokyo" },
+          { jp: "駅", kana: "えき", en: "Train Station" },
+          { jp: "電車", kana: "でんしゃ", en: "Train" },
+          { jp: "交差点", kana: "こうさてん", en: "Intersection (Shibuya)" }
+        ],
+        quiz: [
+          { jp: "東京", say: "とうきょう", q: "What does the Kanji 東京 literally mean?", opts: ["Eastern Capital", "Northern Mountain", "Big River", "Old Temple"], ans: 0, fact: "東 (east) + 京 (capital) = 東京 (Tokyo)!" },
+          { jp: "駅", say: "えき", q: "How do you read the Kanji 駅 (train station)?", opts: ["えき (eki)", "みち (michi)", "まち (machi)", "かわ (kawa)"], ans: 0, fact: "Shinjuku Station is 新宿駅 (しんじゅくえき)." },
+          { jp: "電車", say: "でんしゃ", q: "What does 電車 (でんしゃ) mean?", opts: ["Electric Train", "Bicycle", "Airplane", "Taxi"], ans: 0, fact: "電 (electricity) + 車 (vehicle) = Train!" },
+          { jp: "渋谷", say: "しぶや", q: "Which famous Tokyo district has the world's busiest scramble crossing?", opts: ["Shibuya (渋谷)", "Sapporo (札幌)", "Naha (那覇)", "Nara (奈良)"], ans: 0, fact: "Up to 3,000 people cross Shibuya Crossing at once!" },
+          { jp: "浅草", say: "あさくさ", q: "Senso-ji (浅草寺), Tokyo's oldest temple, is in which area?", opts: ["Asakusa (浅草)", "Okinawa (沖縄)", "Hakodate (函館)", "Kobe (神戸)"], ans: 0, fact: "Asakusa's giant red Kaminarimon lantern is iconic!" }
+        ]
+      },
+      {
+        id: "kyoto",
+        order: 1,
+        icon: "⛩️",
+        name: "Kyoto",
+        jp: "京都",
+        kana: "きょうと",
+        level: "N5",
+        x: 175, y: 198,
+        tagline: "Ancient Capital · 1,000 Torii Gates & Matcha",
+        food: "🍵 Uji Matcha & Kaiseki",
+        fact: "Kyoto was Japan's imperial capital for over 1,000 years and has 17 UNESCO World Heritage shrines & temples!",
+        words: [
+          { jp: "京都", kana: "きょうと", en: "Kyoto" },
+          { jp: "お寺", kana: "おてら", en: "Buddhist Temple" },
+          { jp: "神社", kana: "じんじゃ", en: "Shinto Shrine" },
+          { jp: "抹茶", kana: "まっちゃ", en: "Matcha Green Tea" }
+        ],
+        quiz: [
+          { jp: "神社", say: "じんじゃ", q: "What is a 神社 (じんじゃ) marked by red Torii gates?", opts: ["Shinto Shrine", "Convenience Store", "Post Office", "Library"], ans: 0, fact: "Fushimi Inari Shrine (伏見稲荷大社) has thousands of red torii gates!" },
+          { jp: "お寺", say: "おてら", q: "What does お寺 (おてら) mean?", opts: ["Buddhist Temple", "Train Ticket", "Hot Spring", "Bridge"], ans: 0, fact: "Kinkaku-ji (Golden Pavilion) is Kyoto's most famous temple." },
+          { jp: "抹茶", say: "まっちゃ", q: "Kyoto's Uji region is world-famous for what?", opts: ["Matcha Green Tea (抹茶)", "Snow Skiing", "Coral Reefs", "Bananas"], ans: 0, fact: "抹茶 (まっちゃ) is finely ground green tea powder!" },
+          { jp: "古い", say: "ふるい", q: "Kyoto is full of 古い (ふるい) streets. What does 古い mean?", opts: ["Old / Historic", "Noisy", "Fast", "Expensive"], ans: 0, fact: "Gion (祇園) preserves traditional wooden machiya townhouses." },
+          { jp: "金閣寺", say: "きんかくじ", q: "What does the first Kanji 金 in 金閣寺 (Kinkaku-ji) mean?", opts: ["Gold", "Silver", "Water", "Fire"], ans: 0, fact: "Kinkaku-ji's top two floors are completely covered in pure gold leaf!" }
+        ]
+      },
+      {
+        id: "osaka",
+        order: 2,
+        icon: "🐙",
+        name: "Osaka",
+        jp: "大阪",
+        kana: "おおさか",
+        level: "N4",
+        x: 158, y: 220,
+        tagline: "Japan's Kitchen · Dotonbori, Takoyaki & Kansai-ben",
+        food: "🐙 Takoyaki & Okonomiyaki",
+        fact: "Osaka locals speak lively Kansai-ben—saying 「おおきに」(thank you) and 「なんでやねん！」(no way / come on!).",
+        words: [
+          { jp: "大阪", kana: "おおさか", en: "Osaka" },
+          { jp: "たこ焼き", kana: "たこやき", en: "Takoyaki (Octopus Balls)" },
+          { jp: "お城", kana: "おしろ", en: "Castle (Osaka-jo)" },
+          { jp: "おおきに", kana: "おおきに", en: "Thank you (Kansai-ben)" }
+        ],
+        quiz: [
+          { jp: "たこ焼き", say: "たこやき", q: "What is inside Osaka's famous street snack たこ焼き?", opts: ["Octopus (たこ)", "Apple", "Ice Cream", "Tofu"], ans: 0, fact: "たこ (octopus) + 焼き (grilled) = Takoyaki!" },
+          { jp: "おおきに", say: "おおきに", q: "In Osaka's Kansai dialect, what does おおきに mean?", opts: ["Thank you", "Goodbye", "I'm hungry", "Excuse me"], ans: 0, fact: "Shopkeepers in Osaka often say 「おおきに！」 with a big smile." },
+          { jp: "お城", say: "おしろ", q: "What does お城 (おしろ) mean?", opts: ["Castle", "Mountain", "River", "School"], ans: 0, fact: "Osaka Castle (大阪城) was built in 1583 by Toyotomi Hideyoshi." },
+          { jp: "美味しい", say: "おいしい", q: "Osaka's motto is 'Eat till you drop!' What does 美味しい mean?", opts: ["Delicious", "Spicy", "Cold", "Expensive"], ans: 0, fact: "Dotonbori neon signs glow right above the canal!" },
+          { jp: "大阪", say: "おおさか", q: "What does the first Kanji 大 in 大阪 mean?", opts: ["Big / Large", "Small", "New", "East"], ans: 0, fact: "大 (big) + 阪 (slope/hill) = 大阪 (Osaka)!" }
+        ]
+      },
+      {
+        id: "hokkaido",
+        order: 3,
+        icon: "❄️",
+        name: "Hokkaido",
+        jp: "北海道",
+        kana: "ほっかいどう",
+        level: "N4",
+        x: 278, y: 58,
+        tagline: "Northern Wonderland · Sapporo Snow Festival & Miso Ramen",
+        food: "🍜 Sapporo Miso Ramen & Soft-Serve",
+        fact: "Hokkaido is Japan's northernmost island (北 North + 海 Sea + 道 Path), famous for powdery snow and summer lavender fields!",
+        words: [
+          { jp: "北海道", kana: "ほっかいどう", en: "Hokkaido" },
+          { jp: "雪", kana: "ゆき", en: "Snow" },
+          { jp: "寒い", kana: "さむい", en: "Cold (weather)" },
+          { jp: "北", kana: "きた", en: "North" }
+        ],
+        quiz: [
+          { jp: "北海道", say: "ほっかいどう", q: "What does the first Kanji 北 in 北海道 mean?", opts: ["North", "South", "West", "Center"], ans: 0, fact: "北 (north) + 海 (sea) + 道 (circuit/road) = Hokkaido!" },
+          { jp: "雪", say: "ゆき", q: "Sapporo hosts the famous 雪まつり. What does 雪 (ゆき) mean?", opts: ["Snow", "Flower", "Fireworks", "Wind"], ans: 0, fact: "Huge ice & snow sculptures fill Odori Park every February!" },
+          { jp: "寒い", say: "さむい", q: "Winter in Hokkaido is very 寒い (さむい). What does it mean?", opts: ["Cold (weather)", "Hot", "Bright", "Quiet"], ans: 0, fact: "Use 寒い for cold weather, and 冷たい (つめたい) for cold drinks!" },
+          { jp: "札幌", say: "さっぽろ", q: "Which city is the capital of Hokkaido?", opts: ["Sapporo (札幌)", "Yokohama", "Nagoya", "Fukuoka"], ans: 0, fact: "Sapporo is famous for Miso Ramen and its historic Clock Tower." },
+          { jp: "温泉", say: "おんせん", q: "After skiing in Hokkaido, people relax in an 温泉. What is it?", opts: ["Hot Spring", "Airport", "Bookstore", "Subway"], ans: 0, fact: "Noboribetsu Onsen is Hokkaido's most famous volcanic hot spring!" }
+        ]
+      },
+      {
+        id: "okinawa",
+        order: 4,
+        icon: "🌺",
+        name: "Okinawa",
+        jp: "沖縄",
+        kana: "おきなわ",
+        level: "N3",
+        x: 72, y: 298,
+        tagline: "Tropical Paradise · Coral Seas, Shuri Castle & Island Life",
+        food: "🍜 Okinawa Soba & Goya Champuru",
+        fact: "Okinawa is a subtropical chain of 160 islands—locals greet with 「めんそーれ」(Welcome!) and live some of the longest lives on Earth!",
+        words: [
+          { jp: "沖縄", kana: "おきなわ", en: "Okinawa" },
+          { jp: "海", kana: "うみ", en: "Ocean / Sea" },
+          { jp: "島", kana: "しま", en: "Island" },
+          { jp: "夏", kana: "なつ", en: "Summer" }
+        ],
+        quiz: [
+          { jp: "島", say: "しま", q: "Okinawa has over 160 島 (しま). What does 島 mean?", opts: ["Island", "Forest", "Train", "Bridge"], ans: 0, fact: "島 (island) combines 鳥 (bird) + 山 (mountain) — a mountain where birds rest at sea!" },
+          { jp: "海", say: "うみ", q: "Okinawa is famous for its crystal-clear 海 (うみ). What is it?", opts: ["Ocean / Sea", "Desert", "Snow", "City"], ans: 0, fact: "Churaumi Aquarium (美ら海水族館) means 'Beautiful Ocean'!" },
+          { jp: "夏", say: "なつ", q: "What season is 夏 (なつ)?", opts: ["Summer", "Winter", "Spring", "Autumn"], ans: 0, fact: "Okinawa's beach season lasts from April all the way to October!" },
+          { jp: "南", say: "みなみ", q: "Okinawa lies in the far 南 (みなみ) of Japan. What is 南?", opts: ["South", "North", "East", "West"], ans: 0, fact: "From Hokkaido (北 North) to Okinawa (南 South), you've crossed all of Japan!" },
+          { jp: "めんそーれ", say: "めんそーれ", q: "In Okinawan dialect, what does めんそーれ mean?", opts: ["Welcome!", "Good night", "See you tomorrow", "Sorry"], ans: 0, fact: "You'll see 「めんそーれ！」 greeting you right at Naha Airport!" }
+        ]
+      }
+    ];
+
+    const STAMPS_KEY = "ks_japan_map_stamps_v1";
+    let jmapState = {
+      stamps: [], // array of city ids earned
+      selectedId: "tokyo",
+      quizActive: false,
+      quizCity: null,
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizTaps: 0
+    };
+
+    try {
+      const s = JSON.parse(localStorage.getItem(STAMPS_KEY) || "[]");
+      if (Array.isArray(s)) jmapState.stamps = s;
+    } catch (e) {}
+
+    function saveStamps() {
+      try { localStorage.setItem(STAMPS_KEY, JSON.stringify(jmapState.stamps)); } catch (e) {}
+    }
+
+    function isCityUnlocked(city) {
+      if (city.order === 0) return true;
+      const prev = JAPAN_MAP_CITIES.find(c => c.order === city.order - 1);
+      return prev ? jmapState.stamps.includes(prev.id) : true;
+    }
+
+    function renderSvgMap() {
+      const box = document.getElementById("jmapSvgContainer");
+      if (!box) return;
+
+      // Build Shinkansen route path connecting the 5 stops
+      const routePts = JAPAN_MAP_CITIES.map(c => `${c.x},${c.y}`).join(" ");
+      const pinsHtml = JAPAN_MAP_CITIES.map(c => {
+        const unlocked = isCityUnlocked(c);
+        const stamped = jmapState.stamps.includes(c.id);
+        const selected = jmapState.selectedId === c.id;
+        const fill = stamped ? "#059669" : (unlocked ? "#0284c7" : "#94a3b8");
+        const ring = selected ? `<circle cx="${c.x}" cy="${c.y}" r="21" fill="none" stroke="${fill}" stroke-width="2.5" stroke-dasharray="4 3"/>` : "";
+        const badge = stamped ? "✓" : (unlocked ? c.icon : "🔒");
+        return `
+          <g data-jmap-city="${c.id}" style="cursor:pointer;">
+            ${ring}
+            <circle cx="${c.x}" cy="${c.y}" r="15" fill="${fill}" stroke="#ffffff" stroke-width="2.5"/>
+            <text x="${c.x}" y="${c.y + 5}" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="800">${badge}</text>
+            <rect x="${c.x - 30}" y="${c.y + 18}" width="60" height="17" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="${selected ? fill : "#cbd5e1"}" stroke-width="1"/>
+            <text x="${c.x}" y="${c.y + 30}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${c.name}</text>
+          </g>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <svg id="jmapSvg" viewBox="0 0 360 340" width="360" height="340" class="w-full max-w-[360px] h-auto select-none" role="img" aria-label="Interactive Japan Journey Map">
+          <!-- Stylized Japan Archipelago Islands -->
+          <!-- Hokkaido -->
+          <path d="M250,35 L305,28 L322,55 L300,82 L262,88 L244,68 Z" fill="#bbf7d0" stroke="#10b981" stroke-width="2"/>
+          <!-- Honshu -->
+          <path d="M242,95 L270,105 L276,162 L255,198 L200,214 L132,226 L112,212 L145,190 L212,165 L234,125 Z" fill="#dcfce7" stroke="#10b981" stroke-width="2"/>
+          <!-- Shikoku -->
+          <path d="M138,232 L176,226 L180,244 L142,250 Z" fill="#dcfce7" stroke="#10b981" stroke-width="1.8"/>
+          <!-- Kyushu -->
+          <path d="M98,236 L128,238 L126,276 L102,282 L90,256 Z" fill="#dcfce7" stroke="#10b981" stroke-width="1.8"/>
+          <!-- Okinawa inset box -->
+          <rect x="28" y="268" width="90" height="62" rx="12" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M58,298 L82,286 L88,302 L64,312 Z" fill="#bbf7d0" stroke="#10b981" stroke-width="1.8"/>
+
+          <!-- Shinkansen Journey Route -->
+          <polyline points="${routePts}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.7"/>
+
+          <!-- Interactive City Pins -->
+          ${pinsHtml}
+        </svg>
+      `;
+
+      box.querySelectorAll("[data-jmap-city]").forEach(g => {
+        g.addEventListener("click", () => {
+          jmapState.selectedId = g.dataset.jmapCity;
+          renderMapExplorer();
+        });
+      });
+    }
+
+    function renderMapExplorer() {
+      try {
+        jmapState.quizActive = false;
+        document.getElementById("jmapExplorePanel")?.classList.remove("hidden");
+        document.getElementById("jmapQuizPanel")?.classList.add("hidden");
+        document.getElementById("jmapSummaryCard")?.classList.add("hidden");
+
+        // Stamp tray
+        const tray = document.getElementById("jmapStampTray");
+        if (tray) {
+          tray.innerHTML = JAPAN_MAP_CITIES.map(c => {
+            const has = jmapState.stamps.includes(c.id);
+            return `<span title="${c.name}" class="w-7 h-7 rounded-full flex items-center justify-center text-sm border ${has ? "bg-emerald-50 border-emerald-400 shadow-xs" : "bg-slate-100 border-slate-200 opacity-40"}">${c.icon}</span>`;
+          }).join("");
+        }
+
+        renderSvgMap();
+
+        const city = JAPAN_MAP_CITIES.find(c => c.id === jmapState.selectedId) || JAPAN_MAP_CITIES[0];
+        const unlocked = isCityUnlocked(city);
+        const stamped = jmapState.stamps.includes(city.id);
+        const prev = JAPAN_MAP_CITIES.find(c => c.order === city.order - 1);
+
+        const card = document.getElementById("jmapCityDetailCard");
+        if (!card) return;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-2xl">${city.icon}</span>
+                <span class="text-base sm:text-lg font-extrabold text-slate-900">${city.name} (${city.jp})</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${city.level}</span>
+                ${stamped ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">🏆 Stamped</span>` : ""}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${city.tagline}</div>
+            </div>
+            <button type="button" id="jmapSayCityBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">🔊 ${city.kana}</button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1 text-xs">
+            <div><b>Local Dish:</b> ${city.food}</div>
+            <div class="text-slate-600 leading-snug"><b>Did you know?</b> ${city.fact}</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Must-Know Local Words</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${city.words.map(w => `
+                <button type="button" data-jmap-say="${w.kana}" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 text-left flex items-center justify-between gap-1 transition">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-900">${w.jp} <span class="text-[10px] font-semibold text-slate-500">${w.kana}</span></div>
+                    <div class="text-[10px] text-slate-500 truncate">${w.en}</div>
+                  </div>
+                  <span class="text-xs shrink-0">🔊</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${unlocked
+            ? `<button type="button" id="jmapStartChallengeBtn" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">🎫 ${stamped ? "Replay" : "Start"} ${city.name} Stamp Challenge (5 Qs)</button>`
+            : `<div class="rounded-xl bg-slate-100 border border-slate-200 p-3 text-center text-xs font-bold text-slate-600">🔒 Complete <b>${prev ? prev.name : "previous city"}</b> Stamp Challenge (3/5+) to unlock ${city.name}!</div>`
+          }
+        `;
+
+        document.getElementById("jmapSayCityBtn")?.addEventListener("click", () => {
+          try { if (typeof speakJapanese === "function") speakJapanese(city.kana); } catch (e) {}
+        });
+        card.querySelectorAll("[data-jmap-say]").forEach(b => {
+          b.addEventListener("click", () => {
+            try { if (typeof speakJapanese === "function") speakJapanese(b.dataset.jmapSay); } catch (e) {}
+          });
+        });
+        document.getElementById("jmapStartChallengeBtn")?.addEventListener("click", () => startCityChallenge(city));
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("japan_map", "renderMapExplorer failed: " + (err?.message || String(err)));
+        }
+      }
+    }
+
+    function startCityChallenge(city) {
+      jmapState.quizCity = city;
+      jmapState.quizActive = true;
+      jmapState.quizIdx = 0;
+      jmapState.quizScore = 0;
+      jmapState.quizTaps = 0;
+      document.getElementById("jmapExplorePanel")?.classList.add("hidden");
+      document.getElementById("jmapSummaryCard")?.classList.add("hidden");
+      document.getElementById("jmapQuizPanel")?.classList.remove("hidden");
+      renderCityQuizQ();
+    }
+
+    function renderCityQuizQ() {
+      const city = jmapState.quizCity;
+      if (!city) { renderMapExplorer(); return; }
+      const q = city.quiz[jmapState.quizIdx];
+      if (!q) { finishCityChallenge(); return; }
+      jmapState.quizAnswered = false;
+
+      document.getElementById("jmqCityBadge").textContent = `${city.icon} ${city.name} Stamp Challenge`;
+      document.getElementById("jmqProgressTxt").textContent = `Q ${jmapState.quizIdx + 1} / ${city.quiz.length}`;
+      document.getElementById("jmqScorePill").textContent = `Score: ${jmapState.quizScore} / ${city.quiz.length}`;
+      document.getElementById("jmqPromptJp").textContent = q.jp;
+      document.getElementById("jmqPromptQ").textContent = q.q;
+      document.getElementById("jmqFeedbackBox")?.classList.add("hidden");
+
+      const opts = q.opts.map((txt, idx) => ({ txt, isCorrect: idx === q.ans }));
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+
+      const grid = document.getElementById("jmqOptsGrid");
+      if (grid) {
+        grid.innerHTML = opts.map((o, i) => `
+          <button type="button" data-jmq-opt="${i}" data-correct="${o.isCorrect ? "1" : "0"}" class="jmq-opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs sm:text-sm font-bold text-slate-800 text-left transition">${o.txt}</button>
+        `).join("");
+        grid.querySelectorAll(".jmq-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => handleCityQuizPick(btn, q));
+        });
+      }
+    }
+
+    function handleCityQuizPick(btn, q) {
+      if (jmapState.quizAnswered) return;
+      jmapState.quizAnswered = true;
+      jmapState.quizTaps += 1;
+      const isRight = btn.dataset.correct === "1";
+      if (isRight) jmapState.quizScore += 1;
+      const city = jmapState.quizCity;
+      document.getElementById("jmqScorePill").textContent = `Score: ${jmapState.quizScore} / ${city.quiz.length}`;
+
+      document.querySelectorAll("#jmqOptsGrid .jmq-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "1") b.className = "jmq-opt-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-extrabold text-left";
+        else if (b === btn && !isRight) b.className = "jmq-opt-btn p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-xs sm:text-sm font-extrabold text-left";
+      });
+
+      const fb = document.getElementById("jmqFeedbackBox");
+      const ft = document.getElementById("jmqFeedbackTitle");
+      const ff = document.getElementById("jmqFeedbackFact");
+      const nb = document.getElementById("jmqNextBtn");
+      if (fb && ft && ff) {
+        fb.className = `rounded-xl border p-3.5 space-y-2 ${isRight ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
+        ft.textContent = isRight ? "✅ Correct!" : `❌ Correct Answer: ${q.opts[q.ans]}`;
+        ff.textContent = q.fact;
+        if (nb) nb.textContent = (jmapState.quizIdx + 1 >= city.quiz.length) ? "🏆 Claim Stamp →" : "Next Question →";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function finishCityChallenge() {
+      const city = jmapState.quizCity;
+      jmapState.quizActive = false;
+      jmapState.quizTaps = 0;
+      const passed = jmapState.quizScore >= 3;
+      if (passed && city && !jmapState.stamps.includes(city.id)) {
+        jmapState.stamps.push(city.id);
+        saveStamps();
+      }
+      const nextCity = city ? JAPAN_MAP_CITIES.find(c => c.order === city.order + 1) : null;
+      document.getElementById("jmapQuizPanel")?.classList.add("hidden");
+      document.getElementById("jmapSummaryCard")?.classList.remove("hidden");
+      document.getElementById("jmapSumIcon").textContent = passed ? city.icon : "💪";
+      document.getElementById("jmapSumTitle").textContent = passed ? `${city.name} Passport Stamp Earned!` : `Almost There! (${jmapState.quizScore}/5)`;
+      document.getElementById("jmapSumText").textContent = passed
+        ? (nextCity ? `Score: ${jmapState.quizScore} / 5 · 🚄 ${nextCity.name} (${nextCity.jp}) is now UNLOCKED on your Japan Map!` : `Score: ${jmapState.quizScore} / 5 · 🎉 You conquered all 5 regions of Japan!`)
+        : `Score 3 / 5 or higher to earn the ${city.name} Passport Stamp and unlock the next stop.`;
+    }
+
+    // Wire Controls
+    document.getElementById("jmapDrawerBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function" && window._jmapNeedsExitGuard()) {
+        window.checkActiveTestAndGuard();
+        return;
+      }
+      window.openLeftDrawer && window.openLeftDrawer();
+    });
+    document.getElementById("jmapBackHomeBtn")?.addEventListener("click", () => {
+      if (typeof handleStepBack === "function") handleStepBack();
+      else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
+    });
+    document.getElementById("jmqInlineExitBtn")?.addEventListener("click", () => {
+      if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
+    });
+    document.getElementById("jmqSpeakBtn")?.addEventListener("click", () => {
+      const q = jmapState.quizCity?.quiz?.[jmapState.quizIdx];
+      if (q && typeof speakJapanese === "function") speakJapanese(q.say);
+    });
+    document.getElementById("jmqNextBtn")?.addEventListener("click", () => {
+      jmapState.quizIdx += 1;
+      renderCityQuizQ();
+    });
+    document.getElementById("jmapReturnMapBtn")?.addEventListener("click", renderMapExplorer);
+    document.getElementById("jmapRetryCityBtn")?.addEventListener("click", () => {
+      if (jmapState.quizCity) startCityChallenge(jmapState.quizCity);
+    });
+
+    window.JAPAN_MAP_CITIES = JAPAN_MAP_CITIES;
+    window._jmapIsQuizActive = () => !!jmapState.quizActive;
+    window._jmapNeedsExitGuard = () => !!(jmapState.quizActive && jmapState.quizTaps > 0);
+    window._jmapExitToMap = renderMapExplorer;
+    window.renderJapanMapView = function renderJapanMapView() {
+      if (!jmapState.quizActive) renderMapExplorer();
     };
   })();
   </script>
