@@ -2836,7 +2836,10 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2">
               <span id="pq2TypeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Identify the Word</span>
-              <button id="pq2SpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 Listen</button>
+              <div class="flex items-center gap-1.5">
+                <button id="pq2ToneBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold">🎵 Tone</button>
+                <button id="pq2SpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 Listen</button>
+              </div>
             </div>
             <div class="text-center space-y-2">
               <div id="pq2SvgBox" class="flex justify-center"></div>
@@ -8665,9 +8668,38 @@
       window._stoppingAllAppAudio = false;
     };
 
+    window.extractCleanJapaneseForTts = function extractCleanJapaneseForTts(raw) {
+      let s = String(raw || "").trim();
+      if (!s || s === "—" || s === "-") return "";
+      // Strip furigana bracket markup if present
+      s = s.replace(/\[[^\]]*\]/g, "").replace(/《[^》]*》/g, "").trim();
+      const hasJp = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(s);
+      if (!hasJp) {
+        return s.split(",")[0].replace(/[()\-]/g, "").trim();
+      }
+      // Detect Kanji reading format: "de(ru), da(su) (で(る), だ(す))" or "mae (まえ)" or "den (デン)"
+      const firstJpIdx = s.search(/[\u3040-\u30FF\u4E00-\u9FFF]/);
+      if (firstJpIdx > 0) {
+        const prefix = s.slice(0, firstJpIdx);
+        if (/[A-Za-z]/.test(prefix) && prefix.includes("(")) {
+          const openIdx = prefix.lastIndexOf("(");
+          let jpBlock = s.slice(openIdx + 1).trim();
+          if (jpBlock.endsWith(")")) jpBlock = jpBlock.slice(0, -1).trim();
+          const firstItem = jpBlock.split(/[,、・]/)[0] || "";
+          const cleaned = firstItem.replace(/[()\-・\s]/g, "").trim();
+          if (cleaned) return cleaned;
+        }
+      }
+      // Standard Japanese phrase/reading: preserve katakana long-vowel ー and full sentences
+      if (s.includes(",") && !/[。！？]/.test(s)) {
+        s = s.split(",")[0];
+      }
+      return s.replace(/[()\-]/g, "").trim();
+    };
+
     function speakJapanese(text, customRate) {
       try {
-        const clean = String(text || "").split(",")[0].replace(/[()\-]/g, "").trim();
+        const clean = window.extractCleanJapaneseForTts(text);
         if (!clean) return;
         const _gRate = (typeof window.getGlobalTtsRate === "function") ? window.getGlobalTtsRate() : 0.92;
         const rate = typeof customRate === "number" ? customRate : _gRate;
@@ -33754,14 +33786,14 @@
       }
 
       let nodes = "";
-      pts.forEach(p => {
+      pts.forEach((p, idx) => {
         if (p.isParticle) {
-          nodes += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#ffffff" stroke="${col}" stroke-width="2" stroke-dasharray="2.5 2"/>`;
+          nodes += `<circle data-pitch-dot="${idx}" data-orig-r="5.5" cx="${p.x}" cy="${p.y}" r="5.5" fill="#ffffff" stroke="${col}" stroke-width="2" stroke-dasharray="2.5 2"/>`;
         } else if (p.isDropPoint) {
-          nodes += `<circle cx="${p.x}" cy="${p.y}" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>`;
+          nodes += `<circle data-pitch-dot="${idx}" data-orig-r="7" cx="${p.x}" cy="${p.y}" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>`;
           nodes += `<text x="${p.x + 10}" y="${p.y - 4}" font-size="10" font-weight="800" fill="#e11d48">↓</text>`;
         } else {
-          nodes += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${col}" stroke="#ffffff" stroke-width="1.8"/>`;
+          nodes += `<circle data-pitch-dot="${idx}" data-orig-r="5.5" cx="${p.x}" cy="${p.y}" r="5.5" fill="${col}" stroke="#ffffff" stroke-width="1.8"/>`;
         }
         const txtCol = p.isParticle ? "#94a3b8" : "#1e293b";
         nodes += `<text x="${p.x}" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="${txtCol}">${p.label}</text>`;
@@ -33782,6 +33814,57 @@
       quizAnswered: false,
       quizTaps: 0
     };
+
+    let _pitchAudioCtx = null;
+    function getPitchSpeakText(it) {
+      if (!it) return "";
+      const isVerb = /^to\s+/i.test(String(it.meaning || "").trim());
+      return isVerb ? it.kanji : (it.kanji + "が");
+    }
+
+    function playPitchToneMelody(it, svgContainerEl) {
+      try {
+        if (!it) return;
+        const levels = computePitchLevels(it.morae.length, it.drop);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!_pitchAudioCtx) _pitchAudioCtx = new AudioCtx();
+          if (_pitchAudioCtx.state === "suspended") _pitchAudioCtx.resume().catch(() => {});
+          const now = _pitchAudioCtx.currentTime + 0.03;
+          const stepDur = 0.24;
+          levels.forEach((lv, i) => {
+            const osc = _pitchAudioCtx.createOscillator();
+            const gain = _pitchAudioCtx.createGain();
+            osc.type = i === levels.length - 1 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(lv === 1 ? 440 : 311.13, now + i * stepDur);
+            const peakVol = i === levels.length - 1 ? 0.12 : 0.22;
+            gain.gain.setValueAtTime(0.0001, now + i * stepDur);
+            gain.gain.exponentialRampToValueAtTime(peakVol, now + i * stepDur + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * stepDur + stepDur - 0.03);
+            osc.connect(gain);
+            gain.connect(_pitchAudioCtx.destination);
+            osc.start(now + i * stepDur);
+            osc.stop(now + i * stepDur + stepDur);
+          });
+        }
+        // Highlight SVG dots sequentially in sync with the melody
+        if (svgContainerEl) {
+          const dots = svgContainerEl.querySelectorAll("circle[data-pitch-dot]");
+          dots.forEach((d, i) => {
+            setTimeout(() => {
+              d.setAttribute("r", "9.5");
+              d.setAttribute("stroke", "#f59e0b");
+              d.setAttribute("stroke-width", "3");
+            }, i * 240);
+            setTimeout(() => {
+              d.setAttribute("r", d.dataset.origR || "5.5");
+              d.setAttribute("stroke", i === dots.length - 1 ? (TYPE_BADGE[it.type]?.stroke || "#0284c7") : "#ffffff");
+              d.setAttribute("stroke-width", i === dots.length - 1 ? "2" : "1.8");
+            }, i * 240 + 220);
+          });
+        }
+      } catch (e) {}
+    }
 
     function renderExploreCards() {
       try {
@@ -33816,9 +33899,12 @@
                     ${it.pair ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">⚔️ ${it.pair} pair</span>` : ""}
                   </div>
                 </div>
-                <button type="button" data-pitch-say="${it.kana}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">🔊</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-pitch-tone="${it.id}" title="Hear High/Low Pitch Melody" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-extrabold text-amber-800 shrink-0">🎵 Tone</button>
+                  <button type="button" data-pitch-say="${getPitchSpeakText(it)}" title="Speak Japanese (${getPitchSpeakText(it)})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">🔊</button>
+                </div>
               </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200/80 py-2 px-2 flex justify-center">${svg}</div>
+              <div data-pitch-svg-wrap="${it.id}" class="rounded-xl bg-slate-50 border border-slate-200/80 py-2 px-2 flex justify-center">${svg}</div>
               <div class="text-[11px] text-slate-600 leading-snug">${it.note}</div>
             </div>
           `;
@@ -33827,6 +33913,13 @@
         listEl.querySelectorAll("[data-pitch-say]").forEach(btn => {
           btn.addEventListener("click", () => {
             try { if (typeof speakJapanese === "function") speakJapanese(btn.dataset.pitchSay); } catch (e) {}
+          });
+        });
+        listEl.querySelectorAll("[data-pitch-tone]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const it = PITCH_ACCENT_ITEMS.find(x => x.id === btn.dataset.pitchTone);
+            const wrap = listEl.querySelector(`[data-pitch-svg-wrap="${btn.dataset.pitchTone}"]`);
+            if (it) playPitchToneMelody(it, wrap);
           });
         });
       } catch (err) {
@@ -33991,7 +34084,11 @@
     });
     document.getElementById("pq2SpeakBtn")?.addEventListener("click", () => {
       const q = pitchState.quizQs[pitchState.quizIdx];
-      if (q && typeof speakJapanese === "function") speakJapanese(q.kana);
+      if (q && typeof speakJapanese === "function") speakJapanese(getPitchSpeakText(q));
+    });
+    document.getElementById("pq2ToneBtn")?.addEventListener("click", () => {
+      const q = pitchState.quizQs[pitchState.quizIdx];
+      if (q) playPitchToneMelody(q, document.getElementById("pq2SvgBox"));
     });
     document.getElementById("pq2NextBtn")?.addEventListener("click", () => {
       pitchState.quizIdx += 1;
@@ -34023,6 +34120,8 @@
 
     window.PITCH_ACCENT_ITEMS = PITCH_ACCENT_ITEMS;
     window.renderPitchSvg = renderPitchSvg;
+    window.playPitchToneMelody = playPitchToneMelody;
+    window.getPitchSpeakText = getPitchSpeakText;
     window._pitchIsQuizActive = () => !!pitchState.quizActive;
     window._pitchNeedsExitGuard = () => !!(pitchState.quizActive && pitchState.quizTaps > 0);
     window._pitchExitQuiz = (showSum) => {

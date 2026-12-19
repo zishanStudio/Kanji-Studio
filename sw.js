@@ -1,13 +1,12 @@
-// Nihonify (漢字学習) Service Worker — v9.4
+// Nihonify (漢字学習) Service Worker — v9.5
 // Strategy:
-//   - index.html / Page Navigation: Network-First (3.5s fast timeout) + Offline Cache Fallback
-//     -> Online users always get the latest update on first open (no mid-session reload!).
-//     -> Offline or slow-network users open instantly from Cache.
+//   - index.html / Page Navigation: Network-First (8s timeout for ~4 MB index.html)
+//     + Background Cache Refresh (even on slow-network fallback, the fresh download finishes saving to cache!)
 //   - Static Assets (strokes-data.js, manifest.json, fonts, CDN libs): Cache-First + Background Refresh.
 
-const CACHE_NAME = "nihonify-v9.4";
-const RUNTIME_CACHE = "nihonify-runtime-v9.4";
-const NAV_NETWORK_TIMEOUT_MS = 3500;
+const CACHE_NAME = "nihonify-v9.5";
+const RUNTIME_CACHE = "nihonify-runtime-v9.5";
+const NAV_NETWORK_TIMEOUT_MS = 8000;
 
 const CORE_ASSETS = [
   "./",
@@ -59,21 +58,6 @@ self.addEventListener("message", (event) => {
   }
 });
 
-function fetchWithTimeout(request, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
-    fetch(request, { cache: "no-store" })
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
-}
-
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -96,23 +80,31 @@ self.addEventListener("fetch", (event) => {
     req.mode === "navigate" ||
     (isSameOrigin && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")));
 
-  // 1. HTML / index.html -> Network-First (3.5s timeout) with instant Cache fallback
+  // 1. HTML / index.html -> Network-First (8s timeout) + Guaranteed Background Cache Refresh
   if (isHtmlNav) {
+    const networkAndCache = fetch(req, { cache: "no-store" }).then((networkRes) => {
+      if (networkRes && networkRes.ok) {
+        const copy1 = networkRes.clone();
+        const copy2 = networkRes.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put("./index.html", copy1).catch(() => {});
+          cache.put(req, copy2).catch(() => {});
+        });
+      }
+      return networkRes;
+    });
+
+    // Ensure background update finishes even if we fell back to cache on a slow network
+    event.waitUntil(networkAndCache.catch(() => {}));
+
+    const timeoutFallback = new Promise((resolve, reject) => {
+      setTimeout(() => reject(new Error("nav-timeout")), NAV_NETWORK_TIMEOUT_MS);
+    });
+
     event.respondWith(
-      fetchWithTimeout(req, NAV_NETWORK_TIMEOUT_MS)
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put("./index.html", copy.clone()).catch(() => {});
-              cache.put(req, copy).catch(() => {});
-            });
-          }
-          return networkRes;
-        })
-        .catch(() =>
-          caches.match(req).then((hit) => hit || caches.match("./index.html"))
-        )
+      Promise.race([networkAndCache, timeoutFallback]).catch(() =>
+        caches.match(req).then((hit) => hit || caches.match("./index.html"))
+      )
     );
     return;
   }
