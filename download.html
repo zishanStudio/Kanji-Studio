@@ -1070,6 +1070,39 @@
     }
 
 
+
+    /* In-App Browser (Instagram/FB) Fast Download Helper Bar */
+    .ig-helper {
+      display: none;
+      background: #0F1F18;
+      color: #ECFDF5;
+      font-size: 12.5px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(167, 243, 208, 0.2);
+    }
+    .ig-helper.active {
+      display: block;
+    }
+    .ig-helper-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ig-helper-btn {
+      background: #059669;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      white-space: nowrap;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1100,6 +1133,14 @@
 </head>
 <body>
 
+  <!-- Instagram / In-App Browser Fast-Download Banner (Auto-shown only in IG/FB WebView) -->
+  <div id="igHelperBar" class="ig-helper" role="region" aria-label="Browser download tip">
+    <div class="ig-helper-inner">
+      <span>⚡ Using Instagram browser? Open in Chrome for instant 1-sec APK download.</span>
+      <a id="igOpenChromeBtn" href="#" class="ig-helper-btn">Open in Chrome →</a>
+    </div>
+  </div>
+
   <!-- Sticky Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -1114,7 +1155,7 @@
         <a href="#features" class="nav-link hide-sm">Features</a>
         <a href="#install" class="nav-link hide-sm">Install</a>
         <a href="#faq" class="nav-link hide-sm">FAQ</a>
-        <button type="button" class="nav-cta" id="topbarDownloadBtn">Download APK</button>
+        <a href="https://zishanstudio.github.io/Kanji-Studio/Nihonify.apk" download="Nihonify.apk" class="nav-cta" id="topbarDownloadBtn" data-download="primary">Download APK</a>
       </nav>
     </div>
   </header>
@@ -1153,7 +1194,7 @@
       </p>
 
       <div class="hero-actions">
-        <a href="https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk" class="btn-primary" id="heroDownloadBtn" data-download="primary">
+        <a href="https://zishanstudio.github.io/Kanji-Studio/Nihonify.apk" download="Nihonify.apk" class="btn-primary" id="heroDownloadBtn" data-download="primary">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download Android APK (v8.1.5)
         </a>
@@ -1166,7 +1207,7 @@
       <div class="hero-meta">
         <span>Android 8.0+ · 7.06 MB APK</span>
         <span>·</span>
-        <a href="https://github.com/zishanStudio/Kanji-Studio/releases/download/v8.1.5/Nihonify.apk" data-download="mirror">Direct v8.1.5 Mirror</a>
+        <a href="https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk" data-download="mirror">Direct v8.1.5 Mirror</a>
         <span>·</span>
         <span>No Subscriptions</span>
       </div>
@@ -1517,7 +1558,7 @@
       <h2>Ready to Build a Daily Japanese Habit?</h2>
       <p>Download Nihonify v8.1.5 for Android or start immediately in your browser — free forever, built for focused learning.</p>
       <div class="cta-actions">
-        <a href="https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk" class="btn-cta-white" data-download="primary">
+        <a href="https://zishanstudio.github.io/Kanji-Studio/Nihonify.apk" download="Nihonify.apk" class="btn-cta-white" data-download="primary">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download Nihonify v8.1.5 APK
         </a>
@@ -1526,7 +1567,7 @@
         </a>
       </div>
       <div class="cta-mirror">
-        Having trouble? Use the <a href="https://github.com/zishanStudio/Kanji-Studio/releases/download/v8.1.5/Nihonify.apk" data-download="mirror">Direct v8.1.5 Backup Mirror</a>.
+        Having trouble? Use the <a href="https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk" data-download="mirror">Direct v8.1.5 Backup Mirror</a>.
       </div>
     </section>
 
@@ -1561,8 +1602,15 @@
 
   <script>
     (function () {
-      const APK_PRIMARY = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
+      const APK_LOCAL = "https://zishanstudio.github.io/Kanji-Studio/Nihonify.apk";
+      const APK_MIRROR = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
       const WEB_APP_BASE = "https://zishanstudio.github.io/Kanji-Studio/";
+      const DOWNLOAD_PAGE_URL = "https://zishanstudio.github.io/Kanji-Studio/download.html";
+      const UA = navigator.userAgent || "";
+      const IS_ANDROID = /Android/i.test(UA);
+      const IS_INAPP = /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Twitter/i.test(UA);
+
+      let activeApkUrl = APK_LOCAL;
 
       // Toast helper
       const toastEl = document.getElementById("toast");
@@ -1577,26 +1625,82 @@
         }, 3200);
       }
 
+      // Fast non-blocking check: if ./Nihonify.apk isn't on GitHub Pages root, switch to GitHub Releases mirror
+      try {
+        if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+          fetch(APK_LOCAL, { method: "HEAD", cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) {
+                activeApkUrl = APK_MIRROR;
+                document.querySelectorAll('[data-download="primary"]').forEach(function (el) {
+                  el.setAttribute("href", APK_MIRROR);
+                });
+              }
+            })
+            .catch(function () {});
+        }
+      } catch (e) {}
 
-      // Download button toast feedback
+      function buildChromeIntentUrl() {
+        const target = DOWNLOAD_PAGE_URL + "?dl=1";
+        return (
+          "intent://" +
+          target.replace(/^https?:\/\//, "") +
+          "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+          encodeURIComponent(APK_MIRROR) +
+          ";end"
+        );
+      }
+
+      function triggerDirectDownload(url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.setAttribute("download", "Nihonify.apk");
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      // Instagram / Facebook in-app browser helper
+      if (IS_ANDROID && IS_INAPP) {
+        const igBar = document.getElementById("igHelperBar");
+        const igBtn = document.getElementById("igOpenChromeBtn");
+        if (igBtn) igBtn.setAttribute("href", buildChromeIntentUrl());
+        if (igBar) igBar.classList.add("active");
+      }
+
+      // Download button behavior
       document.querySelectorAll("[data-download]").forEach(function (el) {
-        el.addEventListener("click", function () {
+        el.addEventListener("click", function (e) {
           const kind = el.getAttribute("data-download");
+          if (IS_ANDROID && IS_INAPP && kind === "primary") {
+            e.preventDefault();
+            showToast("Opening Chrome for instant download…");
+            window.location.href = buildChromeIntentUrl();
+            return;
+          }
           if (kind === "mirror") {
-            showToast("Starting Nihonify v8.1.5 direct mirror download…");
+            showToast("Starting GitHub Releases mirror download…");
           } else {
             showToast("Downloading Nihonify v8.1.5 APK… Check your notifications.");
           }
         });
       });
 
-      const topbarBtn = document.getElementById("topbarDownloadBtn");
-      if (topbarBtn) {
-        topbarBtn.addEventListener("click", function () {
-          showToast("Downloading Nihonify v8.1.5 APK…");
-          window.location.href = APK_PRIMARY;
-        });
-      }
+      // Auto-trigger download when handed off from Instagram -> Chrome via ?dl=1
+      try {
+        const dlParams = new URLSearchParams(window.location.search);
+        if (dlParams.get("dl") === "1" && !IS_INAPP) {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          setTimeout(function () {
+            showToast("Starting Nihonify v8.1.5 APK download…");
+            triggerDirectDownload(activeApkUrl);
+          }, 350);
+        }
+      } catch (e) {}
 
       // 1v1 Friend Battle Deep-Link Handler (?battle=XXXXXX or #battle=XXXXXX)
       function extractBattleCode() {

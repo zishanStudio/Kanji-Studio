@@ -1,8 +1,8 @@
-// Nihonify Service Worker v9.6 (Matches App v8.1.5)
-// Offline-first PWA caching with Network-First HTML + Firebase bypass
+// Nihonify Service Worker v9.7 (Matches App v8.1.5 + Instant APK Download Bypass)
+// Offline-first PWA caching with Network-First HTML + Firebase & APK bypass
 
-const CACHE_NAME = "nihonify-v9.6";
-const RUNTIME_CACHE = "nihonify-runtime-v9.6";
+const CACHE_NAME = "nihonify-v9.7";
+const RUNTIME_CACHE = "nihonify-runtime-v9.7";
 const NAV_NETWORK_TIMEOUT_MS = 8000;
 
 const CORE_ASSETS = [
@@ -73,6 +73,11 @@ self.addEventListener("fetch", (event) => {
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (shouldBypass(url)) return;
 
+  // Never intercept APK downloads or download.html so native browser downloads start instantly
+  if (url.pathname.toLowerCase().endsWith(".apk") || url.pathname.toLowerCase().endsWith("/download.html")) {
+    return;
+  }
+
   const isNavigation =
     request.mode === "navigate" ||
     (request.headers.get("accept") || "").includes("text/html");
@@ -88,7 +93,6 @@ self.addEventListener("fetch", (event) => {
           }
           return networkRes;
         } catch (err) {
-          // Kick off a background refresh even if timeout triggered
           event.waitUntil(
             fetch(request)
               .then((res) => {
