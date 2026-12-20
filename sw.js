@@ -1,11 +1,8 @@
-// Nihonify (漢字学習) Service Worker — v9.5
-// Strategy:
-//   - index.html / Page Navigation: Network-First (8s timeout for ~4 MB index.html)
-//     + Background Cache Refresh (even on slow-network fallback, the fresh download finishes saving to cache!)
-//   - Static Assets (strokes-data.js, manifest.json, fonts, CDN libs): Cache-First + Background Refresh.
+// Nihonify Service Worker v9.6 (Matches App v8.1.5)
+// Offline-first PWA caching with Network-First HTML + Firebase bypass
 
-const CACHE_NAME = "nihonify-v9.5";
-const RUNTIME_CACHE = "nihonify-runtime-v9.5";
+const CACHE_NAME = "nihonify-v9.6";
+const RUNTIME_CACHE = "nihonify-runtime-v9.6";
 const NAV_NETWORK_TIMEOUT_MS = 8000;
 
 const CORE_ASSETS = [
@@ -15,7 +12,6 @@ const CORE_ASSETS = [
   "./strokes-data.js"
 ];
 
-// Never intercept live Firebase Auth / Firestore / Google Sign-In API traffic
 const BYPASS_HOSTS = [
   "firestore.googleapis.com",
   "identitytoolkit.googleapis.com",
@@ -25,19 +21,30 @@ const BYPASS_HOSTS = [
   "fcmregistrations.googleapis.com"
 ];
 
+function shouldBypass(url) {
+  return BYPASS_HOSTS.some((host) => url.hostname === host || url.hostname.endsWith("." + host));
+}
+
+function fetchWithTimeout(request, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Network timeout")), timeoutMs);
+    fetch(request).then(
+      (res) => {
+        clearTimeout(timer);
+        resolve(res);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.map((url) =>
-          fetch(url, { cache: "no-store" })
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null)
-        )
-      )
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -45,8 +52,8 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== CACHE_NAME && k !== RUNTIME_CACHE)
-          .map((k) => caches.delete(k))
+          .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
+          .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
@@ -59,71 +66,70 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+  const { request } = event;
+  if (request.method !== "GET") return;
 
-  let url;
-  try {
-    url = new URL(req.url);
-  } catch (e) {
-    return;
-  }
-
-  // Only handle http/https requests
+  const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  if (shouldBypass(url)) return;
 
-  // Never cache or block live Firebase/Google Auth API calls
-  if (BYPASS_HOSTS.some((h) => url.hostname.includes(h))) return;
+  const isNavigation =
+    request.mode === "navigate" ||
+    (request.headers.get("accept") || "").includes("text/html");
 
-  const isSameOrigin = url.origin === self.location.origin;
-  const isHtmlNav =
-    req.mode === "navigate" ||
-    (isSameOrigin && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")));
-
-  // 1. HTML / index.html -> Network-First (8s timeout) + Guaranteed Background Cache Refresh
-  if (isHtmlNav) {
-    const networkAndCache = fetch(req, { cache: "no-store" }).then((networkRes) => {
-      if (networkRes && networkRes.ok) {
-        const copy1 = networkRes.clone();
-        const copy2 = networkRes.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put("./index.html", copy1).catch(() => {});
-          cache.put(req, copy2).catch(() => {});
-        });
-      }
-      return networkRes;
-    });
-
-    // Ensure background update finishes even if we fell back to cache on a slow network
-    event.waitUntil(networkAndCache.catch(() => {}));
-
-    const timeoutFallback = new Promise((resolve, reject) => {
-      setTimeout(() => reject(new Error("nav-timeout")), NAV_NETWORK_TIMEOUT_MS);
-    });
-
+  if (isNavigation) {
     event.respondWith(
-      Promise.race([networkAndCache, timeoutFallback]).catch(() =>
-        caches.match(req).then((hit) => hit || caches.match("./index.html"))
-      )
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const networkRes = await fetchWithTimeout(request, NAV_NETWORK_TIMEOUT_MS);
+          if (networkRes && networkRes.ok && url.origin === self.location.origin) {
+            event.waitUntil(cache.put(request, networkRes.clone()).catch(() => {}));
+          }
+          return networkRes;
+        } catch (err) {
+          // Kick off a background refresh even if timeout triggered
+          event.waitUntil(
+            fetch(request)
+              .then((res) => {
+                if (res && res.ok && url.origin === self.location.origin) {
+                  return cache.put(request, res.clone());
+                }
+              })
+              .catch(() => {})
+          );
+          const cached = (await cache.match(request)) || (await cache.match("./index.html")) || (await cache.match("./"));
+          if (cached) return cached;
+          throw err;
+        }
+      })()
     );
     return;
   }
 
-  // 2. Static assets (strokes-data.js, manifest.json, fonts, icons, CDN libs) -> Cache-First + Background Refresh
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const targetCache = isSameOrigin ? CACHE_NAME : RUNTIME_CACHE;
-      const networkFetch = fetch(req)
-        .then((networkRes) => {
-          if (networkRes && (networkRes.ok || networkRes.type === "opaque")) {
-            const copy = networkRes.clone();
-            caches.open(targetCache).then((cache) => cache.put(req, copy).catch(() => {}));
-          }
-          return networkRes;
-        })
-        .catch(() => cached);
+  // Same-origin static assets: Cache-First with background refresh
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(request);
+        const bgUpdate = fetch(request)
+          .then(async (res) => {
+            if (res && res.ok) {
+              const runtime = await caches.open(RUNTIME_CACHE);
+              await runtime.put(request, res.clone());
+            }
+            return res;
+          })
+          .catch(() => null);
 
-      return cached || networkFetch;
-    })
-  );
+        if (cached) {
+          event.waitUntil(bgUpdate);
+          return cached;
+        }
+        const netRes = await bgUpdate;
+        if (netRes) return netRes;
+        return new Response("", { status: 504, statusText: "Offline" });
+      })()
+    );
+  }
 });
