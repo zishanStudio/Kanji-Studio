@@ -1,8 +1,8 @@
-// Nihonify Service Worker v9.7 (Matches App v8.1.5 + Instant APK Download Bypass)
-// Offline-first PWA caching with Network-First HTML + Firebase & APK bypass
+// Nihonify Service Worker v9.8 (Instant No-Cache HTML Updates + Offline Fallback + APK Bypass)
+// Bypasses GitHub Pages 10-min HTTP disk cache on HTML navigations so every push shows immediately!
 
-const CACHE_NAME = "nihonify-v9.7";
-const RUNTIME_CACHE = "nihonify-runtime-v9.7";
+const CACHE_NAME = "nihonify-v9.8";
+const RUNTIME_CACHE = "nihonify-runtime-v9.8";
 const NAV_NETWORK_TIMEOUT_MS = 8000;
 
 const CORE_ASSETS = [
@@ -25,10 +25,10 @@ function shouldBypass(url) {
   return BYPASS_HOSTS.some((host) => url.hostname === host || url.hostname.endsWith("." + host));
 }
 
-function fetchWithTimeout(request, timeoutMs) {
+function fetchFreshWithTimeout(request, timeoutMs) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Network timeout")), timeoutMs);
-    fetch(request).then(
+    fetch(request, { cache: "no-store" }).then(
       (res) => {
         clearTimeout(timer);
         resolve(res);
@@ -43,19 +43,31 @@ function fetchWithTimeout(request, timeoutMs) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          CORE_ASSETS.map((asset) =>
+            fetch(asset, { cache: "no-store" })
+              .then((res) => (res && res.ok ? cache.put(asset, res.clone()) : null))
+              .catch(() => {})
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
+            .map((key) => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -87,14 +99,15 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         try {
-          const networkRes = await fetchWithTimeout(request, NAV_NETWORK_TIMEOUT_MS);
+          // cache: "no-store" bypasses GitHub Pages' 10-minute browser HTTP disk cache!
+          const networkRes = await fetchFreshWithTimeout(request, NAV_NETWORK_TIMEOUT_MS);
           if (networkRes && networkRes.ok && url.origin === self.location.origin) {
             event.waitUntil(cache.put(request, networkRes.clone()).catch(() => {}));
           }
           return networkRes;
         } catch (err) {
           event.waitUntil(
-            fetch(request)
+            fetch(request, { cache: "no-store" })
               .then((res) => {
                 if (res && res.ok && url.origin === self.location.origin) {
                   return cache.put(request, res.clone());
