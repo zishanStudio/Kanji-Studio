@@ -14450,6 +14450,11 @@
             recordNihonifyScreenTrail(act);
             const plat = getNihonifyPlatformInfo();
             const deltaSec = collectPendingAppTimeSec();
+            const curU = (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser : null;
+            const curEmail = (curU && curU.email) || state.currentUserEmail || "";
+            const curName = (window._nihonifyCurrentProfile && window._nihonifyCurrentProfile.fullName)
+              || (curU && curU.displayName)
+              || (curEmail ? curEmail.split("@")[0] : "");
             const patch = {
               lastActiveMs: now,
               currentActivity: act,
@@ -14460,6 +14465,8 @@
               lastScreenHistory: _sessionScreenTrail.slice(),
               lastActive: firebase.firestore.FieldValue.serverTimestamp()
             };
+            if (curEmail) patch.email = curEmail;
+            if (curName) patch.name = curName;
             if (deltaSec > 0) {
               patch.totalAppTimeSec = firebase.firestore.FieldValue.increment(deltaSec);
             }
@@ -14486,6 +14493,11 @@
             _lastSentStudyAct = act;
             const plat = getNihonifyPlatformInfo();
             const deltaSec = collectPendingAppTimeSec();
+            const curU = (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser : null;
+            const curEmail = (curU && curU.email) || state.currentUserEmail || "";
+            const curName = (window._nihonifyCurrentProfile && window._nihonifyCurrentProfile.fullName)
+              || (curU && curU.displayName)
+              || (curEmail ? curEmail.split("@")[0] : "");
             const patch = {
               lastActiveMs: now,
               currentActivity: act,
@@ -14496,6 +14508,8 @@
               lastScreenHistory: _sessionScreenTrail.slice(),
               lastActive: firebase.firestore.FieldValue.serverTimestamp()
             };
+            if (curEmail) patch.email = curEmail;
+            if (curName) patch.name = curName;
             if (deltaSec > 0) {
               patch.totalAppTimeSec = firebase.firestore.FieldValue.increment(deltaSec);
             }
@@ -15967,7 +15981,7 @@
                   ${isBlocked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Removed</span>' : ""}
                   <span class="user-chev text-[10px] text-indigo-500 font-semibold ml-0.5">▾ Details</span>
                 </div>
-                <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || (u.uid ? `UID: ${String(u.uid).slice(0, 10)}… (Old APK / No Email Synced)` : "No email"))}</div>
                 <div class="text-[10px] font-semibold ${presence.isOnline ? "text-emerald-700" : "text-slate-500"} truncate mt-0.5">
                   📍 ${actLabel} · ⏱ ${appTimeSec > 0 ? appTimeTxt : studyTimeTxt}${sessionsCount ? ` · 🔁 ${sessionsCount}x` : ""} · ★ ${progSnap.seenKanji}/${progSnap.knownKanji}
                 </div>
