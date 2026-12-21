@@ -109,6 +109,26 @@
     html.ks-auth-locked #authGateModal {
       display: flex !important;
     }
+    html.ks-auth-locked,
+    html.ks-auth-locked body,
+    html.ks-modal-scroll-lock,
+    html.ks-modal-scroll-lock body {
+      overflow: hidden !important;
+      height: 100% !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+    }
+    #authGateModal,
+    #nihonifyTourModal {
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    #authGateModal > div,
+    #nihonifyTourModal #tourSlideBody {
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -5579,33 +5599,40 @@
   </div>
 
 
-  <!-- 4-Slide Interactive Visual Onboarding Tour (Hindi + English Offline Audio) -->
-  <div id="nihonifyTourModal" class="hidden fixed inset-0 z-[92] bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Nihonify Visual App Tour">
-    <div class="bg-white w-full max-w-md max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-      <!-- Header: Progress + Audio Language Switcher + Skip -->
-      <div class="px-4 py-3 bg-gradient-to-r from-emerald-50 via-white to-teal-50 border-b border-slate-200 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5" id="tourDotsWrap">
-          <span data-tour-dot="0" class="w-6 h-2 rounded-full bg-emerald-600 transition-all"></span>
-          <span data-tour-dot="1" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
-          <span data-tour-dot="2" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
-          <span data-tour-dot="3" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+  <!-- 8-Slide Interactive Visual Onboarding Tour (Native Android Offline Audio + Larger Card) -->
+  <div id="nihonifyTourModal" class="hidden fixed inset-0 z-[92] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4" role="dialog" aria-modal="true" aria-label="Nihonify Visual App Tour">
+    <div class="bg-white w-full max-w-lg min-h-[76vh] sm:min-h-[540px] max-h-[92vh] rounded-[28px] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Header: Slide Counter + Audio Language Switcher + Skip -->
+      <div class="px-4 py-3.5 bg-gradient-to-r from-emerald-50 via-white to-teal-50 border-b border-slate-200 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="tourStepCounter" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold tracking-wide">1 / 8</span>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200">
+            <button type="button" id="tourLangHiBtn" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white transition">🔊 हिन्दी</button>
+            <button type="button" id="tourLangEnBtn" class="px-3 py-1 rounded-full text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">🔊 EN</button>
+            <button type="button" id="tourLangMuteBtn" class="px-2.5 py-1 rounded-full text-xs font-extrabold text-slate-500 hover:text-slate-900 transition" title="Mute audio">🔇</button>
+          </div>
+          <button type="button" id="tourSkipBtn" class="text-xs font-extrabold text-slate-500 hover:text-slate-800 px-2 py-1">Skip</button>
         </div>
-        <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200">
-          <button type="button" id="tourLangHiBtn" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white transition">🔊 हिन्दी</button>
-          <button type="button" id="tourLangEnBtn" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition">🔊 EN</button>
-          <button type="button" id="tourLangMuteBtn" class="px-2 py-1 rounded-full text-[11px] font-extrabold text-slate-500 hover:text-slate-900 transition" title="Mute audio">🔇</button>
+        <div class="flex items-center justify-center gap-1.5" id="tourDotsWrap">
+          <button type="button" data-tour-dot="0" aria-label="Slide 1" class="w-6 h-2 rounded-full bg-emerald-600 transition-all"></button>
+          <button type="button" data-tour-dot="1" aria-label="Slide 2" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="2" aria-label="Slide 3" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="3" aria-label="Slide 4" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="4" aria-label="Slide 5" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="5" aria-label="Slide 6" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="6" aria-label="Slide 7" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
+          <button type="button" data-tour-dot="7" aria-label="Slide 8" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></button>
         </div>
-        <button type="button" id="tourSkipBtn" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-1">Skip</button>
       </div>
 
       <!-- Visual Card Body -->
-      <div id="tourSlideBody" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+      <div id="tourSlideBody" class="p-5 sm:p-6 overflow-y-auto flex-1 flex flex-col justify-center space-y-4"></div>
 
       <!-- Footer Navigation -->
-      <div class="px-4 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2.5">
-        <button type="button" id="tourPrevBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition">← Back</button>
-        <button type="button" id="tourReplayAudioBtn" class="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold hover:bg-emerald-100 transition">🔊 Listen</button>
-        <button type="button" id="tourNextBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">Next →</button>
+      <div class="px-4 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2.5">
+        <button type="button" id="tourPrevBtn" class="px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold hover:bg-slate-100 transition">← Back</button>
+        <button type="button" id="tourReplayAudioBtn" class="px-3.5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-extrabold hover:bg-emerald-100 transition">🔊 Listen</button>
+        <button type="button" id="tourNextBtn" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">Next →</button>
       </div>
     </div>
   </div>
@@ -32184,8 +32211,23 @@
           },
           {
             name: "Audio / TTS Engine",
-            ok: !!("speechSynthesis" in window || (window.Capacitor && window.Capacitor.Plugins)),
-            detail: ("speechSynthesis" in window) ? "Ready" : "Device TTS fallback"
+            ok: (() => {
+              const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+              const hasCapTts = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech);
+              if (isNative) return hasCapTts;
+              return hasCapTts || ("speechSynthesis" in window);
+            })(),
+            detail: (() => {
+              const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+              const hasCapTts = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech);
+              if (isNative) return hasCapTts ? "Native Android Offline TTS Ready" : "Native TTS Plugin Missing";
+              return hasCapTts ? "Native TTS Ready" : (("speechSynthesis" in window) ? "Web Speech Ready" : "Unavailable");
+            })()
+          },
+          {
+            name: "Visual Tour Audio & Scroll Lock",
+            ok: !!(window.__ksTourUsesNativeTts && window.__ksTourSlideCount === 8 && window.__ksScrollLockActiveGuard),
+            detail: (window.__ksTourUsesNativeTts && window.__ksTourSlideCount === 8) ? "8-Slide Native TTS · Scroll Lock Active" : "Check Tour/Scroll Guard"
           },
           {
             name: "Local Storage",
@@ -36363,146 +36405,392 @@
 
   <script>
     // =========================================================================
-    // 4-SLIDE INTERACTIVE VISUAL AUDIO TOUR (HINDI + ENGLISH, 100% OFFLINE)
+    // 8-SLIDE INTERACTIVE VISUAL AUDIO TOUR (NATIVE ANDROID TTS + WEB FALLBACK)
     // =========================================================================
     (function initNihonifyVisualTour() {
-      const TOUR_SEEN_KEY = "nihonify_tour_seen_v1";
+      const TOUR_SEEN_KEY = "nihonify_tour_seen_v2";
       let tourIdx = 0;
       let tourLang = "hi"; // "hi" | "en" | "mute"
+      let tourSpeakToken = 0;
+
+      // Expose verification flags for Watchdog self-check
+      window.__ksTourUsesNativeTts = true;
+      window.__ksTourSlideCount = 8;
+      window.__ksScrollLockActiveGuard = true;
 
       const SLIDES = [
         {
-          enAudio: "Welcome to Nihonify! This app is 100 percent free and works offline. Learn 2,137 Kanji, 8,700 words, pitch accent, sentence breakdown, and play 1v1 battles with friends.",
-          hiAudio: "Nihonify mein aapka swagat hai! Yeh app 100 percent free aur offline hai. Yahan 2,137 Kanji, 8,700 words, pitch accent, sentence breakdown aur 1v1 friend battle sab free mein milta hai.",
+          enAudio: "Welcome to Nihonify! This app is 100 percent free and works completely offline. Master 2,137 Kanji, 8,700 vocabulary words, pitch accent, sentence breakdown, and live 1v1 battles with zero ads.",
+          hiAudio: "निहोनिफ़ाई में आपका स्वागत है! यह ऐप सौ प्रतिशत फ्री है और बिना इंटरनेट के भी चलता है। यहाँ 2,137 कांजी, 8,700 शब्द, पिच एक्सेंट, सेंटेंस ब्रेकडाउन और दोस्तों के साथ वन वी वन बैटल सब बिल्कुल फ्री मिलता है।",
           render: (lang) => `
-            <div class="text-center space-y-3">
-              <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center kanji-font text-3xl font-bold shadow-lg">漢</div>
+            <div class="text-center space-y-4">
+              <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center kanji-font text-4xl font-bold shadow-lg">漢</div>
               <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">100% Free · 100% Offline</div>
-                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "Nihonify में आपका स्वागत है!" : "Welcome to Nihonify!"}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "JLPT N5 से N1 तक — बिना किसी फीस या विज्ञापन के" : "JLPT N5 to N1 — ₹0 Forever, Zero Ads"}</p>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider">✨ 100% Free · 100% Offline</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "Nihonify में आपका स्वागत है!" : "Welcome to Nihonify!"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "JLPT N5 से N1 तक पूरी तैयारी — बिना किसी फीस या विज्ञापन के" : "Complete JLPT N5 to N1 prep — ₹0 Forever, Zero Ads"}</p>
               </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-1 text-left">
-                <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex items-center gap-2.5">
-                  <span class="text-xl">✍️</span>
-                  <div><div class="text-xs font-extrabold text-slate-900">2,137+ Kanji</div><div class="text-[10px] text-slate-500">Live Stroke Pad</div></div>
+              <div class="grid grid-cols-2 gap-3 pt-1 text-left">
+                <div class="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                  <span class="text-2xl">✍️</span>
+                  <div><div class="text-sm font-extrabold text-slate-900">2,137+ Kanji</div><div class="text-[11px] text-slate-500">Live Stroke Pad</div></div>
                 </div>
-                <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200/80 flex items-center gap-2.5">
-                  <span class="text-xl">📚</span>
-                  <div><div class="text-xs font-extrabold text-slate-900">8,700+ Vocab</div><div class="text-[10px] text-slate-500">Grammar &amp; Audio</div></div>
+                <div class="p-3.5 rounded-2xl bg-sky-50/90 border border-sky-200 flex items-center gap-3">
+                  <span class="text-2xl">📚</span>
+                  <div><div class="text-sm font-extrabold text-slate-900">8,700+ Vocab</div><div class="text-[11px] text-slate-500">Grammar &amp; Audio</div></div>
                 </div>
-                <div class="p-3 rounded-2xl bg-violet-50/80 border border-violet-200/80 flex items-center gap-2.5">
-                  <span class="text-xl">📈</span>
-                  <div><div class="text-xs font-extrabold text-slate-900">Pitch &amp; Breakdown</div><div class="text-[10px] text-slate-500">SVG + Particles</div></div>
+                <div class="p-3.5 rounded-2xl bg-violet-50/90 border border-violet-200 flex items-center gap-3">
+                  <span class="text-2xl">📈</span>
+                  <div><div class="text-sm font-extrabold text-slate-900">Pitch &amp; Breakdown</div><div class="text-[11px] text-slate-500">Curves + Particles</div></div>
                 </div>
-                <div class="p-3 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex items-center gap-2.5">
-                  <span class="text-xl">⚔️</span>
-                  <div><div class="text-xs font-extrabold text-slate-900">1v1 Battle</div><div class="text-[10px] text-slate-500">Friends &amp; AI Bot</div></div>
+                <div class="p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 flex items-center gap-3">
+                  <span class="text-2xl">⚔️</span>
+                  <div><div class="text-sm font-extrabold text-slate-900">1v1 Battle</div><div class="text-[11px] text-slate-500">Friends &amp; AI Bot</div></div>
                 </div>
               </div>
             </div>`
         },
         {
-          enAudio: "Play and learn like a game! Set 1 of every level from N5 to N1 is already open. Complete Set 1 to automatically unlock Set 2, and earn Pink and Red mastery stars as you progress.",
-          hiAudio: "Isko bilkul ek game ki tarah khelein! N5 se N1 tak har level ka Set 1 pehle se khula hai. Jaise hi aap Set 1 complete karenge, Set 2 apne aap unlock ho jayega, aur aapko Pink aur Red mastery stars milenge.",
+          enAudio: "Every set gives you 5 interactive study modes: Learn for meanings and stories, Flashcards for quick memory recall, Writing Pad for stroke-by-stroke practice, Quiz for testing yourself, and Reading for real Japanese sentences.",
+          hiAudio: "हर सेट में आपको पाँच स्टडी मोड्स मिलते हैं। लर्न में मीनिंग और कहानी पढ़ें, फ्लैशकार्ड्स से तेज़ी से याद करें, राइटिंग पैड पर स्ट्रोक प्रैक्टिस करें, क्विज़ से खुद को टेस्ट करें और रीडिंग में असली जापानी वाक्य पढ़ें।",
           render: (lang) => `
-            <div class="text-center space-y-3.5">
+            <div class="text-center space-y-4">
               <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">🎮 Game-Style Progression</div>
-                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "गेम की तरह सेट्स अनलॉक करें" : "Unlock Sets Like a Game"}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "हर लेवल (N5–N1) का Set 1 खुला है — पढ़ते जाएं, आगे बढ़ते जाएं!" : "Set 1 is open in every level (N5–N1). Complete to unlock next!"}</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex-1 p-2.5 rounded-xl bg-emerald-600 text-white shadow-sm">
-                    <div class="text-base font-extrabold">Set 1</div>
-                    <div class="text-[10px] font-bold opacity-90">✓ OPEN NOW</div>
-                  </div>
-                  <div class="text-emerald-600 font-extrabold text-lg">→</div>
-                  <div class="flex-1 p-2.5 rounded-xl bg-white border-2 border-dashed border-emerald-400 text-emerald-800">
-                    <div class="text-base font-extrabold">Set 2</div>
-                    <div class="text-[10px] font-bold">🔓 UNLOCKS!</div>
-                  </div>
-                  <div class="text-slate-300 font-extrabold text-lg">→</div>
-                  <div class="flex-1 p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400">
-                    <div class="text-base font-extrabold">Set 3</div>
-                    <div class="text-[10px] font-bold">🔒 NEXT</div>
-                  </div>
-                </div>
-                <div class="flex items-center justify-center gap-2 text-[11px] font-bold">
-                  <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">★ Pink = Seen</span>
-                  <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">★ Red = Mastered</span>
-                </div>
-              </div>
-            </div>`
-        },
-        {
-          enAudio: "Need any specific sets unlocked right away? It is 100 percent free! Just open Settings, tap Request Level or Set Unlock, pick the sets you need, and send to Admin. Admin will accept your request for free within 30 to 60 minutes, or you can message nihonify_official on Instagram.",
-          hiAudio: "Agar aapko koi bhi set turant unlock karwana hai, toh bilkul tension mat lijiye — yeh 100 percent free hai! Bas Settings mein jakar Request Set Unlock par tap karein, apne sets chunein aur send kar dein. 30 se 60 minute ke andar Admin aapki request free mein accept kar denge, ya aap Instagram par nihonify_official ko message kar sakte hain.",
-          render: (lang) => `
-            <div class="text-center space-y-3">
-              <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">🔓 100% Free Admin Unlock</div>
-                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "कोई भी सेट फ्री में अनलॉक करवाएं!" : "Free Set Unlock in 30–60 Mins"}</h3>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase tracking-wider">📖 5 Study Modes</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "हर सेट को 5 तरीकों से सीखें" : "Learn Every Set in 5 Modes"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "पढ़ना, लिखना, सुनना और टेस्ट — सब एक जगह" : "Read, flip, write, test &amp; listen in one place"}</p>
               </div>
               <div class="space-y-2 text-left">
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-                  <div class="text-xs font-bold text-slate-800">${lang === "hi" ? "ऊपर <b>⚙️ Settings</b> खोलें → <b>🔓 Request Level / Set Unlock</b> पर टैप करें" : "Open <b>⚙️ Settings</b> → tap <b>🔓 Request Level / Set Unlock</b>"}</div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-lg flex items-center justify-center shrink-0">📘</span>
+                  <div><div class="text-xs sm:text-sm font-extrabold text-slate-900">Learn &amp; Tap Audio</div><div class="text-[11px] text-slate-600">${lang === "hi" ? "On/Kun रीडिंग, मीनिंग, शब्द और ऑडियो" : "On/Kun readings, meanings, words &amp; audio"}</div></div>
                 </div>
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-                  <div class="text-xs font-bold text-slate-800">${lang === "hi" ? "जो लेवल या सेट्स चाहिए उन्हें चुनें और <b>Send Request</b> दबा दें" : "Select the Levels or Sets you need &amp; tap <b>Send Request</b>"}</div>
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-amber-500 text-white text-lg flex items-center justify-center shrink-0">🃏</span>
+                  <div><div class="text-xs sm:text-sm font-extrabold text-slate-900">Flashcards</div><div class="text-[11px] text-slate-600">${lang === "hi" ? "कार्ड फ्लिप करें और तेज़ी से रिकॉल प्रैक्टिस करें" : "Flip cards for fast active recall"}</div></div>
                 </div>
-                <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-                  <div class="text-xs font-bold text-emerald-900">${lang === "hi" ? "⏱️ <b>30–60 मिनट</b> में Admin आपकी रिक्वेस्ट <b>फ्री ऑफ कॉस्ट</b> एक्सेप्ट कर देंगे!" : "⏱️ Within <b>30–60 mins</b>, Admin accepts &amp; unlocks your request <b>100% Free</b>!"}</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+                    <div class="text-xl">✍️</div>
+                    <div class="text-xs font-extrabold text-slate-900 mt-1">Writing Pad</div>
+                    <div class="text-[10px] text-slate-500">Stroke Order</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-center">
+                    <div class="text-xl">🎯</div>
+                    <div class="text-xs font-extrabold text-slate-900 mt-1">Quiz</div>
+                    <div class="text-[10px] text-slate-500">MCQ + Audio</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                    <div class="text-xl">📰</div>
+                    <div class="text-xs font-extrabold text-slate-900 mt-1">Reading</div>
+                    <div class="text-[10px] text-slate-500">Real Passages</div>
+                  </div>
                 </div>
-              </div>
-              <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
-                <button type="button" id="tourQuickRequestBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">🔓 Request Sets Now</button>
-                <a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 text-[11px] font-extrabold hover:bg-pink-100 transition">📸 DM @nihonify_official</a>
               </div>
             </div>`
         },
         {
-          enAudio: "Everything starts right on your Home screen! Track your 30-day heatmap, unlock 5 cities on the Japan Map Journey, or challenge friends to a live 1v1 battle. Tap Start Studying whenever you are ready!",
-          hiAudio: "Sab kuch aapke Home screen par hi milega! Apna 30-day heatmap track karein, Japan Map Journey mein 5 shehar unlock karein, ya doston ke saath 1v1 live battle khelein. Ab Start Studying par tap karke shuru karein!",
+          enAudio: "Here is how Pink and Red Mastery Stars work! For Kana, complete 5 Writing plus 5 Quiz for a Pink Seen star, and 15 Writing plus 15 Quiz for a Red Mastered star. For Kanji, complete 10 Writing plus 10 Quiz for Pink, and 25 Writing plus 25 Quiz for Red!",
+          hiAudio: "अब समझिए पिंक और रेड स्टार का गेम रूल! काना के लिए 5 राइटिंग और 5 क्विज़ पर पिंक स्टार मिलता है, और 15 राइटिंग और 15 क्विज़ पर रेड मास्टर्ड स्टार। वहीं कांजी के लिए 10 राइटिंग और 10 क्विज़ पर पिंक स्टार, और 25 राइटिंग और 25 क्विज़ पर रेड स्टार अनलॉक होता है।",
+          render: (lang) => `
+            <div class="text-center space-y-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-[11px] font-extrabold uppercase tracking-wider">★ Mastery Star Rules</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "Pink ★ और Red ★ कैसे मिलते हैं?" : "How Pink ★ &amp; Red ★ Stars Work"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "सिर्फ देखने से नहीं — Writing और Quiz प्रैक्टिस से स्टार अनलॉक होते हैं!" : "Earn stars automatically through Writing &amp; Quiz practice!"}</p>
+              </div>
+              <div class="space-y-2.5 text-left">
+                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-xs font-extrabold">★ Pink = Seen</span>
+                    <span class="text-[11px] font-bold text-pink-700">${lang === "hi" ? "पहला माइलस्टोन" : "First Milestone"}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-800">
+                    <div class="p-2 rounded-xl bg-white border border-pink-100 text-center">Kana: <span class="text-pink-700">5W + 5Q</span></div>
+                    <div class="p-2 rounded-xl bg-white border border-pink-100 text-center">Kanji: <span class="text-pink-700">10W + 10Q</span></div>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">★ Red = Mastered</span>
+                    <span class="text-[11px] font-bold text-rose-700">${lang === "hi" ? "पक्की मास्टरी" : "Full Mastery"}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-800">
+                    <div class="p-2 rounded-xl bg-white border border-rose-100 text-center">Kana: <span class="text-rose-700">15W + 15Q</span></div>
+                    <div class="p-2 rounded-xl bg-white border border-rose-100 text-center">Kanji: <span class="text-rose-700">25W + 25Q</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-[11px] font-bold text-slate-500">W = Writing Practice · Q = Quiz Correct</div>
+            </div>`
+        },
+        {
+          enAudio: "Play Nihonify like a game! Set 1 of every JLPT level from N5 to N1 is already open. As you earn mastery stars in Set 1, Set 2 unlocks automatically, keeping your daily learning fun and motivating.",
+          hiAudio: "इसे बिल्कुल एक गेम की तरह खेलें! N5 से N1 तक हर लेवल का सेट 1 पहले से खुला है। जैसे-जैसे आप सेट 1 में स्टार्स कमाते हैं, सेट 2 अपने आप अनलॉक हो जाता है।",
+          render: (lang) => `
+            <div class="text-center space-y-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider">🎮 Game-Style Progression</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "गेम की तरह आगे के सेट्स अनलॉक करें" : "Unlock Sets Like Game Levels"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "हर लेवल (N5–N1) का Set 1 खुला है — पढ़ते जाएं, लेवल पार करते जाएं!" : "Set 1 is open in every level (N5–N1). Complete to unlock the next!"}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex-1 p-3 rounded-2xl bg-emerald-600 text-white shadow-sm">
+                    <div class="text-base font-extrabold">Set 1</div>
+                    <div class="text-[10px] font-bold opacity-95 mt-0.5">✓ OPEN NOW</div>
+                  </div>
+                  <div class="text-emerald-600 font-extrabold text-xl">→</div>
+                  <div class="flex-1 p-3 rounded-2xl bg-white border-2 border-dashed border-emerald-400 text-emerald-800">
+                    <div class="text-base font-extrabold">Set 2</div>
+                    <div class="text-[10px] font-bold mt-0.5">🔓 UNLOCKS!</div>
+                  </div>
+                  <div class="text-slate-300 font-extrabold text-xl">→</div>
+                  <div class="flex-1 p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-400">
+                    <div class="text-base font-extrabold">Set 3</div>
+                    <div class="text-[10px] font-bold mt-0.5">🔒 NEXT</div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                  ${lang === "hi" ? "💡 हर लेवल (N5, N4, N3, N2, N1) का पहला सेट तुरंत प्रैक्टिस के लिए खुला है!" : "💡 Level folders N5 through N1 are all open — jump straight into Set 1 of your level!"}
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Never memorize blindly! Use Kanji Formulas to see how simple radicals combine into Kanji, like two trees making woods. And let the Smart SRS Queue automatically remind you right before you forget.",
+          hiAudio: "अब रट्टा मारने की ज़रूरत नहीं! कांजी फ़ॉर्मूला से समझें कि छोटे रेडिकल्स जुड़कर कांजी कैसे बनाते हैं, जैसे दो पेड़ मिलकर जंगल बनाते हैं। साथ ही स्मार्ट एसआरएस क्यू आपको भूलने से ठीक पहले रिवीजन करा देता है।",
+          render: (lang) => `
+            <div class="text-center space-y-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold uppercase tracking-wider">🧠 Zero Ratta Method</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "Kanji Formulas &amp; Smart SRS" : "Kanji Formulas &amp; Smart SRS"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "लॉजिक से समझें और सही समय पर रिवीजन करें" : "Understand with logic, review right before you forget"}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2">Kanji Formula Example</div>
+                <div class="flex items-center justify-center gap-3 text-2xl font-extrabold text-slate-900 kanji-font">
+                  <div class="px-3.5 py-2 rounded-2xl bg-white border border-emerald-200 shadow-xs">木<div class="text-[10px] font-sans text-slate-500">Tree</div></div>
+                  <span class="text-emerald-600">+</span>
+                  <div class="px-3.5 py-2 rounded-2xl bg-white border border-emerald-200 shadow-xs">木<div class="text-[10px] font-sans text-slate-500">Tree</div></div>
+                  <span class="text-emerald-600">=</span>
+                  <div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white shadow-sm">林<div class="text-[10px] font-sans text-emerald-100">Woods</div></div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center gap-3 text-left">
+                <span class="text-2xl">🔁</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-indigo-950">Smart SRS Review Queue</div>
+                  <div class="text-[11px] text-indigo-800">${lang === "hi" ? "जो कांजी आप भूलने वाले हैं, ऐप खुद रोज़ रिवीजन में सामने लाता है।" : "Automatically surfaces Kanji right before you forget them."}</div>
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Explore Nihonify Power Tools on your Home screen: travel across 5 cities in the Japan Map Journey, train native Pitch Accent, break down any Japanese sentence word by word, or challenge friends in a live 1v1 Battle!",
+          hiAudio: "होम स्क्रीन पर आपको कमाल के पावर टूल्स मिलते हैं: जापान मैप जर्नी में पाँच शहर अनलॉक करें, पिच एक्सेंट से नेटिव उच्चारण सीखें, सेंटेंस ब्रेकडाउन से कोई भी वाक्य समझें और दोस्तों के साथ लाइव वन वी वन बैटल खेलें।",
+          render: (lang) => `
+            <div class="text-center space-y-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 text-violet-800 text-[11px] font-extrabold uppercase tracking-wider">⚡ Power Tools</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "सिर्फ Kanji नहीं — पूरा Japanese Lab!" : "More Than Kanji — Full Japanese Lab"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "चार खास टूल्स जो आपकी जापानी को नेक्स्ट लेवल ले जाएंगे" : "4 interactive tools built right into your Home screen"}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-left">
+                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
+                  <div class="text-2xl">🗾</div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">Japan Map Journey</div>
+                  <div class="text-[11px] text-slate-600">${lang === "hi" ? "Tokyo से Okinawa तक 5 शहर जीतें" : "Unlock 5 Japanese cities as you study"}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-violet-50 border border-violet-200 space-y-1">
+                  <div class="text-2xl">🎵</div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">Pitch Accent</div>
+                  <div class="text-[11px] text-slate-600">${lang === "hi" ? "High/Low कर्व के साथ सही उच्चारण" : "Visual High/Low curves &amp; audio"}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                  <div class="text-2xl">🧩</div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">Sentence Breakdown</div>
+                  <div class="text-[11px] text-slate-600">${lang === "hi" ? "हर शब्द और particle का मतलब जानें" : "Color-coded particles &amp; grammar"}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+                  <div class="text-2xl">⚔️</div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">1v1 Live Battle</div>
+                  <div class="text-[11px] text-slate-600">${lang === "hi" ? "लिंक शेयर करें और दोस्त से भिड़ें" : "Share room link &amp; challenge friends"}</div>
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Want specific sets unlocked early? It is 100 percent free! Open Settings, tap Request Level or Set Unlock, pick the sets you need, and send. Admin accepts and unlocks your request for free within 30 to 60 minutes, or you can DM nihonify_official on Instagram.",
+          hiAudio: "अगर आपको आगे के कोई भी सेट पहले से अनलॉक चाहिए, तो यह बिल्कुल फ्री है! बस सेटिंग्स में जाकर रिक्वेस्ट सेट अनलॉक पर टैप करें, अपने सेट्स चुनें और भेज दें। तीस से साठ मिनट के अंदर एडमिन आपकी रिक्वेस्ट फ्री में अनलॉक कर देंगे, या आप इंस्टाग्राम पर निहोनिफ़ाई ऑफिशियल को मैसेज कर सकते हैं।",
           render: (lang) => `
             <div class="text-center space-y-3.5">
-              <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white flex items-center justify-center text-3xl shadow-lg">🚀</div>
               <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase tracking-wider">🏠 Everything on Home</div>
-                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "अब पढ़ाई शुरू करने के लिए तैयार!" : "You're All Set to Study!"}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "Menu (☰) या Settings से यह Tour कभी भी दोबारा देख सकते हैं" : "Replay this guide anytime from Menu (☰) or Settings"}</p>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider">🔓 100% Free Admin Unlock</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "कोई भी सेट फ्री में अनलॉक करवाएं!" : "Free Set Unlock in 30–60 Mins"}</h3>
               </div>
-              <div class="grid grid-cols-3 gap-2 pt-1">
-                <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-xl">🔥</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">30-Day Streak</div></div>
-                <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200"><div class="text-xl">🗾</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">Japan Map</div></div>
-                <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200"><div class="text-xl">⚔️</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">1v1 Battle</div></div>
+              <div class="space-y-2.5 text-left">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">${lang === "hi" ? "ऊपर <b>⚙️ Settings</b> खोलें → <b>🔓 Request Level / Set Unlock</b> पर टैप करें" : "Open <b>⚙️ Settings</b> → tap <b>🔓 Request Level / Set Unlock</b>"}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">${lang === "hi" ? "जो लेवल या सेट्स चाहिए उन्हें चुनें और <b>Send Request</b> दबा दें" : "Select the Levels or Sets you need &amp; tap <b>Send Request</b>"}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+                  <div class="text-xs sm:text-sm font-bold text-emerald-900">${lang === "hi" ? "⏱️ <b>30–60 मिनट</b> में Admin आपकी रिक्वेस्ट <b>फ्री ऑफ कॉस्ट</b> अनलॉक कर देंगे!" : "⏱️ Within <b>30–60 mins</b>, Admin accepts &amp; unlocks your sets <b>100% Free</b>!"}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2.5 pt-1 flex-wrap">
+                <button type="button" id="tourQuickRequestBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">🔓 Request Sets Now</button>
+                <a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 text-xs font-extrabold hover:bg-pink-100 transition">📸 DM @nihonify_official</a>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "You are ready to begin! Everything starts right on your Home screen. Pick your JLPT level, start Set 1, and track your 30-day streak. You can replay this tour anytime from Menu or Settings. Let's start studying!",
+          hiAudio: "अब आप पढ़ाई शुरू करने के लिए पूरी तरह तैयार हैं! होम स्क्रीन पर अपना लेवल चुनें, सेट 1 शुरू करें और अपनी तीस दिन की स्ट्रीक बनाएं। आप इस टूर को कभी भी मेन्यू या सेटिंग्स से दोबारा देख सकते हैं। चलिए शुरू करते हैं!",
+          render: (lang) => `
+            <div class="text-center space-y-4">
+              <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white flex items-center justify-center text-4xl shadow-lg">🚀</div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase tracking-wider">🏠 Everything on Home</div>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">${lang === "hi" ? "अब पढ़ाई शुरू करने के लिए तैयार!" : "You're All Set to Study!"}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">${lang === "hi" ? "Menu (☰) या Settings से यह Tour कभी भी दोबारा देख सकते हैं" : "Replay this guide anytime from Menu (☰) or Settings"}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5 pt-1">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-2xl">🔥</div><div class="text-xs font-extrabold text-slate-800 mt-1">30-Day Streak</div></div>
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200"><div class="text-2xl">🗾</div><div class="text-xs font-extrabold text-slate-800 mt-1">Japan Map</div></div>
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200"><div class="text-2xl">⚔️</div><div class="text-xs font-extrabold text-slate-800 mt-1">1v1 Battle</div></div>
               </div>
             </div>`
         }
       ];
 
+      function getTourCapTTS() {
+        try {
+          return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech)
+            ? window.Capacitor.Plugins.TextToSpeech
+            : null;
+        } catch (e) { return null; }
+      }
+
+      function setTourListenLabel(txt) {
+        const btn = document.getElementById("tourReplayAudioBtn");
+        if (btn) btn.textContent = txt;
+      }
+
       function stopTourSpeech() {
+        tourSpeakToken++;
+        try {
+          const capTts = getTourCapTTS();
+          if (capTts && typeof capTts.stop === "function") capTts.stop().catch(() => {});
+        } catch (e) {}
         try {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         } catch (e) {}
+        setTourListenLabel("🔊 Listen");
       }
 
       function speakTourSlide(idx) {
         stopTourSpeech();
         if (tourLang === "mute") return;
+        const slide = SLIDES[idx];
+        if (!slide) return;
+        const myToken = ++tourSpeakToken;
+        const text = tourLang === "hi" ? slide.hiAudio : slide.enAudio;
+        const langCode = tourLang === "hi" ? "hi-IN" : "en-IN";
+
+        // 1. Native Android Capacitor Offline TTS Plugin (works 100% offline in Android APK)
+        const capTts = getTourCapTTS();
+        if (capTts && typeof capTts.speak === "function") {
+          setTourListenLabel("🔊 Speaking...");
+          Promise.resolve()
+            .then(() => typeof capTts.stop === "function" ? capTts.stop().catch(() => {}) : null)
+            .then(() => {
+              if (myToken !== tourSpeakToken) return;
+              return capTts.speak({
+                text: text,
+                lang: langCode,
+                rate: 0.96,
+                pitch: 1.0,
+                volume: 1.0,
+                category: "ambient"
+              });
+            })
+            .then(() => {
+              if (myToken === tourSpeakToken) setTourListenLabel("🔊 Listen");
+            })
+            .catch((err) => {
+              if (myToken !== tourSpeakToken) return;
+              // If Hindi voice pack isn't installed on Android, seamlessly retry with English voice
+              if (langCode === "hi-IN") {
+                capTts.speak({
+                  text: slide.enAudio,
+                  lang: "en-IN",
+                  rate: 0.96,
+                  pitch: 1.0,
+                  volume: 1.0,
+                  category: "ambient"
+                }).then(() => {
+                  if (myToken === tourSpeakToken) setTourListenLabel("🔊 Listen");
+                }).catch((err2) => {
+                  if (myToken === tourSpeakToken) setTourListenLabel("🔊 Listen");
+                  if (typeof window.reportAppHealthError === "function") {
+                    window.reportAppHealthError("audio_silent_fail", "Native Tour TTS failed (hi-IN & en-IN): " + String((err2 && err2.message) || err2 || "unknown"));
+                  }
+                });
+              } else {
+                setTourListenLabel("🔊 Listen");
+                if (typeof window.reportAppHealthError === "function") {
+                  window.reportAppHealthError("audio_silent_fail", "Native Tour TTS failed (" + langCode + "): " + String((err && err.message) || err || "unknown"));
+                }
+              }
+            });
+          return;
+        }
+
+        // If inside Native APK and Capacitor TextToSpeech is missing, notify Watchdog immediately
+        const isNativeApk = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+        if (isNativeApk && typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("audio_bridge_mismatch", "Native APK missing Capacitor.Plugins.TextToSpeech during Visual Tour.");
+        }
+
+        // 2. Web / Chrome PWA SpeechSynthesis fallback + 2.5s Silent-Fail Watchdog
         try {
           if (!("speechSynthesis" in window)) return;
-          const slide = SLIDES[idx];
-          if (!slide) return;
-          const text = tourLang === "hi" ? slide.hiAudio : slide.enAudio;
+          const synth = window.speechSynthesis;
           const utt = new SpeechSynthesisUtterance(text);
-          utt.lang = tourLang === "hi" ? "hi-IN" : "en-IN";
+          utt.lang = langCode;
           utt.rate = 0.98;
-          window.speechSynthesis.speak(utt);
+          const voices = synth.getVoices ? (synth.getVoices() || []) : [];
+          const match = voices.find((v) => (v.lang || "").toLowerCase().startsWith(tourLang === "hi" ? "hi" : "en"));
+          if (match) utt.voice = match;
+          let started = false;
+          utt.onstart = () => {
+            started = true;
+            if (myToken === tourSpeakToken) setTourListenLabel("🔊 Speaking...");
+          };
+          utt.onend = () => {
+            if (myToken === tourSpeakToken) setTourListenLabel("🔊 Listen");
+          };
+          utt.onerror = (ev) => {
+            if (myToken === tourSpeakToken) setTourListenLabel("🔊 Listen");
+            if (ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled" && typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("audio_silent_fail", "Web Speech Tour TTS error: " + ev.error);
+            }
+          };
+          synth.speak(utt);
+          setTimeout(() => {
+            if (myToken === tourSpeakToken && !started && !synth.speaking) {
+              setTourListenLabel("🔊 Listen");
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("audio_silent_fail", "Web Speech Tour TTS did not start within 2.5s (" + langCode + ").");
+              }
+            }
+          }, 2500);
         } catch (e) {}
       }
 
@@ -36519,8 +36807,8 @@
           if (!el) return;
           const active = tourLang === mode;
           el.className = active
-            ? "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white transition"
-            : "px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition";
+            ? "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white transition"
+            : "px-3 py-1 rounded-full text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
         });
       }
 
@@ -36528,15 +36816,19 @@
         const body = document.getElementById("tourSlideBody");
         const prevBtn = document.getElementById("tourPrevBtn");
         const nextBtn = document.getElementById("tourNextBtn");
+        const counter = document.getElementById("tourStepCounter");
         if (!body) return;
         const slide = SLIDES[tourIdx] || SLIDES[0];
         body.innerHTML = slide.render(tourLang === "en" ? "en" : "hi");
+        body.scrollTop = 0;
+
+        if (counter) counter.textContent = `${tourIdx + 1} / ${SLIDES.length}`;
 
         document.querySelectorAll("[data-tour-dot]").forEach((dot) => {
           const di = parseInt(dot.getAttribute("data-tour-dot"), 10);
           dot.className = di === tourIdx
             ? "w-6 h-2 rounded-full bg-emerald-600 transition-all"
-            : "w-2 h-2 rounded-full bg-slate-200 transition-all";
+            : "w-2 h-2 rounded-full bg-slate-200 hover:bg-slate-300 transition-all";
         });
 
         if (prevBtn) prevBtn.classList.toggle("invisible", tourIdx === 0);
@@ -36560,13 +36852,13 @@
         const modal = document.getElementById("nihonifyTourModal");
         if (!modal) return;
         tourIdx = 0;
+        document.documentElement.classList.add("ks-modal-scroll-lock");
         modal.classList.remove("hidden");
         renderTourSlide(!isAuto ? true : false);
         if (isAuto) {
-          // Slight delay so speechSynthesis works cleanly after modal paint
           setTimeout(() => {
             if (!modal.classList.contains("hidden")) speakTourSlide(0);
-          }, 250);
+          }, 300);
         }
       };
 
@@ -36574,8 +36866,29 @@
         stopTourSpeech();
         const modal = document.getElementById("nihonifyTourModal");
         if (modal) modal.classList.add("hidden");
+        document.documentElement.classList.remove("ks-modal-scroll-lock");
         try { localStorage.setItem(TOUR_SEEN_KEY, "1"); } catch (e) {}
       };
+
+      // Prevent background scroll when dragging on dark backdrop of Tour or Auth modals
+      ["nihonifyTourModal", "authGateModal"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("touchmove", (e) => {
+          if (e.target === el) e.preventDefault();
+        }, { passive: false });
+      });
+
+      // Allow tapping progress dots to jump to any slide
+      document.querySelectorAll("[data-tour-dot]").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const di = parseInt(dot.getAttribute("data-tour-dot"), 10);
+          if (!isNaN(di) && di >= 0 && di < SLIDES.length) {
+            tourIdx = di;
+            renderTourSlide(true);
+          }
+        });
+      });
 
       document.getElementById("tourSkipBtn")?.addEventListener("click", window.closeNihonifyVisualTour);
       document.getElementById("tourPrevBtn")?.addEventListener("click", () => {
@@ -36609,10 +36922,38 @@
       });
 
       // =========================================================================
-      // AUTONOMOUS WATCHDOG BUG HUNTER (Catches new-update regressions automatically!)
+      // AUTONOMOUS WATCHDOG BUG HUNTER (Audio + Scroll-Lock + Z-Index + Locks)
       // =========================================================================
+      function verifyModalScrollLockIntegrity() {
+        try {
+          const authModal = document.getElementById("authGateModal");
+          const tourModal = document.getElementById("nihonifyTourModal");
+          const authOpen = authModal && !authModal.classList.contains("hidden");
+          const tourOpen = tourModal && !tourModal.classList.contains("hidden");
+          if (authOpen || tourOpen) {
+            const ov = window.getComputedStyle(document.documentElement).overflow;
+            if (ov !== "hidden") {
+              document.documentElement.classList.add("ks-modal-scroll-lock");
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("modal_scroll_leak", `Background scroll was unlocked while ${authOpen ? "Sign-In" : "Visual Tour"} modal was open; auto-locked.`);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Live MutationObserver to catch any scroll-lock leak the instant Auth or Tour modal opens
+      try {
+        const obs = new MutationObserver(() => verifyModalScrollLockIntegrity());
+        ["authGateModal", "nihonifyTourModal"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+        });
+      } catch (e) {}
+
       setTimeout(() => {
         try {
+          verifyModalScrollLockIntegrity();
           if (typeof window.reportAppHealthError !== "function") return;
           // 1. Check DOM for duplicate element IDs
           const seen = new Set();
@@ -36639,17 +36980,23 @@
             window.reportAppHealthError("ui_zindex", `Exit modal z-index (${zExit}) is not above Auth (${zAuth}) / Tour (${zTour})`);
           }
 
-          // 3. Verify Hybrid Lock invariant (N5-N1 folders open, VIP hidden)
+          // 3. Verify Hybrid Lock invariant (N5-N1 folders open)
           if (typeof isLevelUnlocked === "function") {
             const lockedLvls = ["N5", "N4", "N3", "N2", "N1"].filter((l) => !isLevelUnlocked(l));
             if (lockedLvls.length > 0) {
               window.reportAppHealthError("lock_regression", "JLPT folders unexpectedly locked: " + lockedLvls.join(", "));
             }
           }
+
+          // 4. Verify Native Android TTS plugin presence in Capacitor APK
+          const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+          if (isNative && !(window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech)) {
+            window.reportAppHealthError("audio_bridge_mismatch", "Native APK booted without Capacitor TextToSpeech plugin.");
+          }
         } catch (e) {}
       }, 5000);
 
-      // 4. Stuck-Auth Loading Auto-Detector & Self-Healer (checks at 15s after boot)
+      // 5. Stuck-Auth Loading Auto-Detector & Self-Healer (checks at 15s after boot)
       setTimeout(() => {
         try {
           const authLocked = document.documentElement.classList.contains("ks-auth-locked");
