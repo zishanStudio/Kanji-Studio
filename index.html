@@ -14743,9 +14743,26 @@
                 else localStorage.removeItem("nihonify_vip_boot");
               } catch (e) {}
               const serverCustomUnlocks = normalizeCustomUnlocks(data.customUnlocks);
-              const cuChangedInit = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(serverCustomUnlocks);
-              if (cuChangedInit) state.customUnlocks = serverCustomUnlocks;
-              if (!state.unlockAll || cuChangedInit) {
+              const serverCuSig = JSON.stringify(serverCustomUnlocks);
+              const cuChangedInit = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== serverCuSig;
+              if (cuChangedInit) {
+                state.customUnlocks = serverCustomUnlocks;
+                saveState(true);
+              }
+              try {
+                // Record baseline signature on boot so initial snapshot / refresh never spams the unlock toast
+                const sigKey = "nihonify_cu_toast_sig_" + user.uid;
+                const prevSeenSig = localStorage.getItem(sigKey);
+                if (prevSeenSig === null) {
+                  localStorage.setItem(sigKey, serverCuSig);
+                } else if (prevSeenSig !== serverCuSig) {
+                  localStorage.setItem(sigKey, serverCuSig);
+                  if (serverCustomUnlocks.levels.length > 0 || Object.keys(serverCustomUnlocks.sets || {}).length > 0) {
+                    showToast("🔓 Your Level/Set unlocks were updated by Admin!");
+                  }
+                }
+              } catch (e) {}
+              if (state.unlockAll !== false || cuChangedInit) {
                 state.unlockAll = false;
                 applyTheme();
                 renderActiveView();
@@ -14845,17 +14862,24 @@
                     else localStorage.removeItem("nihonify_vip_boot");
                   } catch (e) {}
                   const liveCU = normalizeCustomUnlocks(live.customUnlocks);
-                  const cuChangedLive = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(liveCU);
-                  if (cuChangedLive) state.customUnlocks = liveCU;
-                  if (!state.unlockAll || cuChangedLive) {
-                    const vipChanged = false;
+                  const liveCuSig = JSON.stringify(liveCU);
+                  const cuChangedLive = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== liveCuSig;
+                  if (cuChangedLive) {
+                    state.customUnlocks = liveCU;
                     state.unlockAll = false;
-                    saveState();
+                    // Pass skipCloud=true so receiving Admin unlocks NEVER writes back to Firestore in a loop!
+                    saveState(true);
                     applyTheme();
                     renderActiveView();
                     if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
-                    if (vipChanged) showToast(newVip ? "🔓 VIP Unlocked by Designer!" : "🔒 VIP Locked by Designer.");
-                    else showToast("🔓 Your Level/Set unlocks were updated by Admin!");
+                    try {
+                      const sigKey = "nihonify_cu_toast_sig_" + user.uid;
+                      const lastToastSig = localStorage.getItem(sigKey);
+                      if (lastToastSig !== liveCuSig) {
+                        localStorage.setItem(sigKey, liveCuSig);
+                        showToast("🔓 Your Level/Set unlocks were updated by Admin!");
+                      }
+                    } catch (e) {}
                   }
                   if (typeof window.syncUserAdminMessages === "function") {
                     window.syncUserAdminMessages(live.adminMessages, user.uid);
@@ -15734,33 +15758,42 @@
         const dailyAct = (cs.dailyActivity && typeof cs.dailyActivity === "object") ? cs.dailyActivity : {};
         const todayCount = Number(dailyAct[todayKey]) || 0;
 
-        // Compute unlocked sets per level (Hira, Kata, N5..N1)
+        // Compute unlocked sets per level (Hira, Kata, N5..N1) including Admin customUnlocks!
+        const cu = normalizeCustomUnlocks(u && u.customUnlocks);
         const levels = ["Hiragana", "Katakana", "N5", "N4", "N3", "N2", "N1"];
         const lvlUnlockedMap = {};
         const setSummary = [];
-        levels.forEach((lv, lIdx) => {
+        levels.forEach((lv) => {
           const items = ALL_KANJI.filter(k => k.level === lv);
-          const totalSets = Math.ceil(items.length / 10);
-          let levelOpen = true;
-          if (!isVip && lIdx >= 3) { // N4..N1 require previous level all seen/known
-            const prevLv = levels[lIdx - 1];
-            const prevItems = ALL_KANJI.filter(k => k.level === prevLv);
-            levelOpen = prevItems.length > 0 && prevItems.every(k => prog[k.char] === "seen" || prog[k.char] === "known");
-          }
+          const totalSets = Math.max(1, Math.ceil(items.length / 10));
+          const adminFullLevel = isVip || cu.levels.includes(lv);
+          const adminSetsList = Array.isArray(cu.sets[lv]) ? cu.sets[lv] : [];
+          // Under Hybrid Game-Progression, all levels (Hira, Kata, N5..N1) have Set 1 open
+          const levelOpen = true;
           lvlUnlockedMap[lv] = levelOpen;
           let openSets = 0;
-          if (isVip) {
+          let hasAdminUnlock = adminFullLevel || adminSetsList.length > 0;
+          if (adminFullLevel) {
             openSets = totalSets;
-          } else if (levelOpen) {
-            openSets = 1;
+          } else {
+            // Count every set (1..totalSets) unlocked by Set 1 default, Admin custom unlock, or organic stars
+            const unlockedSetNums = new Set([1]);
+            adminSetsList.forEach((sn) => {
+              const n = parseInt(sn, 10);
+              if (n >= 1 && n <= totalSets) unlockedSetNums.add(n);
+            });
             for (let s = 1; s < totalSets; s++) {
               const prevChunk = items.slice((s - 1) * 10, s * 10);
-              if (prevChunk.every(k => prog[k.char] === "seen" || prog[k.char] === "known")) openSets++;
-              else break;
+              if (prevChunk.length > 0 && prevChunk.every(k => prog[k.char] === "seen" || prog[k.char] === "known")) {
+                unlockedSetNums.add(s + 1);
+              } else {
+                break;
+              }
             }
+            openSets = unlockedSetNums.size;
           }
           const shortLv = lv === "Hiragana" ? "Hira" : (lv === "Katakana" ? "Kata" : lv);
-          setSummary.push({ lv: shortLv, openSets, totalSets, levelOpen: isVip || levelOpen });
+          setSummary.push({ lv: shortLv, openSets, totalSets, levelOpen, adminFullLevel, hasAdminUnlock });
         });
 
         return { seenKanji, knownKanji, seenKana, knownKana, totalSec, bestStreak, todayCount, setSummary };
@@ -15903,6 +15936,12 @@
           const setsBadgesHtml = progSnap.setSummary.map(s => {
             if (!s.levelOpen) {
               return `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-bold">${s.lv}: 🔒</span>`;
+            }
+            if (s.adminFullLevel) {
+              return `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-extrabold">${s.lv}: ${s.openSets}/${s.totalSets} 🔓 All</span>`;
+            }
+            if (s.hasAdminUnlock) {
+              return `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold">${s.lv}: ${s.openSets}/${s.totalSets} 🔓</span>`;
             }
             return `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">${s.lv}: ${s.openSets}/${s.totalSets} 🔓</span>`;
           }).join("");
@@ -16951,8 +16990,10 @@
           showToast("👑 Admin account cannot be removed.");
           return;
         }
-        _drcTargetUser = u;
-        _drcWasBlocked = !!wasBlocked;
+        // Always read live blocked flag from the latest cached user object to prevent stale toggles
+        const freshCached = Array.isArray(_designerUsersCache) ? _designerUsersCache.find(x => x && x.uid === u.uid) : null;
+        _drcTargetUser = freshCached || u;
+        _drcWasBlocked = !!_drcTargetUser.blocked;
         const name = (u.profile && u.profile.fullName) || u.name || "this user";
         const email = u.email || "No email";
         const modal = document.getElementById("designerRemoveConfirmModal");
@@ -16989,22 +17030,36 @@
       const closeDrcModal = () => {
         const m = document.getElementById("designerRemoveConfirmModal");
         if (m) m.classList.add("hidden");
+        _drcTargetUser = null;
       };
       const drcCancelBtn = document.getElementById("drcCancelBtn");
       if (drcCancelBtn) drcCancelBtn.addEventListener("click", closeDrcModal);
       const drcConfirmBtn = document.getElementById("drcConfirmBtn");
       if (drcConfirmBtn) {
         drcConfirmBtn.addEventListener("click", async () => {
-          if (!_drcTargetUser || !fbDb) { closeDrcModal(); return; }
-          if ((_drcTargetUser.email || "").toLowerCase() === "zishan41965@gmail.com") {
+          const targetUser = _drcTargetUser;
+          const wasBlocked = !!_drcWasBlocked;
+          if (!targetUser || !fbDb) { closeDrcModal(); return; }
+          if ((targetUser.email || "").toLowerCase() === "zishan41965@gmail.com") {
             closeDrcModal();
             showToast("👑 Admin account cannot be removed.");
             return;
           }
+          if (drcConfirmBtn.disabled) return;
           drcConfirmBtn.disabled = true;
+          const nextBlocked = !wasBlocked;
           try {
-            await fbDb.collection("users").doc(_drcTargetUser.uid).set({ blocked: !_drcWasBlocked }, { merge: true });
-            showToast(_drcWasBlocked ? `${_drcTargetUser.email} restored` : `${_drcTargetUser.email} removed`);
+            await fbDb.collection("users").doc(targetUser.uid).set({
+              blocked: nextBlocked,
+              blockedUpdatedAt: Date.now()
+            }, { merge: true });
+            // Immediately sync in-memory cache so UI & subsequent clicks never read stale state
+            targetUser.blocked = nextBlocked;
+            if (Array.isArray(_designerUsersCache)) {
+              const idx = _designerUsersCache.findIndex(x => x && x.uid === targetUser.uid);
+              if (idx >= 0) _designerUsersCache[idx].blocked = nextBlocked;
+            }
+            showToast(wasBlocked ? `${targetUser.email} restored` : `${targetUser.email} removed`);
             closeDrcModal();
             loadDesignerUsersList();
           } catch (err) {
