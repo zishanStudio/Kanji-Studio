@@ -1092,6 +1092,14 @@
             </div>
             <span class="text-rose-400 text-sm font-bold">›</span>
           </button>
+          <button id="drawerVisualTourBtn" type="button" class="drawer-item w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl bg-emerald-50/80 hover:bg-emerald-50 border border-emerald-200/80 text-left transition">
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">🎬</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-slate-900">App Visual Tour</div>
+              <div class="text-[11px] text-slate-500">🔊 Hindi / EN · Free Unlock Guide</div>
+            </div>
+            <span class="text-emerald-500 text-sm font-bold">›</span>
+          </button>
         </div>
 
         <!-- Study Sections (Untouched + Practice Tracker, Mistake Bank & Saved Sessions) -->
@@ -2059,7 +2067,23 @@
         </div>
 
         <!-- Folder 3: Unlock VIP (v5.4) -->
-        <button id="settingsUnlockVipBtn" type="button" class="w-full text-left bg-white hover:border-amber-300 rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
+        <!-- App Visual Tour Card (Hindi & English Audio) -->
+        <button id="settingsOpenVisualTourBtn" type="button" class="w-full text-left bg-gradient-to-r from-emerald-50/80 to-teal-50/70 hover:border-emerald-400 rounded-3xl border border-emerald-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
+          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-xs">🎬</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">App Visual Tour</h3>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🔊 HI / EN Audio</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">See how Set unlocks &amp; Free Admin Unlock (30–60 mins) work</p>
+            </div>
+          </div>
+          <span class="text-emerald-600 text-xl font-bold shrink-0">›</span>
+        </button>
+
+        <!-- VIP Unlock Removed (kept hidden for DOM safety) -->
+        <button id="settingsUnlockVipBtn" type="button" class="hidden w-full text-left bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3.5 transition">
           <div class="flex items-center gap-3.5 min-w-0 flex-1">
             <div id="settingsVipIconBox" class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">🔓</div>
             <div class="min-w-0 flex-1">
@@ -5228,7 +5252,7 @@
             </div>
           </button>
 
-          <button type="button" data-designer-folder="codes" class="designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-violet-400 shadow-sm text-left transition flex items-start gap-3">
+          <button type="button" data-designer-folder="codes" class="hidden designer-folder-card p-4 rounded-2xl bg-white border border-slate-200 hover:border-violet-400 shadow-sm text-left transition flex items-start gap-3">
             <div class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center text-xl shrink-0">🎟️</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -5461,11 +5485,12 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-indigo-50/70 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 id="uurTitle" class="text-sm font-extrabold text-indigo-950 truncate">🔓 Request Level / Set Unlock</h3>
-          <p id="uurSub" class="text-[11px] text-indigo-700/80">Choose levels &amp; sets you want Admin to unlock</p>
+          <p id="uurSub" class="text-[11px] text-indigo-700/80">100% Free · Admin unlocks within 30–60 mins (or DM @nihonify_official)</p>
         </div>
         <button id="uurCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-indigo-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-3.5 text-xs flex-1">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] leading-relaxed font-semibold flex flex-col gap-1.5"><div>✨ <strong>100% Free of Cost:</strong> Pick the sets you need and tap Send. Admin reviews &amp; accepts your request within <strong>30–60 minutes</strong>!</div><a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 underline font-bold w-fit">📸 Or DM @nihonify_official on Instagram →</a></div>
         <div id="uurNoticeBanner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed font-medium"></div>
         <div>
           <label class="block text-[11px] font-extrabold text-slate-700 mb-1.5">1. Select Level(s) to Unlock</label>
@@ -5549,6 +5574,38 @@
         <button id="quizPauseFinishBtn" class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-extrabold text-slate-700 transition">FINISH</button>
         <button id="quizPauseSaveBtn" type="button" class="py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[11px] font-extrabold text-indigo-700 transition">SAVE</button>
         <button id="quizPauseResumeBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-[11px] font-extrabold text-white shadow-sm transition">RESUME</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 4-Slide Interactive Visual Onboarding Tour (Hindi + English Offline Audio) -->
+  <div id="nihonifyTourModal" class="hidden fixed inset-0 z-[92] bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Nihonify Visual App Tour">
+    <div class="bg-white w-full max-w-md max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Header: Progress + Audio Language Switcher + Skip -->
+      <div class="px-4 py-3 bg-gradient-to-r from-emerald-50 via-white to-teal-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" id="tourDotsWrap">
+          <span data-tour-dot="0" class="w-6 h-2 rounded-full bg-emerald-600 transition-all"></span>
+          <span data-tour-dot="1" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+          <span data-tour-dot="2" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+          <span data-tour-dot="3" class="w-2 h-2 rounded-full bg-slate-200 transition-all"></span>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200">
+          <button type="button" id="tourLangHiBtn" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white transition">🔊 हिन्दी</button>
+          <button type="button" id="tourLangEnBtn" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition">🔊 EN</button>
+          <button type="button" id="tourLangMuteBtn" class="px-2 py-1 rounded-full text-[11px] font-extrabold text-slate-500 hover:text-slate-900 transition" title="Mute audio">🔇</button>
+        </div>
+        <button type="button" id="tourSkipBtn" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-1">Skip</button>
+      </div>
+
+      <!-- Visual Card Body -->
+      <div id="tourSlideBody" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+
+      <!-- Footer Navigation -->
+      <div class="px-4 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2.5">
+        <button type="button" id="tourPrevBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition">← Back</button>
+        <button type="button" id="tourReplayAudioBtn" class="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold hover:bg-emerald-100 transition">🔊 Listen</button>
+        <button type="button" id="tourNextBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">Next →</button>
       </div>
     </div>
   </div>
@@ -8225,7 +8282,7 @@
           // v6.5 Zero-Flash VIP Boot Hint (strictly verified & overwritten by Firebase server on connect)
           let vipHint = false;
           try { vipHint = localStorage.getItem("nihonify_vip_boot") === "1" && localStorage.getItem("nihonify_auth_ok") === "1"; } catch (e) {}
-          state.unlockAll = vipHint;
+          state.unlockAll = false; // Hybrid Game Mode: N5-N1 folders & Set 1 open; Set 2+ unlock by study or Free Admin Unlock
           state.isDesigner = false;
           if (parsed.progress) {
             const migrated = {};
@@ -10157,6 +10214,7 @@
     window.isCustomSetUnlocked = isCustomSetUnlocked;
 
     function isLevelUnlocked(lvl) {
+      return true; // All JLPT N5-N1 levels unlocked for all users
       if (state.unlockAll || isCustomLevelUnlocked(lvl)) return true;
       const order = ["N5", "N4", "N3", "N2", "N1"];
       const idx = order.indexOf(lvl);
@@ -10699,7 +10757,7 @@
               `;
               tile.addEventListener("click", () => {
                 const sn = charToSetNum[k.char] || "";
-                showToast(`🔒 Unlock Set ${sn} first (or earn Pink ★) to practice "${k.char}"!`);
+                showToast(`🔒 Complete Set ${sn} to unlock, or request Free Admin Unlock in Settings (30–60 mins)!`);
               });
               fullGrid.appendChild(tile);
             } else {
@@ -13606,7 +13664,7 @@
           showToast("Normal Lock Mode ON (stays locked after refresh).");
         } else {
           state.isDesigner = true;
-          state.unlockAll = true;
+          state.unlockAll = false;
           try {
             localStorage.removeItem("nihonify_designer_normal_lock");
             localStorage.removeItem("nihonify_designer_strict_mode");
@@ -13944,48 +14002,26 @@
       }
 
       function applyUserLevelFocus(levelStr) {
-        if (!levelStr) return;
         if (typeof window.recordNihonifyScreenTrail === "function") {
-          window.recordNihonifyScreenTrail("Onboarding → " + levelStr);
+          window.recordNihonifyScreenTrail("Onboarding → Home (" + (levelStr || "Default") + ")");
         }
+        // Uniform Default Homepage for ALL users (no special Kana or level redirect)
+        state.activeTab = "home";
         state.activeMode = "browse";
+        state.activeKanjiLevel = null;
         state.activeSetChars = null;
-        if (levelStr === "Complete Beginner") {
-          state.activeTab = "Hiragana";
-          state.activeLevel = "Hiragana";
-        } else if (levelStr === "Kana Only" || levelStr === "JLPT N5") {
-          state.activeTab = "kanji";
-          state.activeKanjiLevel = "N5";
-          state.activeLevel = "N5";
-        } else if (levelStr.startsWith("JLPT N")) {
-          const lvl = levelStr.replace("JLPT ", "").trim();
-          if (LEVELS.includes(lvl)) {
-            state.activeTab = "kanji";
-            state.activeKanjiLevel = lvl;
-            state.activeLevel = lvl;
-          }
-        }
         saveState();
         renderGlobalProgress();
         renderLevelTabs();
         renderActiveView();
-        if (levelStr === "Complete Beginner") {
-          setTimeout(() => {
-            if (typeof window.openScriptGuide === "function") {
-              window.openScriptGuide("hiragana", "Hiragana");
+        // Auto-launch 4-Slide Visual Audio Tour once for first-time users
+        setTimeout(() => {
+          try {
+            if (localStorage.getItem("nihonify_tour_seen_v1") !== "1" && typeof window.openNihonifyVisualTour === "function") {
+              window.openNihonifyVisualTour(true);
             }
-          }, 180);
-        } else if (/^JLPT N[1-4]/i.test(levelStr)) {
-          const targetLvl = levelStr.replace("JLPT ", "").replace("+", "").trim();
-          const lvlCode = ["N4", "N3", "N2", "N1"].includes(targetLvl) ? targetLvl : "N4";
-          if (!state.unlockAll && !isLevelUnlocked(lvlCode)) {
-            setTimeout(() => {
-              if (typeof window.openUserUnlockRequestModal === "function") {
-                window.openUserUnlockRequestModal(lvlCode, `You selected ${levelStr}! Higher JLPT levels are locked by default for beginners. Select the levels & sets you want unlocked and submit a request to Admin.`);
-              }
-            }, 250);
-          }
-        }
+          } catch (e) {}
+        }, 380);
       }
       window.applyUserLevelFocus = applyUserLevelFocus;
 
@@ -14682,8 +14718,8 @@
               const serverCustomUnlocks = normalizeCustomUnlocks(data.customUnlocks);
               const cuChangedInit = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(serverCustomUnlocks);
               if (cuChangedInit) state.customUnlocks = serverCustomUnlocks;
-              if (state.unlockAll !== serverVip || cuChangedInit) {
-                state.unlockAll = serverVip;
+              if (!state.unlockAll || cuChangedInit) {
+                state.unlockAll = false;
                 applyTheme();
                 renderActiveView();
                 if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
@@ -14784,9 +14820,9 @@
                   const liveCU = normalizeCustomUnlocks(live.customUnlocks);
                   const cuChangedLive = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== JSON.stringify(liveCU);
                   if (cuChangedLive) state.customUnlocks = liveCU;
-                  if (state.unlockAll !== newVip || cuChangedLive) {
-                    const vipChanged = state.unlockAll !== newVip;
-                    state.unlockAll = newVip;
+                  if (!state.unlockAll || cuChangedLive) {
+                    const vipChanged = false;
+                    state.unlockAll = false;
                     saveState();
                     applyTheme();
                     renderActiveView();
@@ -14877,7 +14913,7 @@
               const snap = await fbDb.collection("users").doc(u.uid).get();
               const d = snap.exists ? (snap.data() || {}) : {};
               const isVip = !!d.vipUnlocked || (String(u.email || "").trim().toLowerCase() === "zishan41965@gmail.com" && state.isDesigner);
-              state.unlockAll = isVip;
+              state.unlockAll = false;
               saveState(true);
               applyTheme();
               renderActiveView();
@@ -14935,7 +14971,7 @@
                   lastActive: firebase.firestore.FieldValue.serverTimestamp()
                 });
               });
-              state.unlockAll = true;
+              state.unlockAll = false;
               try { localStorage.setItem("nihonify_vip_boot", "1"); } catch (e) {}
               applyTheme();
               renderActiveView();
@@ -17406,6 +17442,12 @@
             return;
           }
         }
+        const tourEl = document.getElementById("nihonifyTourModal");
+        if (tourEl && !tourEl.classList.contains("hidden")) {
+          if (typeof window.closeNihonifyVisualTour === "function") window.closeNihonifyVisualTour();
+          else tourEl.classList.add("hidden");
+          return;
+        }
         const modalIds = ["ksTapMeaningModal", "editProfileModal", "nihonifyCardModal", "universalTestPauseModal", "quizExitConfirmModal", "mtSetModal", "vqCustomModal", "legalModal", "mtConfirmModal", "addToSetModal", "pickKanjiForSetModal", "radicalDetailModal", "wcPausedModal", "quizPausedModal", "unlockAllModal", "resetConfirmModal", "usersAdminModal", "searchOverlayModal", "studyPickerModal"];
         for (const mid of modalIds) {
           const el = document.getElementById(mid);
@@ -17718,16 +17760,16 @@
             ? "w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-2xl font-extrabold shrink-0"
             : "w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0";
         }
-        if (vipTitle) vipTitle.textContent = isVipActive ? "VIP Access" : "Unlock VIP";
+        if (vipTitle) vipTitle.textContent = "Full Access (Free)";
         if (vipBadge) {
-          vipBadge.textContent = isVipActive ? "✓ VIP Active" : "VIP Access";
+          vipBadge.textContent = "✓ All Unlocked";
           vipBadge.className = isVipActive
             ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700"
             : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700";
         }
         if (vipSub) {
           vipSub.textContent = isVipActive
-            ? "All JLPT N5–N1 Kanji & Mock Tests are unlocked"
+            ? "All JLPT N5–N1 Kanji, Kana, Sets & Mock Tests are unlocked for free"
             : "Enter your VIP code to unlock all JLPT N5–N1 levels";
         }
         if (vipChev) vipChev.textContent = isVipActive ? "✓" : "›";
@@ -17738,7 +17780,7 @@
       if (settingsUnlockVipBtn) {
         settingsUnlockVipBtn.addEventListener("click", () => {
           if (state.unlockAll) {
-            showToast("✓ VIP Active — All JLPT N5–N1 levels are unlocked!");
+            showToast("✓ All JLPT N5–N1 levels, sets & features are unlocked for free!");
             return;
           }
           const uModal = document.getElementById("unlockAllModal");
@@ -32230,6 +32272,76 @@
             name: "Clean Categorized Drawer",
             ok: !!document.querySelector('[data-drawer-action="saved-sessions"]') && !!document.querySelector('[data-drawer-action="battle"]') && !!document.querySelector('[data-drawer-action="breakdown"]'),
             detail: "Study + Kana + Kanji + JLPT + Tools + Online OK"
+          },
+          {
+            name: "Hybrid Lock System (N5–N1 Set 1 Open)",
+            ok: (() => {
+              try {
+                const lvlsOpen = ["N5", "N4", "N3", "N2", "N1"].every(l => typeof isLevelUnlocked === "function" && isLevelUnlocked(l) === true);
+                return lvlsOpen && state.unlockAll === false;
+              } catch (e) { return false; }
+            })(),
+            detail: "N5–N1 Folders & Set 1 Open · Set 2+ Game-Locked"
+          },
+          {
+            name: "VIP UI Removed (100% Free Mode)",
+            ok: (() => {
+              const vipBtn = document.getElementById("settingsUnlockVipBtn");
+              const vipFolder = document.querySelector('[data-designer-folder="codes"]');
+              return !!(vipBtn && vipBtn.classList.contains("hidden") && vipFolder && vipFolder.classList.contains("hidden"));
+            })(),
+            detail: "VIP hidden in Settings & Designer Panel"
+          },
+          {
+            name: "Visual Audio Tour (HI / EN)",
+            ok: !!document.getElementById("nihonifyTourModal") && typeof window.openNihonifyVisualTour === "function" && !!document.getElementById("drawerVisualTourBtn"),
+            detail: "4 Visual Slides · Hindi & English TTS Ready"
+          },
+          {
+            name: "Free Set Unlock Request + IG Link",
+            ok: !!document.getElementById("userUnlockRequestModal") && typeof window.openUserUnlockRequestModal === "function" && !!document.querySelector('#userUnlockRequestModal a[href*="nihonify_official"]'),
+            detail: "In-App 30–60m Request + @nihonify_official OK"
+          },
+          {
+            name: "Default Home Onboarding (No Kana Redirect)",
+            ok: typeof window.applyUserLevelFocus === "function" && !String(window.applyUserLevelFocus).includes('activeTab = "Hiragana"'),
+            detail: "All users land cleanly on Default Home"
+          },
+          {
+            name: "Modal Z-Index Stacking Audit",
+            ok: (() => {
+              try {
+                const ex = document.getElementById("exitConfirmModal");
+                const au = document.getElementById("authGateModal");
+                const tr = document.getElementById("nihonifyTourModal");
+                if (!ex || !au || !tr) return false;
+                const getZ = (el) => {
+                  const m = (el.className || "").match(/z-\[(\d+)\]/);
+                  return m ? parseInt(m[1], 10) : 0;
+                };
+                return getZ(ex) > getZ(au) && getZ(ex) > getZ(tr);
+              } catch (e) { return false; }
+            })(),
+            detail: "Exit z-[999] > Tour z-[92] > Auth z-[90]"
+          },
+          {
+            name: "DOM Duplicate-ID Integrity Scan",
+            ok: (() => {
+              const seen = new Set();
+              const dups = [];
+              document.querySelectorAll("[id]").forEach((el) => {
+                if (seen.has(el.id)) dups.push(el.id);
+                else seen.add(el.id);
+              });
+              window._ksWatchdogDupIds = dups;
+              return dups.length === 0;
+            })(),
+            detail: (window._ksWatchdogDupIds && window._ksWatchdogDupIds.length) ? `Duplicates: ${window._ksWatchdogDupIds.slice(0, 3).join(", ")}` : "0 Duplicate IDs in DOM"
+          },
+          {
+            name: "Cold-Boot Auth & 1v1 Sync Hooks",
+            ok: !!document.getElementById("authBootPill") && typeof window.__onNihonifyGoogleIdToken === "function" && typeof window.onNativeAppResume === "function",
+            detail: "Auth Loading Guard + Battle Resume Sync OK"
           }
         ];
         box.classList.remove("hidden");
@@ -36246,6 +36358,316 @@
       }
     };
   })();
+  </script>
+
+
+  <script>
+    // =========================================================================
+    // 4-SLIDE INTERACTIVE VISUAL AUDIO TOUR (HINDI + ENGLISH, 100% OFFLINE)
+    // =========================================================================
+    (function initNihonifyVisualTour() {
+      const TOUR_SEEN_KEY = "nihonify_tour_seen_v1";
+      let tourIdx = 0;
+      let tourLang = "hi"; // "hi" | "en" | "mute"
+
+      const SLIDES = [
+        {
+          enAudio: "Welcome to Nihonify! This app is 100 percent free and works offline. Learn 2,137 Kanji, 8,700 words, pitch accent, sentence breakdown, and play 1v1 battles with friends.",
+          hiAudio: "Nihonify mein aapka swagat hai! Yeh app 100 percent free aur offline hai. Yahan 2,137 Kanji, 8,700 words, pitch accent, sentence breakdown aur 1v1 friend battle sab free mein milta hai.",
+          render: (lang) => `
+            <div class="text-center space-y-3">
+              <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center kanji-font text-3xl font-bold shadow-lg">漢</div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">100% Free · 100% Offline</div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "Nihonify में आपका स्वागत है!" : "Welcome to Nihonify!"}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "JLPT N5 से N1 तक — बिना किसी फीस या विज्ञापन के" : "JLPT N5 to N1 — ₹0 Forever, Zero Ads"}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1 text-left">
+                <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex items-center gap-2.5">
+                  <span class="text-xl">✍️</span>
+                  <div><div class="text-xs font-extrabold text-slate-900">2,137+ Kanji</div><div class="text-[10px] text-slate-500">Live Stroke Pad</div></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200/80 flex items-center gap-2.5">
+                  <span class="text-xl">📚</span>
+                  <div><div class="text-xs font-extrabold text-slate-900">8,700+ Vocab</div><div class="text-[10px] text-slate-500">Grammar &amp; Audio</div></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-violet-50/80 border border-violet-200/80 flex items-center gap-2.5">
+                  <span class="text-xl">📈</span>
+                  <div><div class="text-xs font-extrabold text-slate-900">Pitch &amp; Breakdown</div><div class="text-[10px] text-slate-500">SVG + Particles</div></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex items-center gap-2.5">
+                  <span class="text-xl">⚔️</span>
+                  <div><div class="text-xs font-extrabold text-slate-900">1v1 Battle</div><div class="text-[10px] text-slate-500">Friends &amp; AI Bot</div></div>
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Play and learn like a game! Set 1 of every level from N5 to N1 is already open. Complete Set 1 to automatically unlock Set 2, and earn Pink and Red mastery stars as you progress.",
+          hiAudio: "Isko bilkul ek game ki tarah khelein! N5 se N1 tak har level ka Set 1 pehle se khula hai. Jaise hi aap Set 1 complete karenge, Set 2 apne aap unlock ho jayega, aur aapko Pink aur Red mastery stars milenge.",
+          render: (lang) => `
+            <div class="text-center space-y-3.5">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">🎮 Game-Style Progression</div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "गेम की तरह सेट्स अनलॉक करें" : "Unlock Sets Like a Game"}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "हर लेवल (N5–N1) का Set 1 खुला है — पढ़ते जाएं, आगे बढ़ते जाएं!" : "Set 1 is open in every level (N5–N1). Complete to unlock next!"}</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex-1 p-2.5 rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <div class="text-base font-extrabold">Set 1</div>
+                    <div class="text-[10px] font-bold opacity-90">✓ OPEN NOW</div>
+                  </div>
+                  <div class="text-emerald-600 font-extrabold text-lg">→</div>
+                  <div class="flex-1 p-2.5 rounded-xl bg-white border-2 border-dashed border-emerald-400 text-emerald-800">
+                    <div class="text-base font-extrabold">Set 2</div>
+                    <div class="text-[10px] font-bold">🔓 UNLOCKS!</div>
+                  </div>
+                  <div class="text-slate-300 font-extrabold text-lg">→</div>
+                  <div class="flex-1 p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400">
+                    <div class="text-base font-extrabold">Set 3</div>
+                    <div class="text-[10px] font-bold">🔒 NEXT</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-center gap-2 text-[11px] font-bold">
+                  <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">★ Pink = Seen</span>
+                  <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">★ Red = Mastered</span>
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Need any specific sets unlocked right away? It is 100 percent free! Just open Settings, tap Request Level or Set Unlock, pick the sets you need, and send to Admin. Admin will accept your request for free within 30 to 60 minutes, or you can message nihonify_official on Instagram.",
+          hiAudio: "Agar aapko koi bhi set turant unlock karwana hai, toh bilkul tension mat lijiye — yeh 100 percent free hai! Bas Settings mein jakar Request Set Unlock par tap karein, apne sets chunein aur send kar dein. 30 se 60 minute ke andar Admin aapki request free mein accept kar denge, ya aap Instagram par nihonify_official ko message kar sakte hain.",
+          render: (lang) => `
+            <div class="text-center space-y-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">🔓 100% Free Admin Unlock</div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "कोई भी सेट फ्री में अनलॉक करवाएं!" : "Free Set Unlock in 30–60 Mins"}</h3>
+              </div>
+              <div class="space-y-2 text-left">
+                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+                  <div class="text-xs font-bold text-slate-800">${lang === "hi" ? "ऊपर <b>⚙️ Settings</b> खोलें → <b>🔓 Request Level / Set Unlock</b> पर टैप करें" : "Open <b>⚙️ Settings</b> → tap <b>🔓 Request Level / Set Unlock</b>"}</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+                  <div class="text-xs font-bold text-slate-800">${lang === "hi" ? "जो लेवल या सेट्स चाहिए उन्हें चुनें और <b>Send Request</b> दबा दें" : "Select the Levels or Sets you need &amp; tap <b>Send Request</b>"}</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+                  <div class="text-xs font-bold text-emerald-900">${lang === "hi" ? "⏱️ <b>30–60 मिनट</b> में Admin आपकी रिक्वेस्ट <b>फ्री ऑफ कॉस्ट</b> एक्सेप्ट कर देंगे!" : "⏱️ Within <b>30–60 mins</b>, Admin accepts &amp; unlocks your request <b>100% Free</b>!"}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                <button type="button" id="tourQuickRequestBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">🔓 Request Sets Now</button>
+                <a href="https://instagram.com/nihonify_official" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 text-[11px] font-extrabold hover:bg-pink-100 transition">📸 DM @nihonify_official</a>
+              </div>
+            </div>`
+        },
+        {
+          enAudio: "Everything starts right on your Home screen! Track your 30-day heatmap, unlock 5 cities on the Japan Map Journey, or challenge friends to a live 1v1 battle. Tap Start Studying whenever you are ready!",
+          hiAudio: "Sab kuch aapke Home screen par hi milega! Apna 30-day heatmap track karein, Japan Map Journey mein 5 shehar unlock karein, ya doston ke saath 1v1 live battle khelein. Ab Start Studying par tap karke shuru karein!",
+          render: (lang) => `
+            <div class="text-center space-y-3.5">
+              <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white flex items-center justify-center text-3xl shadow-lg">🚀</div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase tracking-wider">🏠 Everything on Home</div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${lang === "hi" ? "अब पढ़ाई शुरू करने के लिए तैयार!" : "You're All Set to Study!"}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${lang === "hi" ? "Menu (☰) या Settings से यह Tour कभी भी दोबारा देख सकते हैं" : "Replay this guide anytime from Menu (☰) or Settings"}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-xl">🔥</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">30-Day Streak</div></div>
+                <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200"><div class="text-xl">🗾</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">Japan Map</div></div>
+                <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200"><div class="text-xl">⚔️</div><div class="text-[10px] font-extrabold text-slate-800 mt-1">1v1 Battle</div></div>
+              </div>
+            </div>`
+        }
+      ];
+
+      function stopTourSpeech() {
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      function speakTourSlide(idx) {
+        stopTourSpeech();
+        if (tourLang === "mute") return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          const slide = SLIDES[idx];
+          if (!slide) return;
+          const text = tourLang === "hi" ? slide.hiAudio : slide.enAudio;
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = tourLang === "hi" ? "hi-IN" : "en-IN";
+          utt.rate = 0.98;
+          window.speechSynthesis.speak(utt);
+        } catch (e) {}
+      }
+
+      function updateLangPills() {
+        const hiBtn = document.getElementById("tourLangHiBtn");
+        const enBtn = document.getElementById("tourLangEnBtn");
+        const muBtn = document.getElementById("tourLangMuteBtn");
+        const map = [
+          [hiBtn, "hi"],
+          [enBtn, "en"],
+          [muBtn, "mute"]
+        ];
+        map.forEach(([el, mode]) => {
+          if (!el) return;
+          const active = tourLang === mode;
+          el.className = active
+            ? "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white transition"
+            : "px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition";
+        });
+      }
+
+      function renderTourSlide(autoSpeak) {
+        const body = document.getElementById("tourSlideBody");
+        const prevBtn = document.getElementById("tourPrevBtn");
+        const nextBtn = document.getElementById("tourNextBtn");
+        if (!body) return;
+        const slide = SLIDES[tourIdx] || SLIDES[0];
+        body.innerHTML = slide.render(tourLang === "en" ? "en" : "hi");
+
+        document.querySelectorAll("[data-tour-dot]").forEach((dot) => {
+          const di = parseInt(dot.getAttribute("data-tour-dot"), 10);
+          dot.className = di === tourIdx
+            ? "w-6 h-2 rounded-full bg-emerald-600 transition-all"
+            : "w-2 h-2 rounded-full bg-slate-200 transition-all";
+        });
+
+        if (prevBtn) prevBtn.classList.toggle("invisible", tourIdx === 0);
+        if (nextBtn) nextBtn.textContent = tourIdx === SLIDES.length - 1 ? "Start Studying 🚀" : "Next →";
+
+        const quickReq = document.getElementById("tourQuickRequestBtn");
+        if (quickReq) {
+          quickReq.addEventListener("click", () => {
+            window.closeNihonifyVisualTour();
+            if (typeof window.openUserUnlockRequestModal === "function") {
+              window.openUserUnlockRequestModal("", "");
+            }
+          });
+        }
+
+        updateLangPills();
+        if (autoSpeak) speakTourSlide(tourIdx);
+      }
+
+      window.openNihonifyVisualTour = function openNihonifyVisualTour(isAuto) {
+        const modal = document.getElementById("nihonifyTourModal");
+        if (!modal) return;
+        tourIdx = 0;
+        modal.classList.remove("hidden");
+        renderTourSlide(!isAuto ? true : false);
+        if (isAuto) {
+          // Slight delay so speechSynthesis works cleanly after modal paint
+          setTimeout(() => {
+            if (!modal.classList.contains("hidden")) speakTourSlide(0);
+          }, 250);
+        }
+      };
+
+      window.closeNihonifyVisualTour = function closeNihonifyVisualTour() {
+        stopTourSpeech();
+        const modal = document.getElementById("nihonifyTourModal");
+        if (modal) modal.classList.add("hidden");
+        try { localStorage.setItem(TOUR_SEEN_KEY, "1"); } catch (e) {}
+      };
+
+      document.getElementById("tourSkipBtn")?.addEventListener("click", window.closeNihonifyVisualTour);
+      document.getElementById("tourPrevBtn")?.addEventListener("click", () => {
+        if (tourIdx > 0) { tourIdx--; renderTourSlide(true); }
+      });
+      document.getElementById("tourNextBtn")?.addEventListener("click", () => {
+        if (tourIdx < SLIDES.length - 1) {
+          tourIdx++;
+          renderTourSlide(true);
+        } else {
+          window.closeNihonifyVisualTour();
+        }
+      });
+      document.getElementById("tourReplayAudioBtn")?.addEventListener("click", () => {
+        if (tourLang === "mute") tourLang = "hi";
+        updateLangPills();
+        speakTourSlide(tourIdx);
+      });
+      document.getElementById("tourLangHiBtn")?.addEventListener("click", () => { tourLang = "hi"; renderTourSlide(true); });
+      document.getElementById("tourLangEnBtn")?.addEventListener("click", () => { tourLang = "en"; renderTourSlide(true); });
+      document.getElementById("tourLangMuteBtn")?.addEventListener("click", () => { tourLang = "mute"; stopTourSpeech(); updateLangPills(); });
+
+      // Wire Settings & Left Drawer triggers
+      document.getElementById("settingsOpenVisualTourBtn")?.addEventListener("click", () => {
+        window.openNihonifyVisualTour(false);
+      });
+      document.getElementById("drawerVisualTourBtn")?.addEventListener("click", () => {
+        const lDrawer = document.getElementById("leftDrawerBackdrop");
+        if (lDrawer) lDrawer.classList.add("hidden");
+        window.openNihonifyVisualTour(false);
+      });
+
+      // =========================================================================
+      // AUTONOMOUS WATCHDOG BUG HUNTER (Catches new-update regressions automatically!)
+      // =========================================================================
+      setTimeout(() => {
+        try {
+          if (typeof window.reportAppHealthError !== "function") return;
+          // 1. Check DOM for duplicate element IDs
+          const seen = new Set();
+          const dups = [];
+          document.querySelectorAll("[id]").forEach((el) => {
+            if (seen.has(el.id)) dups.push(el.id);
+            else seen.add(el.id);
+          });
+          if (dups.length > 0) {
+            window.reportAppHealthError("dom_integrity", "Duplicate element IDs detected: " + dups.slice(0, 5).join(", "));
+          }
+
+          // 2. Check critical Modal Z-Index stacking (exitConfirmModal must always beat authGateModal & tourModal)
+          const getZ = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return -1;
+            const m = (el.className || "").match(/z-\[(\d+)\]/);
+            return m ? parseInt(m[1], 10) : 0;
+          };
+          const zExit = getZ("exitConfirmModal");
+          const zAuth = getZ("authGateModal");
+          const zTour = getZ("nihonifyTourModal");
+          if (zExit <= zAuth || zExit <= zTour) {
+            window.reportAppHealthError("ui_zindex", `Exit modal z-index (${zExit}) is not above Auth (${zAuth}) / Tour (${zTour})`);
+          }
+
+          // 3. Verify Hybrid Lock invariant (N5-N1 folders open, VIP hidden)
+          if (typeof isLevelUnlocked === "function") {
+            const lockedLvls = ["N5", "N4", "N3", "N2", "N1"].filter((l) => !isLevelUnlocked(l));
+            if (lockedLvls.length > 0) {
+              window.reportAppHealthError("lock_regression", "JLPT folders unexpectedly locked: " + lockedLvls.join(", "));
+            }
+          }
+        } catch (e) {}
+      }, 5000);
+
+      // 4. Stuck-Auth Loading Auto-Detector & Self-Healer (checks at 15s after boot)
+      setTimeout(() => {
+        try {
+          const authLocked = document.documentElement.classList.contains("ks-auth-locked");
+          const gBtn = document.getElementById("authGoogleBtn");
+          const gLbl = document.getElementById("authGoogleBtnLabel");
+          if (authLocked && gBtn && gBtn.disabled && gLbl && /Loading|Connecting/i.test(gLbl.textContent || "")) {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("auth_stuck", "Google Sign-In button remained stuck on '" + gLbl.textContent + "' for >15s; auto-recovered.");
+            }
+            gBtn.disabled = false;
+            gBtn.classList.remove("opacity-60", "cursor-wait");
+            gLbl.textContent = "Continue with Google";
+            const bp = document.getElementById("authBootPill");
+            if (bp) bp.classList.add("hidden");
+          }
+        } catch (e) {}
+      }, 15000);
+    })();
   </script>
 
 </body>
