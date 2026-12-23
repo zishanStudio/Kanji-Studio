@@ -119,12 +119,14 @@
       touch-action: none !important;
     }
     #authGateModal,
-    #nihonifyTourModal {
+    #nihonifyTourModal,
+    #nihonifyFriendsModal {
       overscroll-behavior: contain;
       touch-action: none;
     }
     #authGateModal > div,
-    #nihonifyTourModal #tourSlideBody {
+    #nihonifyTourModal #tourSlideBody,
+    #nihonifyFriendsModal #friendsModalBody {
       touch-action: pan-y;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
@@ -1032,6 +1034,14 @@
         </div>
         <button id="installAppBtn" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-sm">
           Install App
+        </button>
+        <button id="headerFriendsBtn" type="button" class="relative w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition shrink-0" title="Study Friends &amp; Squad" aria-label="Study Friends">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          <span id="headerFriendsReqDot" class="hidden absolute -top-1 -right-1 flex h-3 w-3 pointer-events-none">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-85"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500 ring-2 ring-white"></span>
+          </span>
+          <span id="headerFriendsOnlineDot" class="hidden absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white pointer-events-none"></span>
         </button>
         <button id="headerSettingsBtn" type="button" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center transition shrink-0" title="Settings" aria-label="Settings">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -5633,6 +5643,106 @@
         <button type="button" id="tourPrevBtn" class="px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold hover:bg-slate-100 transition">← Back</button>
         <button type="button" id="tourReplayAudioBtn" class="px-3.5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-extrabold hover:bg-emerald-100 transition">🔊 Listen</button>
         <button type="button" id="tourNextBtn" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Friend Challenge / Nudge Floating Banner -->
+  <div id="friendLivePingBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3 flex items-center gap-3">
+    <img id="friendPingAvatar" src="" alt="" class="w-10 h-10 rounded-full border-2 border-emerald-400 object-cover bg-slate-800 shrink-0" />
+    <div class="min-w-0 flex-1">
+      <div id="friendPingTitle" class="text-xs font-extrabold text-emerald-300 truncate">⚔️ 1v1 Battle Invite</div>
+      <div id="friendPingMsg" class="text-[11px] text-slate-200 truncate">Challenged you to a live match!</div>
+    </div>
+    <button type="button" id="friendPingActionBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-extrabold shrink-0 transition">Accept</button>
+    <button type="button" id="friendPingCloseBtn" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold shrink-0">✕</button>
+  </div>
+
+  <!-- Friends & Study Squad Modal (Who's Using Full-Height Style · Max 20 Friends) -->
+  <div id="nihonifyFriendsModal" class="hidden fixed inset-0 z-[91] bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4" role="dialog" aria-modal="true" aria-label="Study Friends & Squad">
+    <div class="bg-white w-full max-w-lg h-[88vh] sm:h-[84vh] rounded-[28px] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Larger Top Header: Title + Personal Settings + Close + Friend Code Bar -->
+      <div class="px-4 pt-3.5 pb-3 bg-gradient-to-r from-emerald-50 via-white to-teal-50 border-b border-slate-200 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg">👥</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Study Friends</h2>
+            <span id="friendsCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold shrink-0">0/20</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 relative">
+            <button type="button" id="friendsRefreshBtn" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-extrabold text-slate-700 transition" title="Refresh">↻</button>
+            <button type="button" id="friendsPersonalSettingsBtn" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition" title="Friends Privacy Settings" aria-label="Friends Settings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </button>
+            <div id="friendsSettingsPopover" class="hidden absolute right-8 top-10 w-56 bg-white rounded-2xl border border-slate-200 shadow-2xl p-2 z-30 space-y-1">
+              <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Friends Privacy</div>
+              <button type="button" id="friendsToggleHideOnlineBtn" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 text-left text-xs font-extrabold text-slate-800 flex items-center justify-between gap-2 transition">
+                <span id="friendsToggleHideOnlineLabel">👻 Hide Online Status</span>
+                <span id="friendsToggleHideOnlinePill" class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">ON</span>
+              </button>
+            </div>
+            <button type="button" id="friendsCloseBtn" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-sm font-extrabold flex items-center justify-center transition" aria-label="Close">✕</button>
+          </div>
+        </div>
+
+        <!-- My Friend Code Strip (Top) -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200/90 shadow-xs">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Friend Code</div>
+            <div id="friendsMyCodeText" class="text-sm font-extrabold tracking-widest text-emerald-700 font-mono">NH-••••</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="friendsPrivacyStatusChip" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">🟢 Online</span>
+            <button type="button" id="friendsCopyCodeBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">📋 Copy</button>
+          </div>
+        </div>
+
+        <!-- 3 Main Tabs: Friends | Requests (with Blinking Red Dot!) | Leaderboard -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+          <button type="button" id="friendsTabBtnFriends" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1">
+            <span>👥 Friends</span>
+          </button>
+          <button type="button" id="friendsTabBtnRequests" class="relative py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+            <span>📩 Requests</span>
+            <span id="friendsReqTabDot" class="hidden relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-85"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+            </span>
+          </button>
+          <button type="button" id="friendsTabBtnRank" class="py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+            <span>🏆 Rank</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="friendsModalBody" class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50/50">
+        <!-- TAB 1: FRIENDS LIST -->
+        <div id="friendsPaneFriends" class="space-y-2.5"></div>
+
+        <!-- TAB 2: REQUESTS + ADD BY CODE -->
+        <div id="friendsPaneRequests" class="hidden space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2 shadow-xs">
+            <div class="text-xs font-extrabold text-slate-800">➕ Add Friend by Code</div>
+            <div class="flex items-center gap-2">
+              <input id="friendsAddCodeInput" type="text" maxlength="10" placeholder="e.g. NH-4829" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-extrabold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" id="friendsSendReqBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition shrink-0">Send</button>
+            </div>
+            <div id="friendsAddFeedback" class="hidden text-[11px] font-bold"></div>
+          </div>
+          <div id="friendsIncomingWrap" class="space-y-2"></div>
+          <div id="friendsSentWrap" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 3: SQUAD LEADERBOARD -->
+        <div id="friendsPaneRank" class="hidden space-y-2.5"></div>
+      </div>
+
+      <!-- Sticky Bottom Footer: Share Invite Link -->
+      <div class="px-4 py-3 bg-white border-t border-slate-200 shrink-0">
+        <button type="button" id="friendsShareLinkBtn" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+          <span>📤 Share Invite Link with Friends</span>
+        </button>
       </div>
     </div>
   </div>
@@ -14473,6 +14583,9 @@
             try {
               await fbDb.collection("users").doc(activeCloudUid).set(patch, { merge: true });
             } catch (_) {}
+            if (typeof window.syncMyFriendProfile === "function") {
+              window.syncMyFriendProfile().catch(() => {});
+            }
           }
           let _lastStudyPingMs = 0;
           let _lastSentStudyAct = "";
@@ -35946,6 +36059,18 @@
       }
     });
 
+    window._battleStartChallengeRoom = async function () {
+      try {
+        if (typeof state !== "undefined") state.activeTab = "battle";
+        if (typeof renderActiveView === "function") renderActiveView();
+        showPanel("battleLobbyPanel");
+        switchLobbyTab("friend");
+        await handleCreateLiveRoom();
+        return bState.roomCode || "";
+      } catch (e) {
+        return "";
+      }
+    };
     window.BATTLE_QUESTION_POOL = BATTLE_QUESTION_POOL;
     window._battleBuildSeededQuestions = buildSeededQuestions;
     window._battleIsActive = () => !!bState.active;
@@ -37083,6 +37208,797 @@
           }
         } catch (e) {}
       }, 15000);
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // NIHONIFY FRIENDS & STUDY SQUAD ENGINE (Max 20 Friends · Live Presence ·
+    // Blinking Red Dots · Hide Online Status · 👋 Nudge · ⚔️ 1-Tap 1v1 Battle)
+    // =========================================================================
+    (function initNihonifyFriendsSquad() {
+      const MAX_FRIENDS = 20;
+      const HIDE_ONLINE_KEY = "nihonify_friends_hide_online_v1";
+      const CACHE_KEY = "nihonify_friends_cache_v1";
+      const NUDGE_PREFIX = "nihonify_nudge_day_";
+
+      let fActiveTab = "friends"; // "friends" | "requests" | "rank"
+      let fMyUid = null;
+      let fMyCode = "";
+      let fHideOnline = false;
+      let fReqUnsub = null;
+      let fPingUnsub = null;
+      let fAllRelDocs = []; // all friendRequests docs involving me
+      let fProfilesMap = {}; // uid -> friendProfile
+      let fActivePing = null;
+      let fPendingAddCode = "";
+
+      try { fHideOnline = localStorage.getItem(HIDE_ONLINE_KEY) === "1"; } catch (e) {}
+
+      function getFb() {
+        const auth = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+        const db = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        return { auth, db, user: auth ? auth.currentUser : null };
+      }
+
+      function computeDeterministicFriendCode(uid) {
+        const s = String(uid || "");
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        let num = (h >>> 0);
+        let code = "";
+        for (let k = 0; k < 5; k++) {
+          code += alphabet[num % alphabet.length];
+          num = Math.floor(num / alphabet.length) ^ ((s.charCodeAt(k % Math.max(1, s.length)) || 7) * 31);
+          num = num >>> 0;
+        }
+        return "NH-" + code;
+      }
+
+      function makePairId(uidA, uidB) {
+        return [String(uidA), String(uidB)].sort().join("__");
+      }
+
+      function escF(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function getAvatarUrl(avatarId) {
+        if (typeof window.getNihonifyAvatarSrc === "function") {
+          return window.getNihonifyAvatarSrc(String(avatarId || "10"));
+        }
+        return "";
+      }
+
+      function getMyStudyCounts() {
+        let seen = 0, known = 0, streak = 0, todayCount = 0;
+        try {
+          if (typeof state !== "undefined" && state) {
+            const prog = state.progress || {};
+            Object.values(prog).forEach((st) => {
+              if (st === "seen" || st === "known") seen++;
+              if (st === "known") known++;
+            });
+            const dg = state.dailyGoal || {};
+            streak = Number(dg.currentStreak || dg.bestStreak || 0) || 0;
+            const todayKey = new Date().toISOString().slice(0, 10);
+            todayCount = Number((state.dailyActivity && state.dailyActivity[todayKey]) || 0) || 0;
+          }
+        } catch (e) {}
+        return { seen, known, streak, todayCount };
+      }
+
+      function getMyDisplayInfo(user) {
+        const prof = window._nihonifyCurrentProfile || {};
+        const name = String(prof.fullName || (user && user.displayName) || (user && user.email ? user.email.split("@")[0] : "") || "Learner").trim().slice(0, 40);
+        const avatarId = String(window._nihonifyCurrentAvatarId || prof.avatarId || "10");
+        return { name, avatarId };
+      }
+
+      function formatFriendPresence(p) {
+        if (!p) return { isOnline: false, label: "Offline", sortScore: 0 };
+        if (p.hideOnline) return { isOnline: false, label: "👻 Hidden", sortScore: 1 };
+        const ms = Number(p.lastActiveMs) || 0;
+        if (!ms) return { isOnline: false, label: "Offline", sortScore: 0 };
+        const diff = Math.max(0, Date.now() - ms);
+        if (diff <= 180000) return { isOnline: true, label: "Online Now", sortScore: 1e15 + ms };
+        const mins = Math.floor(diff / 60000);
+        if (mins < 60) return { isOnline: false, label: `${mins}m ago`, sortScore: ms };
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return { isOnline: false, label: `${hrs}h ago`, sortScore: ms };
+        const days = Math.floor(hrs / 24);
+        return { isOnline: false, label: `${days}d ago`, sortScore: ms };
+      }
+
+      window.syncMyFriendProfile = async function syncMyFriendProfile() {
+        const { db, user } = getFb();
+        if (!db || !user || !user.uid) return;
+        fMyUid = user.uid;
+        fMyCode = computeDeterministicFriendCode(user.uid);
+        const { name, avatarId } = getMyDisplayInfo(user);
+        const counts = getMyStudyCounts();
+        const payload = {
+          uid: user.uid,
+          name: name,
+          avatarId: avatarId,
+          friendCode: fMyCode,
+          hideOnline: !!fHideOnline,
+          lastActiveMs: Date.now(),
+          seenCount: counts.seen,
+          knownCount: counts.known,
+          streak: counts.streak,
+          todayCount: counts.todayCount,
+          updatedAtMs: Date.now()
+        };
+        fProfilesMap[user.uid] = payload;
+        try {
+          await db.collection("friendProfiles").doc(user.uid).set(payload, { merge: true });
+        } catch (e) {}
+      };
+
+      function getAcceptedFriendUids() {
+        if (!fMyUid) return [];
+        const uids = [];
+        fAllRelDocs.forEach((r) => {
+          if (r.status === "accepted") {
+            const other = r.fromUid === fMyUid ? r.toUid : r.fromUid;
+            if (other && !uids.includes(other)) uids.push(other);
+          }
+        });
+        return uids;
+      }
+
+      function getIncomingRequests() {
+        if (!fMyUid) return [];
+        return fAllRelDocs.filter((r) => r.status === "pending" && r.toUid === fMyUid);
+      }
+
+      function getSentRequests() {
+        if (!fMyUid) return [];
+        return fAllRelDocs.filter((r) => r.status === "pending" && r.fromUid === fMyUid);
+      }
+
+      async function fetchFriendProfilesByUids(uids) {
+        const { db } = getFb();
+        if (!db || !uids.length) return;
+        // Fetch in chunks of 10 (Firestore 'in' limit)
+        const chunks = [];
+        for (let i = 0; i < uids.length; i += 10) chunks.push(uids.slice(i, i + 10));
+        await Promise.all(chunks.map(async (chunk) => {
+          try {
+            const snap = await db.collection("friendProfiles")
+              .where(firebase.firestore.FieldPath.documentId(), "in", chunk)
+              .get();
+            snap.forEach((doc) => {
+              fProfilesMap[doc.id] = Object.assign({ uid: doc.id }, doc.data() || {});
+            });
+          } catch (e) {
+            // Fallback to direct get() per uid
+            await Promise.all(chunk.map(async (uId) => {
+              try {
+                const d = await db.collection("friendProfiles").doc(uId).get();
+                if (d.exists) fProfilesMap[uId] = Object.assign({ uid: uId }, d.data() || {});
+              } catch (_) {}
+            }));
+          }
+        }));
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ rels: fAllRelDocs, profiles: fProfilesMap }));
+        } catch (e) {}
+      }
+
+      function updatePrivacyUI() {
+        const lbl = document.getElementById("friendsToggleHideOnlineLabel");
+        const pill = document.getElementById("friendsToggleHideOnlinePill");
+        const chip = document.getElementById("friendsPrivacyStatusChip");
+        if (fHideOnline) {
+          if (lbl) lbl.textContent = "🟢 Show Online Status";
+          if (pill) { pill.textContent = "HIDDEN"; pill.className = "px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-extrabold"; }
+          if (chip) { chip.textContent = "👻 Hidden"; chip.className = "px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-extrabold"; }
+        } else {
+          if (lbl) lbl.textContent = "👻 Hide Online Status";
+          if (pill) { pill.textContent = "VISIBLE"; pill.className = "px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold"; }
+          if (chip) { chip.textContent = "🟢 Online"; chip.className = "px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold"; }
+        }
+      }
+
+      function updateBadgesAndDots() {
+        const incoming = getIncomingRequests();
+        const acceptedUids = getAcceptedFriendUids();
+        const onlineCount = acceptedUids.filter((uId) => formatFriendPresence(fProfilesMap[uId]).isOnline).length;
+
+        const headerRed = document.getElementById("headerFriendsReqDot");
+        const headerGreen = document.getElementById("headerFriendsOnlineDot");
+        const reqTabDot = document.getElementById("friendsReqTabDot");
+        const countBadge = document.getElementById("friendsCountBadge");
+
+        const hasReq = incoming.length > 0;
+        if (headerRed) headerRed.classList.toggle("hidden", !hasReq);
+        if (headerGreen) headerGreen.classList.toggle("hidden", hasReq || onlineCount === 0);
+        if (reqTabDot) reqTabDot.classList.toggle("hidden", !hasReq);
+        if (countBadge) countBadge.textContent = `${acceptedUids.length}/${MAX_FRIENDS}`;
+      }
+
+      function renderFriendsUI() {
+        updatePrivacyUI();
+        updateBadgesAndDots();
+
+        const codeEl = document.getElementById("friendsMyCodeText");
+        if (codeEl) codeEl.textContent = fMyCode || "Sign in";
+
+        const pFriends = document.getElementById("friendsPaneFriends");
+        const pReq = document.getElementById("friendsPaneRequests");
+        const pRank = document.getElementById("friendsPaneRank");
+
+        // Tab styles
+        const tabMap = [
+          ["friends", "friendsTabBtnFriends", pFriends],
+          ["requests", "friendsTabBtnRequests", pReq],
+          ["rank", "friendsTabBtnRank", pRank]
+        ];
+        tabMap.forEach(([key, btnId, pane]) => {
+          const btn = document.getElementById(btnId);
+          const active = fActiveTab === key;
+          if (btn) {
+            btn.className = active
+              ? "relative py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5"
+              : "relative py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
+          }
+          if (pane) pane.classList.toggle("hidden", !active);
+        });
+
+        // 1. RENDER FRIENDS LIST (Online at top -> Recently active -> Offline at bottom)
+        if (pFriends) {
+          const friendUids = getAcceptedFriendUids();
+          if (!friendUids.length) {
+            pFriends.innerHTML = `
+              <div class="p-6 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
+                <div class="text-3xl">👥</div>
+                <div class="text-sm font-extrabold text-slate-800">No Study Friends Yet</div>
+                <div class="text-xs text-slate-500">Share your Friend Code (<b>${escF(fMyCode || "NH-...")}</b>) or tap <b>Share Invite Link</b> below to add up to ${MAX_FRIENDS} friends!</div>
+              </div>`;
+          } else {
+            const rows = friendUids.map((uId) => {
+              const rel = fAllRelDocs.find((r) => r.status === "accepted" && (r.fromUid === uId || r.toUid === uId));
+              const prof = fProfilesMap[uId] || {
+                uid: uId,
+                name: rel ? (rel.fromUid === uId ? rel.fromName : rel.toName) : "Learner",
+                avatarId: rel ? (rel.fromUid === uId ? rel.fromAvatar : rel.toAvatar) : "10",
+                seenCount: 0, knownCount: 0, streak: 0, lastActiveMs: 0
+              };
+              const pres = formatFriendPresence(prof);
+              return { uId, rel, prof, pres };
+            });
+            rows.sort((a, b) => b.pres.sortScore - a.pres.sortScore);
+
+            pFriends.innerHTML = "";
+            const todayKey = new Date().toISOString().slice(0, 10);
+            rows.forEach(({ uId, rel, prof, pres }) => {
+              let nudgedToday = false;
+              try { nudgedToday = localStorage.getItem(NUDGE_PREFIX + uId) === todayKey; } catch (e) {}
+              const card = document.createElement("div");
+              card.className = "p-3 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5";
+              card.innerHTML = `
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="relative shrink-0">
+                      <img src="${escF(getAvatarUrl(prof.avatarId))}" alt="" class="w-11 h-11 rounded-full border border-slate-200 object-cover bg-emerald-50" />
+                      <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${pres.isOnline ? "bg-emerald-500" : "bg-slate-300"}"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-extrabold text-slate-900 truncate">${escF(prof.name || "Learner")}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${pres.isOnline ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}">${escF(pres.label)}</span>
+                      </div>
+                      <div class="text-[11px] font-bold text-slate-500 flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span class="text-pink-600">★ ${Number(prof.seenCount) || 0} Seen</span>
+                        <span class="text-rose-600">★ ${Number(prof.knownCount) || 0} Mastered</span>
+                        <span class="text-amber-600">🔥 ${Number(prof.streak) || 0}d</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-0.5">
+                  <button type="button" class="f-battle-btn flex-1 py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-xs transition">⚔️ 1v1 Battle</button>
+                  <button type="button" class="f-nudge-btn py-2 px-3 rounded-xl border text-[11px] font-extrabold transition ${nudgedToday ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed" : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"}" ${nudgedToday ? "disabled" : ""}>${nudgedToday ? "👋 Nudged" : "👋 Nudge"}</button>
+                  <button type="button" class="f-remove-btn py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-[11px] font-bold transition" title="Remove friend">✕</button>
+                </div>
+              `;
+              card.querySelector(".f-battle-btn").addEventListener("click", () => sendFriendBattleChallenge(uId, prof.name || "Friend"));
+              card.querySelector(".f-nudge-btn").addEventListener("click", () => sendFriendNudge(uId, prof.name || "Friend"));
+              card.querySelector(".f-remove-btn").addEventListener("click", () => removeFriendRelation(rel ? rel.id : makePairId(fMyUid, uId), prof.name || "Friend"));
+              pFriends.appendChild(card);
+            });
+          }
+        }
+
+        // 2. RENDER REQUESTS (Incoming with Accept & Deny + Sent)
+        const incWrap = document.getElementById("friendsIncomingWrap");
+        const sentWrap = document.getElementById("friendsSentWrap");
+        if (incWrap) {
+          const incoming = getIncomingRequests();
+          if (!incoming.length) {
+            incWrap.innerHTML = `<div class="p-4 rounded-2xl bg-white border border-slate-200 text-center text-xs font-semibold text-slate-400">No pending incoming friend requests.</div>`;
+          } else {
+            incWrap.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600 px-1">Incoming Requests (${incoming.length})</div>`;
+            incoming.forEach((req) => {
+              const card = document.createElement("div");
+              card.className = "p-3 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-center justify-between gap-2.5";
+              card.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <img src="${escF(getAvatarUrl(req.fromAvatar))}" alt="" class="w-10 h-10 rounded-full border border-rose-200 object-cover bg-white shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escF(req.fromName || "Learner")}</div>
+                    <div class="text-[10px] font-mono font-bold text-slate-500">${escF(req.fromCode || "")}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="req-accept-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">✓ Accept</button>
+                  <button type="button" class="req-deny-btn px-2.5 py-2 rounded-xl bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold transition">✕ Deny</button>
+                </div>
+              `;
+              card.querySelector(".req-accept-btn").addEventListener("click", () => acceptFriendRequest(req));
+              card.querySelector(".req-deny-btn").addEventListener("click", () => denyFriendRequest(req));
+              incWrap.appendChild(card);
+            });
+          }
+        }
+        if (sentWrap) {
+          const sent = getSentRequests();
+          if (!sent.length) {
+            sentWrap.innerHTML = "";
+          } else {
+            sentWrap.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1 pt-1">Sent Requests (${sent.length})</div>`;
+            sent.forEach((req) => {
+              const row = document.createElement("div");
+              row.className = "p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2";
+              row.innerHTML = `
+                <div class="text-xs font-bold text-slate-700 truncate">⏳ Waiting for <b>${escF(req.toName || req.toCode || "Friend")}</b></div>
+                <button type="button" class="req-cancel-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 text-[10px] font-extrabold transition">Cancel</button>
+              `;
+              row.querySelector(".req-cancel-btn").addEventListener("click", () => denyFriendRequest(req));
+              sentWrap.appendChild(row);
+            });
+          }
+        }
+
+        // 3. RENDER SQUAD LEADERBOARD (You + Your Friends)
+        if (pRank) {
+          const uids = getAcceptedFriendUids();
+          const allIds = fMyUid ? [fMyUid, ...uids.filter((x) => x !== fMyUid)] : uids;
+          const board = allIds.map((uId) => {
+            const p = fProfilesMap[uId] || { uid: uId, name: "Learner", avatarId: "10", seenCount: 0, knownCount: 0, streak: 0 };
+            const seen = Number(p.seenCount) || 0;
+            const known = Number(p.knownCount) || 0;
+            const streak = Number(p.streak) || 0;
+            const score = (known * 3) + seen + (streak * 2);
+            return { uId, p, seen, known, streak, score, isMe: uId === fMyUid };
+          });
+          board.sort((a, b) => b.score - a.score);
+          pRank.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1">🏆 Squad Leaderboard (Stars &amp; Streak)</div>`;
+          board.forEach((entry, idx) => {
+            const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+            const row = document.createElement("div");
+            row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${entry.isMe ? "bg-emerald-50/90 border-emerald-300" : "bg-white border-slate-200"}`;
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-7 text-center text-sm font-extrabold text-slate-700 shrink-0">${medal}</span>
+                <img src="${escF(getAvatarUrl(entry.p.avatarId))}" alt="" class="w-9 h-9 rounded-full border border-slate-200 object-cover bg-slate-100 shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escF(entry.p.name || "Learner")} ${entry.isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white ml-1">You</span>' : ""}</div>
+                  <div class="text-[10px] font-bold text-slate-500">★ ${entry.seen} Seen · ★ ${entry.known} Mastered · 🔥 ${entry.streak}d</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-emerald-700">${entry.score}</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Pts</div>
+              </div>
+            `;
+            pRank.appendChild(row);
+          });
+        }
+      }
+
+      function showAddFeedback(msg, isErr) {
+        const el = document.getElementById("friendsAddFeedback");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = `text-[11px] font-bold ${isErr ? "text-rose-600" : "text-emerald-700"}`;
+        el.classList.remove("hidden");
+      }
+
+      async function sendFriendRequestByCode() {
+        const { db, user } = getFb();
+        if (!db || !user) { showAddFeedback("Please sign in first.", true); return; }
+        const inp = document.getElementById("friendsAddCodeInput");
+        const raw = (inp ? inp.value : "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!raw || raw.length < 5) { showAddFeedback("Enter a valid Friend Code (e.g. NH-4829).", true); return; }
+        const normalized = raw.startsWith("NH-") ? raw : ("NH-" + raw.replace(/^NH/i, ""));
+        if (normalized === fMyCode) { showAddFeedback("That's your own Friend Code!", true); return; }
+        if (getAcceptedFriendUids().length >= MAX_FRIENDS) {
+          showAddFeedback(`You reached the max limit of ${MAX_FRIENDS} friends.`, true);
+          return;
+        }
+        const btn = document.getElementById("friendsSendReqBtn");
+        if (btn) btn.disabled = true;
+        showAddFeedback("Searching friend code...", false);
+        try {
+          const snap = await db.collection("friendProfiles").where("friendCode", "==", normalized).limit(1).get();
+          if (snap.empty) {
+            showAddFeedback("No user found with code " + normalized + ". Ask them to open Nihonify once!", true);
+            return;
+          }
+          const targetDoc = snap.docs[0];
+          const target = targetDoc.data() || {};
+          const targetUid = targetDoc.id;
+          if (targetUid === user.uid) { showAddFeedback("That's your own Friend Code!", true); return; }
+
+          const pairId = makePairId(user.uid, targetUid);
+          const existing = await db.collection("friendRequests").doc(pairId).get();
+          if (existing.exists) {
+            const ex = existing.data() || {};
+            if (ex.status === "accepted") { showAddFeedback(`Already friends with ${target.name || normalized}!`, false); return; }
+            if (ex.status === "pending" && ex.toUid === user.uid) {
+              await acceptFriendRequest(Object.assign({ id: pairId }, ex));
+              showAddFeedback(`✅ Connected with ${target.name || normalized}!`, false);
+              if (inp) inp.value = "";
+              return;
+            }
+            if (ex.status === "pending") { showAddFeedback("Friend request already sent!", false); return; }
+          }
+
+          const myInfo = getMyDisplayInfo(user);
+          await db.collection("friendRequests").doc(pairId).set({
+            participants: [user.uid, targetUid],
+            fromUid: user.uid,
+            fromName: myInfo.name,
+            fromAvatar: myInfo.avatarId,
+            fromCode: fMyCode,
+            toUid: targetUid,
+            toName: target.name || "Friend",
+            toAvatar: target.avatarId || "10",
+            toCode: normalized,
+            status: "pending",
+            createdAtMs: Date.now()
+          });
+          if (inp) inp.value = "";
+          showAddFeedback(`✅ Friend request sent to ${target.name || normalized}!`, false);
+          if (typeof showToast === "function") showToast(`Friend request sent to ${target.name || normalized}!`);
+        } catch (err) {
+          showAddFeedback("Could not send request. Check internet connection.", true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function acceptFriendRequest(req) {
+        const { db } = getFb();
+        if (!db || !req || !req.id) return;
+        if (getAcceptedFriendUids().length >= MAX_FRIENDS) {
+          if (typeof showToast === "function") showToast(`Max ${MAX_FRIENDS} friends reached. Remove one first.`);
+          return;
+        }
+        try {
+          await db.collection("friendRequests").doc(req.id).update({
+            status: "accepted",
+            acceptedAtMs: Date.now()
+          });
+          if (typeof showToast === "function") showToast(`✅ You and ${req.fromName || "Friend"} are now Study Friends!`);
+        } catch (e) {
+          if (typeof showToast === "function") showToast("Could not accept request.");
+        }
+      }
+
+      async function denyFriendRequest(req) {
+        const { db } = getFb();
+        if (!db || !req || !req.id) return;
+        try {
+          await db.collection("friendRequests").doc(req.id).delete();
+          if (typeof showToast === "function") showToast("Request removed.");
+        } catch (e) {}
+      }
+
+      async function removeFriendRelation(pairId, name) {
+        const { db } = getFb();
+        if (!db || !pairId) return;
+        if (!window.confirm(`Remove ${name} from your Study Friends?`)) return;
+        try {
+          await db.collection("friendRequests").doc(pairId).delete();
+          if (typeof showToast === "function") showToast(`${name} removed from Friends.`);
+        } catch (e) {}
+      }
+
+      async function sendFriendNudge(toUid, toName) {
+        const { db, user } = getFb();
+        if (!db || !user) return;
+        const todayKey = new Date().toISOString().slice(0, 10);
+        try {
+          if (localStorage.getItem(NUDGE_PREFIX + toUid) === todayKey) return;
+          const myInfo = getMyDisplayInfo(user);
+          await db.collection("friendPings").add({
+            type: "nudge",
+            fromUid: user.uid,
+            fromName: myInfo.name,
+            fromAvatar: myInfo.avatarId,
+            toUid: toUid,
+            createdAtMs: Date.now(),
+            seen: false
+          });
+          localStorage.setItem(NUDGE_PREFIX + toUid, todayKey);
+          if (typeof showToast === "function") showToast(`👋 Nudged ${toName} to study!`);
+          renderFriendsUI();
+        } catch (e) {
+          if (typeof showToast === "function") showToast("Could not send nudge.");
+        }
+      }
+
+      async function sendFriendBattleChallenge(toUid, toName) {
+        const { db, user } = getFb();
+        if (!db || !user) return;
+        window.closeNihonifyFriendsModal();
+        if (typeof window._battleStartChallengeRoom !== "function") {
+          if (typeof showToast === "function") showToast("Opening 1v1 Battle...");
+          return;
+        }
+        const roomCode = await window._battleStartChallengeRoom();
+        if (!roomCode) return;
+        try {
+          const myInfo = getMyDisplayInfo(user);
+          await db.collection("friendPings").add({
+            type: "battle",
+            fromUid: user.uid,
+            fromName: myInfo.name,
+            fromAvatar: myInfo.avatarId,
+            toUid: toUid,
+            roomCode: roomCode,
+            createdAtMs: Date.now(),
+            seen: false
+          });
+          if (typeof showToast === "function") showToast(`⚔️ Live 1v1 Battle invite sent to ${toName}! (Room ${roomCode})`);
+        } catch (e) {}
+      }
+
+      function showLivePingBanner(ping) {
+        const banner = document.getElementById("friendLivePingBanner");
+        if (!banner || !ping) return;
+        fActivePing = ping;
+        const av = document.getElementById("friendPingAvatar");
+        const title = document.getElementById("friendPingTitle");
+        const msg = document.getElementById("friendPingMsg");
+        const actBtn = document.getElementById("friendPingActionBtn");
+        if (av) av.src = getAvatarUrl(ping.fromAvatar);
+        if (ping.type === "battle") {
+          if (title) title.textContent = `⚔️ ${ping.fromName || "Friend"} challenged you!`;
+          if (msg) msg.textContent = `Live 1v1 Kanji Battle · Room ${ping.roomCode || ""}`;
+          if (actBtn) actBtn.textContent = "Accept & Play";
+        } else {
+          if (title) title.textContent = `👋 ${ping.fromName || "Friend"} nudged you!`;
+          if (msg) msg.textContent = "Time for today's Japanese practice!";
+          if (actBtn) actBtn.textContent = "Study Now";
+        }
+        banner.classList.remove("hidden");
+      }
+
+      async function dismissLivePingBanner(runAction) {
+        const banner = document.getElementById("friendLivePingBanner");
+        if (banner) banner.classList.add("hidden");
+        const ping = fActivePing;
+        fActivePing = null;
+        if (!ping) return;
+        const { db } = getFb();
+        if (db && ping.id) {
+          db.collection("friendPings").doc(ping.id).update({ seen: true }).catch(() => {});
+        }
+        if (runAction) {
+          if (ping.type === "battle" && ping.roomCode && typeof window.onNativeDeepLink === "function") {
+            window.onNativeDeepLink(String(ping.roomCode));
+          } else if (typeof state !== "undefined") {
+            state.activeTab = "home";
+            if (typeof renderActiveView === "function") renderActiveView();
+          }
+        }
+      }
+
+      function attachFriendsListeners(user) {
+        const { db } = getFb();
+        if (fReqUnsub) { try { fReqUnsub(); } catch (e) {} fReqUnsub = null; }
+        if (fPingUnsub) { try { fPingUnsub(); } catch (e) {} fPingUnsub = null; }
+        if (!db || !user || !user.uid) {
+          fMyUid = null;
+          fAllRelDocs = [];
+          updateBadgesAndDots();
+          return;
+        }
+        fMyUid = user.uid;
+        fMyCode = computeDeterministicFriendCode(user.uid);
+        window.syncMyFriendProfile();
+
+        // Hydrate offline cache immediately
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached && Array.isArray(cached.rels)) {
+            fAllRelDocs = cached.rels;
+            if (cached.profiles) fProfilesMap = Object.assign({}, cached.profiles, fProfilesMap);
+            updateBadgesAndDots();
+          }
+        } catch (e) {}
+
+        // Real-time listener for Friend Requests & Accepted Friendships
+        try {
+          fReqUnsub = db.collection("friendRequests")
+            .where("participants", "array-contains", user.uid)
+            .onSnapshot(async (snap) => {
+              const list = [];
+              snap.forEach((d) => list.push(Object.assign({ id: d.id }, d.data() || {})));
+              fAllRelDocs = list;
+              const uids = getAcceptedFriendUids();
+              if (uids.length) await fetchFriendProfilesByUids(uids);
+              updateBadgesAndDots();
+              const modal = document.getElementById("nihonifyFriendsModal");
+              if (modal && !modal.classList.contains("hidden")) renderFriendsUI();
+            }, () => {});
+        } catch (e) {}
+
+        // Real-time listener for Live Pings (Battle Invites + Nudges)
+        try {
+          fPingUnsub = db.collection("friendPings")
+            .where("toUid", "==", user.uid)
+            .onSnapshot((snap) => {
+              const now = Date.now();
+              const fresh = [];
+              snap.forEach((d) => {
+                const p = Object.assign({ id: d.id }, d.data() || {});
+                if (p.seen) return;
+                const ageMs = now - (Number(p.createdAtMs) || 0);
+                if (p.type === "battle" && ageMs <= 120000) fresh.push(p);
+                else if (p.type === "nudge" && ageMs <= 86400000) fresh.push(p);
+              });
+              fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+              if (fresh.length) showLivePingBanner(fresh[0]);
+            }, () => {});
+        } catch (e) {}
+
+        // Resume any ?addfriend=NH-XXXX deep-link after login
+        if (fPendingAddCode) {
+          const codeToUse = fPendingAddCode;
+          fPendingAddCode = "";
+          setTimeout(() => {
+            window.openNihonifyFriendsModal("requests", codeToUse);
+          }, 600);
+        }
+      }
+
+      window.openNihonifyFriendsModal = async function openNihonifyFriendsModal(startTab, prefillCode) {
+        const modal = document.getElementById("nihonifyFriendsModal");
+        if (!modal) return;
+        const { user } = getFb();
+        if (!user) {
+          if (typeof showToast === "function") showToast("Please sign in to use Study Friends.");
+          return;
+        }
+        if (startTab) fActiveTab = startTab;
+        else if (getIncomingRequests().length > 0 && getAcceptedFriendUids().length === 0) fActiveTab = "requests";
+        document.documentElement.classList.add("ks-modal-scroll-lock");
+        modal.classList.remove("hidden");
+        document.getElementById("friendsSettingsPopover")?.classList.add("hidden");
+        if (prefillCode) {
+          const inp = document.getElementById("friendsAddCodeInput");
+          if (inp) inp.value = prefillCode;
+        }
+        renderFriendsUI();
+        await window.syncMyFriendProfile();
+        const uids = getAcceptedFriendUids();
+        if (uids.length) await fetchFriendProfilesByUids(uids);
+        renderFriendsUI();
+      };
+
+      window.closeNihonifyFriendsModal = function closeNihonifyFriendsModal() {
+        const modal = document.getElementById("nihonifyFriendsModal");
+        if (modal) modal.classList.add("hidden");
+        document.getElementById("friendsSettingsPopover")?.classList.add("hidden");
+        document.documentElement.classList.remove("ks-modal-scroll-lock");
+      };
+
+      // Wire UI Events
+      document.getElementById("headerFriendsBtn")?.addEventListener("click", () => window.openNihonifyFriendsModal());
+      document.getElementById("friendsCloseBtn")?.addEventListener("click", window.closeNihonifyFriendsModal);
+      document.getElementById("nihonifyFriendsModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "nihonifyFriendsModal") window.closeNihonifyFriendsModal();
+      });
+      document.getElementById("nihonifyFriendsModal")?.addEventListener("touchmove", (e) => {
+        if (e.target.id === "nihonifyFriendsModal") e.preventDefault();
+      }, { passive: false });
+
+      document.getElementById("friendsTabBtnFriends")?.addEventListener("click", () => { fActiveTab = "friends"; renderFriendsUI(); });
+      document.getElementById("friendsTabBtnRequests")?.addEventListener("click", () => { fActiveTab = "requests"; renderFriendsUI(); });
+      document.getElementById("friendsTabBtnRank")?.addEventListener("click", () => { fActiveTab = "rank"; renderFriendsUI(); });
+
+      document.getElementById("friendsRefreshBtn")?.addEventListener("click", async () => {
+        await window.syncMyFriendProfile();
+        const uids = getAcceptedFriendUids();
+        if (uids.length) await fetchFriendProfilesByUids(uids);
+        renderFriendsUI();
+        if (typeof showToast === "function") showToast("Friends refreshed!");
+      });
+
+      document.getElementById("friendsPersonalSettingsBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("friendsSettingsPopover")?.classList.toggle("hidden");
+      });
+
+      document.getElementById("friendsToggleHideOnlineBtn")?.addEventListener("click", async () => {
+        fHideOnline = !fHideOnline;
+        try { localStorage.setItem(HIDE_ONLINE_KEY, fHideOnline ? "1" : "0"); } catch (e) {}
+        updatePrivacyUI();
+        document.getElementById("friendsSettingsPopover")?.classList.add("hidden");
+        await window.syncMyFriendProfile();
+        if (typeof showToast === "function") {
+          showToast(fHideOnline ? "👻 Online status hidden from friends" : "🟢 Online status visible to friends");
+        }
+      });
+
+      document.getElementById("friendsCopyCodeBtn")?.addEventListener("click", async () => {
+        if (!fMyCode) return;
+        try {
+          await navigator.clipboard.writeText(fMyCode);
+          if (typeof showToast === "function") showToast("Friend Code copied: " + fMyCode);
+        } catch (e) {
+          if (typeof showToast === "function") showToast("Your Code: " + fMyCode);
+        }
+      });
+
+      document.getElementById("friendsShareLinkBtn")?.addEventListener("click", async () => {
+        if (!fMyCode) return;
+        const shareUrl = `https://zishanstudio.github.io/Kanji-Studio/?addfriend=${encodeURIComponent(fMyCode)}`;
+        const shareText = `Join me on Nihonify (Free JLPT N5–N1 Japanese App) and let's study & play 1v1 Kanji Battles together! My Friend Code: ${fMyCode}`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: "Join me on Nihonify!", text: shareText, url: shareUrl });
+            return;
+          }
+        } catch (e) {}
+        try {
+          await navigator.clipboard.writeText(`${shareText}
+${shareUrl}`);
+          if (typeof showToast === "function") showToast("📤 Invite link copied! Paste & share with friends.");
+        } catch (e) {
+          if (typeof showToast === "function") showToast("Share Code: " + fMyCode);
+        }
+      });
+
+      document.getElementById("friendsSendReqBtn")?.addEventListener("click", sendFriendRequestByCode);
+      document.getElementById("friendsAddCodeInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendFriendRequestByCode();
+      });
+
+      document.getElementById("friendPingActionBtn")?.addEventListener("click", () => dismissLivePingBanner(true));
+      document.getElementById("friendPingCloseBtn")?.addEventListener("click", () => dismissLivePingBanner(false));
+
+      // Capture ?addfriend=NH-XXXX from URL on boot
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const af = (params.get("addfriend") || "").trim().toUpperCase();
+        if (af && af.length >= 5) fPendingAddCode = af;
+      } catch (e) {}
+
+      // Attach Firebase Auth listener once firebase is initialized
+      let _fAuthBound = false;
+      function bindFriendsAuth() {
+        if (_fAuthBound) return;
+        const { auth } = getFb();
+        if (!auth) { setTimeout(bindFriendsAuth, 600); return; }
+        _fAuthBound = true;
+        auth.onAuthStateChanged((user) => {
+          attachFriendsListeners(user);
+        });
+      }
+      bindFriendsAuth();
     })();
   </script>
 
