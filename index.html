@@ -24866,7 +24866,7 @@
               window.recordNihonifyMistake({
                 id: "vocab:" + (q.target.kj || q.target.jp),
                 mod: "vocab",
-                lvl: q.target.lvl || vq2Level || "N5",
+                lvl: q.target.lvl || (typeof vLevel !== "undefined" ? vLevel : "N5") || "N5",
                 prompt: q.target.en + (q.target.hi && q.target.hi !== q.target.en ? " / " + q.target.hi : ""),
                 answer: q.target.kj ? `${q.target.kj} (${q.target.jp})` : q.target.jp,
                 reading: q.target.ro || "",
