@@ -1533,6 +1533,17 @@
         <div id="homeSearchResults" class="hidden mt-3 pt-3 border-t border-slate-200 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
       </div>
 
+      <!-- Zero-Confusion First-Day Hero Lesson Card (Shown ONLY for 0-Seen new learners) -->
+      <div id="homeFirstDayHeroCard" class="hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 text-white p-4 sm:p-5 shadow-md border border-emerald-500/40 relative overflow-hidden">
+        <button id="homeFirstDayDismissBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center justify-center transition" title="Hide card" aria-label="Dismiss">✕</button>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wider">✨ Start Here · 2 Min Lesson</div>
+        <h2 id="homeFirstDayTitle" class="text-base sm:text-lg font-extrabold mt-2 pr-7 leading-snug">Learn Your First Japanese Characters!</h2>
+        <p id="homeFirstDaySub" class="text-xs text-emerald-50/95 mt-1 leading-relaxed">No confusion — tap below to jump straight into Set 1 with native audio &amp; stroke practice.</p>
+        <button id="homeFirstDayStartBtn" type="button" class="mt-3.5 w-full py-3 px-4 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+          <span id="homeFirstDayBtnLabel">🚀 Start Lesson 1 (Hiragana あ・い・う) →</span>
+        </button>
+      </div>
+
       <!-- 30-Day Practice Heatmap (Moved right below Search Bar) -->
       <div id="home30DayHeatmapCard" class="ks-home-card bg-white rounded-3xl border border-emerald-200/80 p-4 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -3053,6 +3064,7 @@
           <!-- Live Create Room Action -->
           <div id="battleCreateActionBox" class="hidden pt-1 space-y-2.5">
             <button id="battleCreateRoomBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">📡 Create Live 6-Digit Room</button>
+            <button id="battleInviteFriendBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5">👥 Invite an Online Study Friend</button>
             <div id="battleWaitingBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-center space-y-2.5">
               <div class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Share Room Code with Friend</div>
               <div id="battleRoomCodeDisp" class="text-3xl font-black tracking-[0.22em] text-slate-900 select-all">------</div>
@@ -9113,7 +9125,12 @@
           Promise.resolve()
             .then(() => typeof capTts.stop === "function" ? capTts.stop().catch(() => {}) : null)
             .then(() => capTts.speak({ text: clean, lang: "ja-JP", rate: rate, pitch: 1.0, volume: 1.0, category: "ambient" }))
-            .catch(() => { showToast("Please install Japanese voice in Android TTS settings."); });
+            .catch((ttsErr) => {
+              showToast("Please install Japanese voice in Android TTS settings.");
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("audio_tts_fail", "Japanese Native TTS failed: " + ((ttsErr && ttsErr.message) || String(ttsErr || "unknown")));
+              }
+            });
           return;
         }
 
@@ -14803,8 +14820,6 @@
                 avatarId: resolvedAvatarId,
                 profileUpdatedAt: resolvedProfTs || Date.now(),
                 emailVerified: true,
-                blocked: false,
-                vipUnlocked: !!data.vipUnlocked,
                 platform: platInfo.code,
                 platformLabel: platInfo.label,
                 deviceOs: platInfo.os,
@@ -14815,6 +14830,10 @@
                 lastScreenHistory: _sessionScreenTrail.slice(),
                 lastActive: firebase.firestore.FieldValue.serverTimestamp()
               };
+              if (!snap.exists) {
+                userPayload.blocked = false;
+                userPayload.vipUnlocked = false;
+              }
               if (nativeApkVersion) userPayload.nativeApkVersion = nativeApkVersion;
               if (nativeApkBuild > 0) userPayload.nativeApkBuild = nativeApkBuild;
               // Never overwrite valid createdAt on login; only set if missing or auto-heal if corrupted to a later date than Firebase Auth creationTime
@@ -14846,6 +14865,7 @@
               window._nihonifyCurrentAvatarId = resolvedAvatarId;
               try {
                 localStorage.setItem("nihonify_user_profile_v1", JSON.stringify(mergedProfileObj));
+                if (typeof window.syncMyFriendProfile === "function") setTimeout(() => window.syncMyFriendProfile(), 250);
               } catch (e) {}
               if (typeof window.refreshSettingsProfileCard === "function") {
                 window.refreshSettingsProfileCard();
@@ -17650,6 +17670,12 @@
             window.closeScriptGuideModal();
             return;
           }
+        }
+        const friendsEl = document.getElementById("nihonifyFriendsModal");
+        if (friendsEl && !friendsEl.classList.contains("hidden")) {
+          if (typeof window.closeNihonifyFriendsModal === "function") window.closeNihonifyFriendsModal();
+          else friendsEl.classList.add("hidden");
+          return;
         }
         const tourEl = document.getElementById("nihonifyTourModal");
         if (tourEl && !tourEl.classList.contains("hidden")) {
@@ -28257,6 +28283,7 @@
             window._nihonifyCurrentProfile = updatedProfile;
             window._nihonifyCurrentAvatarId = updatedProfile.avatarId;
             try { localStorage.setItem("nihonify_user_profile_v1", JSON.stringify(updatedProfile)); } catch (e) {}
+          if (typeof window.syncMyFriendProfile === "function") window.syncMyFriendProfile();
 
             if (updatedProfile.studyMinutes && typeof window.setDailyGoalFromMinutes === "function") {
               window.setDailyGoalFromMinutes(updatedProfile.studyMinutes);
@@ -32147,9 +32174,16 @@
           const cat = String(category || "js_crash").slice(0, 32);
           const docId = `${cat}_${shortHash(cleanMsg.toLowerCase())}`;
           const nowIso = new Date().toISOString();
-          const userEmail = (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.email)
-            ? firebase.auth().currentUser.email
+          const fbCurUser = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+          const userEmail = (fbCurUser && fbCurUser.email)
+            ? fbCurUser.email
             : ((typeof state !== "undefined" && state && state.currentUserEmail) || "guest");
+          const userName = String(
+            (window._nihonifyCurrentProfile && window._nihonifyCurrentProfile.fullName)
+            || (fbCurUser && fbCurUser.displayName)
+            || (userEmail && userEmail !== "guest" ? userEmail.split("@")[0] : "Guest")
+          ).trim().slice(0, 50);
+          const userLabel = (userName && userEmail && userEmail !== "guest") ? `${userName} (${userEmail})` : userEmail;
 
           const payload = {
             id: docId,
@@ -32159,7 +32193,9 @@
             lastScreen: getCurrentScreenTag(),
             platform: getPlatformTag(),
             appVersion: "8.1.5",
-            lastUser: userEmail,
+            lastUser: userLabel,
+            lastUserName: userName,
+            lastUserEmail: userEmail,
             lastSeenAt: nowIso,
             resolved: false
           };
@@ -32410,6 +32446,16 @@
             name: "Visual Tour Audio & Scroll Lock",
             ok: !!(window.__ksTourUsesNativeTts && window.__ksTourSlideCount === 8 && window.__ksScrollLockActiveGuard),
             detail: (window.__ksTourUsesNativeTts && window.__ksTourSlideCount === 8) ? "8-Slide Native TTS · Scroll Lock Active" : "Check Tour/Scroll Guard"
+          },
+          {
+            name: "Friends & Study Squad + Battle Invite",
+            ok: !!(document.getElementById("headerFriendsBtn") && document.getElementById("nihonifyFriendsModal") && typeof window.openNihonifyFriendsModal === "function" && typeof window.syncMyFriendProfile === "function" && typeof window._battleStartChallengeRoom === "function"),
+            detail: (typeof window.openNihonifyFriendsModal === "function") ? "Header Dot · 20-Friend Cap · Live Pings Ready" : "Friends Module Missing"
+          },
+          {
+            name: "First-Day Hero & Back Guard",
+            ok: !!(document.getElementById("homeFirstDayHeroCard") && typeof window.refreshFirstDayHeroCard === "function" && document.getElementById("battleInviteFriendBtn")),
+            detail: "0-Seen Hero Card & Modal Back Guard Ready"
           },
           {
             name: "Local Storage",
@@ -37122,14 +37168,17 @@
         try {
           const authModal = document.getElementById("authGateModal");
           const tourModal = document.getElementById("nihonifyTourModal");
+          const friendsModal = document.getElementById("nihonifyFriendsModal");
           const authOpen = authModal && !authModal.classList.contains("hidden");
           const tourOpen = tourModal && !tourModal.classList.contains("hidden");
-          if (authOpen || tourOpen) {
+          const friendsOpen = friendsModal && !friendsModal.classList.contains("hidden");
+          if (authOpen || tourOpen || friendsOpen) {
             const ov = window.getComputedStyle(document.documentElement).overflow;
             if (ov !== "hidden") {
               document.documentElement.classList.add("ks-modal-scroll-lock");
               if (typeof window.reportAppHealthError === "function") {
-                window.reportAppHealthError("modal_scroll_leak", `Background scroll was unlocked while ${authOpen ? "Sign-In" : "Visual Tour"} modal was open; auto-locked.`);
+                const mName = authOpen ? "Sign-In" : (friendsOpen ? "Friends" : "Visual Tour");
+                window.reportAppHealthError("modal_scroll_leak", `Background scroll was unlocked while ${mName} modal was open; auto-locked.`);
               }
             }
           }
@@ -37139,7 +37188,7 @@
       // Live MutationObserver to catch any scroll-lock leak the instant Auth or Tour modal opens
       try {
         const obs = new MutationObserver(() => verifyModalScrollLockIntegrity());
-        ["authGateModal", "nihonifyTourModal"].forEach((id) => {
+        ["authGateModal", "nihonifyTourModal", "nihonifyFriendsModal"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) obs.observe(el, { attributes: true, attributeFilter: ["class"] });
         });
@@ -37339,7 +37388,11 @@
         fProfilesMap[user.uid] = payload;
         try {
           await db.collection("friendProfiles").doc(user.uid).set(payload, { merge: true });
-        } catch (e) {}
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_sync", "friendProfiles write failed: " + ((e && e.message) || String(e)));
+          }
+        }
       };
 
       function getAcceptedFriendUids() {
@@ -37672,6 +37725,9 @@
           if (typeof showToast === "function") showToast(`Friend request sent to ${target.name || normalized}!`);
         } catch (err) {
           showAddFeedback("Could not send request. Check internet connection.", true);
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_req", "Send friend request failed: " + ((err && err.message) || String(err)));
+          }
         } finally {
           if (btn) btn.disabled = false;
         }
@@ -37692,6 +37748,9 @@
           if (typeof showToast === "function") showToast(`✅ You and ${req.fromName || "Friend"} are now Study Friends!`);
         } catch (e) {
           if (typeof showToast === "function") showToast("Could not accept request.");
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_req", "Accept friend request failed: " + ((e && e.message) || String(e)));
+          }
         }
       }
 
@@ -37735,6 +37794,9 @@
           renderFriendsUI();
         } catch (e) {
           if (typeof showToast === "function") showToast("Could not send nudge.");
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_ping", "Send nudge failed: " + ((e && e.message) || String(e)));
+          }
         }
       }
 
@@ -37747,7 +37809,12 @@
           return;
         }
         const roomCode = await window._battleStartChallengeRoom();
-        if (!roomCode) return;
+        if (!roomCode) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_invite_fail", "1-Tap Friend Battle failed to create roomCode for " + toName);
+          }
+          return;
+        }
         try {
           const myInfo = getMyDisplayInfo(user);
           await db.collection("friendPings").add({
@@ -37761,7 +37828,11 @@
             seen: false
           });
           if (typeof showToast === "function") showToast(`⚔️ Live 1v1 Battle invite sent to ${toName}! (Room ${roomCode})`);
-        } catch (e) {}
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_invite_fail", "Failed to send friendPings battle invite: " + ((e && e.message) || String(e)));
+          }
+        }
       }
 
       function showLivePingBanner(ping) {
@@ -37797,7 +37868,18 @@
         }
         if (runAction) {
           if (ping.type === "battle" && ping.roomCode && typeof window.onNativeDeepLink === "function") {
-            window.onNativeDeepLink(String(ping.roomCode));
+            const targetRoom = String(ping.roomCode);
+            window.onNativeDeepLink(targetRoom);
+            // Watchdog join-sync verification: confirm friend actually entered Battle screen
+            setTimeout(() => {
+              try {
+                if (typeof state !== "undefined" && state.activeTab !== "battle") {
+                  if (typeof window.reportAppHealthError === "function") {
+                    window.reportAppHealthError("battle_join_mismatch", `Accepted 1v1 invite (Room ${targetRoom}) but remained on tab: ${state.activeTab}`);
+                  }
+                }
+              } catch (e) {}
+            }, 3500);
           } else if (typeof state !== "undefined") {
             state.activeTab = "home";
             if (typeof renderActiveView === "function") renderActiveView();
@@ -37842,7 +37924,11 @@
               updateBadgesAndDots();
               const modal = document.getElementById("nihonifyFriendsModal");
               if (modal && !modal.classList.contains("hidden")) renderFriendsUI();
-            }, () => {});
+            }, (err) => {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("friends_sync", "friendRequests listener error: " + ((err && err.message) || String(err)));
+              }
+            });
         } catch (e) {}
 
         // Real-time listener for Live Pings (Battle Invites + Nudges)
@@ -37861,7 +37947,11 @@
               });
               fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
               if (fresh.length) showLivePingBanner(fresh[0]);
-            }, () => {});
+            }, (err) => {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("friends_ping", "friendPings listener error: " + ((err && err.message) || String(err)));
+              }
+            });
         } catch (e) {}
 
         // Resume any ?addfriend=NH-XXXX deep-link after login
@@ -37999,6 +38089,115 @@ ${shareUrl}`);
         });
       }
       bindFriendsAuth();
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // QUICK POLISH PACK: Battle Friend Invite Button + First-Day Hero Card
+    // =========================================================================
+    (function initQuickPolishPack() {
+      // 1. 1v1 Battle -> Invite Online Study Friend shortcut
+      const invBtn = document.getElementById("battleInviteFriendBtn");
+      if (invBtn) {
+        invBtn.addEventListener("click", () => {
+          if (typeof window.openNihonifyFriendsModal === "function") {
+            window.openNihonifyFriendsModal("friends");
+          }
+        });
+      }
+
+      // 2. First-Day Hero Lesson Card (visible ONLY when user has 0 Seen/Known chars)
+      const DISMISS_KEY = "nihonify_first_day_card_dismissed_v1";
+
+      function getTargetFirstLesson() {
+        let signupLv = "";
+        try {
+          const p = window._nihonifyCurrentProfile || JSON.parse(localStorage.getItem("nihonify_user_profile_v1") || "null") || {};
+          signupLv = String(p.level || "").trim();
+        } catch (e) {}
+        if (/N5/i.test(signupLv)) return { tab: "kanji", level: "N5", label: "🚀 Start Lesson 1 (JLPT N5 · Set 1) →", title: "Start Your First JLPT N5 Kanji Set!" };
+        if (/N4/i.test(signupLv)) return { tab: "kanji", level: "N4", label: "🚀 Start Lesson 1 (JLPT N4 · Set 1) →", title: "Start Your First JLPT N4 Kanji Set!" };
+        if (/N3/i.test(signupLv)) return { tab: "kanji", level: "N3", label: "🚀 Start Lesson 1 (JLPT N3 · Set 1) →", title: "Start Your First JLPT N3 Kanji Set!" };
+        if (/N2/i.test(signupLv)) return { tab: "kanji", level: "N2", label: "🚀 Start Lesson 1 (JLPT N2 · Set 1) →", title: "Start Your First JLPT N2 Kanji Set!" };
+        if (/N1/i.test(signupLv)) return { tab: "kanji", level: "N1", label: "🚀 Start Lesson 1 (JLPT N1 · Set 1) →", title: "Start Your First JLPT N1 Kanji Set!" };
+        return { tab: "hiragana", level: "Hiragana", label: "🚀 Start Lesson 1 (Hiragana あ・い・う) →", title: "Learn Your First 5 Hiragana Characters!" };
+      }
+
+      function refreshFirstDayHeroCard() {
+        const card = document.getElementById("homeFirstDayHeroCard");
+        if (!card) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(DISMISS_KEY) === "1"; } catch (e) {}
+        let hasProgress = false;
+        try {
+          if (typeof state !== "undefined" && state && state.progress) {
+            hasProgress = Object.values(state.progress).some((st) => st === "seen" || st === "known");
+          }
+        } catch (e) {}
+        if (dismissed || hasProgress) {
+          card.classList.add("hidden");
+          return;
+        }
+        const cfg = getTargetFirstLesson();
+        const tEl = document.getElementById("homeFirstDayTitle");
+        const bEl = document.getElementById("homeFirstDayBtnLabel");
+        if (tEl) tEl.textContent = cfg.title;
+        if (bEl) bEl.textContent = cfg.label;
+        card.classList.remove("hidden");
+      }
+
+      const startBtn = document.getElementById("homeFirstDayStartBtn");
+      if (startBtn) {
+        startBtn.addEventListener("click", () => {
+          const cfg = getTargetFirstLesson();
+          try {
+            if (typeof state !== "undefined") {
+              if (cfg.tab === "hiragana") {
+                state.activeTab = "hiragana";
+                state.activeKanjiLevel = "Hiragana";
+              } else {
+                state.activeTab = "kanji";
+                state.activeKanjiLevel = cfg.level;
+              }
+              state.activeSetIndex = 0;
+              state.activeMode = "browse";
+            }
+            if (typeof openSetStudy === "function") {
+              openSetStudy(cfg.level, 0);
+            } else if (typeof renderActiveView === "function") {
+              renderActiveView();
+            }
+          } catch (e) {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("first_day_hero_fail", "First-Day Hero Start button error: " + ((e && e.message) || String(e)));
+            }
+            if (typeof renderActiveView === "function") renderActiveView();
+          }
+          setTimeout(() => {
+            try {
+              if (typeof state !== "undefined" && state.activeTab === "home") {
+                if (typeof window.reportAppHealthError === "function") {
+                  window.reportAppHealthError("first_day_hero_fail", "First-Day Hero Lesson tap did not leave Home screen.");
+                }
+              }
+            } catch (e) {}
+          }, 1200);
+        });
+      }
+
+      const dismissBtn = document.getElementById("homeFirstDayDismissBtn");
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", () => {
+          try { localStorage.setItem(DISMISS_KEY, "1"); } catch (e) {}
+          document.getElementById("homeFirstDayHeroCard")?.classList.add("hidden");
+        });
+      }
+
+      window.refreshFirstDayHeroCard = refreshFirstDayHeroCard;
+      setTimeout(refreshFirstDayHeroCard, 500);
+      setTimeout(refreshFirstDayHeroCard, 2500);
+      document.addEventListener("click", () => setTimeout(refreshFirstDayHeroCard, 120), { passive: true });
     })();
   </script>
 
