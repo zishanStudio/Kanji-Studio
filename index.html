@@ -32449,7 +32449,7 @@
           },
           {
             name: "Friends & Study Squad + Battle Invite",
-            ok: !!(document.getElementById("headerFriendsBtn") && document.getElementById("nihonifyFriendsModal") && typeof window.openNihonifyFriendsModal === "function" && typeof window.syncMyFriendProfile === "function" && typeof window._battleStartChallengeRoom === "function"),
+            ok: !!(document.getElementById("headerFriendsBtn") && document.getElementById("nihonifyFriendsModal") && typeof window.openNihonifyFriendsModal === "function" && typeof window.syncMyFriendProfile === "function" && typeof window.refreshNihonifyFriendsFromServer === "function" && typeof window._battleStartChallengeRoom === "function"),
             detail: (typeof window.openNihonifyFriendsModal === "function") ? "Header Dot · 20-Friend Cap · Live Pings Ready" : "Friends Module Missing"
           },
           {
@@ -37268,7 +37268,8 @@
     (function initNihonifyFriendsSquad() {
       const MAX_FRIENDS = 20;
       const HIDE_ONLINE_KEY = "nihonify_friends_hide_online_v1";
-      const CACHE_KEY = "nihonify_friends_cache_v1";
+      const CACHE_PREFIX = "nihonify_friends_cache_v2_";
+      const LAST_UID_KEY = "nihonify_friends_last_uid_v2";
       const NUDGE_PREFIX = "nihonify_nudge_day_";
 
       let fActiveTab = "friends"; // "friends" | "requests" | "rank"
@@ -37281,8 +37282,49 @@
       let fProfilesMap = {}; // uid -> friendProfile
       let fActivePing = null;
       let fPendingAddCode = "";
+      let fReqServerSynced = false;
+      let fIsFetchingRels = false;
 
       try { fHideOnline = localStorage.getItem(HIDE_ONLINE_KEY) === "1"; } catch (e) {}
+
+      function saveFriendsCache(uid) {
+        if (!uid) return;
+        try {
+          localStorage.setItem(LAST_UID_KEY, String(uid));
+          localStorage.setItem(CACHE_PREFIX + uid, JSON.stringify({
+            uid: String(uid),
+            code: fMyCode || computeDeterministicFriendCode(uid),
+            rels: fAllRelDocs,
+            profiles: fProfilesMap,
+            savedAtMs: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function hydrateFriendsCache(uid) {
+        const targetUid = uid || (() => { try { return localStorage.getItem(LAST_UID_KEY) || ""; } catch (e) { return ""; } })();
+        if (!targetUid) return false;
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_PREFIX + targetUid) || "null");
+          if (cached && cached.uid === targetUid) {
+            if (!fMyUid) fMyUid = targetUid;
+            if (!fMyCode) fMyCode = cached.code || computeDeterministicFriendCode(targetUid);
+            if (Array.isArray(cached.rels) && cached.rels.length > 0 && fAllRelDocs.length === 0) {
+              fAllRelDocs = cached.rels;
+            }
+            if (cached.profiles && typeof cached.profiles === "object") {
+              fProfilesMap = Object.assign({}, cached.profiles, fProfilesMap);
+            }
+            return true;
+          }
+        } catch (e) {}
+        if (!fMyUid && targetUid) {
+          fMyUid = targetUid;
+          fMyCode = computeDeterministicFriendCode(targetUid);
+          return true;
+        }
+        return false;
+      }
 
       function getFb() {
         const auth = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
@@ -37420,6 +37462,7 @@
       async function fetchFriendProfilesByUids(uids) {
         const { db } = getFb();
         if (!db || !uids.length) return;
+        let fetchErrors = 0;
         // Fetch in chunks of 10 (Firestore 'in' limit)
         const chunks = [];
         for (let i = 0; i < uids.length; i += 10) chunks.push(uids.slice(i, i + 10));
@@ -37437,14 +37480,58 @@
               try {
                 const d = await db.collection("friendProfiles").doc(uId).get();
                 if (d.exists) fProfilesMap[uId] = Object.assign({ uid: uId }, d.data() || {});
-              } catch (_) {}
+              } catch (err2) {
+                fetchErrors++;
+              }
             }));
           }
         }));
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ rels: fAllRelDocs, profiles: fProfilesMap }));
-        } catch (e) {}
+        if (fetchErrors > 0 && typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("friends_profile_fail", `Failed to fetch ${fetchErrors}/${uids.length} friendProfiles`);
+        }
+        saveFriendsCache(fMyUid);
       }
+
+      async function fetchMyFriendRelationsFromServer(uid) {
+        const { db } = getFb();
+        const targetUid = uid || fMyUid;
+        if (!db || !targetUid || fIsFetchingRels) return;
+        fIsFetchingRels = true;
+        try {
+          let snap;
+          try {
+            snap = await db.collection("friendRequests")
+              .where("participants", "array-contains", targetUid)
+              .get({ source: "server" });
+          } catch (serverErr) {
+            // Offline or server unavailable -> fallback to default cache+server get()
+            snap = await db.collection("friendRequests")
+              .where("participants", "array-contains", targetUid)
+              .get();
+          }
+          const list = [];
+          snap.forEach((d) => list.push(Object.assign({ id: d.id }, d.data() || {})));
+          const isFromCache = !!(snap.metadata && snap.metadata.fromCache);
+          if (!isFromCache) fReqServerSynced = true;
+          // Never wipe out cached friends if an empty local cache snapshot arrived while offline
+          if (!(list.length === 0 && isFromCache && fAllRelDocs.length > 0)) {
+            fAllRelDocs = list;
+            saveFriendsCache(targetUid);
+          }
+          const uids = getAcceptedFriendUids();
+          if (uids.length) await fetchFriendProfilesByUids(uids);
+          updateBadgesAndDots();
+          const modal = document.getElementById("nihonifyFriendsModal");
+          if (modal && !modal.classList.contains("hidden")) renderFriendsUI();
+        } catch (err) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_sync", "Direct friendRequests fetch failed: " + ((err && err.message) || String(err)));
+          }
+        } finally {
+          fIsFetchingRels = false;
+        }
+      }
+      window.refreshNihonifyFriendsFromServer = fetchMyFriendRelationsFromServer;
 
       function updatePrivacyUI() {
         const lbl = document.getElementById("friendsToggleHideOnlineLabel");
@@ -37510,12 +37597,21 @@
         if (pFriends) {
           const friendUids = getAcceptedFriendUids();
           if (!friendUids.length) {
-            pFriends.innerHTML = `
-              <div class="p-6 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
-                <div class="text-3xl">👥</div>
-                <div class="text-sm font-extrabold text-slate-800">No Study Friends Yet</div>
-                <div class="text-xs text-slate-500">Share your Friend Code (<b>${escF(fMyCode || "NH-...")}</b>) or tap <b>Share Invite Link</b> below to add up to ${MAX_FRIENDS} friends!</div>
-              </div>`;
+            if (!fReqServerSynced && (fIsFetchingRels || !getFb().user)) {
+              pFriends.innerHTML = `
+                <div class="p-6 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
+                  <div class="text-2xl animate-pulse">🔄</div>
+                  <div class="text-sm font-extrabold text-slate-800">Syncing your Study Friends...</div>
+                  <div class="text-xs text-slate-500">Loading both online &amp; offline friends from your account.</div>
+                </div>`;
+            } else {
+              pFriends.innerHTML = `
+                <div class="p-6 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
+                  <div class="text-3xl">👥</div>
+                  <div class="text-sm font-extrabold text-slate-800">No Study Friends Yet</div>
+                  <div class="text-xs text-slate-500">Share your Friend Code (<b>${escF(fMyCode || "NH-...")}</b>) or tap <b>Share Invite Link</b> below to add up to ${MAX_FRIENDS} friends!</div>
+                </div>`;
+            }
           } else {
             const rows = friendUids.map((uId) => {
               const rel = fAllRelDocs.find((r) => r.status === "accepted" && (r.fromUid === uId || r.toUid === uId));
@@ -37894,22 +37990,27 @@
         if (!db || !user || !user.uid) {
           fMyUid = null;
           fAllRelDocs = [];
+          fReqServerSynced = false;
+          try { localStorage.removeItem(LAST_UID_KEY); } catch (e) {}
           updateBadgesAndDots();
           return;
         }
+        const switchedAccount = fMyUid && fMyUid !== user.uid;
+        if (switchedAccount) {
+          fAllRelDocs = [];
+          fProfilesMap = {};
+          fReqServerSynced = false;
+        }
         fMyUid = user.uid;
         fMyCode = computeDeterministicFriendCode(user.uid);
-        window.syncMyFriendProfile();
+        hydrateFriendsCache(user.uid);
+        updateBadgesAndDots();
+        const openModalNow = document.getElementById("nihonifyFriendsModal");
+        if (openModalNow && !openModalNow.classList.contains("hidden")) renderFriendsUI();
 
-        // Hydrate offline cache immediately
-        try {
-          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (cached && Array.isArray(cached.rels)) {
-            fAllRelDocs = cached.rels;
-            if (cached.profiles) fProfilesMap = Object.assign({}, cached.profiles, fProfilesMap);
-            updateBadgesAndDots();
-          }
-        } catch (e) {}
+        window.syncMyFriendProfile();
+        // Proactively pull fresh friend relations from server (guarantees offline friends always show!)
+        fetchMyFriendRelationsFromServer(user.uid);
 
         // Real-time listener for Friend Requests & Accepted Friendships
         try {
@@ -37918,7 +38019,14 @@
             .onSnapshot(async (snap) => {
               const list = [];
               snap.forEach((d) => list.push(Object.assign({ id: d.id }, d.data() || {})));
+              const isFromCache = !!(snap.metadata && snap.metadata.fromCache);
+              if (!isFromCache) fReqServerSynced = true;
+              // CRITICAL: Never let an empty cold-start fromCache snapshot wipe out cached friends!
+              if (list.length === 0 && isFromCache && fAllRelDocs.length > 0) {
+                return;
+              }
               fAllRelDocs = list;
+              saveFriendsCache(user.uid);
               const uids = getAcceptedFriendUids();
               if (uids.length) await fetchFriendProfilesByUids(uids);
               updateBadgesAndDots();
@@ -37966,12 +38074,23 @@
 
       window.openNihonifyFriendsModal = async function openNihonifyFriendsModal(startTab, prefillCode) {
         const modal = document.getElementById("nihonifyFriendsModal");
-        if (!modal) return;
+        if (!modal) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("friends_modal_blocked", "nihonifyFriendsModal DOM element missing on open");
+          }
+          return;
+        }
         const { user } = getFb();
-        if (!user) {
+        // Hydrate cached signed-in session immediately so Friends opens INSTANTLY even before Firebase finishes booting!
+        if (!fMyUid) hydrateFriendsCache(user ? user.uid : "");
+        const effectiveUid = (user && user.uid) ? user.uid : fMyUid;
+        if (!effectiveUid) {
           if (typeof showToast === "function") showToast("Please sign in to use Study Friends.");
           return;
         }
+        if (!fMyUid) fMyUid = effectiveUid;
+        if (!fMyCode) fMyCode = computeDeterministicFriendCode(effectiveUid);
+
         if (startTab) fActiveTab = startTab;
         else if (getIncomingRequests().length > 0 && getAcceptedFriendUids().length === 0) fActiveTab = "requests";
         document.documentElement.classList.add("ks-modal-scroll-lock");
@@ -37982,10 +38101,24 @@
           if (inp) inp.value = prefillCode;
         }
         renderFriendsUI();
-        await window.syncMyFriendProfile();
-        const uids = getAcceptedFriendUids();
-        if (uids.length) await fetchFriendProfilesByUids(uids);
-        renderFriendsUI();
+
+        // Watchdog: verify modal actually opened & server sync doesn't stall silently when online
+        const openStamp = Date.now();
+        setTimeout(() => {
+          try {
+            if (navigator.onLine && !fReqServerSynced && getFb().user && !modal.classList.contains("hidden")) {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("friends_sync_stall", `Friends modal open >6s while online without server sync (cached=${fAllRelDocs.length}, dt=${Date.now() - openStamp}ms)`);
+              }
+            }
+          } catch (e) {}
+        }, 6500);
+
+        if (user) {
+          await window.syncMyFriendProfile();
+          await fetchMyFriendRelationsFromServer(user.uid);
+          renderFriendsUI();
+        }
       };
 
       window.closeNihonifyFriendsModal = function closeNihonifyFriendsModal() {
@@ -37996,7 +38129,21 @@
       };
 
       // Wire UI Events
-      document.getElementById("headerFriendsBtn")?.addEventListener("click", () => window.openNihonifyFriendsModal());
+      document.getElementById("headerFriendsBtn")?.addEventListener("click", () => {
+        window.openNihonifyFriendsModal();
+        // Watchdog: detect if tap on Friends icon failed to open modal for a signed-in/cached user
+        setTimeout(() => {
+          try {
+            const modal = document.getElementById("nihonifyFriendsModal");
+            const hasSession = !!(getFb().user || fMyUid);
+            if (hasSession && modal && modal.classList.contains("hidden")) {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("friends_modal_blocked", "Tapped headerFriendsBtn with active/cached session but modal stayed hidden");
+              }
+            }
+          } catch (e) {}
+        }, 450);
+      });
       document.getElementById("friendsCloseBtn")?.addEventListener("click", window.closeNihonifyFriendsModal);
       document.getElementById("nihonifyFriendsModal")?.addEventListener("click", (e) => {
         if (e.target.id === "nihonifyFriendsModal") window.closeNihonifyFriendsModal();
@@ -38010,9 +38157,13 @@
       document.getElementById("friendsTabBtnRank")?.addEventListener("click", () => { fActiveTab = "rank"; renderFriendsUI(); });
 
       document.getElementById("friendsRefreshBtn")?.addEventListener("click", async () => {
-        await window.syncMyFriendProfile();
-        const uids = getAcceptedFriendUids();
-        if (uids.length) await fetchFriendProfilesByUids(uids);
+        const { user } = getFb();
+        if (user) {
+          await window.syncMyFriendProfile();
+          await fetchMyFriendRelationsFromServer(user.uid);
+        } else {
+          hydrateFriendsCache("");
+        }
         renderFriendsUI();
         if (typeof showToast === "function") showToast("Friends refreshed!");
       });
@@ -38077,12 +38228,17 @@ ${shareUrl}`);
         if (af && af.length >= 5) fPendingAddCode = af;
       } catch (e) {}
 
+      // Instant boot hydration from last signed-in cache so Friends opens immediately (even before Firebase syncs)
+      if (hydrateFriendsCache("")) {
+        updateBadgesAndDots();
+      }
+
       // Attach Firebase Auth listener once firebase is initialized
       let _fAuthBound = false;
       function bindFriendsAuth() {
         if (_fAuthBound) return;
         const { auth } = getFb();
-        if (!auth) { setTimeout(bindFriendsAuth, 600); return; }
+        if (!auth) { setTimeout(bindFriendsAuth, 350); return; }
         _fAuthBound = true;
         auth.onAuthStateChanged((user) => {
           attachFriendsListeners(user);
