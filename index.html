@@ -3152,10 +3152,15 @@
 
           <div>
             <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">Match Format</div>
-            <div id="battleFormatPills" class="grid grid-cols-2 gap-2">
-              <button type="button" data-bfmt="race10" class="bfmt-pill py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white">🏁 10 Qs Race</button>
-              <button type="button" data-bfmt="blitz60" class="bfmt-pill py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">⚡ 60s Speed Blitz</button>
+            <div id="battleFormatPills" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-bfmt="race10" class="bfmt-pill py-2 rounded-xl text-[11px] font-extrabold bg-rose-600 text-white">🏁 10 Qs</button>
+              <button type="button" data-bfmt="blitz60" class="bfmt-pill py-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">⚡ 60s Blitz</button>
+              <button type="button" data-bfmt="sudden" class="bfmt-pill py-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">☠️ Sudden</button>
             </div>
+            <label class="mt-2 flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 cursor-pointer">
+              <span class="text-[11px] font-bold text-slate-700">🔊 Audio-Only Listening Duel (Hide text, listen &amp; pick)</span>
+              <input id="battleAudioOnlyToggle" type="checkbox" class="w-4 h-4 accent-rose-600 rounded shrink-0" />
+            </label>
           </div>
 
           <!-- Bot Difficulty (visible only in Bot tab) -->
@@ -3229,6 +3234,12 @@
             <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="bArenaMeBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div></div>
             <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="bArenaOppBar" class="h-full bg-rose-500 transition-all duration-300" style="width:0%"></div></div>
           </div>
+          <!-- Live Combo + Lead Alert + Opponent Reaction Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-1.5 min-h-[20px]">
+            <span id="bArenaComboPill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold">🔥 1.5x Combo</span>
+            <span id="bArenaLeadAlert" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold"></span>
+            <span id="bArenaReactToast" class="hidden px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold"></span>
+          </div>
         </div>
 
         <!-- Question Card -->
@@ -3243,6 +3254,13 @@
           </div>
           <div id="bArenaOptsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <div id="bArenaFlashMsg" class="text-center text-xs font-extrabold min-h-[18px]"></div>
+          <!-- Quick 1-Tap Japanese Reactions -->
+          <div id="bArenaReactBar" class="pt-1 border-t border-slate-100 grid grid-cols-4 gap-1.5">
+            <button type="button" data-breact="🔥 すごい!" class="b-react-btn py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-[10px] font-extrabold text-slate-700 transition">🔥 すごい!</button>
+            <button type="button" data-breact="😱 やばい!" class="b-react-btn py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-[10px] font-extrabold text-slate-700 transition">😱 やばい!</button>
+            <button type="button" data-breact="⚡ 速い!" class="b-react-btn py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-[10px] font-extrabold text-slate-700 transition">⚡ 速い!</button>
+            <button type="button" data-breact="🙏 GG!" class="b-react-btn py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-[10px] font-extrabold text-slate-700 transition">🙏 GG!</button>
+          </div>
         </div>
       </div>
 
@@ -3261,6 +3279,10 @@
             <div id="bSumOppPts" class="text-2xl font-black text-rose-800">0</div>
           </div>
         </div>
+        <!-- Live Rematch Banner + Post-Match Reaction Toast -->
+        <div id="battleRematchBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-extrabold text-amber-800"></div>
+        <div id="bSumReactToast" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-1.5 text-xs font-extrabold text-rose-700"></div>
+
         <!-- Post-Match Mistake Review + 1-Tap Doubt List -->
         <div id="battleMistakeReviewBox" class="hidden text-left rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2 max-h-60 overflow-y-auto"></div>
 
@@ -32748,7 +32770,8 @@
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
-          battle_adaptive_fail: { label: "1v1 ADAPT", cls: "bg-rose-100 text-rose-700" }
+          battle_adaptive_fail: { label: "1v1 ADAPT", cls: "bg-rose-100 text-rose-700" },
+          battle_phase2_fail: { label: "1v1 LIVE+", cls: "bg-rose-100 text-rose-700" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -33122,6 +33145,16 @@
               } catch (e) { return false; }
             })(),
             detail: "Adaptive Progress Pool + Kana Modes + 1-Tap Doubt Save OK"
+          },
+          {
+            name: "1v1 Phase 2: Rematch, Reactions & Modes",
+            ok: (() => {
+              try {
+                const p2 = typeof window.__ksBattlePhase2Info === "function" ? window.__ksBattlePhase2Info() : null;
+                return !!(p2 && p2.liveRematchReady && p2.reactionsReady && p2.comboAndLeadReady && p2.suddenAndAudioReady);
+              } catch (e) { return false; }
+            })(),
+            detail: "1-Tap Live Rematch + Reactions + Combo/Lead + Audio/Sudden OK"
           }
         ];
         box.classList.remove("hidden");
@@ -35994,7 +36027,7 @@
 
     function buildSeededQuestions(level, format, seed) {
       const rand = mulberry32(Number(seed) || 123456);
-      const needed = format === "blitz60" ? 25 : 10;
+      const needed = (format === "blitz60" || format === "sudden") ? 25 : 10;
 
       // Dedicated Hiragana / Katakana Battle Mode (deterministic for both Bot & Live Friend Rooms!)
       if (level === "Hiragana" || level === "Katakana") {
@@ -36236,7 +36269,12 @@
       lobbyTab: "bot", // bot | create | join
       level: "ADAPTIVE",
       mistakes: [],
-      format: "race10", // race10 | blitz60
+      format: "race10", // race10 | blitz60 | sudden
+      audioOnly: false,
+      rematchRound: 1,
+      rematchRequested: false,
+      lastLeadState: "tie",
+      lastOppReactTs: 0,
       botDiff: "normal", // easy | normal | pro
       active: false,
       mode: "bot", // bot | live
@@ -36279,12 +36317,106 @@
       }
     }
 
+    let _reactToastTimer = null;
+    function showBattleReactionToast(senderName, text) {
+      try {
+        const msg = `${senderName}: ${text}`;
+        const aEl = document.getElementById("bArenaReactToast");
+        const sEl = document.getElementById("bSumReactToast");
+        if (aEl) { aEl.textContent = msg; aEl.classList.remove("hidden"); }
+        if (sEl && bState.summaryShowing) { sEl.textContent = msg; sEl.classList.remove("hidden"); }
+        if (_reactToastTimer) clearTimeout(_reactToastTimer);
+        _reactToastTimer = setTimeout(() => {
+          if (aEl) aEl.classList.add("hidden");
+          if (sEl) sEl.classList.add("hidden");
+        }, 2400);
+      } catch (_) {}
+    }
+
+    function sendBattleReaction(text) {
+      try {
+        if (!text) return;
+        showBattleReactionToast("You", text);
+        if (bState.mode === "live" && bState.roomCode) {
+          const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+          if (fbD) {
+            const field = bState.role === "host" ? "hostReact" : "guestReact";
+            fbD.collection(BATTLE_COL).doc(bState.roomCode).update({
+              [field]: { txt: text, ts: Date.now() },
+              updatedAt: Date.now()
+            }).catch((err) => {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("battle_phase2_fail", "Reaction sync failed: " + (err?.message || String(err)));
+              }
+            });
+          }
+        } else if (bState.mode === "bot" && Math.random() < 0.65) {
+          const botReplies = ["🔥 いいね!", "⚡ 負けないよ!", "💪 がんばろう!", "🙏 ありがとう!"];
+          setTimeout(() => {
+            if (bState.active || bState.summaryShowing) {
+              showBattleReactionToast(bState.oppName, botReplies[Math.floor(Math.random() * botReplies.length)]);
+            }
+          }, 700);
+        }
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase2_fail", "sendBattleReaction error: " + (e?.message || String(e)));
+        }
+      }
+    }
+
     function applyLiveRoomData(d) {
       if (!d || bState.mode !== "live") return;
+      // Incoming Opponent Reaction
+      try {
+        const oppReact = bState.role === "host" ? d.guestReact : d.hostReact;
+        if (oppReact && oppReact.ts && Number(oppReact.ts) > (bState.lastOppReactTs || 0) && oppReact.txt) {
+          bState.lastOppReactTs = Number(oppReact.ts);
+          showBattleReactionToast(bState.oppName || "Friend", String(oppReact.txt));
+        }
+      } catch (_) {}
+
+      // Live 1-Tap Rematch Sync (when both players agree and round increments!)
+      const docRound = Number(d.rematchRound) || 1;
+      if (docRound > (bState.rematchRound || 1) && d.status === "playing") {
+        bState.rematchRound = docRound;
+        bState.rematchRequested = false;
+        bState.seed = Number(d.seed) || Math.floor(100000 + Math.random() * 899999);
+        bState.audioOnly = !!d.audioOnly;
+        const rb = document.getElementById("battleRematchBanner");
+        if (rb) rb.classList.add("hidden");
+        launchCountdownAndStart();
+        return;
+      }
+
+      // Show Rematch Request Banner if opponent requested rematch on Summary screen
+      if (bState.summaryShowing) {
+        const rb = document.getElementById("battleRematchBanner");
+        const rBtn = document.getElementById("battleRematchBtn");
+        const oppRole = bState.role === "host" ? "guest" : "host";
+        if (d.rematchBy === oppRole) {
+          if (rb) {
+            rb.textContent = `⚔️ ${bState.oppName} wants a Rematch! Tap Rematch to accept!`;
+            rb.classList.remove("hidden");
+          }
+          if (rBtn) rBtn.textContent = "✅ Accept Rematch";
+        } else if (d.rematchBy === bState.role) {
+          if (rb) {
+            rb.textContent = `⏳ Rematch sent — waiting for ${bState.oppName}...`;
+            rb.classList.remove("hidden");
+          }
+          if (rBtn) rBtn.textContent = "⏳ Waiting...";
+        } else {
+          if (rb) rb.classList.add("hidden");
+          if (rBtn) rBtn.textContent = "🔄 Rematch";
+        }
+      }
+
       if (bState.role === "host") {
         if (d.status === "playing" && !bState.active && !bState.summaryShowing && bState.qIdx === 0) {
           bState.waitingRoom = false;
           bState.oppName = d.guestName || "Friend";
+          bState.rematchRound = docRound;
           document.getElementById("battleWaitingBox")?.classList.add("hidden");
           launchCountdownAndStart();
           return;
@@ -36326,7 +36458,8 @@
     async function pollLiveRoomNow(rebindListener) {
       if (bState.mode !== "live" || !bState.roomCode) return;
       if (!bState.waitingRoom && !bState.active && !bState.summaryShowing) return;
-      if (bState.summaryShowing && bState.oppDone) {
+      if (bState.summaryShowing && bState.oppDone && !bState.rematchRequested) {
+        // Keep listener active for incoming rematch; slow-stop polling only if no rematch pending
         if (bState.pollInt) { clearInterval(bState.pollInt); bState.pollInt = null; }
         return;
       }
@@ -36404,10 +36537,38 @@
       if (meBar) meBar.style.width = Math.min(100, Math.round((bState.qIdx / total) * 100)) + "%";
       if (opBar) opBar.style.width = Math.min(100, Math.round((bState.oppQ / total) * 100)) + "%";
       if (pill) {
-        pill.textContent = bState.format === "blitz60"
-          ? `⏱️ ${bState.timeLeft}s · Q${bState.qIdx + 1}`
-          : `Q ${Math.min(bState.qIdx + 1, 10)} / 10`;
+        if (bState.format === "blitz60") pill.textContent = `⏱️ ${bState.timeLeft}s · Q${bState.qIdx + 1}`;
+        else if (bState.format === "sudden") pill.textContent = `☠️ Q${bState.qIdx + 1} · 1 Life`;
+        else pill.textContent = `Q ${Math.min(bState.qIdx + 1, 10)} / 10`;
       }
+      // Combo Pill
+      const cPill = document.getElementById("bArenaComboPill");
+      if (cPill) {
+        if (bState.myStreak >= 5) {
+          cPill.textContent = `🔥 2x COMBO (${bState.myStreak})`;
+          cPill.classList.remove("hidden");
+        } else if (bState.myStreak >= 3) {
+          cPill.textContent = `⚡ 1.5x COMBO (${bState.myStreak})`;
+          cPill.classList.remove("hidden");
+        } else {
+          cPill.classList.add("hidden");
+        }
+      }
+      // Live Lead Flip Alert
+      const curLead = bState.meScore > bState.oppScore ? "me" : (bState.oppScore > bState.meScore ? "opp" : "tie");
+      if (bState.active && curLead !== "tie" && bState.lastLeadState && curLead !== bState.lastLeadState && (bState.meScore > 0 || bState.oppScore > 0)) {
+        const lEl = document.getElementById("bArenaLeadAlert");
+        if (lEl) {
+          lEl.textContent = curLead === "me" ? "🔥 You took the lead!" : `⚡ ${bState.oppName} took the lead!`;
+          lEl.className = curLead === "me"
+            ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold"
+            : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold";
+          lEl.classList.remove("hidden");
+          clearTimeout(window._ksLeadAlertTimer);
+          window._ksLeadAlertTimer = setTimeout(() => { lEl.classList.add("hidden"); }, 1800);
+        }
+      }
+      if (curLead !== "tie") bState.lastLeadState = curLead;
     }
 
     function renderBattleQuestion() {
@@ -36425,9 +36586,21 @@
       const subEl = document.getElementById("bArenaQSub");
       const flashEl = document.getElementById("bArenaFlashMsg");
       const grid = document.getElementById("bArenaOptsGrid");
-      if (tagEl) tagEl.textContent = `${q.lvl} · ${q.tag}`;
-      if (qEl) qEl.textContent = q.q;
-      if (subEl) subEl.textContent = q.sub;
+      if (tagEl) tagEl.textContent = `${q.lvl} · ${q.tag}${bState.audioOnly ? " · 🔊 Audio" : ""}`;
+      if (bState.audioOnly) {
+        if (qEl) qEl.textContent = "🔊 Listen!";
+        if (subEl) subEl.textContent = `${q.sub} (Tap 🔊 Listen to replay)`;
+        try {
+          if (typeof speakJapanese === "function") setTimeout(() => speakJapanese(q.say || q.q), 120);
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_phase2_fail", "Audio-only auto-speak failed: " + (e?.message || String(e)));
+          }
+        }
+      } else {
+        if (qEl) qEl.textContent = q.q;
+        if (subEl) subEl.textContent = q.sub;
+      }
       if (flashEl) flashEl.textContent = "";
 
       if (grid) {
@@ -36472,12 +36645,12 @@
 
       if (isRight) {
         bState.myStreak += 1;
-        const streakBonus = bState.myStreak >= 3 ? 25 : 0;
-        const pts = 100 + speedBonus + streakBonus;
+        const comboMult = bState.myStreak >= 5 ? 2 : (bState.myStreak >= 3 ? 1.5 : 1);
+        const pts = Math.round((100 + speedBonus) * comboMult);
         bState.meScore += pts;
         if (flashEl) {
           flashEl.className = "text-center text-xs font-extrabold text-emerald-600 min-h-[18px]";
-          flashEl.textContent = `✅ +${pts} pts${speedBonus >= 25 ? " ⚡ Fast!" : ""}${streakBonus ? " 🔥 Streak!" : ""}`;
+          flashEl.textContent = `✅ +${pts} pts${speedBonus >= 25 ? " ⚡ Fast!" : ""}${comboMult > 1 ? ` 🔥 ${comboMult}x Combo!` : ""}`;
         }
       } else {
         bState.myStreak = 0;
@@ -36499,14 +36672,19 @@
         }
       }
 
+      const suddenOut = !isRight && bState.format === "sudden";
       bState.qIdx += 1;
       updateArenaHeader();
-      syncLiveScoreToFirestore(bState.qIdx >= bState.qs.length);
+      syncLiveScoreToFirestore(suddenOut || bState.qIdx >= bState.qs.length);
 
+      if (suddenOut && flashEl) {
+        flashEl.textContent = `☠️ Sudden Death Out! Correct: ${q.opts[q.ans]}`;
+      }
       setTimeout(() => {
         if (!bState.active) return;
-        renderBattleQuestion();
-      }, 520);
+        if (suddenOut) finishBattleMatch();
+        else renderBattleQuestion();
+      }, suddenOut ? 780 : 520);
     }
 
     function startBotLoop() {
@@ -36540,7 +36718,10 @@
       bState.oppDone = false;
       bState.myStreak = 0;
       bState.mistakes = [];
+      bState.lastLeadState = "tie";
       bState.timeLeft = 60;
+      const rbHide = document.getElementById("battleRematchBanner");
+      if (rbHide) rbHide.classList.add("hidden");
       bState.qs = buildSeededQuestions(bState.level, bState.format, bState.seed);
 
       const meName = getMyDisplayName();
@@ -36597,7 +36778,8 @@
       } else {
         set("bSumIcon", won ? "🏆" : (draw ? "🤝" : "💪"));
         set("bSumTitle", won ? "Victory! You Won!" : (draw ? "It's a Draw!" : `${bState.oppName} Won!`));
-        set("bSumSub", `${bState.level} · ${bState.format === "blitz60" ? "60s Speed Blitz" : "10 Qs Race"} · Answered ${bState.qIdx} questions`);
+        const fmtLbl = bState.format === "blitz60" ? "60s Speed Blitz" : (bState.format === "sudden" ? "☠️ Sudden Death" : "10 Qs Race");
+        set("bSumSub", `${bState.level}${bState.audioOnly ? " · 🔊 Audio" : ""} · ${fmtLbl} · Answered ${bState.qIdx} questions`);
       }
       set("bSumMeLabel", getMyDisplayName());
       set("bSumOppLabel", bState.oppName);
@@ -36716,12 +36898,18 @@
         bState.role = "host";
         bState.roomCode = code;
         bState.seed = seed;
+        bState.audioOnly = !!document.getElementById("battleAudioOnlyToggle")?.checked;
+        bState.rematchRound = 1;
+        bState.rematchRequested = false;
 
         await fbD.collection(BATTLE_COL).doc(code).set({
           code,
           seed,
           level: bState.level === "ADAPTIVE" ? "N5" : bState.level,
           format: bState.format,
+          audioOnly: !!document.getElementById("battleAudioOnlyToggle")?.checked,
+          rematchRound: 1,
+          rematchBy: "",
           status: "waiting",
           hostUid: fbA.currentUser.uid,
           hostName: myName,
@@ -36807,6 +36995,9 @@
         bState.seed = d.seed || 123456;
         bState.level = d.level || "N5";
         bState.format = d.format || "race10";
+        bState.audioOnly = !!d.audioOnly;
+        bState.rematchRound = Number(d.rematchRound) || 1;
+        bState.rematchRequested = false;
         bState.oppName = d.hostName || "Host";
 
         attachLiveRoomListener(code);
@@ -36875,8 +37066,14 @@
       btn.addEventListener("click", () => {
         bState.format = btn.dataset.bfmt || "race10";
         document.querySelectorAll("#battleFormatPills .bfmt-pill").forEach(b => {
-          b.className = b === btn ? "bfmt-pill py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "bfmt-pill py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+          b.className = b === btn ? "bfmt-pill py-2 rounded-xl text-[11px] font-extrabold bg-rose-600 text-white" : "bfmt-pill py-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700";
         });
+      });
+    });
+    document.querySelectorAll("#bArenaReactBar .b-react-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const txt = btn.getAttribute("data-breact");
+        if (txt) sendBattleReaction(txt);
       });
     });
     document.querySelectorAll("#battleDiffPills .bdiff-pill").forEach(btn => {
@@ -36891,6 +37088,7 @@
     document.getElementById("battleStartBotBtn")?.addEventListener("click", () => {
       bState.mode = "bot";
       bState.roomCode = null;
+      bState.audioOnly = !!document.getElementById("battleAudioOnlyToggle")?.checked;
       bState.seed = Math.floor(100000 + Math.random() * 899999);
       bState.oppName = bState.botDiff === "pro" ? "⚡ Tanaka-san (Pro)" : (bState.botDiff === "easy" ? "🌱 Tanaka-san (Easy)" : "🤖 Tanaka-san");
       launchCountdownAndStart();
@@ -36925,14 +37123,70 @@
       if (typeof window.checkActiveTestAndGuard === "function") window.checkActiveTestAndGuard();
       else exitBattleToLobby();
     });
+    async function handleLiveRematchClick() {
+      try {
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbD || !bState.roomCode) { exitBattleToLobby(); return; }
+        const ref = fbD.collection(BATTLE_COL).doc(bState.roomCode);
+        const snap = await ref.get();
+        if (!snap.exists) { exitBattleToLobby(); return; }
+        const d = snap.data() || {};
+        const oppRole = bState.role === "host" ? "guest" : "host";
+        if (d.rematchBy === oppRole) {
+          // Both players agreed! Reset room cleanly & start next round!
+          const nextRound = (Number(d.rematchRound) || 1) + 1;
+          const nextSeed = Number(d.rematchSeed) || Math.floor(100000 + Math.random() * 899999);
+          await ref.update({
+            status: "playing",
+            seed: nextSeed,
+            rematchRound: nextRound,
+            rematchBy: "",
+            rematchSeed: 0,
+            hostScore: 0,
+            hostQ: 0,
+            hostDone: false,
+            guestScore: 0,
+            guestQ: 0,
+            guestDone: false,
+            updatedAt: Date.now()
+          });
+        } else {
+          // Request rematch and wait for opponent
+          bState.rematchRequested = true;
+          const newSeed = Math.floor(100000 + Math.random() * 899999);
+          await ref.update({
+            rematchBy: bState.role,
+            rematchSeed: newSeed,
+            updatedAt: Date.now()
+          });
+          startLiveRoomPolling();
+        }
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase2_fail", "Live rematch failed: " + (e?.message || String(e)));
+        }
+        if (typeof showToast === "function") showToast("Could not sync rematch — returning to lobby.");
+        exitBattleToLobby();
+      }
+    }
+
     document.getElementById("battleRematchBtn")?.addEventListener("click", () => {
       if (bState.mode === "bot") {
         bState.seed = Math.floor(100000 + Math.random() * 899999);
         launchCountdownAndStart();
       } else {
-        exitBattleToLobby();
+        handleLiveRematchClick();
       }
     });
+
+    window.__ksBattlePhase2Info = function () {
+      return {
+        liveRematchReady: typeof handleLiveRematchClick === "function" && !!document.getElementById("battleRematchBanner"),
+        reactionsReady: typeof sendBattleReaction === "function" && !!document.getElementById("bArenaReactBar"),
+        comboAndLeadReady: !!document.getElementById("bArenaComboPill") && !!document.getElementById("bArenaLeadAlert"),
+        suddenAndAudioReady: !!document.querySelector('#battleFormatPills [data-bfmt="sudden"]') && !!document.getElementById("battleAudioOnlyToggle")
+      };
+    };
     document.getElementById("battleReturnLobbyBtn")?.addEventListener("click", exitBattleToLobby);
 
     // Clean numeric input/paste for 6-digit Room Code
