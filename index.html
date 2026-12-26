@@ -15104,7 +15104,13 @@
                   }
                 }
               });
-            } catch (err) {}
+            } catch (err) {
+              try {
+                if (typeof window.reportAppHealthError === "function") {
+                  window.reportAppHealthError("sync_error", "Initial cloud sync failed: " + ((err && err.message) ? err.message : String(err || "unknown")));
+                }
+              } catch (_) {}
+            }
             try { localStorage.setItem("nihonify_auth_ok", "1"); } catch (e) {}
             if (window._ksGoogleSignInSafetyTimer) { clearTimeout(window._ksGoogleSignInSafetyTimer); window._ksGoogleSignInSafetyTimer = null; }
             if (typeof resetGoogleBtnUI === "function") resetGoogleBtnUI();
@@ -15166,7 +15172,53 @@
               return;
             }
 
-            await window.initializeVerifiedUserSession(user, false);
+            // First-Boot Cloud Sync Loader (prevents scary 0s/Profile flash on fresh install/cache clear)
+            let _syncOverlayTimer = null;
+            let _syncStartMs = 0;
+            function _hideFirstBootSyncOverlay() {
+              try {
+                if (_syncOverlayTimer) { clearTimeout(_syncOverlayTimer); _syncOverlayTimer = null; }
+                const ov = document.getElementById("ksFirstBootSyncOverlay");
+                if (ov) {
+                  ov.style.opacity = "0";
+                  setTimeout(() => { try { ov.remove(); } catch (_) {} }, 220);
+                }
+              } catch (_) {}
+            }
+            try {
+              const hasCachedProf = !!(localStorage.getItem("nihonify_user_profile_v1") && localStorage.getItem("nihonify_user_profile_v1").length > 10);
+              const localSecs = Number((typeof state !== "undefined" && state && state.totalStudySeconds) || 0);
+              const localHistCount = (typeof state !== "undefined" && state && state.practiceHistory) ? Object.keys(state.practiceHistory).length : 0;
+              if (!hasCachedProf || (localSecs === 0 && localHistCount === 0)) {
+                _syncStartMs = Date.now();
+                if (!document.getElementById("ksFirstBootSyncOverlay")) {
+                  const ov = document.createElement("div");
+                  ov.id = "ksFirstBootSyncOverlay";
+                  ov.style.cssText = "position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(248,249,252,0.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity 0.22s ease;padding:24px;";
+                  ov.innerHTML =
+                    '<div style="background:#ffffff;border:1.5px solid #e0e7ff;border-radius:22px;padding:22px 26px;max-width:310px;width:100%;text-align:center;box-shadow:0 16px 38px rgba(79,70,229,0.14);">' +
+                      '<div style="font-size:30px;line-height:1;margin-bottom:10px;">☁️</div>' +
+                      '<div style="font-weight:800;font-size:15px;color:#312e81;">Syncing your progress...</div>' +
+                      '<div style="font-size:12.5px;color:#64748b;margin-top:5px;line-height:1.45;">Restoring your profile, streak &amp; study history from Cloud</div>' +
+                    '</div>';
+                  document.body.appendChild(ov);
+                }
+                _syncOverlayTimer = setTimeout(() => {
+                  _hideFirstBootSyncOverlay();
+                  try {
+                    if (typeof window.reportAppHealthError === "function") {
+                      window.reportAppHealthError("first_boot_sync_slow", "Initial cloud sync took >10s on empty-cache boot (" + (Date.now() - _syncStartMs) + "ms)");
+                    }
+                  } catch (_) {}
+                }, 10000);
+              }
+            } catch (_) {}
+
+            try {
+              await window.initializeVerifiedUserSession(user, false);
+            } finally {
+              _hideFirstBootSyncOverlay();
+            }
           });
 
           window.refreshVipFromFirestore = async function(showFeedback) {
@@ -28713,8 +28765,61 @@
         }
       }
 
-      function showNativeUpdateBanner(installedVersion) {
+      function compareSemver(a, b) {
+        const pa = String(a || "0").replace(/[^0-9.]/g, "").split(".").map(n => parseInt(n, 10) || 0);
+        const pb = String(b || "0").replace(/[^0-9.]/g, "").split(".").map(n => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length, 3);
+        for (let i = 0; i < len; i++) {
+          const na = pa[i] || 0;
+          const nb = pb[i] || 0;
+          if (na < nb) return -1;
+          if (na > nb) return 1;
+        }
+        return 0;
+      }
+
+      function reportUpdateWatchdog(cat, msg, extra) {
+        function sendNow() {
+          try {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError(cat, msg, extra || "");
+            }
+          } catch (_) {}
+        }
+        try {
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          if (fbA && fbA.currentUser) {
+            sendNow();
+          } else {
+            // Wait briefly for Firebase Auth to hydrate on cold boot so Watchdog attaches real Name (email)
+            setTimeout(sendNow, 3800);
+          }
+        } catch (_) {
+          setTimeout(sendNow, 3800);
+        }
+      }
+
+      function openDownloadExternally(ev) {
+        try {
+          const capBrowser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+          if (capBrowser && typeof capBrowser.open === "function") {
+            if (ev) ev.preventDefault();
+            capBrowser.open({ url: APK_DOWNLOAD_URL }).catch(() => {
+              window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+            });
+            return;
+          }
+          // Try opening in external browser cleanly
+          const w = window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+          if (w && ev) ev.preventDefault();
+        } catch (_) {}
+      }
+
+      function showNativeUpdateBanner(installedVersion, installedBuild, isPreview) {
         if (document.getElementById("ksNativeUpdateBanner")) return;
+        const verLabel = installedVersion || "older";
+        const buildTag = installedBuild ? (" (build " + installedBuild + ")") : "";
+
         const wrap = document.createElement("div");
         wrap.id = "ksNativeUpdateBanner";
         wrap.setAttribute("role", "dialog");
@@ -28740,7 +28845,7 @@
           '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
             '<div>' +
               '<div style="font-weight:800;font-size:14px;color:#be185d;">🚀 Nihonify Update Available (v' + LATEST_NATIVE_APK_VERSION + ')</div>' +
-              '<div style="font-size:12.5px;line-height:1.45;color:#5c4357;margin-top:3px;">You are on v' + (installedVersion || "older") + '. New in v' + LATEST_NATIVE_APK_VERSION + ': Home Screen Widgets, App Shortcuts, 600+ 1v1 Battle questions &amp; smoother drawing. Your progress stays 100% safe!</div>' +
+              '<div style="font-size:12.5px;line-height:1.45;color:#5c4357;margin-top:3px;">You are on v' + verLabel + '. New in v' + LATEST_NATIVE_APK_VERSION + ': Home Screen Widgets, App Shortcuts, 600+ 1v1 Battle questions &amp; smoother drawing. Your progress stays 100% safe!</div>' +
             '</div>' +
             '<button id="ksUpdCloseBtn" type="button" aria-label="Dismiss" style="border:none;background:transparent;color:#8a6c83;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;">×</button>' +
           '</div>' +
@@ -28751,15 +28856,42 @@
 
         document.body.appendChild(wrap);
 
+        if (!isPreview) {
+          reportUpdateWatchdog(
+            "apk_update_shown",
+            "Update popup shown to v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION,
+            APK_DOWNLOAD_URL
+          );
+        }
+
         function dismissForDay() {
-          try {
-            localStorage.setItem("ks_apk_upd_dismissed_" + LATEST_NATIVE_APK_BUILD, String(Date.now()));
-          } catch (e) {}
+          if (!isPreview) {
+            try {
+              localStorage.setItem("ks_apk_upd_dismissed_" + LATEST_NATIVE_APK_BUILD, String(Date.now()));
+            } catch (e) {}
+            reportUpdateWatchdog(
+              "apk_update_dismissed",
+              "User tapped Later on v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION
+            );
+          }
           wrap.remove();
         }
 
+        const goBtn = document.getElementById("ksUpdGoBtn");
         const closeBtn = document.getElementById("ksUpdCloseBtn");
         const laterBtn = document.getElementById("ksUpdLaterBtn");
+        if (goBtn) {
+          goBtn.addEventListener("click", function (ev) {
+            if (!isPreview) {
+              reportUpdateWatchdog(
+                "apk_update_clicked",
+                "User tapped Update Now on v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION,
+                APK_DOWNLOAD_URL
+              );
+            }
+            openDownloadExternally(ev);
+          });
+        }
         if (closeBtn) closeBtn.addEventListener("click", dismissForDay);
         if (laterBtn) laterBtn.addEventListener("click", dismissForDay);
       }
@@ -28768,21 +28900,27 @@
         if (!isNativeCap()) return;
         try {
           const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-          if (!capApp || typeof capApp.getInfo !== "function") return;
+          if (!capApp || typeof capApp.getInfo !== "function") {
+            reportUpdateWatchdog("apk_update_check_fail", "Capacitor App.getInfo plugin unavailable on native APK.");
+            return;
+          }
           const info = await capApp.getInfo();
           const installedBuild = parseInt(info && info.build, 10) || 0;
-          if (installedBuild > 0 && installedBuild < LATEST_NATIVE_APK_BUILD) {
+          const installedVer = String((info && info.version) || "").trim();
+          const isOlderByBuild = installedBuild > 0 && installedBuild < LATEST_NATIVE_APK_BUILD;
+          const isOlderBySemver = installedVer && compareSemver(installedVer, LATEST_NATIVE_APK_VERSION) < 0;
+          if (isOlderByBuild || isOlderBySemver) {
             const key = "ks_apk_upd_dismissed_" + LATEST_NATIVE_APK_BUILD;
             const lastDismiss = parseInt(localStorage.getItem(key) || "0", 10);
             if (!lastDismiss || (Date.now() - lastDismiss) > 24 * 60 * 60 * 1000) {
-              showNativeUpdateBanner(info && info.version);
+              showNativeUpdateBanner(installedVer, installedBuild, false);
             }
           }
         } catch (e) {
-          try { if (typeof window.reportNihonifyBug === "function") window.reportNihonifyBug("apk_update_check_fail", e); } catch (_) {}
+          reportUpdateWatchdog("apk_update_check_fail", "APK version check error: " + ((e && e.message) ? e.message : String(e || "unknown")));
         }
       }
-      window.previewNihonifyUpdateBanner = function () { showNativeUpdateBanner("8.1.5"); };
+      window.previewNihonifyUpdateBanner = function () { showNativeUpdateBanner("8.1.5", 815, true); };
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", function () {
@@ -32408,7 +32546,12 @@
           auth_error: { label: "LOGIN", cls: "bg-violet-100 text-violet-700" },
           sync_error: { label: "SYNC", cls: "bg-sky-100 text-sky-700" },
           audio_mic: { label: "AUDIO/MIC", cls: "bg-indigo-100 text-indigo-700" },
-          writing_strokes: { label: "WRITING", cls: "bg-orange-100 text-orange-800" }
+          writing_strokes: { label: "WRITING", cls: "bg-orange-100 text-orange-800" },
+          apk_update_shown: { label: "UPD SHOWN", cls: "bg-pink-100 text-pink-700" },
+          apk_update_clicked: { label: "UPD CLICK", cls: "bg-emerald-100 text-emerald-700" },
+          apk_update_dismissed: { label: "UPD LATER", cls: "bg-amber-100 text-amber-800" },
+          apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
+          first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
