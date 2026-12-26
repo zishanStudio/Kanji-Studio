@@ -38552,22 +38552,21 @@ ${shareUrl}`);
         startBtn.addEventListener("click", () => {
           const cfg = getTargetFirstLesson();
           try {
+            if (typeof pushUserNav === "function") pushUserNav();
             if (typeof state !== "undefined") {
               if (cfg.tab === "hiragana") {
-                state.activeTab = "hiragana";
-                state.activeKanjiLevel = "Hiragana";
+                state.activeTab = "Hiragana";
+                state.activeLevel = "Hiragana";
               } else {
                 state.activeTab = "kanji";
                 state.activeKanjiLevel = cfg.level;
+                state.activeLevel = cfg.level;
               }
               state.activeSetIndex = 0;
               state.activeMode = "browse";
             }
-            if (typeof openSetStudy === "function") {
-              openSetStudy(cfg.level, 0);
-            } else if (typeof renderActiveView === "function") {
-              renderActiveView();
-            }
+            if (typeof saveState === "function") saveState();
+            if (typeof renderActiveView === "function") renderActiveView();
           } catch (e) {
             if (typeof window.reportAppHealthError === "function") {
               window.reportAppHealthError("first_day_hero_fail", "First-Day Hero Start button error: " + ((e && e.message) || String(e)));
