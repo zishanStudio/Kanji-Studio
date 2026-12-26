@@ -32799,7 +32799,11 @@
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
           battle_adaptive_fail: { label: "1v1 ADAPT", cls: "bg-rose-100 text-rose-700" },
           battle_phase2_fail: { label: "1v1 LIVE+", cls: "bg-rose-100 text-rose-700" },
-          battle_phase3_fail: { label: "1v1 PRO", cls: "bg-rose-100 text-rose-700" }
+          battle_phase3_fail: { label: "1v1 PRO", cls: "bg-rose-100 text-rose-700" },
+          battle_invite_fail: { label: "1v1 INVITE", cls: "bg-rose-100 text-rose-700" },
+          battle_join_mismatch: { label: "1v1 JOIN", cls: "bg-amber-100 text-amber-800" },
+          friends_ping: { label: "PING", cls: "bg-amber-100 text-amber-800" },
+          friends_sync: { label: "FRIENDS", cls: "bg-sky-100 text-sky-700" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -33193,6 +33197,11 @@
               } catch (e) { return false; }
             })(),
             detail: "Auto-Pair Quick Match + Top-10 Board + H2H + Story PNG Card OK"
+          },
+          {
+            name: "Friends Auto-Presence & 1v1 Invite Bridge",
+            ok: !!(window.__ksFriendsPresencePollActive && typeof window._battleStartChallengeRoom === "function" && document.getElementById("friendLivePingBanner")),
+            detail: "25s Live Online Dot Sync + Ping Fallback + Invite Watchdog OK"
           }
         ];
         box.classList.remove("hidden");
@@ -37404,22 +37413,37 @@
         if (txt) txt.textContent = "🔎 Searching online players... 15s";
 
         const myUid = fbA.currentUser.uid;
-        const now = Date.now();
-        let foundDoc = null;
-        try {
-          const qSnap = await fbD.collection(BATTLE_COL)
-            .where("isQuickMatch", "==", true)
-            .where("status", "==", "waiting")
-            .limit(8)
-            .get();
-          qSnap.forEach(doc => {
-            const d = doc.data() || {};
-            if (!foundDoc && d.hostUid && d.hostUid !== myUid && (now - (Number(d.createdAt) || 0)) < 45000) {
-              foundDoc = { id: doc.id, data: d };
-            }
-          });
-        } catch (_) {}
 
+        // Single-field where("status", "==", "waiting") NEVER requires a Firestore composite index!
+        async function findWaitingQuickMatchRoom(excludeCode) {
+          try {
+            const nowMs = Date.now();
+            const qSnap = await fbD.collection(BATTLE_COL)
+              .where("status", "==", "waiting")
+              .limit(20)
+              .get();
+            const candidates = [];
+            qSnap.forEach(doc => {
+              const d = doc.data() || {};
+              if (doc.id === excludeCode) return;
+              if (!d.isQuickMatch) return;
+              if (!d.hostUid || d.hostUid === myUid) return;
+              const age = nowMs - (Number(d.createdAt) || 0);
+              if (age >= -60000 && age <= 60000) {
+                candidates.push({ id: doc.id, data: d });
+              }
+            });
+            candidates.sort((a, b) => (Number(a.data.createdAt) || 0) - (Number(b.data.createdAt) || 0));
+            return candidates[0] || null;
+          } catch (qErr) {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("battle_phase3_fail", "Quick Match query failed: " + ((qErr && qErr.code ? qErr.code + ": " : "") + ((qErr && qErr.message) || String(qErr))));
+            }
+            return null;
+          }
+        }
+
+        const foundDoc = await findWaitingQuickMatchRoom("");
         if (foundDoc && _qmActive) {
           // Pair immediately as guest!
           _qmActive = false;
@@ -37488,6 +37512,18 @@
           }
           left -= 1;
           if (txt) txt.textContent = `🔎 Searching online players... ${left}s`;
+          // Simultaneous-tap race-condition resolver: re-check every 3s; higher UID joins lower UID's room!
+          if (left > 1 && left % 3 === 0 && _qmActive && !bState.active) {
+            findWaitingQuickMatchRoom(_qmRoomCode).then(async (other) => {
+              if (!other || !_qmActive || bState.active) return;
+              if (String(myUid) > String(other.data.hostUid || "")) {
+                cancelQuickMatch(false);
+                const inp = document.getElementById("battleJoinCodeInput");
+                if (inp) inp.value = other.id;
+                await handleJoinLiveRoom();
+              }
+            }).catch(() => {});
+          }
           if (left <= 0) {
             cancelQuickMatch(false);
             if (typeof showToast === "function") showToast("🤖 No online opponent right now — launching Smart Tanaka-san!");
@@ -37773,13 +37809,24 @@
 
     window._battleStartChallengeRoom = async function () {
       try {
+        bState.roomCode = "";
         if (typeof state !== "undefined") state.activeTab = "battle";
         if (typeof renderActiveView === "function") renderActiveView();
         showPanel("battleLobbyPanel");
-        switchLobbyTab("friend");
+        switchLobbyTab("create");
+        const adaptPill = document.querySelector('#battleLevelPills [data-blvl="ADAPTIVE"]');
+        if (adaptPill) adaptPill.classList.add("hidden");
+        if (bState.level === "ADAPTIVE") bState.level = "N5";
+        if (typeof syncBattleLevelPillUI === "function") syncBattleLevelPillUI();
         await handleCreateLiveRoom();
+        if (!bState.roomCode && typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_invite_fail", "_battleStartChallengeRoom finished with empty roomCode (check auth/network/Firestore rules).");
+        }
         return bState.roomCode || "";
       } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_invite_fail", "_battleStartChallengeRoom threw: " + ((e && e.message) || String(e)));
+        }
         return "";
       }
     };
@@ -39575,14 +39622,24 @@
 
       async function sendFriendBattleChallenge(toUid, toName) {
         const { db, user } = getFb();
-        if (!db || !user) return;
+        if (!db || !user || !toUid) {
+          if (typeof showToast === "function") showToast("⚠️ Sign in & stay online to send a 1v1 Battle invite.");
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_invite_fail", `Battle invite blocked before send (db=${!!db}, user=${!!user}, toUid=${!!toUid}, target=${toName || "?"})`);
+          }
+          return;
+        }
         window.closeNihonifyFriendsModal();
         if (typeof window._battleStartChallengeRoom !== "function") {
-          if (typeof showToast === "function") showToast("Opening 1v1 Battle...");
+          if (typeof showToast === "function") showToast("⚠️ 1v1 Battle module unavailable.");
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_invite_fail", "_battleStartChallengeRoom missing when inviting " + toName);
+          }
           return;
         }
         const roomCode = await window._battleStartChallengeRoom();
         if (!roomCode) {
+          if (typeof showToast === "function") showToast("❌ Could not create Battle Room. Check internet & try again.");
           if (typeof window.reportAppHealthError === "function") {
             window.reportAppHealthError("battle_invite_fail", "1-Tap Friend Battle failed to create roomCode for " + toName);
           }
@@ -39596,14 +39653,16 @@
             fromName: myInfo.name,
             fromAvatar: myInfo.avatarId,
             toUid: toUid,
-            roomCode: roomCode,
+            roomCode: String(roomCode),
             createdAtMs: Date.now(),
             seen: false
           });
           if (typeof showToast === "function") showToast(`⚔️ Live 1v1 Battle invite sent to ${toName}! (Room ${roomCode})`);
         } catch (e) {
+          const errDetail = (e && e.code ? (e.code + ": ") : "") + ((e && e.message) || String(e));
+          if (typeof showToast === "function") showToast("❌ Battle invite failed to send (" + (e && e.code ? e.code : "network/rules") + "). Share code " + roomCode + " manually!");
           if (typeof window.reportAppHealthError === "function") {
-            window.reportAppHealthError("battle_invite_fail", "Failed to send friendPings battle invite: " + ((e && e.message) || String(e)));
+            window.reportAppHealthError("battle_invite_fail", `friendPings.add failed for ${toName} (Room ${roomCode}): ${errDetail}`);
           }
         }
       }
@@ -39716,28 +39775,79 @@
             });
         } catch (e) {}
 
+        function processIncomingPingDocs(docs) {
+          const now = Date.now();
+          const fresh = [];
+          docs.forEach((p) => {
+            if (!p || p.seen) return;
+            const ageMs = now - (Number(p.createdAtMs) || 0);
+            // Allow +-60s device clock skew so invites between two phones never get dropped
+            if (p.type === "battle" && ageMs >= -60000 && ageMs <= 180000) fresh.push(p);
+            else if (p.type === "nudge" && ageMs >= -60000 && ageMs <= 86400000) fresh.push(p);
+          });
+          fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          if (fresh.length) {
+            const top = fresh[0];
+            if (!fActivePing || fActivePing.id !== top.id) {
+              showLivePingBanner(top);
+            }
+          }
+        }
+
         // Real-time listener for Live Pings (Battle Invites + Nudges)
         try {
           fPingUnsub = db.collection("friendPings")
             .where("toUid", "==", user.uid)
             .onSnapshot((snap) => {
-              const now = Date.now();
-              const fresh = [];
-              snap.forEach((d) => {
-                const p = Object.assign({ id: d.id }, d.data() || {});
-                if (p.seen) return;
-                const ageMs = now - (Number(p.createdAtMs) || 0);
-                if (p.type === "battle" && ageMs <= 120000) fresh.push(p);
-                else if (p.type === "nudge" && ageMs <= 86400000) fresh.push(p);
-              });
-              fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-              if (fresh.length) showLivePingBanner(fresh[0]);
+              const docs = [];
+              snap.forEach((d) => docs.push(Object.assign({ id: d.id }, d.data() || {})));
+              processIncomingPingDocs(docs);
             }, (err) => {
               if (typeof window.reportAppHealthError === "function") {
                 window.reportAppHealthError("friends_ping", "friendPings listener error: " + ((err && err.message) || String(err)));
               }
             });
         } catch (e) {}
+
+        // Auto-Poll Friend Online Presence & Pending Battle Invites every 25s (fixes Admin/Demo online dot not updating until modal opens!)
+        if (window._ksFriendsPresenceInterval) {
+          clearInterval(window._ksFriendsPresenceInterval);
+          window._ksFriendsPresenceInterval = null;
+        }
+        let _presenceTickCount = 0;
+        async function runBackgroundFriendsPresenceSync() {
+          try {
+            if (document.hidden || !fMyUid) return;
+            _presenceTickCount += 1;
+            const uids = getAcceptedFriendUids();
+            if (uids.length) {
+              await fetchFriendProfilesByUids(uids);
+              updateBadgesAndDots();
+              const modal = document.getElementById("nihonifyFriendsModal");
+              if (modal && !modal.classList.contains("hidden")) renderFriendsUI();
+            }
+            // Refresh my own online timestamp every ~75s (every 3rd tick)
+            if (_presenceTickCount % 3 === 0 && typeof window.syncMyFriendProfile === "function") {
+              window.syncMyFriendProfile();
+            }
+            // Fallback ping check in case Android WebView paused onSnapshot socket
+            const { db: liveDb, user: liveU } = getFb();
+            if (liveDb && liveU) {
+              const pSnap = await liveDb.collection("friendPings").where("toUid", "==", liveU.uid).limit(10).get();
+              const pDocs = [];
+              pSnap.forEach((d) => pDocs.push(Object.assign({ id: d.id }, d.data() || {})));
+              processIncomingPingDocs(pDocs);
+            }
+          } catch (_) {}
+        }
+        window._ksFriendsPresenceInterval = setInterval(runBackgroundFriendsPresenceSync, 25000);
+        window.__ksFriendsPresencePollActive = true;
+        if (!window._ksFriendsVisHooked) {
+          window._ksFriendsVisHooked = true;
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && fMyUid) setTimeout(runBackgroundFriendsPresenceSync, 400);
+          });
+        }
 
         // Resume any ?addfriend=NH-XXXX deep-link after login
         if (fPendingAddCode) {
