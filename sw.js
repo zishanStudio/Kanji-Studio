@@ -1,8 +1,8 @@
-// Nihonify Service Worker v9.8 (Instant No-Cache HTML Updates + Offline Fallback + APK Bypass)
+// Nihonify Service Worker v9.9 (Instant No-Cache HTML Updates + Offline Fallback + APK Bypass)
 // Bypasses GitHub Pages 10-min HTTP disk cache on HTML navigations so every push shows immediately!
 
-const CACHE_NAME = "nihonify-v9.8";
-const RUNTIME_CACHE = "nihonify-runtime-v9.8";
+const CACHE_NAME = "nihonify-v9.9";
+const RUNTIME_CACHE = "nihonify-runtime-v9.9";
 const NAV_NETWORK_TIMEOUT_MS = 8000;
 
 const CORE_ASSETS = [

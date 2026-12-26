@@ -2194,7 +2194,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Privacy &amp; Terms</h3>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.1.5</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">v8.2.0</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Data privacy, security &amp; fair usage terms</p>
             </div>
@@ -2206,7 +2206,7 @@
         <div id="settingsOfficialNoticeCard" class="bg-emerald-50/80 rounded-3xl border border-emerald-200 p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-xs font-extrabold text-emerald-900">✅ Official Support &amp; Bug Report</div>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.1.5 · Official</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">v8.2.0 · Official</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">
             If you detect any <strong>bug or wrong concept</strong> anywhere in the app, you <strong>must</strong> message the Admin on Instagram (with a short screen-recording video if possible). Your reported bug will be <strong>fixed in your name</strong>, and the Admin will personally report back to you once it is fixed so you can test it!
@@ -4586,7 +4586,7 @@
   </main>
 
   <footer id="appFooter" class="py-4 pb-20 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-6 space-y-1">
-    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.1.5</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
+    <div>Nihonify (<span class="kanji-font">漢字学習</span>) · <span class="ks-footer-ver font-semibold text-indigo-500">v8.2.0</span> · Created by <span class="ks-footer-author font-semibold text-slate-700">Nihonify Official Team</span></div>
     <div>
       <button id="footerPrivacyBtn" type="button" class="text-[11px] font-semibold text-indigo-500 hover:underline">Privacy Policy</button>
       <span class="mx-1.5 text-slate-300">·</span>
@@ -5588,7 +5588,7 @@
           </div>
         </div>
         <div id="fbBugMetaBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
-          Auto-attached: <strong id="fbBugMetaText">v8.1.5</strong>
+          Auto-attached: <strong id="fbBugMetaText">v8.2.0</strong>
         </div>
         <div>
           <label id="fbMsgLabel" class="block text-[11px] font-extrabold text-slate-700 mb-1">Your message</label>
@@ -5780,7 +5780,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-slate-900">📜 Privacy Policy &amp; Terms</h3>
-          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.1.5 · Created by Nihonify Official Team</p>
+          <p class="text-[11px] text-slate-500">Nihonify (漢字学習) · v8.2.0 · Created by Nihonify Official Team</p>
         </div>
         <button id="legalModalCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
@@ -8801,7 +8801,25 @@
       const flameIcon = document.getElementById("dgFlameIcon");
       const bestEl = document.getElementById("dgBestStreakText");
       if (streakCount) streakCount.textContent = `${stats.currentStreak}d`;
-      try { if (window.NihonifyWidget && typeof window.NihonifyWidget.updateStreak === "function") window.NihonifyWidget.updateStreak(Number(stats.currentStreak) || 0); } catch (e) {}
+      try {
+        if (window.NihonifyWidget) {
+          const stVal = Number(stats.currentStreak) || 0;
+          if (typeof window.NihonifyWidget.updateStats === "function") {
+            let sCnt = 0, kCnt = 0;
+            try {
+              const pr = (typeof state !== "undefined" && state && state.progress) ? state.progress : {};
+              Object.values(pr).forEach((v) => { if (v === "seen" || v === "known") sCnt++; if (v === "known") kCnt++; });
+            } catch (_) {}
+            window.NihonifyWidget.updateStats(stVal, sCnt, kCnt);
+          } else if (typeof window.NihonifyWidget.updateStreak === "function") {
+            window.NihonifyWidget.updateStreak(stVal);
+          }
+        }
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("widget_sync_fail", "Native Widget sync failed: " + ((e && e.message) || String(e)));
+        }
+      }
       if (bestEl) bestEl.textContent = `Best: ${stats.bestStreak}d`;
       if (streakBadge) {
         if (stats.currentStreak > 0) {
@@ -12566,6 +12584,32 @@
       if (mBadge) mBadge.classList.add("hidden");
     }
 
+    const _preDecodedMascotUrls = new Set();
+    window.__ksLastStroke60fpsReady = true;
+    function preDecodeActiveMascotPoses() {
+      try {
+        const charObj = getActiveMascotObj();
+        const urls = [];
+        if (charObj && charObj.id === "hana" && CHIBI_MASCOT) {
+          ["best", "good", "bad"].forEach((t) => { if (Array.isArray(CHIBI_MASCOT[t])) urls.push(...CHIBI_MASCOT[t]); });
+        } else if (charObj && (charObj.wcPoses || charObj.poses)) {
+          const p = charObj.wcPoses || charObj.poses;
+          Object.values(p).forEach((u) => { if (u) urls.push(u); });
+        } else if (charObj && charObj.img) {
+          urls.push(charObj.img);
+        }
+        urls.forEach((u) => {
+          if (!u || _preDecodedMascotUrls.has(u)) return;
+          _preDecodedMascotUrls.add(u);
+          const im = new Image();
+          im.decoding = "async";
+          im.src = u;
+          if (typeof im.decode === "function") im.decode().catch(() => {});
+        });
+      } catch (e) {}
+    }
+    window.preDecodeActiveMascotPoses = preDecodeActiveMascotPoses;
+
     function showWritingMascot(tier, startIdx, temporaryMs) {
       clearTimeout(_wcMascotSwapTimer);
       clearTimeout(_wcMascotHideTimer);
@@ -12595,14 +12639,18 @@
       const fIdx = (startIdx || 0) % frames.length;
       const sIdx = (fIdx + 1) % frames.length;
 
-      mImg.src = frames[fIdx];
+      mImg.decoding = "async";
+      if (mImg.src !== frames[fIdx]) mImg.src = frames[fIdx];
+      // v8.2.0 60fps Fix: Avoid synchronous forced layout reflow (void offsetWidth) on final stroke!
       mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom";
-      void mImg.offsetWidth;
-      mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom " + meta.anim;
-
       mPill.textContent = lines[firstIdx];
       mPill.className = "-mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-sm kanji-font max-w-[148px] truncate " + meta.cls;
       mBadge.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom " + meta.anim;
+        });
+      });
 
       if (!temporaryMs && frames.length > 1) {
         _wcMascotSwapTimer = setTimeout(() => {
@@ -12669,28 +12717,43 @@
       const chosenEmoji = EMOJI_SETS[tier][idx];
 
       const emojiEl = document.getElementById("wcEmojiBadge");
-      if (state.writingMascot === "emoji") {
-        hideWritingMascot();
-        if (emojiEl) {
-          emojiEl.textContent = chosenEmoji;
-          emojiEl.classList.remove("hidden");
-        }
-      } else {
-        if (emojiEl) emojiEl.classList.add("hidden");
-        showWritingMascot(tier, idx, 0);
-      }
-
-      wcSessionWritings++;
-      const wKey = state.activeSetKey || state.activeSetLabel;
-      if (!state.writingStats[wKey]) state.writingStats[wKey] = { lastStudied: 0, writings: 0, correctStrokes: 0, wrongStrokes: 0 };
-      state.writingStats[wKey].writings += 1;
-      state.writingStats[wKey].lastStudied = Date.now();
-      recordPracticeAndAutoStar(k.char, "write");
-      recordSrsResult(k.char, (window._wcCharWrong || 0) < 2 && !(window._wcCharHint));
+      const snapChar = k.char;
+      const snapGoodSrs = (window._wcCharWrong || 0) < 2 && !(window._wcCharHint);
       window._wcCharWrong = 0;
       window._wcCharHint = false;
-      bumpTodayActivity();
-      saveState();
+      wcSessionWritings++;
+
+      // v8.2.0 60fps Fix: Let the 210ms final stroke morph finish smoothly before mascot bounce & localStorage save!
+      setTimeout(() => {
+        if (state.writingMascot === "emoji") {
+          hideWritingMascot();
+          if (emojiEl) {
+            emojiEl.textContent = chosenEmoji;
+            emojiEl.classList.remove("hidden");
+          }
+        } else {
+          if (emojiEl) emojiEl.classList.add("hidden");
+          showWritingMascot(tier, idx, 0);
+        }
+      }, 120);
+
+      setTimeout(() => {
+        const t0 = performance.now();
+        try {
+          const wKey = state.activeSetKey || state.activeSetLabel;
+          if (!state.writingStats[wKey]) state.writingStats[wKey] = { lastStudied: 0, writings: 0, correctStrokes: 0, wrongStrokes: 0 };
+          state.writingStats[wKey].writings += 1;
+          state.writingStats[wKey].lastStudied = Date.now();
+          recordPracticeAndAutoStar(snapChar, "write");
+          recordSrsResult(snapChar, snapGoodSrs);
+          bumpTodayActivity();
+          saveState();
+        } catch (e) {}
+        const dt = Math.round(performance.now() - t0);
+        if (dt > 140 && typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("stroke_perf_lag", `Final stroke persistence took ${dt}ms on ${snapChar}`);
+        }
+      }, 225);
       clearTimeout(window._wcAutoTimer);
       window._wcAutoTimer = setTimeout(() => {
         if (state.activeMode === "writing") {
@@ -13126,9 +13189,10 @@
         });
       }
       let wcCorrect = 0, wcWrong = 0, wcHints = 0;
-      wcPad = initDrawingCanvas("wcCanvas", "wcUndoBtn", "wcClearBtn", "wcStrokeStatus", "wcPadHintBtn", null, handleWritingComplete, (ev) => {
+      wcPad = initDrawingCanvas("wcCanvas", "wcUndoBtn", "wcClearBtn", "wcStrokeStatus", "wcPadHintBtn", null, handleWritingComplete, (ev, curCnt, totCnt) => {
         const wKey = state.activeSetKey || state.activeSetLabel;
         if (!state.writingStats[wKey]) state.writingStats[wKey] = { lastStudied: Date.now(), writings: 0, correctStrokes: 0, wrongStrokes: 0 };
+        const isFinalStroke = (ev === "correct" && totCnt > 0 && curCnt >= totCnt);
         if (ev === "correct") {
           hideWritingMascot();
           wcCorrect++;
@@ -13149,7 +13213,10 @@
           window._wcCharHint = true;
           document.getElementById("wcHintCount").textContent = wcHints;
         }
-        saveState();
+        // On final stroke, handleWritingComplete saves right after the 210ms morph animation (no double synchronous save!)
+        if (!isFinalStroke) {
+          saveState();
+        }
       });
 
       document.getElementById("wcPreBackBtn").addEventListener("click", () => {
@@ -13192,6 +13259,7 @@
       window.showWritingSummary = showWritingSummary;
 
       function startWritingSessionFresh() {
+        preDecodeActiveMascotPoses();
         pushUserNav();
         clearTimeout(window._wcAutoTimer);
         wcCorrect = 0; wcWrong = 0; wcHints = 0; wcSessionWritings = 0;
@@ -14191,9 +14259,9 @@
         } catch (_) {}
         const ua = String(navigator.userAgent || "");
         const os = /android/i.test(ua) ? "Android" : (/iphone|ipad|ipod/i.test(ua) ? "iOS" : "Desktop");
-        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.1.5" };
-        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.1.5" };
-        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.1.5" };
+        if (isCapNative) return { code: "android_apk", label: "📱 Android APK", shortLabel: "📱 APK", os, appVersion: "8.2.0" };
+        if (isStandalonePwa) return { code: "pwa_installed", label: "📲 Installed PWA", shortLabel: "📲 PWA", os, appVersion: "8.2.0" };
+        return { code: "web_browser", label: "🌐 Web Browser", shortLabel: "🌐 Web", os, appVersion: "8.2.0" };
       }
       window.getNihonifyPlatformInfo = getNihonifyPlatformInfo;
 
@@ -15970,8 +16038,8 @@
         if (code === "android_apk") {
           const bld = Number(u && u.nativeApkBuild) || 0;
           const ver = String((u && u.nativeApkVersion) || "").trim();
-          if (bld >= 815 || ver === "8.1.5") {
-            return { code, short: `📱 APK v${ver || "8.1.5"} ✅`, full: `📱 Android APK v${ver || "8.1.5"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
+          if (bld >= 820 || ver === "8.2.0") {
+            return { code, short: `📱 APK v${ver || "8.2.0"} ✅`, full: `📱 Android APK v${ver || "8.2.0"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
           }
           if (bld > 0 || ver) {
             return { code, short: `📱 APK v${ver || "8.0.0"} ⚠️`, full: `📱 Android APK v${ver || "8.0.0"} (Needs Update)`, cls: "bg-amber-100 text-amber-800 border border-amber-300" };
@@ -17446,7 +17514,7 @@
         if (bugTxt) {
           const plat = typeof window.getNihonifyPlatformInfo === "function" ? window.getNihonifyPlatformInfo().label : "Web";
           const scr = typeof window.getNihonifyCurrentActivity === "function" ? window.getNihonifyCurrentActivity() : "App";
-          bugTxt.textContent = `${plat} · ${scr} · v8.1.5`;
+          bugTxt.textContent = `${plat} · ${scr} · v8.2.0`;
         }
         if (msgInp) msgInp.placeholder = isBug ? "Describe the bug and steps to reproduce..." : "Share what you liked or what we should improve...";
         if (subBtn) {
@@ -18478,7 +18546,7 @@
         if (titleEl) {
           titleEl.innerHTML = aboutActiveFolder === "jp"
             ? `About Japanese <span class="kanji-font text-rose-600">日本語ガイド</span>`
-            : `About Nihonify <span class="kanji-font text-indigo-600">v8.1.5</span>`;
+            : `About Nihonify <span class="kanji-font text-indigo-600">v8.2.0</span>`;
         }
         if (subEl) {
           if (aboutActiveFolder === "jp") {
@@ -18677,9 +18745,10 @@
             <!-- 6. Latest Updates (v6.1) -->
             <div class="bg-indigo-50/70 rounded-3xl border border-indigo-200 p-4 sm:p-5 space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                🆕 ${hi ? "Latest Updates · वर्ज़न v8.1.5 में नया क्या है?" : "Latest Updates · Latest 2 Updates (v8.1.5)"}
+                🆕 ${hi ? "Latest Updates · वर्ज़न v8.2.0 में नया क्या है?" : "Latest Updates · Latest Updates (v8.2.0)"}
               </div>
               <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside font-medium">
+                <li><strong>v8.2.0:</strong> ${hi ? "Friends &amp; Study Squad (20 फ्रेंड्स, ऑनलाइन/ऑफलाइन स्टेटस, 1-Tap 1v1 Battle Invite व Nudge), 60fps Last-Stroke Fix, अपग्रेडेड Home Screen Widget (Word + Streak + Stars), App Icon Long-Press Shortcuts और Multi-User Auto Watchdog!" : "Friends &amp; Study Squad (20 friends, live/offline presence, 1-tap 1v1 Battle invites &amp; nudges), 60fps Last-Stroke Fix, upgraded Home Screen Widget (Word + Streak + Stars), Android App Icon Long-Press Shortcuts &amp; Multi-User Auto Watchdog!"}</li>
                 <li><strong>v8.1.5:</strong> ${hi ? "1v1 Friend Battle Share Link Auto-Join (WhatsApp/Chrome से सीधे Battle Room में जुड़ें), Host Background Sync Auto-Recovery और Live Score Polling फिक्स!" : "1v1 Friend Battle Share Link Auto-Join (instant room launch from WhatsApp/Chrome), Host Background Sync Auto-Recovery &amp; Live Score Fallback Polling fix!"}</li>
                 <li><strong>v8.1.4:</strong> ${hi ? "नया Android Home Screen Widget (Word of the Day + Live Streak), 1v1 Friend Battle Deep Linking (nihonify://), Verb Conjugation Gym, Japan Roleplay, Anime Slang, Pitch Accent Graph, Japan Map Journey, Sentence Breakdown Tool और Clean Homepage + Drawer!" : "New Android Home Screen Widget (Word of the Day + Live Streak), 1v1 Friend Battle Deep Linking (nihonify://), Verb Conjugation Gym, Japan Roleplay, Anime Slang, Pitch Accent Graph, Japan Map Journey, Sentence Breakdown Tool &amp; Clean Homepage + Drawer!"}</li>
                 <li><strong>v8.1.3:</strong> ${hi ? "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) में Live Word-by-Word Karaoke Highlighting, नया गोल App Icon व Splash Screen फिक्स और तेज़ Offline/Online अपडेट!" : "Full-Screen Focus Quiz Mode (Vocabulary, Grammar, Phrases, Radicals), JLPT Listening (聴解) Live Word-by-Word Karaoke Highlighting, New Rounded App Icon &amp; Splash Screen Fix, plus faster Online/Offline updates!"}</li>
@@ -27102,30 +27171,97 @@
   })();
   </script>
 
-    <!-- NIHONIFY_PWA_SHORTCUT_HANDLER -->
+    <!-- NIHONIFY_PWA_AND_NATIVE_SHORTCUT_HANDLER (v8.2.0) -->
   <script>
-  (function handlePwaShortcutLaunch() {
-    try {
-      const params = new URLSearchParams(window.location.search || "");
-      const sc = params.get("shortcut");
-      if (!sc) return;
-      window.addEventListener("DOMContentLoaded", () => {
-        setTimeout(() => {
-          if (sc === "warmup") {
-            const btn = document.getElementById("homeDailyWarmupBtn");
-            if (btn) btn.click();
-          } else if (sc === "vocab") {
-            const btn = document.getElementById("homeVocabQuizBtn");
-            if (btn) btn.click();
-          } else if (sc === "speedwrite" && typeof window.openSpeedWrite === "function") {
-            window.openSpeedWrite();
-          } else if (sc === "speedwrite") {
-            const btn = document.querySelector('[data-drawer-nav="speedwrite"]');
-            if (btn) btn.click();
+  (function handlePwaAndNativeShortcuts() {
+    let _lastShortcutStamp = 0;
+    let _lastShortcutKey = "";
+
+    function routeShortcutAction(rawSc) {
+      const sc = String(rawSc || "").trim().toLowerCase();
+      if (!sc) return false;
+      const now = Date.now();
+      if (sc === _lastShortcutKey && (now - _lastShortcutStamp) < 1800) return true;
+      _lastShortcutKey = sc;
+      _lastShortcutStamp = now;
+
+      try {
+        if (window.NihonifyWidget && typeof window.NihonifyWidget.clearPendingShortcut === "function") {
+          window.NihonifyWidget.clearPendingShortcut();
+        }
+      } catch (_) {}
+
+      let routed = false;
+      try {
+        if (sc === "warmup") {
+          const btn = document.getElementById("homeDailyWarmupBtn") || document.querySelector('[data-drawer-action="dailywarmup"]');
+          if (btn) { btn.click(); routed = true; }
+          else if (typeof state !== "undefined") { state.activeTab = "warmup"; if (typeof renderActiveView === "function") renderActiveView(); routed = true; }
+        } else if (sc === "progress") {
+          const btn = document.querySelector('[data-drawer-action="practice-tracker"]');
+          if (btn) { btn.click(); routed = true; }
+        } else if (sc === "battle") {
+          const btn = document.querySelector('[data-drawer-action="battle"]');
+          if (btn) { btn.click(); routed = true; }
+          else if (typeof state !== "undefined") { state.activeTab = "battle"; if (typeof renderActiveView === "function") renderActiveView(); routed = true; }
+        } else if (sc === "friends") {
+          if (typeof window.openNihonifyFriendsModal === "function") { window.openNihonifyFriendsModal("friends"); routed = true; }
+          else { const btn = document.getElementById("headerFriendsBtn"); if (btn) { btn.click(); routed = true; } }
+        } else if (sc === "vocab") {
+          const btn = document.getElementById("homeVocabQuizBtn") || document.querySelector('[data-drawer-action="vocabquiz"]');
+          if (btn) { btn.click(); routed = true; }
+        } else if (sc === "speedwrite") {
+          if (typeof window.openSpeedWrite === "function") { window.openSpeedWrite(); routed = true; }
+          else {
+            const btn = document.querySelector('[data-drawer-action="speedwrite"]') || document.querySelector('[data-drawer-nav="speedwrite"]');
+            if (btn) { btn.click(); routed = true; }
           }
-        }, 250);
-      });
-    } catch (_) {}
+        }
+      } catch (err) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("shortcut_route_fail", `Shortcut "${sc}" threw: ` + ((err && err.message) || String(err)));
+        }
+      }
+
+      // Watchdog verification: confirm shortcut actually landed on destination
+      setTimeout(() => {
+        try {
+          if (!routed && typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("shortcut_route_fail", `Shortcut "${sc}" could not find target UI button`);
+          }
+        } catch (_) {}
+      }, 1500);
+      return routed;
+    }
+
+    window.onNativeShortcut = function (rawSc) {
+      if (!rawSc) return;
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", () => setTimeout(() => routeShortcutAction(rawSc), 320), { once: true });
+      } else {
+        setTimeout(() => routeShortcutAction(rawSc), 220);
+      }
+    };
+
+    function pollNativeShortcut() {
+      try {
+        if (window.NihonifyWidget && typeof window.NihonifyWidget.consumePendingShortcut === "function") {
+          const pending = String(window.NihonifyWidget.consumePendingShortcut() || "").trim();
+          if (pending) routeShortcutAction(pending);
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const sc = params.get("shortcut");
+        if (sc) setTimeout(() => routeShortcutAction(sc), 350);
+      } catch (_) {}
+      setTimeout(pollNativeShortcut, 450);
+      setTimeout(pollNativeShortcut, 1600);
+    });
+    window.addEventListener("focus", () => setTimeout(pollNativeShortcut, 250));
   })();
   </script>
 
@@ -28387,6 +28523,9 @@
           return true;
         } catch (e) {
           if (typeof showToast === "function") showToast("Could not update notification schedule.");
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("reminder_schedule_fail", "Daily reminder schedule error: " + ((e && e.message) || String(e)));
+          }
           return false;
         }
       }
@@ -28438,6 +28577,9 @@
               if (typeof showToast === "function") showToast("Test notification coming in 3 seconds!");
             } catch (e) {
               if (typeof showToast === "function") showToast("Could not send test notification.");
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("reminder_schedule_fail", "Test reminder notification failed: " + ((e && e.message) || String(e)));
+              }
             }
           });
         }
@@ -28560,7 +28702,7 @@
   <script>
     (function () {
       const LATEST_NATIVE_APK_BUILD = 812; // Bump this when releasing a newer Native APK (matches versionCode in build-apk.yml)
-      const LATEST_NATIVE_APK_VERSION = "8.1.5";
+      const LATEST_NATIVE_APK_VERSION = "8.2.0";
       const APK_DOWNLOAD_URL = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
 
       function isNativeCap() {
@@ -32102,7 +32244,7 @@
 
   <script>
     // =========================================================================
-    // NIHONIFY AUTO BUG WATCHDOG + ADMIN APP HEALTH MONITOR (v8.1.5)
+    // NIHONIFY AUTO BUG WATCHDOG + ADMIN APP HEALTH MONITOR (v8.2.0)
     // =========================================================================
     (function initAppHealthWatchdog() {
       const HEALTH_COL = "app_health_logs";
@@ -32145,7 +32287,7 @@
         try {
           const isCap = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
           const hasNativeG = !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function");
-          return isCap ? (hasNativeG ? "APK v8.1.5+" : "APK Legacy") : "Web/PWA";
+          return isCap ? (hasNativeG ? "APK v8.2.0+" : "APK Legacy") : "Web/PWA";
         } catch (e) {
           return "Web/PWA";
         }
@@ -32192,7 +32334,7 @@
             extra: extra ? String(extra).slice(0, 240) : "",
             lastScreen: getCurrentScreenTag(),
             platform: getPlatformTag(),
-            appVersion: "8.1.5",
+            appVersion: "8.2.0",
             lastUser: userLabel,
             lastUserName: userName,
             lastUserEmail: userEmail,
@@ -32345,7 +32487,7 @@
           card.querySelector(".text-slate-800").textContent = d.message || "Unknown error";
 
           card.querySelector(".hl-copy-btn").addEventListener("click", () => {
-            const report = `[Nihonify Bug Report]\nCategory: ${d.category}\nCount: ${d.count || 1}\nPlatform: ${d.platform || "App"} (v${d.appVersion || "8.1.5"})\nScreen: ${d.lastScreen}\nUser: ${d.lastUser}\nError: ${d.message}`;
+            const report = `[Nihonify Bug Report]\nCategory: ${d.category}\nCount: ${d.count || 1}\nPlatform: ${d.platform || "App"} (v${d.appVersion || "8.2.0"})\nScreen: ${d.lastScreen}\nUser: ${d.lastUser}\nError: ${d.message}`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(report).catch(() => {});
             }
@@ -32458,6 +32600,16 @@
             detail: "0-Seen Hero Card & Modal Back Guard Ready"
           },
           {
+            name: "Last-Stroke 60fps & Mascot Pre-Decode",
+            ok: !!(window.__ksLastStroke60fpsReady && typeof window.preDecodeActiveMascotPoses === "function"),
+            detail: "Zero-Reflow Mascot & Deferred Final Save Active"
+          },
+          {
+            name: "v8.2.0 Shortcuts, Widget & Reminder Bridge",
+            ok: !!(typeof window.onNativeShortcut === "function" && document.getElementById("reminderToggleBtn")),
+            detail: (window.NihonifyWidget ? "Native APK Widget + 4 App Shortcuts Ready" : "Web/PWA Shortcuts & Reminder UI Ready")
+          },
+          {
             name: "Local Storage",
             ok: (() => { try { localStorage.setItem("_ks_chk", "1"); localStorage.removeItem("_ks_chk"); return true; } catch (e) { return false; } })(),
             detail: "Read/Write OK"
@@ -32465,7 +32617,7 @@
           {
             name: "Native APK Bridge",
             ok: !!(window.NihonifyNativeAuth && typeof window.NihonifyNativeAuth.signInWithGoogle === "function"),
-            detail: (window.NihonifyNativeAuth) ? "v8.1.5 Native Google Ready" : "Running in Web/PWA mode"
+            detail: (window.NihonifyNativeAuth) ? "v8.2.0 Native Google Ready" : "Running in Web/PWA mode"
           },
           {
             name: "Back Navigation Guard",
