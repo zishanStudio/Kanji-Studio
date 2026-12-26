@@ -212,21 +212,43 @@ jobs:
                   "        dispatchPendingDeepLink(code);",
                   "    }",
                   "",
+                  "    private void refreshAllNihonifyWidgets() {",
+                  "        Class<?>[] providers = new Class<?>[] {",
+                  "            NihonifyWidgetProvider.class,",
+                  "            NihonifyBarWidgetProvider.class,",
+                  "            NihonifyTileWidgetProvider.class",
+                  "        };",
+                  "        AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);",
+                  "        for (Class<?> cls : providers) {",
+                  "            try {",
+                  "                ComponentName cn = new ComponentName(MainActivity.this, cls);",
+                  "                int[] ids = mgr.getAppWidgetIds(cn);",
+                  "                if (ids != null && ids.length > 0) {",
+                  "                    Intent upd = new Intent(MainActivity.this, cls);",
+                  "                    upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);",
+                  "                    upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);",
+                  "                    sendBroadcast(upd);",
+                  "                }",
+                  "            } catch (Exception ignored) {}",
+                  "        }",
+                  "    }",
+                  "",
                   "    private class NihonifyWidgetBridge {",
                   "        @JavascriptInterface",
                   "        public void updateStreak(final int streak) {",
                   "            try {",
                   '                SharedPreferences prefs = getSharedPreferences("nihonify_widget_prefs", MODE_PRIVATE);',
                   '                prefs.edit().putInt("streak", Math.max(0, streak)).apply();',
-                  "                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);",
-                  "                ComponentName cn = new ComponentName(MainActivity.this, NihonifyWidgetProvider.class);",
-                  "                int[] ids = mgr.getAppWidgetIds(cn);",
-                  "                if (ids != null && ids.length > 0) {",
-                  "                    Intent upd = new Intent(MainActivity.this, NihonifyWidgetProvider.class);",
-                  "                    upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);",
-                  "                    upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);",
-                  "                    sendBroadcast(upd);",
-                  "                }",
+                  "                refreshAllNihonifyWidgets();",
+                  "            } catch (Exception ignored) {}",
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public void updateOnlineFriends(final int count) {",
+                  "            try {",
+                  '                SharedPreferences prefs = getSharedPreferences("nihonify_widget_prefs", MODE_PRIVATE);',
+                  '                prefs.edit().putInt("onlineFriends", Math.max(0, count)).apply();',
+                  "                refreshAllNihonifyWidgets();",
                   "            } catch (Exception ignored) {}",
                   "        }",
                   "",
@@ -246,15 +268,7 @@ jobs:
                   "            try {",
                   '                SharedPreferences prefs = getSharedPreferences("nihonify_widget_prefs", MODE_PRIVATE);',
                   '                prefs.edit().putInt("streak", Math.max(0, streak)).putInt("seen", Math.max(0, seen)).putInt("mastered", Math.max(0, mastered)).apply();',
-                  "                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);",
-                  "                ComponentName cn = new ComponentName(MainActivity.this, NihonifyWidgetProvider.class);",
-                  "                int[] ids = mgr.getAppWidgetIds(cn);",
-                  "                if (ids != null && ids.length > 0) {",
-                  "                    Intent upd = new Intent(MainActivity.this, NihonifyWidgetProvider.class);",
-                  "                    upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);",
-                  "                    upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);",
-                  "                    sendBroadcast(upd);",
-                  "                }",
+                  "                refreshAllNihonifyWidgets();",
                   "            } catch (Exception ignored) {}",
                   "        }",
                   "",
@@ -487,8 +501,10 @@ jobs:
               '        int streak = prefs.getInt("streak", 0);',
               '        int seen = prefs.getInt("seen", 0);',
               '        int mastered = prefs.getInt("mastered", 0);',
+              '        int onlineFriends = prefs.getInt("onlineFriends", 0);',
               '        String streakTxt = streak > 0 ? ("\\uD83D\\uDD25 " + streak + "d Streak") : "\\uD83D\\uDD25 Study Today";',
               '        String starsTxt = "\\u2605 " + seen + " Seen  \\u00B7  \\u2605 " + mastered + " Mastered";',
+              '        String friendsTxt = onlineFriends > 0 ? ("\\uD83D\\uDFE2 " + onlineFriends + (onlineFriends == 1 ? " Friend Online" : " Friends Online")) : "\\uD83D\\uDC65 Study Squad";',
               "        for (int widgetId : appWidgetIds) {",
               "            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_nihonify);",
               "            views.setTextViewText(R.id.widget_kanji, w[0]);",
@@ -496,19 +512,108 @@ jobs:
               "            views.setTextViewText(R.id.widget_meaning, w[2]);",
               "            views.setTextViewText(R.id.widget_streak, streakTxt);",
               "            views.setTextViewText(R.id.widget_stars, starsTxt);",
+              "            views.setTextViewText(R.id.widget_friends, friendsTxt);",
               "            Intent launchIntent = new Intent(context, MainActivity.class);",
               "            launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
-              "            PendingIntent pi = PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);",
+              "            PendingIntent pi = PendingIntent.getActivity(context, 100, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);",
               "            views.setOnClickPendingIntent(R.id.widget_root, pi);",
+              "            Intent wuIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(\"nihonify://shortcut/warmup\"), context, MainActivity.class);",
+              "            wuIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+              "            views.setOnClickPendingIntent(R.id.widget_btn_warmup, PendingIntent.getActivity(context, 101, wuIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
+              "            Intent btIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(\"nihonify://shortcut/battle\"), context, MainActivity.class);",
+              "            btIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+              "            views.setOnClickPendingIntent(R.id.widget_btn_battle, PendingIntent.getActivity(context, 102, btIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
+              "            Intent frIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(\"nihonify://shortcut/friends\"), context, MainActivity.class);",
+              "            frIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+              "            views.setOnClickPendingIntent(R.id.widget_friends, PendingIntent.getActivity(context, 103, frIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
               "            appWidgetManager.updateAppWidget(widgetId, views);",
               "        }",
+              "    }",
+              "    public static String[] getTodayWord() {",
+              "        int dayIdx = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % DAILY_WORDS.length;",
+              "        return DAILY_WORDS[dayIdx];",
               "    }",
               "}",
               ""
           ]
           with open(widget_java_path, "w", encoding="utf-8") as f:
               f.write("\n".join(widget_java_lines))
-          print("Created NihonifyWidgetProvider.java!")
+
+          # Widget #2: 4x1 Compact Streak & Word Bar
+          bar_java_path = "android/app/src/main/java/io/github/zishanstudio/nihonify/NihonifyBarWidgetProvider.java"
+          with open(bar_java_path, "w", encoding="utf-8") as f:
+              f.write("\n".join([
+                  "package io.github.zishanstudio.nihonify;",
+                  "import android.app.PendingIntent;",
+                  "import android.appwidget.AppWidgetManager;",
+                  "import android.appwidget.AppWidgetProvider;",
+                  "import android.content.Context;",
+                  "import android.content.Intent;",
+                  "import android.content.SharedPreferences;",
+                  "import android.net.Uri;",
+                  "import android.widget.RemoteViews;",
+                  "public class NihonifyBarWidgetProvider extends AppWidgetProvider {",
+                  "    @Override",
+                  "    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {",
+                  "        String[] w = NihonifyWidgetProvider.getTodayWord();",
+                  '        SharedPreferences prefs = context.getSharedPreferences("nihonify_widget_prefs", Context.MODE_PRIVATE);',
+                  '        int streak = prefs.getInt("streak", 0);',
+                  '        int onlineFriends = prefs.getInt("onlineFriends", 0);',
+                  '        String streakTxt = streak > 0 ? ("\\uD83D\\uDD25 " + streak + "d") : "\\uD83D\\uDD25 0d";',
+                  '        String rightTxt = onlineFriends > 0 ? ("\\uD83D\\uDFE2 " + onlineFriends + " Online") : "\\u26A1 Study";',
+                  "        for (int widgetId : appWidgetIds) {",
+                  "            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_nihonify_bar);",
+                  "            views.setTextViewText(R.id.bar_kanji, w[0]);",
+                  "            views.setTextViewText(R.id.bar_reading, w[1]);",
+                  "            views.setTextViewText(R.id.bar_streak, streakTxt);",
+                  "            views.setTextViewText(R.id.bar_action, rightTxt);",
+                  "            Intent i = new Intent(context, MainActivity.class);",
+                  "            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+                  "            views.setOnClickPendingIntent(R.id.bar_root, PendingIntent.getActivity(context, 200, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
+                  "            Intent act = new Intent(Intent.ACTION_VIEW, Uri.parse(onlineFriends > 0 ? \"nihonify://shortcut/friends\" : \"nihonify://shortcut/warmup\"), context, MainActivity.class);",
+                  "            act.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+                  "            views.setOnClickPendingIntent(R.id.bar_action, PendingIntent.getActivity(context, 201, act, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
+                  "            appWidgetManager.updateAppWidget(widgetId, views);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+              ]))
+
+          # Widget #3: 2x2 Compact Square Kanji Tile
+          tile_java_path = "android/app/src/main/java/io/github/zishanstudio/nihonify/NihonifyTileWidgetProvider.java"
+          with open(tile_java_path, "w", encoding="utf-8") as f:
+              f.write("\n".join([
+                  "package io.github.zishanstudio.nihonify;",
+                  "import android.app.PendingIntent;",
+                  "import android.appwidget.AppWidgetManager;",
+                  "import android.appwidget.AppWidgetProvider;",
+                  "import android.content.Context;",
+                  "import android.content.Intent;",
+                  "import android.content.SharedPreferences;",
+                  "import android.widget.RemoteViews;",
+                  "public class NihonifyTileWidgetProvider extends AppWidgetProvider {",
+                  "    @Override",
+                  "    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {",
+                  "        String[] w = NihonifyWidgetProvider.getTodayWord();",
+                  '        SharedPreferences prefs = context.getSharedPreferences("nihonify_widget_prefs", Context.MODE_PRIVATE);',
+                  '        int streak = prefs.getInt("streak", 0);',
+                  '        String streakTxt = streak > 0 ? ("\\uD83D\\uDD25 " + streak + "d Streak") : "\\uD83D\\uDD25 Study Today";',
+                  "        for (int widgetId : appWidgetIds) {",
+                  "            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_nihonify_tile);",
+                  "            views.setTextViewText(R.id.tile_kanji, w[0]);",
+                  "            views.setTextViewText(R.id.tile_reading, w[1]);",
+                  "            views.setTextViewText(R.id.tile_streak, streakTxt);",
+                  "            Intent i = new Intent(context, MainActivity.class);",
+                  "            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
+                  "            views.setOnClickPendingIntent(R.id.tile_root, PendingIntent.getActivity(context, 300, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));",
+                  "            appWidgetManager.updateAppWidget(widgetId, views);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+              ]))
+          print("Created 3 Native Widget Providers (4x2 Full, 4x1 Bar, 2x2 Tile)!")
 
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
@@ -588,11 +693,23 @@ jobs:
                   changed_mf = True
               if "NihonifyWidgetProvider" not in mf and "</application>" in mf:
                   widget_receiver = (
-                      '        <receiver android:name=".NihonifyWidgetProvider" android:exported="true" android:label="Nihonify Word of the Day">\n'
+                      '        <receiver android:name=".NihonifyWidgetProvider" android:exported="true" android:label="Word of the Day + Quick Launch (4x2)">\n'
                       '            <intent-filter>\n'
                       '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n'
                       '            </intent-filter>\n'
                       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nihonify_widget_info" />\n'
+                      '        </receiver>\n'
+                      '        <receiver android:name=".NihonifyBarWidgetProvider" android:exported="true" android:label="Streak &amp; Word Bar (4x1)">\n'
+                      '            <intent-filter>\n'
+                      '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n'
+                      '            </intent-filter>\n'
+                      '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nihonify_bar_widget_info" />\n'
+                      '        </receiver>\n'
+                      '        <receiver android:name=".NihonifyTileWidgetProvider" android:exported="true" android:label="Kanji Focus Tile (2x2)">\n'
+                      '            <intent-filter>\n'
+                      '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n'
+                      '            </intent-filter>\n'
+                      '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nihonify_tile_widget_info" />\n'
                       '        </receiver>\n'
                       '    </application>'
                   )
@@ -615,6 +732,32 @@ jobs:
                   '    <stroke android:width="1dp" android:color="#4F46E5" />\n'
                   '</shape>\n'
               )
+          with open("android/app/src/main/res/drawable/widget_pill_bg.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
+                  '    <solid android:color="#2E2A6A" />\n'
+                  '    <corners android:radius="12dp" />\n'
+                  '    <stroke android:width="1dp" android:color="#4338CA" />\n'
+                  '</shape>\n'
+              )
+          with open("android/app/src/main/res/drawable/widget_btn_warmup.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
+                  '    <solid android:color="#059669" />\n'
+                  '    <corners android:radius="12dp" />\n'
+                  '</shape>\n'
+              )
+          with open("android/app/src/main/res/drawable/widget_btn_battle.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
+                  '    <solid android:color="#E11D48" />\n'
+                  '    <corners android:radius="12dp" />\n'
+                  '</shape>\n'
+              )
+          # Widget #1 Layout: Balanced 2-Column 4x2 (Word of the Day LEFT + Streak/Online Friends/Quick Launch RIGHT)
           with open("android/app/src/main/res/layout/widget_nihonify.xml", "w", encoding="utf-8") as f:
               f.write(
                   '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -622,66 +765,275 @@ jobs:
                   '    android:id="@+id/widget_root"\n'
                   '    android:layout_width="match_parent"\n'
                   '    android:layout_height="match_parent"\n'
-                  '    android:orientation="vertical"\n'
-                  '    android:padding="14dp"\n'
+                  '    android:orientation="horizontal"\n'
+                  '    android:padding="12dp"\n'
+                  '    android:gravity="center_vertical"\n'
                   '    android:background="@drawable/widget_bg_nihonify">\n'
                   '    <LinearLayout\n'
-                  '        android:layout_width="match_parent"\n'
-                  '        android:layout_height="wrap_content"\n'
-                  '        android:orientation="horizontal"\n'
-                  '        android:gravity="center_vertical">\n'
+                  '        android:layout_width="0dp"\n'
+                  '        android:layout_height="match_parent"\n'
+                  '        android:layout_weight="1.08"\n'
+                  '        android:orientation="vertical"\n'
+                  '        android:gravity="center_vertical"\n'
+                  '        android:paddingEnd="8dp">\n'
                   '        <TextView\n'
-                  '            android:layout_width="0dp"\n'
+                  '            android:layout_width="wrap_content"\n'
                   '            android:layout_height="wrap_content"\n'
-                  '            android:layout_weight="1"\n'
                   '            android:text="&#x1F338; Nihonify"\n'
                   '            android:textColor="#C7D2FE"\n'
                   '            android:textSize="11sp"\n'
                   '            android:textStyle="bold" />\n'
                   '        <TextView\n'
-                  '            android:id="@+id/widget_streak"\n'
+                  '            android:id="@+id/widget_kanji"\n'
                   '            android:layout_width="wrap_content"\n'
                   '            android:layout_height="wrap_content"\n'
+                  '            android:layout_marginTop="2dp"\n'
+                  '            android:text="&#x685C;"\n'
+                  '            android:textColor="#FFFFFF"\n'
+                  '            android:textSize="32sp"\n'
+                  '            android:textStyle="bold" />\n'
+                  '        <TextView\n'
+                  '            android:id="@+id/widget_reading"\n'
+                  '            android:layout_width="wrap_content"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:text="&#x3055;&#x304F;&#x3089; (sakura)"\n'
+                  '            android:textColor="#A5B4FC"\n'
+                  '            android:textSize="11sp"\n'
+                  '            android:textStyle="bold"\n'
+                  '            android:maxLines="1"\n'
+                  '            android:ellipsize="end" />\n'
+                  '        <TextView\n'
+                  '            android:id="@+id/widget_meaning"\n'
+                  '            android:layout_width="wrap_content"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:layout_marginTop="1dp"\n'
+                  '            android:text="Cherry Blossom &#x00B7; N4"\n'
+                  '            android:textColor="#E2E8F0"\n'
+                  '            android:textSize="11sp"\n'
+                  '            android:maxLines="1"\n'
+                  '            android:ellipsize="end" />\n'
+                  '        <TextView\n'
+                  '            android:id="@+id/widget_stars"\n'
+                  '            android:layout_width="wrap_content"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:layout_marginTop="4dp"\n'
+                  '            android:text="&#x2605; 0 Seen  &#x00B7;  &#x2605; 0 Mastered"\n'
+                  '            android:textColor="#86EFAC"\n'
+                  '            android:textSize="10sp"\n'
+                  '            android:textStyle="bold"\n'
+                  '            android:maxLines="1" />\n'
+                  '    </LinearLayout>\n'
+                  '    <LinearLayout\n'
+                  '        android:layout_width="0dp"\n'
+                  '        android:layout_height="match_parent"\n'
+                  '        android:layout_weight="0.95"\n'
+                  '        android:orientation="vertical"\n'
+                  '        android:gravity="center_vertical">\n'
+                  '        <TextView\n'
+                  '            android:id="@+id/widget_streak"\n'
+                  '            android:layout_width="match_parent"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:paddingLeft="10dp"\n'
+                  '            android:paddingRight="10dp"\n'
+                  '            android:paddingTop="5dp"\n'
+                  '            android:paddingBottom="5dp"\n'
+                  '            android:gravity="center"\n'
+                  '            android:background="@drawable/widget_pill_bg"\n'
                   '            android:text="&#x1F525; Study Today"\n'
                   '            android:textColor="#FCD34D"\n'
                   '            android:textSize="11sp"\n'
                   '            android:textStyle="bold" />\n'
+                  '        <TextView\n'
+                  '            android:id="@+id/widget_friends"\n'
+                  '            android:layout_width="match_parent"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:layout_marginTop="6dp"\n'
+                  '            android:paddingLeft="10dp"\n'
+                  '            android:paddingRight="10dp"\n'
+                  '            android:paddingTop="5dp"\n'
+                  '            android:paddingBottom="5dp"\n'
+                  '            android:gravity="center"\n'
+                  '            android:background="@drawable/widget_pill_bg"\n'
+                  '            android:text="&#x1F465; Study Squad"\n'
+                  '            android:textColor="#6EE7B7"\n'
+                  '            android:textSize="11sp"\n'
+                  '            android:textStyle="bold"\n'
+                  '            android:maxLines="1" />\n'
+                  '        <LinearLayout\n'
+                  '            android:layout_width="match_parent"\n'
+                  '            android:layout_height="wrap_content"\n'
+                  '            android:layout_marginTop="6dp"\n'
+                  '            android:orientation="horizontal">\n'
+                  '            <TextView\n'
+                  '                android:id="@+id/widget_btn_warmup"\n'
+                  '                android:layout_width="0dp"\n'
+                  '                android:layout_height="wrap_content"\n'
+                  '                android:layout_weight="1"\n'
+                  '                android:layout_marginEnd="4dp"\n'
+                  '                android:paddingTop="6dp"\n'
+                  '                android:paddingBottom="6dp"\n'
+                  '                android:gravity="center"\n'
+                  '                android:background="@drawable/widget_btn_warmup"\n'
+                  '                android:text="&#x26A1; Warmup"\n'
+                  '                android:textColor="#FFFFFF"\n'
+                  '                android:textSize="10sp"\n'
+                  '                android:textStyle="bold" />\n'
+                  '            <TextView\n'
+                  '                android:id="@+id/widget_btn_battle"\n'
+                  '                android:layout_width="0dp"\n'
+                  '                android:layout_height="wrap_content"\n'
+                  '                android:layout_weight="1"\n'
+                  '                android:layout_marginStart="4dp"\n'
+                  '                android:paddingTop="6dp"\n'
+                  '                android:paddingBottom="6dp"\n'
+                  '                android:gravity="center"\n'
+                  '                android:background="@drawable/widget_btn_battle"\n'
+                  '                android:text="&#x2694; 1v1"\n'
+                  '                android:textColor="#FFFFFF"\n'
+                  '                android:textSize="10sp"\n'
+                  '                android:textStyle="bold" />\n'
+                  '        </LinearLayout>\n'
                   '    </LinearLayout>\n'
+                  '</LinearLayout>\n'
+              )
+          # Widget #2 Layout: 4x1 Sleek Compact Streak & Word Bar
+          with open("android/app/src/main/res/layout/widget_nihonify_bar.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                  '    android:id="@+id/bar_root"\n'
+                  '    android:layout_width="match_parent"\n'
+                  '    android:layout_height="match_parent"\n'
+                  '    android:orientation="horizontal"\n'
+                  '    android:gravity="center_vertical"\n'
+                  '    android:paddingLeft="14dp"\n'
+                  '    android:paddingRight="12dp"\n'
+                  '    android:paddingTop="8dp"\n'
+                  '    android:paddingBottom="8dp"\n'
+                  '    android:background="@drawable/widget_bg_nihonify">\n'
                   '    <TextView\n'
-                  '        android:id="@+id/widget_kanji"\n'
+                  '        android:id="@+id/bar_kanji"\n'
                   '        android:layout_width="wrap_content"\n'
                   '        android:layout_height="wrap_content"\n'
-                  '        android:layout_marginTop="4dp"\n'
                   '        android:text="&#x685C;"\n'
                   '        android:textColor="#FFFFFF"\n'
-                  '        android:textSize="28sp"\n'
+                  '        android:textSize="22sp"\n'
                   '        android:textStyle="bold" />\n'
                   '    <TextView\n'
-                  '        android:id="@+id/widget_reading"\n'
+                  '        android:id="@+id/bar_reading"\n'
+                  '        android:layout_width="0dp"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:layout_weight="1"\n'
+                  '        android:layout_marginStart="8dp"\n'
+                  '        android:text="&#x3055;&#x304F;&#x3089; (sakura)"\n'
+                  '        android:textColor="#C7D2FE"\n'
+                  '        android:textSize="12sp"\n'
+                  '        android:textStyle="bold"\n'
+                  '        android:maxLines="1"\n'
+                  '        android:ellipsize="end" />\n'
+                  '    <TextView\n'
+                  '        android:id="@+id/bar_streak"\n'
+                  '        android:layout_width="wrap_content"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:layout_marginEnd="8dp"\n'
+                  '        android:text="&#x1F525; 0d"\n'
+                  '        android:textColor="#FCD34D"\n'
+                  '        android:textSize="12sp"\n'
+                  '        android:textStyle="bold" />\n'
+                  '    <TextView\n'
+                  '        android:id="@+id/bar_action"\n'
+                  '        android:layout_width="wrap_content"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:paddingLeft="10dp"\n'
+                  '        android:paddingRight="10dp"\n'
+                  '        android:paddingTop="6dp"\n'
+                  '        android:paddingBottom="6dp"\n'
+                  '        android:background="@drawable/widget_btn_warmup"\n'
+                  '        android:text="&#x26A1; Study"\n'
+                  '        android:textColor="#FFFFFF"\n'
+                  '        android:textSize="11sp"\n'
+                  '        android:textStyle="bold" />\n'
+                  '</LinearLayout>\n'
+              )
+          # Widget #3 Layout: 2x2 Compact Square Kanji Focus Tile
+          with open("android/app/src/main/res/layout/widget_nihonify_tile.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                  '    android:id="@+id/tile_root"\n'
+                  '    android:layout_width="match_parent"\n'
+                  '    android:layout_height="match_parent"\n'
+                  '    android:orientation="vertical"\n'
+                  '    android:gravity="center"\n'
+                  '    android:padding="10dp"\n'
+                  '    android:background="@drawable/widget_bg_nihonify">\n'
+                  '    <TextView\n'
+                  '        android:layout_width="wrap_content"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:text="&#x1F338; Nihonify"\n'
+                  '        android:textColor="#C7D2FE"\n'
+                  '        android:textSize="10sp"\n'
+                  '        android:textStyle="bold" />\n'
+                  '    <TextView\n'
+                  '        android:id="@+id/tile_kanji"\n'
+                  '        android:layout_width="wrap_content"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:layout_marginTop="2dp"\n'
+                  '        android:text="&#x685C;"\n'
+                  '        android:textColor="#FFFFFF"\n'
+                  '        android:textSize="34sp"\n'
+                  '        android:textStyle="bold" />\n'
+                  '    <TextView\n'
+                  '        android:id="@+id/tile_reading"\n'
                   '        android:layout_width="wrap_content"\n'
                   '        android:layout_height="wrap_content"\n'
                   '        android:text="&#x3055;&#x304F;&#x3089; (sakura)"\n'
                   '        android:textColor="#A5B4FC"\n'
-                  '        android:textSize="12sp"\n'
-                  '        android:textStyle="bold" />\n'
+                  '        android:textSize="11sp"\n'
+                  '        android:textStyle="bold"\n'
+                  '        android:maxLines="1"\n'
+                  '        android:ellipsize="end" />\n'
                   '    <TextView\n'
-                  '        android:id="@+id/widget_meaning"\n'
+                  '        android:id="@+id/tile_streak"\n'
                   '        android:layout_width="wrap_content"\n'
                   '        android:layout_height="wrap_content"\n'
-                  '        android:layout_marginTop="2dp"\n'
-                  '        android:text="Cherry Blossom &#x00B7; N4"\n'
-                  '        android:textColor="#E2E8F0"\n'
-                  '        android:textSize="12sp" />\n'
-                  '    <TextView\n'
-                  '        android:id="@+id/widget_stars"\n'
-                  '        android:layout_width="wrap_content"\n'
-                  '        android:layout_height="wrap_content"\n'
-                  '        android:layout_marginTop="4dp"\n'
-                  '        android:text="&#x2605; 0 Seen  &#x00B7;  &#x2605; 0 Mastered"\n'
-                  '        android:textColor="#86EFAC"\n'
+                  '        android:layout_marginTop="5dp"\n'
+                  '        android:paddingLeft="8dp"\n'
+                  '        android:paddingRight="8dp"\n'
+                  '        android:paddingTop="3dp"\n'
+                  '        android:paddingBottom="3dp"\n'
+                  '        android:background="@drawable/widget_pill_bg"\n'
+                  '        android:text="&#x1F525; Study Today"\n'
+                  '        android:textColor="#FCD34D"\n'
                   '        android:textSize="10sp"\n'
                   '        android:textStyle="bold" />\n'
                   '</LinearLayout>\n'
+              )
+          with open("android/app/src/main/res/xml/nihonify_bar_widget_info.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                  '    android:minWidth="250dp"\n'
+                  '    android:minHeight="48dp"\n'
+                  '    android:targetCellWidth="4"\n'
+                  '    android:targetCellHeight="1"\n'
+                  '    android:updatePeriodMillis="21600000"\n'
+                  '    android:initialLayout="@layout/widget_nihonify_bar"\n'
+                  '    android:resizeMode="horizontal"\n'
+                  '    android:widgetCategory="home_screen" />\n'
+              )
+          with open("android/app/src/main/res/xml/nihonify_tile_widget_info.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                  '    android:minWidth="110dp"\n'
+                  '    android:minHeight="110dp"\n'
+                  '    android:targetCellWidth="2"\n'
+                  '    android:targetCellHeight="2"\n'
+                  '    android:updatePeriodMillis="21600000"\n'
+                  '    android:initialLayout="@layout/widget_nihonify_tile"\n'
+                  '    android:resizeMode="horizontal|vertical"\n'
+                  '    android:widgetCategory="home_screen" />\n'
               )
           with open("android/app/src/main/res/xml/nihonify_widget_info.xml", "w", encoding="utf-8") as f:
               f.write(
