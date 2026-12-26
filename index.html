@@ -35481,16 +35481,70 @@
 
     function buildSeededQuestions(level, format, seed) {
       const rand = mulberry32(Number(seed) || 123456);
-      const base = BATTLE_QUESTION_POOL.filter(x => level === "MIX" || x.lvl === level);
-      const pool = base.slice();
+      const curated = BATTLE_QUESTION_POOL.filter(x => level === "MIX" || x.lvl === level);
+      const dynamicQs = [];
+      try {
+        if (typeof ALL_KANJI !== "undefined" && Array.isArray(ALL_KANJI)) {
+          const allowedLevels = level === "MIX" ? ["N5", "N4", "N3"] : [level];
+          const kPool = ALL_KANJI.filter(k => !k.isKana && allowedLevels.includes(k.level) && k.char && k.meaning);
+          const allMeanings = kPool.map(k => String(k.meaning).split(",")[0].trim()).filter(Boolean);
+          const allReadings = kPool.map(k => {
+            const r = String(k.kun || k.on || "").split(/[、,\s/]+/)[0].replace(/\./g, "").trim();
+            return r;
+          }).filter(r => r && r.length >= 1 && r.length <= 8);
+
+          // Deterministically pick up to 45 fresh Kanji items from the 600+ N5-N3 Kanji DB
+          const kShuf = kPool.slice();
+          for (let i = kShuf.length - 1; i > 0; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            [kShuf[i], kShuf[j]] = [kShuf[j], kShuf[i]];
+          }
+          const take = Math.min(45, kShuf.length);
+          for (let idx = 0; idx < take; idx++) {
+            const item = kShuf[idx];
+            const ansMeaning = String(item.meaning).split(",")[0].trim();
+            const ansReading = String(item.kun || item.on || "").split(/[、,\s/]+/)[0].replace(/\./g, "").trim();
+            const askReading = (idx % 3 === 1) && ansReading && allReadings.length >= 8;
+            if (askReading) {
+              const opts = [ansReading];
+              let guard = 0;
+              while (opts.length < 4 && guard < 40) {
+                guard++;
+                const pick = allReadings[Math.floor(rand() * allReadings.length)];
+                if (pick && !opts.includes(pick)) opts.push(pick);
+              }
+              if (opts.length === 4) {
+                dynamicQs.push({ lvl: item.level, tag: "Kanji", q: item.char, sub: "Choose the reading", say: ansReading, opts, ans: 0 });
+              }
+            } else if (ansMeaning && allMeanings.length >= 8) {
+              const opts = [ansMeaning];
+              let guard = 0;
+              while (opts.length < 4 && guard < 40) {
+                guard++;
+                const pick = allMeanings[Math.floor(rand() * allMeanings.length)];
+                if (pick && !opts.includes(pick)) opts.push(pick);
+              }
+              if (opts.length === 4) {
+                dynamicQs.push({ lvl: item.level, tag: "Kanji", q: item.char, sub: "Choose the meaning", say: ansReading || item.char, opts, ans: 0 });
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Mix curated Grammar/Vocab + fresh 600+ Kanji DB questions so every battle feels brand new!
+      const pool = curated.concat(dynamicQs);
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(rand() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       const needed = format === "blitz60" ? 25 : 10;
       const out = [];
-      for (let k = 0; k < needed; k++) {
-        const src = pool[k % pool.length];
+      const seenQ = new Set();
+      for (let k = 0; k < pool.length && out.length < needed; k++) {
+        const src = pool[k];
+        if (seenQ.has(src.q + "|" + src.sub)) continue;
+        seenQ.add(src.q + "|" + src.sub);
         const indexed = src.opts.map((txt, idx) => ({ txt, isAns: idx === src.ans }));
         for (let i = indexed.length - 1; i > 0; i--) {
           const j = Math.floor(rand() * (i + 1));
@@ -35510,16 +35564,45 @@
     }
 
     function loadBattleStats() {
+      let loc = { wins: 0, losses: 0, streak: 0, best: 0 };
       try {
         const s = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
-        return { wins: s.wins || 0, losses: s.losses || 0, streak: s.streak || 0, best: s.best || 0 };
-      } catch (e) {
-        return { wins: 0, losses: 0, streak: 0, best: 0 };
-      }
+        loc = { wins: Number(s.wins) || 0, losses: Number(s.losses) || 0, streak: Number(s.streak) || 0, best: Number(s.best) || 0 };
+      } catch (e) {}
+      let cld = { wins: 0, losses: 0, streak: 0, best: 0 };
+      try {
+        if (typeof state !== "undefined" && state && state.battleStats) {
+          const bs = state.battleStats;
+          cld = { wins: Number(bs.wins) || 0, losses: Number(bs.losses) || 0, streak: Number(bs.streak) || 0, best: Number(bs.best) || 0 };
+        }
+      } catch (e) {}
+      return {
+        wins: Math.max(loc.wins, cld.wins),
+        losses: Math.max(loc.losses, cld.losses),
+        streak: Math.max(loc.streak, cld.streak),
+        best: Math.max(loc.best, cld.best)
+      };
     }
     function saveBattleStats(st) {
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+      const clean = {
+        wins: Number(st.wins) || 0,
+        losses: Number(st.losses) || 0,
+        streak: Number(st.streak) || 0,
+        best: Number(st.best) || 0
+      };
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(clean)); } catch (e) {}
+      try {
+        if (typeof state !== "undefined" && state) {
+          state.battleStats = clean;
+          if (typeof saveState === "function") saveState();
+        }
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_stats_sync", "Failed to cloud-sync battleStats: " + ((e && e.message) || String(e)));
+        }
+      }
     }
+    window.refreshBattleStatsBar = renderStatsBar;
     function renderStatsBar() {
       const st = loadBattleStats();
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -37715,6 +37798,15 @@
         if (headerGreen) headerGreen.classList.toggle("hidden", hasReq || onlineCount === 0);
         if (reqTabDot) reqTabDot.classList.toggle("hidden", !hasReq);
         if (countBadge) countBadge.textContent = `${acceptedUids.length}/${MAX_FRIENDS}`;
+        try {
+          if (window.NihonifyWidget && typeof window.NihonifyWidget.updateOnlineFriends === "function") {
+            window.NihonifyWidget.updateOnlineFriends(onlineCount);
+          }
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("widget_sync_fail", "updateOnlineFriends failed: " + ((e && e.message) || String(e)));
+          }
+        }
       }
 
       function renderFriendsUI() {
