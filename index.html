@@ -37375,6 +37375,8 @@
       }
     }
 
+    const QM_LOBBY_DOC = "quickmatch_lobby";
+
     function cancelQuickMatch(silent) {
       _qmActive = false;
       if (_qmTimer) { clearInterval(_qmTimer); _qmTimer = null; }
@@ -37385,7 +37387,14 @@
         _qmRoomCode = "";
         try {
           const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
-          if (fbD) fbD.collection(BATTLE_COL).doc(oldCode).update({ status: "expired", updatedAt: Date.now() }).catch(() => {});
+          if (fbD) {
+            fbD.collection(BATTLE_COL).doc(oldCode).update({ status: "expired", updatedAt: Date.now() }).catch(() => {});
+            fbD.collection(BATTLE_COL).doc(QM_LOBBY_DOC).get().then((s) => {
+              if (s.exists && (s.data() || {}).roomCode === oldCode) {
+                fbD.collection(BATTLE_COL).doc(QM_LOBBY_DOC).set({ status: "idle", roomCode: "", hostUid: "", updatedAt: Date.now() }, { merge: true }).catch(() => {});
+              }
+            }).catch(() => {});
+          }
         } catch (_) {}
       }
       if (!silent) clearBattleTimers(false);
@@ -37414,30 +37423,23 @@
 
         const myUid = fbA.currentUser.uid;
 
-        // Single-field where("status", "==", "waiting") NEVER requires a Firestore composite index!
+        // Direct single-doc get() on battle_rooms/quickmatch_lobby — NEVER needs Firestore 'list' permission or composite index!
         async function findWaitingQuickMatchRoom(excludeCode) {
           try {
             const nowMs = Date.now();
-            const qSnap = await fbD.collection(BATTLE_COL)
-              .where("status", "==", "waiting")
-              .limit(20)
-              .get();
-            const candidates = [];
-            qSnap.forEach(doc => {
-              const d = doc.data() || {};
-              if (doc.id === excludeCode) return;
-              if (!d.isQuickMatch) return;
-              if (!d.hostUid || d.hostUid === myUid) return;
-              const age = nowMs - (Number(d.createdAt) || 0);
-              if (age >= -60000 && age <= 60000) {
-                candidates.push({ id: doc.id, data: d });
-              }
-            });
-            candidates.sort((a, b) => (Number(a.data.createdAt) || 0) - (Number(b.data.createdAt) || 0));
-            return candidates[0] || null;
+            const lobbyRef = fbD.collection(BATTLE_COL).doc(QM_LOBBY_DOC);
+            let snap = null;
+            try { snap = await lobbyRef.get({ source: "server" }); } catch (_) { snap = await lobbyRef.get(); }
+            if (!snap || !snap.exists) return null;
+            const d = snap.data() || {};
+            if (d.status !== "waiting" || !d.roomCode || d.roomCode === excludeCode) return null;
+            if (!d.hostUid || d.hostUid === myUid) return null;
+            const age = nowMs - (Number(d.createdAt) || 0);
+            if (age < -60000 || age > 60000) return null;
+            return { id: String(d.roomCode), data: d };
           } catch (qErr) {
             if (typeof window.reportAppHealthError === "function") {
-              window.reportAppHealthError("battle_phase3_fail", "Quick Match query failed: " + ((qErr && qErr.code ? qErr.code + ": " : "") + ((qErr && qErr.message) || String(qErr))));
+              window.reportAppHealthError("battle_phase3_fail", "Quick Match lobby get() failed: " + ((qErr && qErr.code ? qErr.code + ": " : "") + ((qErr && qErr.message) || String(qErr))));
             }
             return null;
           }
@@ -37445,9 +37447,10 @@
 
         const foundDoc = await findWaitingQuickMatchRoom("");
         if (foundDoc && _qmActive) {
-          // Pair immediately as guest!
+          // Claim lobby slot & pair immediately as guest!
           _qmActive = false;
           if (box) box.classList.add("hidden");
+          fbD.collection(BATTLE_COL).doc(QM_LOBBY_DOC).set({ status: "matched", matchedBy: myUid, updatedAt: Date.now() }, { merge: true }).catch(() => {});
           const inp = document.getElementById("battleJoinCodeInput");
           if (inp) inp.value = foundDoc.id;
           await handleJoinLiveRoom();
@@ -37487,6 +37490,16 @@
           guestScore: 0,
           guestQ: 0,
           guestDone: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        // Publish waiting room into single-doc Quick Match lobby (uses doc set(), no list permission needed!)
+        await fbD.collection(BATTLE_COL).doc(QM_LOBBY_DOC).set({
+          roomCode: code,
+          hostUid: myUid,
+          hostName: myName,
+          status: "waiting",
           createdAt: Date.now(),
           updatedAt: Date.now()
         });
