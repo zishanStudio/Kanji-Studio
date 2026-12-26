@@ -57,6 +57,8 @@
         var mt = document.querySelector('meta[name="theme-color"]');
         if (mt && bootColors && bootColors.chrome) mt.setAttribute("content", bootColors.chrome);
         else if (mt && isDark) mt.setAttribute("content", "#18181b");
+        window.__ksBootStartMs = Date.now();
+        window.__ksAppBootRevealed = false;
         function ksHasHydratedLocalProfile() {
           try {
             var rawProf = localStorage.getItem("nihonify_user_profile_v1");
@@ -75,15 +77,45 @@
           window.__ksSyncHoldActive = true;
           window.__ksSyncHoldStartMs = Date.now();
         }
-        // Fail-safe reveal (8s normal / 11s sync-hold) so boot can never stall permanently
+        // If cold parse/load takes >2.5s (e.g. after Clear Cache on slow mobile), show subtle live status on Splash instead of prematurely exposing raw unhydrated HTML!
         setTimeout(function () {
-          if (html.classList.contains("ks-sync-hold")) return;
-          html.classList.remove("ks-booting", "ks-pre-dark");
-          var sp = document.getElementById("ksBootSplash");
-          if (sp) sp.remove();
-          try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
-        }, 8000);
+          try {
+            if (window.__ksAppBootRevealed) return;
+            var stEl = document.getElementById("ksBootSplashStatus");
+            if (stEl) {
+              stEl.style.display = "flex";
+              if (html.classList.contains("ks-sync-hold")) {
+                var txt = document.getElementById("ksBootSplashStatusText");
+                if (txt) txt.textContent = "Syncing your progress...";
+              }
+            }
+          } catch (e) {}
+        }, 2500);
+        // Post-DOMContentLoaded Fail-Safe: ONLY starts after HTML finishes parsing, so Splash NEVER disappears mid-parse!
+        document.addEventListener("DOMContentLoaded", function () {
+          var parseMs = Date.now() - (window.__ksBootStartMs || Date.now());
+          window.__ksBootParseMs = parseMs;
+          if (parseMs > 10000) {
+            setTimeout(function () {
+              try {
+                if (typeof window.reportAppHealthError === "function") {
+                  window.reportAppHealthError("boot_parse_slow", "Cold boot HTML parse took " + parseMs + "ms before DOMContentLoaded");
+                }
+              } catch (_) {}
+            }, 3500);
+          }
+          setTimeout(function () {
+            if (window.__ksAppBootRevealed || html.classList.contains("ks-sync-hold")) return;
+            window.__ksAppBootRevealed = true;
+            html.classList.remove("ks-booting", "ks-pre-dark");
+            var sp = document.getElementById("ksBootSplash");
+            if (sp) sp.remove();
+            try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
+          }, 6000);
+        });
+        // Extreme Emergency Ceiling (28s): only if network completely stalls mid-HTML download
         setTimeout(function () {
+          if (window.__ksAppBootRevealed) return;
           if (html.classList.contains("ks-sync-hold")) {
             if (typeof window.__ksExitSyncHold === "function") {
               window.__ksExitSyncHold("head_failsafe");
@@ -93,9 +125,13 @@
               var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove();
               var ov = document.getElementById("ksFirstBootSyncOverlay"); if (ov) ov.remove();
             }
-            try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
+          } else {
+            window.__ksAppBootRevealed = true;
+            html.classList.remove("ks-booting", "ks-pre-dark");
+            var sp2 = document.getElementById("ksBootSplash"); if (sp2) sp2.remove();
           }
-        }, 11500);
+          try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
+        }, 28000);
       } catch (e) {}
     })();
   </script>
@@ -131,6 +167,8 @@
       pointer-events: none;
       transition: opacity 0.35s ease-out;
     }
+    html.ks-booting,
+    html.ks-booting body,
     html.ks-sync-hold,
     html.ks-sync-hold body {
       overflow: hidden !important;
@@ -144,6 +182,11 @@
       pointer-events: none !important;
       user-select: none !important;
       transition: none !important;
+    }
+    html.dark #ksBootSplash,
+    html.ks-pre-dark #ksBootSplash {
+      background: #09090b !important;
+      color: #f8fafc !important;
     }
     @keyframes ksSyncSpin {
       to { transform: rotate(360deg); }
@@ -1051,6 +1094,10 @@
   <div id="ksBootSplash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f8f9fc;transform:translateZ(0);will-change:opacity;">
     <div style="width:76px;height:76px;min-width:76px;max-width:76px;flex:0 0 76px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;font-weight:700;box-shadow:0 12px 30px rgba(79,70,229,0.28);">漢</div>
     <div style="font-size:13px;font-weight:700;opacity:0.65;letter-spacing:0.04em;">Nihonify</div>
+    <div id="ksBootSplashStatus" style="display:none;align-items:center;gap:8px;margin-top:6px;padding:6px 14px;border-radius:999px;background:rgba(79,70,229,0.08);color:#4f46e5;font-size:12px;font-weight:700;">
+      <span style="width:14px;height:14px;border:2.5px solid rgba(79,70,229,0.25);border-top-color:#4f46e5;border-radius:50%;display:inline-block;animation:ksSyncSpin 0.8s linear infinite;"></span>
+      <span id="ksBootSplashStatusText">Loading your study data...</span>
+    </div>
   </div>
 
   <!-- Top Header -->
@@ -17841,8 +17888,8 @@
 
 
 
-        // 1.5 If Pre-Boot Sync Hold is active, ignore Back taps completely so background panels cannot run
-        if (window.__ksSyncHoldActive || document.documentElement.classList.contains("ks-sync-hold")) {
+        // 1.5 If Pre-Boot Sync Hold or Boot Splash is active, ignore Back taps completely so background panels cannot run
+        if (window.__ksSyncHoldActive || document.documentElement.classList.contains("ks-sync-hold") || document.documentElement.classList.contains("ks-booting")) {
           return;
         }
 
@@ -21038,6 +21085,7 @@
             const wasActive = window.__ksSyncHoldActive || document.documentElement.classList.contains("ks-sync-hold");
             window.__ksSyncHoldActive = false;
             window.__ksSyncHoldStartMs = 0;
+            window.__ksAppBootRevealed = true;
             document.documentElement.classList.remove("ks-sync-hold", "ks-booting", "ks-pre-dark");
             document.documentElement.style.backgroundColor = "";
             const sp = document.getElementById("ksBootSplash");
@@ -21067,11 +21115,14 @@
         };
       })();
 
-      // Initial render (guaranteed splash reveal via finally; respects Pre-Boot Sync Hold when local profile is missing)
+      // Initial render (hydrates Home + Header Profile BEFORE Splash ever fades out!)
       try {
         renderGlobalProgress();
         renderLevelTabs();
         renderActiveView();
+        if (typeof window.refreshSettingsProfileCard === "function") {
+          window.refreshSettingsProfileCard();
+        }
       } catch (bootErr) {
         console.error("Boot render error:", bootErr);
       } finally {
@@ -21090,17 +21141,18 @@
             if (!holdForSync) {
               setTimeout(() => {
                 if (document.documentElement.classList.contains("ks-sync-hold")) return;
+                window.__ksAppBootRevealed = true;
                 document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
                 document.documentElement.style.backgroundColor = "";
                 setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
-              }, 420);
+              }, 220);
             } else {
-              // Remove boot splash silently behind the solid opaque Sync Hold screen
               setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 120);
             }
           });
         } else {
           if (!holdForSync) {
+            window.__ksAppBootRevealed = true;
             document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
             document.documentElement.style.backgroundColor = "";
             setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
@@ -32677,7 +32729,8 @@
           apk_update_dismissed: { label: "UPD LATER", cls: "bg-amber-100 text-amber-800" },
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
-          sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" }
+          sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
+          boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -33038,9 +33091,9 @@
             detail: "Auth Loading Guard + Battle Resume Sync OK"
           },
           {
-            name: "Pre-Boot Sync Guard & Background Lock",
-            ok: typeof window.__ksHasHydratedLocalProfile === "function" && typeof window.__ksEnterSyncHold === "function" && typeof window.__ksExitSyncHold === "function" && !document.documentElement.classList.contains("ks-sync-hold"),
-            detail: document.documentElement.classList.contains("ks-sync-hold") ? "Sync Hold currently active" : "Pre-Boot Empty-Cache Detection + Solid Lock OK"
+            name: "Pre-Boot Splash & Sync Guard",
+            ok: !!window.__ksAppBootRevealed && typeof window.__ksHasHydratedLocalProfile === "function" && typeof window.__ksEnterSyncHold === "function" && typeof window.__ksExitSyncHold === "function" && !document.documentElement.classList.contains("ks-sync-hold") && !document.documentElement.classList.contains("ks-booting"),
+            detail: document.documentElement.classList.contains("ks-sync-hold") ? "Sync Hold currently active" : ("Splash Parse Guard + Solid Lock OK" + (window.__ksBootParseMs ? (" (" + window.__ksBootParseMs + "ms)") : ""))
           }
         ];
         box.classList.remove("hidden");
