@@ -80,7 +80,7 @@ jobs:
           keytool -list -v -keystore android/app/signing.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:" || true
           echo "=========================================================="
 
-      - name: Set App Version (8.1.5), Widget, Deep Links, Native Google Sign-In, Signing Config, Mic Permission, Rounded Icon, Splash & Status Bar
+      - name: Set App Version (8.2.0), Widget, App Shortcuts, Deep Links, Native Google Sign-In, Signing Config, Mic Permission, Rounded Icon, Splash & Status Bar
         run: |
           python3 -m venv /tmp/pyvenv
           /tmp/pyvenv/bin/pip install --quiet Pillow
@@ -132,6 +132,7 @@ jobs:
                   "    private PermissionRequest pendingWebPermissionRequest = null;",
                   "    private ActivityResultLauncher<Intent> googleSignInLauncher;",
                   "    private volatile String pendingBattleCode = null;",
+                  "    private volatile String pendingShortcutAction = null;",
                   "",
                   "    private void sendJsToWebView(final String js) {",
                   "        runOnUiThread(() -> {",
@@ -172,7 +173,39 @@ jobs:
                   "        }",
                   "    }",
                   "",
+                  "    private String extractShortcutAction(Intent intent) {",
+                  "        if (intent == null) return null;",
+                  "        Uri data = intent.getData();",
+                  "        if (data == null) return null;",
+                  "        try {",
+                  '            if ("nihonify".equalsIgnoreCase(data.getScheme()) && "shortcut".equalsIgnoreCase(data.getHost())) {',
+                  "                String p = data.getPath();",
+                  '                if (p != null) { p = p.replaceAll("^/+|/+$", "").trim(); if (!p.isEmpty()) return p; }',
+                  "            }",
+                  '            String qSc = data.getQueryParameter("shortcut");',
+                  "            if (qSc != null && !qSc.trim().isEmpty()) return qSc.trim();",
+                  "        } catch (Exception ignored) {}",
+                  "        return null;",
+                  "    }",
+                  "",
+                  "    private void dispatchPendingShortcut(final String action) {",
+                  "        if (action == null || action.isEmpty()) return;",
+                  '        final String jsTry = "if(typeof window.onNativeShortcut===\'function\'){window.onNativeShortcut(" + JSONObject.quote(action) + ");}";',
+                  "        sendJsToWebView(jsTry);",
+                  "        Handler h = new Handler(Looper.getMainLooper());",
+                  "        int[] delays = {500, 1400, 2800};",
+                  "        for (int d : delays) {",
+                  "            h.postDelayed(() -> { if (action.equals(pendingShortcutAction)) sendJsToWebView(jsTry); }, d);",
+                  "        }",
+                  "    }",
+                  "",
                   "    private void handleDeepLinkIntent(Intent intent) {",
+                  "        final String sc = extractShortcutAction(intent);",
+                  "        if (sc != null && !sc.isEmpty()) {",
+                  "            pendingShortcutAction = sc;",
+                  "            dispatchPendingShortcut(sc);",
+                  "            return;",
+                  "        }",
                   "        final String code = extractBattleCode(intent);",
                   "        if (code == null || code.length() != 6) return;",
                   "        pendingBattleCode = code;",
@@ -209,10 +242,39 @@ jobs:
                   "        }",
                   "",
                   "        @JavascriptInterface",
+                  "        public void updateStats(final int streak, final int seen, final int mastered) {",
+                  "            try {",
+                  '                SharedPreferences prefs = getSharedPreferences("nihonify_widget_prefs", MODE_PRIVATE);',
+                  '                prefs.edit().putInt("streak", Math.max(0, streak)).putInt("seen", Math.max(0, seen)).putInt("mastered", Math.max(0, mastered)).apply();',
+                  "                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);",
+                  "                ComponentName cn = new ComponentName(MainActivity.this, NihonifyWidgetProvider.class);",
+                  "                int[] ids = mgr.getAppWidgetIds(cn);",
+                  "                if (ids != null && ids.length > 0) {",
+                  "                    Intent upd = new Intent(MainActivity.this, NihonifyWidgetProvider.class);",
+                  "                    upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);",
+                  "                    upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);",
+                  "                    sendBroadcast(upd);",
+                  "                }",
+                  "            } catch (Exception ignored) {}",
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
                   "        public String consumePendingBattleCode() {",
                   "            String c = pendingBattleCode;",
                   "            pendingBattleCode = null;",
                   '            return c != null ? c : "";',
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public String consumePendingShortcut() {",
+                  "            String s = pendingShortcutAction;",
+                  "            pendingShortcutAction = null;",
+                  '            return s != null ? s : "";',
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public void clearPendingShortcut() {",
+                  "            pendingShortcutAction = null;",
                   "        }",
                   "    }",
                   "",
@@ -423,13 +485,17 @@ jobs:
               "        String[] w = DAILY_WORDS[dayIdx];",
               '        SharedPreferences prefs = context.getSharedPreferences("nihonify_widget_prefs", Context.MODE_PRIVATE);',
               '        int streak = prefs.getInt("streak", 0);',
+              '        int seen = prefs.getInt("seen", 0);',
+              '        int mastered = prefs.getInt("mastered", 0);',
               '        String streakTxt = streak > 0 ? ("\\uD83D\\uDD25 " + streak + "d Streak") : "\\uD83D\\uDD25 Study Today";',
+              '        String starsTxt = "\\u2605 " + seen + " Seen  \\u00B7  \\u2605 " + mastered + " Mastered";',
               "        for (int widgetId : appWidgetIds) {",
               "            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_nihonify);",
               "            views.setTextViewText(R.id.widget_kanji, w[0]);",
               "            views.setTextViewText(R.id.widget_reading, w[1]);",
               "            views.setTextViewText(R.id.widget_meaning, w[2]);",
               "            views.setTextViewText(R.id.widget_streak, streakTxt);",
+              "            views.setTextViewText(R.id.widget_stars, starsTxt);",
               "            Intent launchIntent = new Intent(context, MainActivity.class);",
               "            launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);",
               "            PendingIntent pi = PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);",
@@ -447,8 +513,8 @@ jobs:
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
-          g = re.sub(r"versionCode\s+\d+", "versionCode 815", g)
-          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.1.5"', g)
+          g = re.sub(r"versionCode\s+\d+", "versionCode 820", g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "8.2.0"', g)
 
           signing_block = """    signingConfigs {
               release {
@@ -515,6 +581,7 @@ jobs:
                       '                <category android:name="android.intent.category.BROWSABLE" />\n'
                       '                <data android:scheme="nihonify" />\n'
                       '            </intent-filter>\n'
+                      '            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />\n'
                       '        </activity>'
                   )
                   mf = mf.replace("</activity>", deep_link_filter, 1)
@@ -605,6 +672,15 @@ jobs:
                   '        android:text="Cherry Blossom &#x00B7; N4"\n'
                   '        android:textColor="#E2E8F0"\n'
                   '        android:textSize="12sp" />\n'
+                  '    <TextView\n'
+                  '        android:id="@+id/widget_stars"\n'
+                  '        android:layout_width="wrap_content"\n'
+                  '        android:layout_height="wrap_content"\n'
+                  '        android:layout_marginTop="4dp"\n'
+                  '        android:text="&#x2605; 0 Seen  &#x00B7;  &#x2605; 0 Mastered"\n'
+                  '        android:textColor="#86EFAC"\n'
+                  '        android:textSize="10sp"\n'
+                  '        android:textStyle="bold" />\n'
                   '</LinearLayout>\n'
               )
           with open("android/app/src/main/res/xml/nihonify_widget_info.xml", "w", encoding="utf-8") as f:
@@ -621,6 +697,42 @@ jobs:
                   '    android:widgetCategory="home_screen" />\n'
               )
           print("Generated Android Home Screen Widget XML resources!")
+
+          # Generate Native Android App Icon Long-Press Shortcuts (v8.2.0)
+          os.makedirs("android/app/src/main/res/values", exist_ok=True)
+          with open("android/app/src/main/res/values/shortcut_strings.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<resources>\n'
+                  '    <string name="sc_warmup_short">2-Min Warm-Up</string>\n'
+                  '    <string name="sc_warmup_long">Start 2-Minute Daily Warm-Up</string>\n'
+                  '    <string name="sc_progress_short">Progress Card</string>\n'
+                  '    <string name="sc_progress_long">Open Practice Tracker &amp; Stats</string>\n'
+                  '    <string name="sc_battle_short">1v1 Battle</string>\n'
+                  '    <string name="sc_battle_long">Play Live 1v1 Kanji Battle</string>\n'
+                  '    <string name="sc_friends_short">Study Friends</string>\n'
+                  '    <string name="sc_friends_long">Open Friends &amp; Study Squad</string>\n'
+                  '</resources>\n'
+              )
+          with open("android/app/src/main/res/xml/shortcuts.xml", "w", encoding="utf-8") as f:
+              f.write(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                  '    <shortcut android:shortcutId="warmup" android:enabled="true" android:icon="@mipmap/ic_launcher_round" android:shortcutShortLabel="@string/sc_warmup_short" android:shortcutLongLabel="@string/sc_warmup_long">\n'
+                  '        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zishanstudio.nihonify" android:targetClass="io.github.zishanstudio.nihonify.MainActivity" android:data="nihonify://shortcut/warmup" />\n'
+                  '    </shortcut>\n'
+                  '    <shortcut android:shortcutId="progress" android:enabled="true" android:icon="@mipmap/ic_launcher_round" android:shortcutShortLabel="@string/sc_progress_short" android:shortcutLongLabel="@string/sc_progress_long">\n'
+                  '        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zishanstudio.nihonify" android:targetClass="io.github.zishanstudio.nihonify.MainActivity" android:data="nihonify://shortcut/progress" />\n'
+                  '    </shortcut>\n'
+                  '    <shortcut android:shortcutId="battle" android:enabled="true" android:icon="@mipmap/ic_launcher_round" android:shortcutShortLabel="@string/sc_battle_short" android:shortcutLongLabel="@string/sc_battle_long">\n'
+                  '        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zishanstudio.nihonify" android:targetClass="io.github.zishanstudio.nihonify.MainActivity" android:data="nihonify://shortcut/battle" />\n'
+                  '    </shortcut>\n'
+                  '    <shortcut android:shortcutId="friends" android:enabled="true" android:icon="@mipmap/ic_launcher_round" android:shortcutShortLabel="@string/sc_friends_short" android:shortcutLongLabel="@string/sc_friends_long">\n'
+                  '        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.zishanstudio.nihonify" android:targetClass="io.github.zishanstudio.nihonify.MainActivity" android:data="nihonify://shortcut/friends" />\n'
+                  '    </shortcut>\n'
+                  '</shortcuts>\n'
+              )
+          print("Generated Native Android App Icon Long-Press Shortcuts (shortcuts.xml)!")
 
           res_dir = "android/app/src/main/res"
 
@@ -764,5 +876,5 @@ jobs:
       - name: Upload Signed Nihonify.apk Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nihonify-Signed-Release-APK-v8.1.5
+          name: Nihonify-Signed-Release-APK-v8.2.0
           path: Nihonify.apk
