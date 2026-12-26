@@ -3202,6 +3202,31 @@
           <button id="battleJoinRoomBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">🚀 Join Live Battle</button>
           <div id="battleJoinStatus" class="text-xs font-bold text-center text-slate-500"></div>
         </div>
+
+        <!-- Quick Match Auto-Pair Card (Finds Online Player in 15s, or Auto-Launches Smart Tanaka-san) -->
+        <div id="battleQuickMatchCard" class="bg-gradient-to-r from-indigo-50 to-rose-50 rounded-2xl border border-indigo-200/80 p-3.5 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900">🎲 Quick Match (Auto-Pair)</div>
+              <div class="text-[11px] font-semibold text-slate-600">Pairs with an online player in 15s, or launches Smart Tanaka-san.</div>
+            </div>
+            <button id="battleQuickMatchBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">⚡ Find Match</button>
+          </div>
+          <div id="battleQuickMatchStatusBox" class="hidden rounded-xl bg-white/90 border border-indigo-200 px-3 py-2 flex items-center justify-between gap-2">
+            <span id="battleQuickMatchStatusText" class="text-[11px] font-extrabold text-indigo-700 animate-pulse">🔎 Searching online players... 15s</span>
+            <button id="battleQuickMatchCancelBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-extrabold">✕ Cancel</button>
+          </div>
+        </div>
+
+        <!-- Weekly Battle Leaderboard & Head-to-Head Rivals -->
+        <div id="battleLeaderboardCard" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-900">🏆 Battle Leaderboard &amp; Rivals</div>
+            <button id="battleLeaderboardRefreshBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700">🔄 Refresh</button>
+          </div>
+          <div id="battleH2HStrip" class="hidden space-y-1.5"></div>
+          <div id="battleLeaderboardList" class="space-y-1.5 text-xs text-slate-500">Loading top players...</div>
+        </div>
       </div>
 
       <!-- COUNTDOWN OVERLAY CARD -->
@@ -3279,6 +3304,7 @@
             <div id="bSumOppPts" class="text-2xl font-black text-rose-800">0</div>
           </div>
         </div>
+        <div id="bSumH2HPill" class="hidden inline-block px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-extrabold text-indigo-800"></div>
         <!-- Live Rematch Banner + Post-Match Reaction Toast -->
         <div id="battleRematchBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-extrabold text-amber-800"></div>
         <div id="bSumReactToast" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-1.5 text-xs font-extrabold text-rose-700"></div>
@@ -3286,7 +3312,8 @@
         <!-- Post-Match Mistake Review + 1-Tap Doubt List -->
         <div id="battleMistakeReviewBox" class="hidden text-left rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2 max-h-60 overflow-y-auto"></div>
 
-        <div class="grid grid-cols-2 gap-2 pt-2">
+        <button id="battleShareCardBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">📸 Share Result Card (Story / WhatsApp)</button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
           <button id="battleRematchBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">⚔️ Rematch</button>
           <button id="battleReturnLobbyBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">← Battle Lobby</button>
         </div>
@@ -32771,7 +32798,8 @@
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
           battle_adaptive_fail: { label: "1v1 ADAPT", cls: "bg-rose-100 text-rose-700" },
-          battle_phase2_fail: { label: "1v1 LIVE+", cls: "bg-rose-100 text-rose-700" }
+          battle_phase2_fail: { label: "1v1 LIVE+", cls: "bg-rose-100 text-rose-700" },
+          battle_phase3_fail: { label: "1v1 PRO", cls: "bg-rose-100 text-rose-700" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -33155,6 +33183,16 @@
               } catch (e) { return false; }
             })(),
             detail: "1-Tap Live Rematch + Reactions + Combo/Lead + Audio/Sudden OK"
+          },
+          {
+            name: "1v1 Phase 3: Quick Match, Leaderboard & Share Card",
+            ok: (() => {
+              try {
+                const p3 = typeof window.__ksBattlePhase3Info === "function" ? window.__ksBattlePhase3Info() : null;
+                return !!(p3 && p3.quickMatchReady && p3.leaderboardReady && p3.h2hReady && p3.shareCardReady);
+              } catch (e) { return false; }
+            })(),
+            detail: "Auto-Pair Quick Match + Top-10 Board + H2H + Story PNG Card OK"
           }
         ];
         box.classList.remove("hidden");
@@ -36768,7 +36806,9 @@
         if (bState.meScore > st.best) st.best = bState.meScore;
         saveBattleStats(st);
         renderStatsBar();
+        recordBattleH2H(bState.oppName, won ? "win" : (draw ? "draw" : "loss"));
       }
+      renderSummaryH2HPill();
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       if (waitingOpp) {
         const total = bState.format === "race10" ? 10 : 25;
@@ -37187,6 +37227,420 @@
         suddenAndAudioReady: !!document.querySelector('#battleFormatPills [data-bfmt="sudden"]') && !!document.getElementById("battleAudioOnlyToggle")
       };
     };
+
+    // =========================================================================
+    // 1v1 BATTLE PHASE 3: H2H Rivals, Quick Match Auto-Pair, Leaderboard, Share Card
+    // =========================================================================
+    const H2H_KEY = "ks_battle_h2h_v1";
+    let _qmTimer = null;
+    let _qmRoomCode = "";
+    let _qmActive = false;
+
+    function loadBattleH2H() {
+      let loc = {};
+      try { loc = JSON.parse(localStorage.getItem(H2H_KEY) || "{}") || {}; } catch (_) {}
+      const cld = (typeof state !== "undefined" && state && state.battleH2H && typeof state.battleH2H === "object") ? state.battleH2H : {};
+      return Object.assign({}, cld, loc);
+    }
+
+    function recordBattleH2H(oppRawName, outcome) {
+      try {
+        const cleanName = String(oppRawName || "Opponent").replace(/^[🤖⚡🌱\s]+/, "").trim() || "Opponent";
+        const key = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "opp";
+        const map = loadBattleH2H();
+        const rec = map[key] || { name: cleanName, wins: 0, losses: 0, draws: 0, lastPlayed: 0 };
+        rec.name = cleanName;
+        if (outcome === "win") rec.wins = (Number(rec.wins) || 0) + 1;
+        else if (outcome === "loss") rec.losses = (Number(rec.losses) || 0) + 1;
+        else rec.draws = (Number(rec.draws) || 0) + 1;
+        rec.lastPlayed = Date.now();
+        map[key] = rec;
+        try { localStorage.setItem(H2H_KEY, JSON.stringify(map)); } catch (_) {}
+        if (typeof state !== "undefined" && state) {
+          state.battleH2H = map;
+          if (typeof saveState === "function") saveState();
+        }
+        renderLobbyH2HStrip();
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase3_fail", "H2H record failed: " + (e?.message || String(e)));
+        }
+      }
+    }
+
+    function renderSummaryH2HPill() {
+      const pill = document.getElementById("bSumH2HPill");
+      if (!pill) return;
+      try {
+        const cleanName = String(bState.oppName || "Opponent").replace(/^[🤖⚡🌱\s]+/, "").trim() || "Opponent";
+        const key = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "opp";
+        const rec = loadBattleH2H()[key];
+        if (rec && (rec.wins + rec.losses + rec.draws) > 0) {
+          pill.textContent = `⚔️ Head-to-Head vs ${rec.name}: You ${rec.wins} – ${rec.losses} ${rec.name}${rec.draws ? ` (${rec.draws}D)` : ""}`;
+          pill.classList.remove("hidden");
+        } else {
+          pill.classList.add("hidden");
+        }
+      } catch (_) {}
+    }
+
+    function renderLobbyH2HStrip() {
+      const box = document.getElementById("battleH2HStrip");
+      if (!box) return;
+      try {
+        const entries = Object.values(loadBattleH2H())
+          .filter(r => r && (r.wins + r.losses + r.draws) > 0)
+          .sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0))
+          .slice(0, 3);
+        if (!entries.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        box.classList.remove("hidden");
+        box.innerHTML =
+          '<div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Recent Head-to-Head</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+          entries.map(r => `<span class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-extrabold text-indigo-800">⚔️ ${esc(r.name)}: ${r.wins}–${r.losses}</span>`).join("") +
+          '</div>';
+      } catch (_) {}
+    }
+
+    async function loadBattleLeaderboard() {
+      const listEl = document.getElementById("battleLeaderboardList");
+      if (!listEl) return;
+      try {
+        renderLobbyH2HStrip();
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+        const myUid = fbA && fbA.currentUser ? fbA.currentUser.uid : "";
+        const rows = [];
+        if (fbD && fbA && fbA.currentUser) {
+          const snap = await fbD.collection("users").limit(60).get();
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            const bs = d.battleStats || (d.state && d.state.battleStats) || null;
+            if (!bs) return;
+            const wins = Number(bs.wins) || 0;
+            const streak = Number(bs.streak) || 0;
+            const best = Number(bs.best) || 0;
+            if (wins === 0 && best === 0) return;
+            const nm = (d.profile && d.profile.fullName) || d.name || (d.email ? String(d.email).split("@")[0] : "Learner");
+            rows.push({ uid: doc.id, name: String(nm).trim().slice(0, 18), wins, streak, best });
+          });
+        }
+        // Ensure current user appears if they have local stats not yet synced
+        const mySt = loadBattleStats();
+        if ((mySt.wins > 0 || mySt.best > 0) && !rows.some(r => r.uid === myUid && myUid)) {
+          rows.push({ uid: myUid || "me", name: getMyDisplayName(), wins: mySt.wins, streak: mySt.streak, best: mySt.best });
+        }
+        rows.sort((a, b) => (b.wins - a.wins) || (b.streak - a.streak) || (b.best - a.best));
+        const top = rows.slice(0, 10);
+        if (!top.length) {
+          listEl.innerHTML = '<div class="text-[11px] font-semibold text-slate-500 py-1">Play your first 1v1 match to claim #1 on the leaderboard!</div>';
+          return;
+        }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        const medals = ["🥇", "🥈", "🥉"];
+        listEl.innerHTML = top.map((r, i) => {
+          const isMe = (myUid && r.uid === myUid) || r.uid === "me";
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${isMe ? "bg-rose-50/90 border-rose-200" : "bg-slate-50/80 border-slate-200/70"}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 text-center text-xs font-black">${medals[i] || ("#" + (i + 1))}</span>
+                <span class="text-xs font-extrabold text-slate-900 truncate">${esc(r.name)}${isMe ? " (You)" : ""}</span>
+              </div>
+              <div class="shrink-0 flex items-center gap-2 text-[10px] font-extrabold">
+                <span class="text-emerald-700">${r.wins}W</span>
+                <span class="text-amber-700">${r.streak}🔥</span>
+                <span class="text-sky-700">${r.best}pt</span>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (e) {
+        listEl.innerHTML = '<div class="text-[11px] font-semibold text-slate-500">Leaderboard offline — play vs Tanaka-san anytime!</div>';
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase3_fail", "Leaderboard load failed: " + (e?.message || String(e)));
+        }
+      }
+    }
+
+    function cancelQuickMatch(silent) {
+      _qmActive = false;
+      if (_qmTimer) { clearInterval(_qmTimer); _qmTimer = null; }
+      const box = document.getElementById("battleQuickMatchStatusBox");
+      if (box) box.classList.add("hidden");
+      if (_qmRoomCode) {
+        const oldCode = _qmRoomCode;
+        _qmRoomCode = "";
+        try {
+          const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+          if (fbD) fbD.collection(BATTLE_COL).doc(oldCode).update({ status: "expired", updatedAt: Date.now() }).catch(() => {});
+        } catch (_) {}
+      }
+      if (!silent) clearBattleTimers(false);
+    }
+
+    async function startQuickMatch() {
+      if (_qmActive) return;
+      const box = document.getElementById("battleQuickMatchStatusBox");
+      const txt = document.getElementById("battleQuickMatchStatusText");
+      try {
+        const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+        const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+        if (!fbA || !fbD || !fbA.currentUser) {
+          if (typeof showToast === "function") showToast("🤖 Offline mode — launching Smart Tanaka-san!");
+          bState.mode = "bot";
+          bState.roomCode = null;
+          bState.audioOnly = !!document.getElementById("battleAudioOnlyToggle")?.checked;
+          bState.seed = Math.floor(100000 + Math.random() * 899999);
+          bState.oppName = "🤖 Tanaka-san";
+          launchCountdownAndStart();
+          return;
+        }
+        _qmActive = true;
+        if (box) box.classList.remove("hidden");
+        if (txt) txt.textContent = "🔎 Searching online players... 15s";
+
+        const myUid = fbA.currentUser.uid;
+        const now = Date.now();
+        let foundDoc = null;
+        try {
+          const qSnap = await fbD.collection(BATTLE_COL)
+            .where("isQuickMatch", "==", true)
+            .where("status", "==", "waiting")
+            .limit(8)
+            .get();
+          qSnap.forEach(doc => {
+            const d = doc.data() || {};
+            if (!foundDoc && d.hostUid && d.hostUid !== myUid && (now - (Number(d.createdAt) || 0)) < 45000) {
+              foundDoc = { id: doc.id, data: d };
+            }
+          });
+        } catch (_) {}
+
+        if (foundDoc && _qmActive) {
+          // Pair immediately as guest!
+          _qmActive = false;
+          if (box) box.classList.add("hidden");
+          const inp = document.getElementById("battleJoinCodeInput");
+          if (inp) inp.value = foundDoc.id;
+          await handleJoinLiveRoom();
+          return;
+        }
+
+        // Otherwise host a Quick Match room for 15s
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const seed = Math.floor(100000 + Math.random() * 899999);
+        const myName = getMyDisplayName();
+        _qmRoomCode = code;
+        bState.mode = "live";
+        bState.role = "host";
+        bState.roomCode = code;
+        bState.seed = seed;
+        bState.audioOnly = !!document.getElementById("battleAudioOnlyToggle")?.checked;
+        bState.rematchRound = 1;
+        bState.rematchRequested = false;
+
+        await fbD.collection(BATTLE_COL).doc(code).set({
+          code,
+          seed,
+          isQuickMatch: true,
+          level: bState.level === "ADAPTIVE" ? "N5" : bState.level,
+          format: bState.format,
+          audioOnly: bState.audioOnly,
+          rematchRound: 1,
+          rematchBy: "",
+          status: "waiting",
+          hostUid: myUid,
+          hostName: myName,
+          hostScore: 0,
+          hostQ: 0,
+          hostDone: false,
+          guestUid: "",
+          guestName: "",
+          guestScore: 0,
+          guestQ: 0,
+          guestDone: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        bState.waitingRoom = true;
+        bState.active = false;
+        bState.summaryShowing = false;
+        bState.qIdx = 0;
+        attachLiveRoomListener(code);
+        startLiveRoomPolling();
+
+        let left = 15;
+        _qmTimer = setInterval(() => {
+          if (!_qmActive || bState.active) {
+            if (bState.active) {
+              _qmActive = false;
+              _qmRoomCode = "";
+              if (box) box.classList.add("hidden");
+              clearInterval(_qmTimer);
+              _qmTimer = null;
+            }
+            return;
+          }
+          left -= 1;
+          if (txt) txt.textContent = `🔎 Searching online players... ${left}s`;
+          if (left <= 0) {
+            cancelQuickMatch(false);
+            if (typeof showToast === "function") showToast("🤖 No online opponent right now — launching Smart Tanaka-san!");
+            bState.mode = "bot";
+            bState.roomCode = null;
+            bState.seed = Math.floor(100000 + Math.random() * 899999);
+            bState.oppName = "🤖 Tanaka-san";
+            launchCountdownAndStart();
+          }
+        }, 1000);
+      } catch (e) {
+        cancelQuickMatch(false);
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase3_fail", "Quick Match failed: " + (e?.message || String(e)));
+        }
+        if (typeof showToast === "function") showToast("Quick Match fallback → launching Smart Tanaka-san!");
+        bState.mode = "bot";
+        bState.roomCode = null;
+        bState.seed = Math.floor(100000 + Math.random() * 899999);
+        bState.oppName = "🤖 Tanaka-san";
+        launchCountdownAndStart();
+      }
+    }
+
+    async function shareBattleWinnerCard() {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = 1080;
+        cv.height = 1350;
+        const ctx = cv.getContext("2d");
+
+        // Rich Gradient Background
+        const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+        grad.addColorStop(0, "#1e1b4b");
+        grad.addColorStop(0.55, "#312e81");
+        grad.addColorStop(1, "#881337");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        // Soft decorative glow circles
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.beginPath(); ctx.arc(920, 180, 260, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(140, 1180, 240, 0, Math.PI * 2); ctx.fill();
+
+        const roundRect = (x, y, w, h, r, fill, stroke) => {
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
+        };
+
+        // Top Brand Pill
+        roundRect(330, 86, 420, 74, 37, "rgba(255,255,255,0.14)", "rgba(255,255,255,0.28)");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 30px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("漢  NIHONIFY 1v1 BATTLE", 540, 134);
+
+        const won = bState.meScore > bState.oppScore;
+        const draw = bState.meScore === bState.oppScore;
+        ctx.font = "130px system-ui, sans-serif";
+        ctx.fillText(won ? "🏆" : (draw ? "🤝" : "⚔️"), 540, 340);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 72px system-ui, -apple-system, sans-serif";
+        ctx.fillText(won ? "VICTORY!" : (draw ? "DRAW MATCH!" : "GREAT BATTLE!"), 540, 445);
+
+        const fmtLbl = bState.format === "blitz60" ? "60s Speed Blitz" : (bState.format === "sudden" ? "Sudden Death" : "10 Qs Race");
+        ctx.fillStyle = "#e0e7ff";
+        ctx.font = "700 32px system-ui, -apple-system, sans-serif";
+        ctx.fillText(`${bState.level}${bState.audioOnly ? " · Audio Duel" : ""} · ${fmtLbl}`, 540, 505);
+
+        // Score Cards
+        roundRect(90, 580, 430, 310, 36, "rgba(16,185,129,0.22)", "rgba(52,211,153,0.65)");
+        roundRect(560, 580, 430, 310, 36, "rgba(244,63,94,0.22)", "rgba(251,113,133,0.65)");
+
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+        ctx.fillText(getMyDisplayName().slice(0, 14), 305, 660);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 112px system-ui, -apple-system, sans-serif";
+        ctx.fillText(String(bState.meScore), 305, 795);
+        ctx.fillStyle = "#d1fae5";
+        ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+        ctx.fillText("POINTS", 305, 845);
+
+        ctx.fillStyle = "#fecdd3";
+        ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+        ctx.fillText(String(bState.oppName || "Opponent").slice(0, 14), 775, 660);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 112px system-ui, -apple-system, sans-serif";
+        ctx.fillText(String(bState.oppScore), 775, 795);
+        ctx.fillStyle = "#ffe4e6";
+        ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+        ctx.fillText("POINTS", 775, 845);
+
+        // Stats Strip
+        const st = loadBattleStats();
+        roundRect(120, 950, 840, 130, 28, "rgba(255,255,255,0.12)", "rgba(255,255,255,0.22)");
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+        ctx.fillText(`🔥 ${st.streak} Win Streak   ·   🏆 ${st.wins} Total Wins   ·   ⭐ ${st.best} Best`, 540, 1028);
+
+        // Footer Branding
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+        ctx.fillText("Learn JLPT N5–N1 Japanese Free on Nihonify", 540, 1205);
+        ctx.fillStyle = "#c7d2fe";
+        ctx.font = "700 28px system-ui, -apple-system, sans-serif";
+        ctx.fillText("Instagram: @nihonify_official  ·  zishanstudio.github.io/Kanji-Studio", 540, 1258);
+
+        const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+        if (!blob) throw new Error("Canvas toBlob returned null");
+        const file = new File([blob], "nihonify-1v1-result.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Nihonify 1v1 Japanese Battle Result",
+            text: `⚔️ Just scored ${bState.meScore} pts in Nihonify 1v1 Japanese Battle! @nihonify_official`,
+            files: [file]
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "nihonify-1v1-result.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (typeof showToast === "function") showToast("📸 Winner Result Card saved!");
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_phase3_fail", "Winner card share failed: " + (e?.message || String(e)));
+        }
+        if (typeof showToast === "function") showToast("Could not share result card right now.");
+      }
+    }
+
+    document.getElementById("battleQuickMatchBtn")?.addEventListener("click", startQuickMatch);
+    document.getElementById("battleQuickMatchCancelBtn")?.addEventListener("click", () => cancelQuickMatch(false));
+    document.getElementById("battleLeaderboardRefreshBtn")?.addEventListener("click", loadBattleLeaderboard);
+    document.getElementById("battleShareCardBtn")?.addEventListener("click", shareBattleWinnerCard);
+
+    window.__ksBattlePhase3Info = function () {
+      return {
+        quickMatchReady: typeof startQuickMatch === "function" && !!document.getElementById("battleQuickMatchBtn"),
+        leaderboardReady: typeof loadBattleLeaderboard === "function" && !!document.getElementById("battleLeaderboardCard"),
+        h2hReady: typeof recordBattleH2H === "function" && !!document.getElementById("bSumH2HPill"),
+        shareCardReady: typeof shareBattleWinnerCard === "function" && !!document.getElementById("battleShareCardBtn")
+      };
+    };
     document.getElementById("battleReturnLobbyBtn")?.addEventListener("click", exitBattleToLobby);
 
     // Clean numeric input/paste for 6-digit Room Code
@@ -37337,6 +37791,7 @@
     window.renderBattleView = function renderBattleView() {
       renderStatsBar();
       updateAdaptiveLobbySummary();
+      loadBattleLeaderboard();
       if (!bState.active) {
         showPanel("battleLobbyPanel");
         if (bState.pendingInviteCode && bState.pendingInviteCode.length === 6) {
