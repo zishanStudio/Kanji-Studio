@@ -3127,13 +3127,27 @@
         <!-- Shared Settings (used by Bot & Create Room) -->
         <div id="battleSettingsCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
           <div>
-            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">JLPT Level</div>
-            <div id="battleLevelPills" class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-blvl="N5" class="blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white">N5</button>
+            <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">Battle Topic &amp; Level</div>
+            <div id="battleLevelPills" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-blvl="ADAPTIVE" class="blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white">🎯 My Progress</button>
+              <button type="button" data-blvl="Hiragana" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">あ Hiragana</button>
+              <button type="button" data-blvl="Katakana" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">ア Katakana</button>
+              <button type="button" data-blvl="N5" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N5</button>
               <button type="button" data-blvl="N4" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N4</button>
-              <button type="button" data-blvl="N3" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N3</button>
-              <button type="button" data-blvl="MIX" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Mix All</button>
+              <button type="button" data-blvl="MIX" class="blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">N3 / Mix</button>
             </div>
+          </div>
+
+          <!-- Smart Adaptive Tanaka-san Card (Personalised to User's Studied & Weak Items) -->
+          <div id="battleAdaptiveCard" class="rounded-xl bg-indigo-50/80 border border-indigo-200/80 p-2.5 space-y-1.5">
+            <div class="flex items-start gap-2">
+              <span class="text-base leading-none mt-0.5">🤖</span>
+              <div id="battleAdaptiveSummary" class="text-[11px] font-bold text-indigo-900 leading-snug">Tanaka-san will design questions from your studied characters &amp; weak spots.</div>
+            </div>
+            <label class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-200/60 cursor-pointer">
+              <span class="text-[11px] font-semibold text-indigo-800">Strict Learned Only (no new stretch items)</span>
+              <input id="battleStrictLearnedToggle" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+            </label>
           </div>
 
           <div>
@@ -3247,6 +3261,9 @@
             <div id="bSumOppPts" class="text-2xl font-black text-rose-800">0</div>
           </div>
         </div>
+        <!-- Post-Match Mistake Review + 1-Tap Doubt List -->
+        <div id="battleMistakeReviewBox" class="hidden text-left rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2 max-h-60 overflow-y-auto"></div>
+
         <div class="grid grid-cols-2 gap-2 pt-2">
           <button id="battleRematchBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">⚔️ Rematch</button>
           <button id="battleReturnLobbyBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">← Battle Lobby</button>
@@ -32730,7 +32747,8 @@
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
-          boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" }
+          boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
+          battle_adaptive_fail: { label: "1v1 ADAPT", cls: "bg-rose-100 text-rose-700" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -33094,6 +33112,16 @@
             name: "Pre-Boot Splash & Sync Guard",
             ok: !!window.__ksAppBootRevealed && typeof window.__ksHasHydratedLocalProfile === "function" && typeof window.__ksEnterSyncHold === "function" && typeof window.__ksExitSyncHold === "function" && !document.documentElement.classList.contains("ks-sync-hold") && !document.documentElement.classList.contains("ks-booting"),
             detail: document.documentElement.classList.contains("ks-sync-hold") ? "Sync Hold currently active" : ("Splash Parse Guard + Solid Lock OK" + (window.__ksBootParseMs ? (" (" + window.__ksBootParseMs + "ms)") : ""))
+          },
+          {
+            name: "1v1 Smart Tanaka-san & Mistake Review",
+            ok: (() => {
+              try {
+                const info = typeof window.__ksBattlePhase1Info === "function" ? window.__ksBattlePhase1Info() : null;
+                return !!(info && info.adaptiveReady && info.kanaModesReady && info.mistakeReviewReady);
+              } catch (e) { return false; }
+            })(),
+            detail: "Adaptive Progress Pool + Kana Modes + 1-Tap Doubt Save OK"
           }
         ];
         box.classList.remove("hidden");
@@ -35809,8 +35837,262 @@
       };
     }
 
+    // Phase 1: Collect User's Real Study Progress (Learned, Weak/Mistakes/Doubt, & Next-Up Stretch)
+    function collectUserAdaptiveSnapshot() {
+      const learned = [];
+      const weak = [];
+      const learnedSet = new Set();
+      const weakSet = new Set();
+      try {
+        if (typeof state !== "undefined" && state && typeof KANJI_MAP !== "undefined") {
+          const prog = state.progress || {};
+          Object.keys(prog).forEach(ch => {
+            if ((prog[ch] === "known" || prog[ch] === "new") && KANJI_MAP[ch]) {
+              learnedSet.add(ch);
+            }
+          });
+          if (state.practiceCounts && typeof state.practiceCounts === "object") {
+            Object.keys(state.practiceCounts).forEach(ch => {
+              if (Number(state.practiceCounts[ch]) > 0 && KANJI_MAP[ch]) learnedSet.add(ch);
+            });
+          }
+          if (state.writingStats && typeof state.writingStats === "object") {
+            Object.keys(state.writingStats).forEach(ch => {
+              if (KANJI_MAP[ch]) learnedSet.add(ch);
+            });
+          }
+          // Weak spots: Doubt List + Mistake Bank + due/low SRS
+          if (Array.isArray(state.customSets)) {
+            const doubtSet = state.customSets.find(s => s && s.id === "doubt");
+            if (doubtSet && Array.isArray(doubtSet.chars)) {
+              doubtSet.chars.forEach(ch => { if (KANJI_MAP[ch]) { weakSet.add(ch); learnedSet.add(ch); } });
+            }
+          }
+          if (Array.isArray(state.mistakeBank)) {
+            state.mistakeBank.forEach(m => {
+              const ch = m && (m.char || m.prompt);
+              if (ch && KANJI_MAP[ch]) { weakSet.add(ch); learnedSet.add(ch); }
+            });
+          }
+          if (state.srs && typeof state.srs === "object") {
+            const now = Date.now();
+            Object.keys(state.srs).forEach(ch => {
+              const rec = state.srs[ch];
+              if (rec && KANJI_MAP[ch] && ((rec.lapses && rec.lapses > 0) || (rec.nextReview && rec.nextReview <= now))) {
+                weakSet.add(ch);
+                learnedSet.add(ch);
+              }
+            });
+          }
+          learnedSet.forEach(ch => { if (!weakSet.has(ch)) learned.push(KANJI_MAP[ch]); });
+          weakSet.forEach(ch => weak.push(KANJI_MAP[ch]));
+        }
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_adaptive_fail", "collectUserAdaptiveSnapshot error: " + (e?.message || String(e)));
+        }
+      }
+      return { learned, weak, totalStudied: learned.length + weak.length };
+    }
+
+    function updateAdaptiveLobbySummary() {
+      const sumEl = document.getElementById("battleAdaptiveSummary");
+      const card = document.getElementById("battleAdaptiveCard");
+      if (card) card.classList.toggle("hidden", bState.level !== "ADAPTIVE" || bState.mode !== "bot");
+      if (!sumEl) return;
+      const snap = collectUserAdaptiveSnapshot();
+      const strict = !!document.getElementById("battleStrictLearnedToggle")?.checked;
+      if (snap.totalStudied < 4) {
+        sumEl.textContent = "New learner detected! Tanaka-san will start with Hiragana Set 1–2 (Starter Pack) so every question is fair.";
+      } else {
+        sumEl.textContent = `Tanaka-san sees ${snap.totalStudied} studied characters (${snap.weak.length} weak/doubt items). ${strict ? "100% strict learned-only mode!" : "Smart mix: learned + weak spots + light challenge."}`;
+      }
+    }
+
+    function makeQuestionFromItem(item, rand, sourceTag, samePool) {
+      if (!item || !item.char) return null;
+      const lvl = item.level || "N5";
+      if (item.isKana) {
+        const romaji = String(item.on || item.meaning || "").trim();
+        if (!romaji) return null;
+        const kanaPool = (samePool && samePool.length >= 6) ? samePool : (typeof ALL_KANJI !== "undefined" ? ALL_KANJI.filter(k => k.level === lvl) : []);
+        const reverse = rand() < 0.4;
+        if (reverse) {
+          const opts = [item.char];
+          let g = 0;
+          while (opts.length < 4 && g < 50 && kanaPool.length) {
+            g++;
+            const p = kanaPool[Math.floor(rand() * kanaPool.length)];
+            if (p && p.char && !opts.includes(p.char)) opts.push(p.char);
+          }
+          if (opts.length < 4) return null;
+          return { lvl, tag: sourceTag || lvl, q: romaji, sub: `Pick the ${lvl} character`, say: item.char, opts, ans: 0, charRef: item.char };
+        } else {
+          const opts = [romaji];
+          let g = 0;
+          while (opts.length < 4 && g < 50 && kanaPool.length) {
+            g++;
+            const p = kanaPool[Math.floor(rand() * kanaPool.length)];
+            const pr = p && String(p.on || p.meaning || "").trim();
+            if (pr && !opts.includes(pr)) opts.push(pr);
+          }
+          if (opts.length < 4) return null;
+          return { lvl, tag: sourceTag || lvl, q: item.char, sub: "Choose the reading (Romaji)", say: item.char, opts, ans: 0, charRef: item.char };
+        }
+      }
+      // Kanji item
+      const ansMeaning = String(item.meaning || "").split(",")[0].trim();
+      const ansReading = String(item.kun || item.on || "").split(/[、,\s/]+/)[0].replace(/\./g, "").trim();
+      const kPool = (samePool && samePool.length >= 8) ? samePool : (typeof ALL_KANJI !== "undefined" ? ALL_KANJI.filter(k => !k.isKana && (k.level === lvl || lvl === "MIX")) : []);
+      const askReading = (rand() < 0.35) && ansReading && ansReading.length <= 8;
+      if (askReading) {
+        const opts = [ansReading];
+        let g = 0;
+        while (opts.length < 4 && g < 50 && kPool.length) {
+          g++;
+          const p = kPool[Math.floor(rand() * kPool.length)];
+          const pr = p && String(p.kun || p.on || "").split(/[、,\s/]+/)[0].replace(/\./g, "").trim();
+          if (pr && pr.length <= 8 && !opts.includes(pr)) opts.push(pr);
+        }
+        if (opts.length === 4) {
+          return { lvl, tag: sourceTag || "Kanji", q: item.char, sub: "Choose the reading", say: ansReading, opts, ans: 0, charRef: item.char };
+        }
+      }
+      if (ansMeaning) {
+        const opts = [ansMeaning];
+        let g = 0;
+        while (opts.length < 4 && g < 50 && kPool.length) {
+          g++;
+          const p = kPool[Math.floor(rand() * kPool.length)];
+          const pm = p && String(p.meaning || "").split(",")[0].trim();
+          if (pm && !opts.includes(pm)) opts.push(pm);
+        }
+        if (opts.length === 4) {
+          return { lvl, tag: sourceTag || "Kanji", q: item.char, sub: "Choose the meaning", say: ansReading || item.char, opts, ans: 0, charRef: item.char };
+        }
+      }
+      return null;
+    }
+
+    function shuffleQuestionOptions(src, rand) {
+      const indexed = src.opts.map((txt, idx) => ({ txt, isAns: idx === src.ans }));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return {
+        lvl: src.lvl,
+        tag: src.tag,
+        q: src.q,
+        sub: src.sub,
+        say: src.say,
+        charRef: src.charRef || (typeof KANJI_MAP !== "undefined" && KANJI_MAP[src.q] ? src.q : ""),
+        opts: indexed.map(x => x.txt),
+        ans: indexed.findIndex(x => x.isAns)
+      };
+    }
+
     function buildSeededQuestions(level, format, seed) {
       const rand = mulberry32(Number(seed) || 123456);
+      const needed = format === "blitz60" ? 25 : 10;
+
+      // Dedicated Hiragana / Katakana Battle Mode (deterministic for both Bot & Live Friend Rooms!)
+      if (level === "Hiragana" || level === "Katakana") {
+        try {
+          const kanaPool = (typeof ALL_KANJI !== "undefined" && Array.isArray(ALL_KANJI))
+            ? ALL_KANJI.filter(k => k.level === level && k.char)
+            : [];
+          const shuf = kanaPool.slice();
+          for (let i = shuf.length - 1; i > 0; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            [shuf[i], shuf[j]] = [shuf[j], shuf[i]];
+          }
+          const out = [];
+          const seenQ = new Set();
+          for (let k = 0; k < shuf.length && out.length < needed; k++) {
+            const qObj = makeQuestionFromItem(shuf[k], rand, level, kanaPool);
+            if (!qObj || seenQ.has(qObj.q + "|" + qObj.sub)) continue;
+            seenQ.add(qObj.q + "|" + qObj.sub);
+            out.push(shuffleQuestionOptions(qObj, rand));
+          }
+          if (out.length >= 4) return out;
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_adaptive_fail", "Kana battle pool build failed: " + (e?.message || String(e)));
+          }
+        }
+      }
+
+      // Smart Adaptive Tanaka-san Mode (Tailored to User's Studied + Weak + Optional Stretch)
+      if (level === "ADAPTIVE") {
+        try {
+          const strictOnly = !!document.getElementById("battleStrictLearnedToggle")?.checked;
+          const snap = collectUserAdaptiveSnapshot();
+          const allHira = (typeof ALL_KANJI !== "undefined" && Array.isArray(ALL_KANJI)) ? ALL_KANJI.filter(k => k.level === "Hiragana") : [];
+          const rawCandidates = [];
+
+          if (snap.totalStudied < 4) {
+            // Starter Pack fallback for brand-new users (first 20 Hiragana — Set 1 & 2)
+            allHira.slice(0, 20).forEach(it => rawCandidates.push({ item: it, tag: "Starter" }));
+          } else {
+            const shufArr = (arr) => {
+              const c = arr.slice();
+              for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+              }
+              return c;
+            };
+            const weakShuf = shufArr(snap.weak);
+            const learnedShuf = shufArr(snap.learned);
+            const targetWeak = Math.min(weakShuf.length, Math.max(1, Math.round(needed * 0.35)));
+            const targetStretch = strictOnly ? 0 : Math.max(1, Math.round(needed * 0.15));
+
+            weakShuf.slice(0, targetWeak).forEach(it => rawCandidates.push({ item: it, tag: "🎯 Weak Spot" }));
+            learnedShuf.forEach(it => rawCandidates.push({ item: it, tag: "✅ Learned" }));
+            // Add remaining weak items if needed to fill quota
+            weakShuf.slice(targetWeak).forEach(it => rawCandidates.push({ item: it, tag: "🎯 Weak Spot" }));
+
+            if (!strictOnly && targetStretch > 0 && typeof ALL_KANJI !== "undefined") {
+              const activeLvl = (typeof state !== "undefined" && state && state.activeLevel) ? state.activeLevel : "Hiragana";
+              const studiedChars = new Set(snap.learned.concat(snap.weak).map(x => x.char));
+              const nextUp = ALL_KANJI.filter(k => k.level === activeLvl && !studiedChars.has(k.char)).slice(0, 8);
+              shufArr(nextUp).slice(0, targetStretch).forEach(it => rawCandidates.push({ item: it, tag: "✨ Next Up" }));
+            }
+          }
+
+          const out = [];
+          const seenQ = new Set();
+          for (let i = 0; i < rawCandidates.length && out.length < needed; i++) {
+            const entry = rawCandidates[i];
+            const qObj = makeQuestionFromItem(entry.item, rand, entry.tag, null);
+            if (!qObj || seenQ.has(qObj.q + "|" + qObj.sub)) continue;
+            seenQ.add(qObj.q + "|" + qObj.sub);
+            out.push(shuffleQuestionOptions(qObj, rand));
+          }
+          // If user has fewer than `needed` items (e.g. 5 studied in 10 Qs Race), allow reverse/reading variants without crashing
+          if (out.length < needed && rawCandidates.length > 0) {
+            for (let pass = 0; pass < 3 && out.length < needed; pass++) {
+              for (let i = 0; i < rawCandidates.length && out.length < needed; i++) {
+                const entry = rawCandidates[i];
+                const qObj = makeQuestionFromItem(entry.item, rand, entry.tag, null);
+                if (!qObj) continue;
+                out.push(shuffleQuestionOptions(qObj, rand));
+              }
+            }
+          }
+          if (out.length >= 4) return out;
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_adaptive_fail", "Adaptive pool produced <4 questions (studied=" + snap.totalStudied + "); fell back to N5.");
+          }
+        } catch (e) {
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError("battle_adaptive_fail", "Adaptive battle build error: " + (e?.message || String(e)));
+          }
+        }
+        level = "N5";
+      }
+
       const curated = BATTLE_QUESTION_POOL.filter(x => level === "MIX" || x.lvl === level);
       const dynamicQs = [];
       try {
@@ -35868,7 +36150,6 @@
         const j = Math.floor(rand() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      const needed = format === "blitz60" ? 25 : 10;
       const out = [];
       const seenQ = new Set();
       for (let k = 0; k < pool.length && out.length < needed; k++) {
@@ -35953,7 +36234,8 @@
 
     const bState = {
       lobbyTab: "bot", // bot | create | join
-      level: "N5",
+      level: "ADAPTIVE",
+      mistakes: [],
       format: "race10", // race10 | blitz60
       botDiff: "normal", // easy | normal | pro
       active: false,
@@ -36199,6 +36481,18 @@
         }
       } else {
         bState.myStreak = 0;
+        try {
+          if (!Array.isArray(bState.mistakes)) bState.mistakes = [];
+          bState.mistakes.push({
+            q: q.q,
+            sub: q.sub,
+            tag: q.tag,
+            lvl: q.lvl,
+            correctAns: q.opts[q.ans],
+            pickedAns: btn.textContent || "",
+            charRef: q.charRef || (typeof KANJI_MAP !== "undefined" && KANJI_MAP[q.q] ? q.q : "")
+          });
+        } catch (_) {}
         if (flashEl) {
           flashEl.className = "text-center text-xs font-extrabold text-rose-600 min-h-[18px]";
           flashEl.textContent = `❌ Correct: ${q.opts[q.ans]}`;
@@ -36245,6 +36539,7 @@
       bState.oppQ = 0;
       bState.oppDone = false;
       bState.myStreak = 0;
+      bState.mistakes = [];
       bState.timeLeft = 60;
       bState.qs = buildSeededQuestions(bState.level, bState.format, bState.seed);
 
@@ -36308,7 +36603,81 @@
       set("bSumOppLabel", bState.oppName);
       set("bSumMePts", bState.meScore);
       set("bSumOppPts", bState.oppScore);
+      renderBattleMistakeReview();
       showPanel("battleSummaryCard");
+    }
+
+    function addBattleCharToDoubtList(ch) {
+      try {
+        if (!ch || typeof state === "undefined" || !state) return false;
+        if (!Array.isArray(state.customSets)) state.customSets = [];
+        let doubt = state.customSets.find(s => s && s.id === "doubt");
+        if (!doubt) {
+          doubt = { id: "doubt", name: "Doubt List", chars: [], createdAt: 0 };
+          state.customSets.unshift(doubt);
+        }
+        if (!Array.isArray(doubt.chars)) doubt.chars = [];
+        if (!doubt.chars.includes(ch)) {
+          doubt.chars.push(ch);
+          if (typeof saveState === "function") saveState();
+        }
+        return true;
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_adaptive_fail", "Doubt List save failed: " + (e?.message || String(e)));
+        }
+        return false;
+      }
+    }
+
+    function renderBattleMistakeReview() {
+      const box = document.getElementById("battleMistakeReviewBox");
+      if (!box) return;
+      try {
+        const list = Array.isArray(bState.mistakes) ? bState.mistakes : [];
+        if (bState.qIdx === 0) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.remove("hidden");
+        if (list.length === 0) {
+          box.innerHTML = '<div class="text-center text-xs font-extrabold text-emerald-700 py-1">✨ Flawless! 0 mistakes in this battle.</div>';
+          return;
+        }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        const doubtSet = (typeof state !== "undefined" && state && Array.isArray(state.customSets)) ? state.customSets.find(s => s && s.id === "doubt") : null;
+        const doubtChars = new Set((doubtSet && Array.isArray(doubtSet.chars)) ? doubtSet.chars : []);
+        box.innerHTML =
+          `<div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide">📝 Mistake Review (${list.length})</div>` +
+          list.map((m, idx) => {
+            const canSave = !!(m.charRef && typeof KANJI_MAP !== "undefined" && KANJI_MAP[m.charRef]);
+            const already = canSave && doubtChars.has(m.charRef);
+            return `
+              <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-2.5 py-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-slate-900 truncate">${esc(m.q)} <span class="text-emerald-700 font-extrabold">→ ${esc(m.correctAns)}</span></div>
+                  <div class="text-[10px] font-semibold text-slate-500 truncate">${esc(m.tag || m.lvl)} · You picked: ${esc(m.pickedAns)}</div>
+                </div>
+                ${canSave ? `<button type="button" data-bm-doubt="${esc(m.charRef)}" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${already ? "bg-emerald-100 text-emerald-700" : "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"}" ${already ? "disabled" : ""}>${already ? "✓ In Doubt" : "+ Doubt"}</button>` : ""}
+              </div>`;
+          }).join("");
+        box.querySelectorAll("[data-bm-doubt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const ch = btn.getAttribute("data-bm-doubt");
+            if (addBattleCharToDoubtList(ch)) {
+              btn.textContent = "✓ Saved";
+              btn.disabled = true;
+              btn.className = "shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-700";
+              if (typeof showToast === "function") showToast(`Saved "${ch}" to Doubt List!`);
+            }
+          });
+        });
+      } catch (e) {
+        if (typeof window.reportAppHealthError === "function") {
+          window.reportAppHealthError("battle_adaptive_fail", "renderBattleMistakeReview failed: " + (e?.message || String(e)));
+        }
+      }
     }
 
     function finishBattleMatch() {
@@ -36351,7 +36720,7 @@
         await fbD.collection(BATTLE_COL).doc(code).set({
           code,
           seed,
-          level: bState.level,
+          level: bState.level === "ADAPTIVE" ? "N5" : bState.level,
           format: bState.format,
           status: "waiting",
           hostUid: fbA.currentUser.uid,
@@ -36466,18 +36835,42 @@
       if (typeof handleStepBack === "function") handleStepBack();
       else if (typeof state !== "undefined") { state.activeTab = "home"; state.activeMode = "browse"; if (typeof renderActiveView === "function") renderActiveView(); }
     });
-    document.getElementById("battleTabBot")?.addEventListener("click", () => switchLobbyTab("bot"));
-    document.getElementById("battleTabCreate")?.addEventListener("click", () => switchLobbyTab("create"));
+    document.getElementById("battleTabBot")?.addEventListener("click", () => {
+      switchLobbyTab("bot");
+      const adaptPill = document.querySelector('#battleLevelPills [data-blvl="ADAPTIVE"]');
+      if (adaptPill) adaptPill.classList.remove("hidden");
+      syncBattleLevelPillUI();
+    });
+    document.getElementById("battleTabCreate")?.addEventListener("click", () => {
+      switchLobbyTab("create");
+      const adaptPill = document.querySelector('#battleLevelPills [data-blvl="ADAPTIVE"]');
+      if (adaptPill) adaptPill.classList.add("hidden");
+      if (bState.level === "ADAPTIVE") bState.level = "N5";
+      syncBattleLevelPillUI();
+    });
     document.getElementById("battleTabJoin")?.addEventListener("click", () => switchLobbyTab("join"));
 
+    function syncBattleLevelPillUI() {
+      document.querySelectorAll("#battleLevelPills .blvl-pill").forEach(b => {
+        const isSel = b.dataset.blvl === bState.level;
+        b.className = isSel ? "blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+      });
+      updateAdaptiveLobbySummary();
+    }
     document.querySelectorAll("#battleLevelPills .blvl-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         bState.level = btn.dataset.blvl || "N5";
-        document.querySelectorAll("#battleLevelPills .blvl-pill").forEach(b => {
-          b.className = b === btn ? "blvl-pill py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white" : "blvl-pill py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
-        });
+        syncBattleLevelPillUI();
       });
     });
+    document.getElementById("battleStrictLearnedToggle")?.addEventListener("change", updateAdaptiveLobbySummary);
+    window.__ksBattlePhase1Info = function () {
+      return {
+        adaptiveReady: typeof collectUserAdaptiveSnapshot === "function" && !!document.getElementById("battleAdaptiveCard") && !!document.getElementById("battleStrictLearnedToggle"),
+        kanaModesReady: !!document.querySelector('#battleLevelPills [data-blvl="Hiragana"]') && !!document.querySelector('#battleLevelPills [data-blvl="Katakana"]'),
+        mistakeReviewReady: typeof renderBattleMistakeReview === "function" && !!document.getElementById("battleMistakeReviewBox")
+      };
+    };
     document.querySelectorAll("#battleFormatPills .bfmt-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         bState.format = btn.dataset.bfmt || "race10";
@@ -36689,6 +37082,7 @@
     window._battleExitToLobby = exitBattleToLobby;
     window.renderBattleView = function renderBattleView() {
       renderStatsBar();
+      updateAdaptiveLobbySummary();
       if (!bState.active) {
         showPanel("battleLobbyPanel");
         if (bState.pendingInviteCode && bState.pendingInviteCode.length === 6) {
