@@ -57,11 +57,45 @@
         var mt = document.querySelector('meta[name="theme-color"]');
         if (mt && bootColors && bootColors.chrome) mt.setAttribute("content", bootColors.chrome);
         else if (mt && isDark) mt.setAttribute("content", "#18181b");
+        function ksHasHydratedLocalProfile() {
+          try {
+            var rawProf = localStorage.getItem("nihonify_user_profile_v1");
+            if (!rawProf || rawProf.length < 10) return false;
+            var p = JSON.parse(rawProf);
+            var nm = p && (p.fullName || p.name || "");
+            return typeof nm === "string" && nm.trim().length > 0 && nm.trim().toLowerCase() !== "profile";
+          } catch (e) { return false; }
+        }
+        window.__ksHasHydratedLocalProfile = ksHasHydratedLocalProfile;
         if (localStorage.getItem("nihonify_auth_ok") !== "1") {
           html.classList.add("ks-auth-locked");
+        } else if (!ksHasHydratedLocalProfile()) {
+          // Pre-Boot Empty-Profile Detection: hold UI BEFORE app opens until Cloud Sync hydrates profile
+          html.classList.add("ks-sync-hold");
+          window.__ksSyncHoldActive = true;
+          window.__ksSyncHoldStartMs = Date.now();
         }
-        // Fail-safe reveal (4s) only if JS somehow stalls; normal boot reveals right after renderActiveView()
-        setTimeout(function () { html.classList.remove("ks-booting", "ks-pre-dark"); var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove(); try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {} }, 8000);
+        // Fail-safe reveal (8s normal / 11s sync-hold) so boot can never stall permanently
+        setTimeout(function () {
+          if (html.classList.contains("ks-sync-hold")) return;
+          html.classList.remove("ks-booting", "ks-pre-dark");
+          var sp = document.getElementById("ksBootSplash");
+          if (sp) sp.remove();
+          try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
+        }, 8000);
+        setTimeout(function () {
+          if (html.classList.contains("ks-sync-hold")) {
+            if (typeof window.__ksExitSyncHold === "function") {
+              window.__ksExitSyncHold("head_failsafe");
+            } else {
+              html.classList.remove("ks-sync-hold", "ks-booting", "ks-pre-dark");
+              window.__ksSyncHoldActive = false;
+              var sp = document.getElementById("ksBootSplash"); if (sp) sp.remove();
+              var ov = document.getElementById("ksFirstBootSyncOverlay"); if (ov) ov.remove();
+            }
+            try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }); } catch (e) {}
+          }
+        }, 11500);
       } catch (e) {}
     })();
   </script>
@@ -96,6 +130,23 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.35s ease-out;
+    }
+    html.ks-sync-hold,
+    html.ks-sync-hold body {
+      overflow: hidden !important;
+      height: 100% !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+    }
+    html.ks-sync-hold body > *:not(#ksFirstBootSyncOverlay):not(#ksBootSplash) {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      transition: none !important;
+    }
+    @keyframes ksSyncSpin {
+      to { transform: rotate(360deg); }
     }
     html.ks-auth-locked #appHeader,
     html.ks-auth-locked main,
@@ -15124,8 +15175,9 @@
             const signOutBtn = document.getElementById("signOutMenuBtn");
             if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
             if (!user) {
+              if (typeof window.__ksExitSyncHold === "function") window.__ksExitSyncHold("signed_out");
               activeCloudUid = null;
-              try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
+              try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); localStorage.removeItem("nihonify_cloud_hydrated_uid"); } catch (e) {}
               document.documentElement.classList.add("ks-auth-locked");
               state.currentUserEmail = "";
               state.currentUserVerified = false;
@@ -15157,8 +15209,9 @@
               } catch (e) {}
             }
             if (!user.emailVerified && !adminManualVerified) {
+              if (typeof window.__ksExitSyncHold === "function") window.__ksExitSyncHold("unverified");
               activeCloudUid = null;
-              try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
+              try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); localStorage.removeItem("nihonify_cloud_hydrated_uid"); } catch (e) {}
               document.documentElement.classList.add("ks-auth-locked");
               state.currentUserEmail = String(user.email || "").trim().toLowerCase();
               state.currentUserVerified = false;
@@ -15172,52 +15225,26 @@
               return;
             }
 
-            // First-Boot Cloud Sync Loader (prevents scary 0s/Profile flash on fresh install/cache clear)
-            let _syncOverlayTimer = null;
-            let _syncStartMs = 0;
-            function _hideFirstBootSyncOverlay() {
-              try {
-                if (_syncOverlayTimer) { clearTimeout(_syncOverlayTimer); _syncOverlayTimer = null; }
-                const ov = document.getElementById("ksFirstBootSyncOverlay");
-                if (ov) {
-                  ov.style.opacity = "0";
-                  setTimeout(() => { try { ov.remove(); } catch (_) {} }, 220);
-                }
-              } catch (_) {}
-            }
+            // Pre-Boot Smart Cloud Sync Guard (triggers ONLY when local profile is missing/blank or account switched; hides & locks background 100%)
             try {
-              const hasCachedProf = !!(localStorage.getItem("nihonify_user_profile_v1") && localStorage.getItem("nihonify_user_profile_v1").length > 10);
-              const localSecs = Number((typeof state !== "undefined" && state && state.totalStudySeconds) || 0);
-              const localHistCount = (typeof state !== "undefined" && state && state.practiceHistory) ? Object.keys(state.practiceHistory).length : 0;
-              if (!hasCachedProf || (localSecs === 0 && localHistCount === 0)) {
-                _syncStartMs = Date.now();
-                if (!document.getElementById("ksFirstBootSyncOverlay")) {
-                  const ov = document.createElement("div");
-                  ov.id = "ksFirstBootSyncOverlay";
-                  ov.style.cssText = "position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(248,249,252,0.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity 0.22s ease;padding:24px;";
-                  ov.innerHTML =
-                    '<div style="background:#ffffff;border:1.5px solid #e0e7ff;border-radius:22px;padding:22px 26px;max-width:310px;width:100%;text-align:center;box-shadow:0 16px 38px rgba(79,70,229,0.14);">' +
-                      '<div style="font-size:30px;line-height:1;margin-bottom:10px;">☁️</div>' +
-                      '<div style="font-weight:800;font-size:15px;color:#312e81;">Syncing your progress...</div>' +
-                      '<div style="font-size:12.5px;color:#64748b;margin-top:5px;line-height:1.45;">Restoring your profile, streak &amp; study history from Cloud</div>' +
-                    '</div>';
-                  document.body.appendChild(ov);
-                }
-                _syncOverlayTimer = setTimeout(() => {
-                  _hideFirstBootSyncOverlay();
-                  try {
-                    if (typeof window.reportAppHealthError === "function") {
-                      window.reportAppHealthError("first_boot_sync_slow", "Initial cloud sync took >10s on empty-cache boot (" + (Date.now() - _syncStartMs) + "ms)");
-                    }
-                  } catch (_) {}
-                }, 10000);
+              const hasValidProf = (typeof window.__ksHasHydratedLocalProfile === "function") && window.__ksHasHydratedLocalProfile();
+              const prevHydratedUid = localStorage.getItem("nihonify_cloud_hydrated_uid") || "";
+              const switchedAccount = !!(prevHydratedUid && user && user.uid && prevHydratedUid !== user.uid);
+              const needsSyncHold = !hasValidProf || switchedAccount || document.documentElement.classList.contains("ks-sync-hold");
+              if (needsSyncHold && typeof window.__ksEnterSyncHold === "function") {
+                window.__ksEnterSyncHold(switchedAccount ? "account_switch" : "empty_profile");
               }
             } catch (_) {}
 
             try {
-              await window.initializeVerifiedUserSession(user, false);
+              const initOk = await window.initializeVerifiedUserSession(user, false);
+              if (initOk && user && user.uid) {
+                try { localStorage.setItem("nihonify_cloud_hydrated_uid", user.uid); } catch (_) {}
+              }
             } finally {
-              _hideFirstBootSyncOverlay();
+              if (typeof window.__ksExitSyncHold === "function") {
+                window.__ksExitSyncHold("sync_complete");
+              }
             }
           });
 
@@ -17813,6 +17840,11 @@
         }
 
 
+
+        // 1.5 If Pre-Boot Sync Hold is active, ignore Back taps completely so background panels cannot run
+        if (window.__ksSyncHoldActive || document.documentElement.classList.contains("ks-sync-hold")) {
+          return;
+        }
 
         // 2. If exit modal is already open, close it
         if (!exitModal.classList.contains("hidden")) {
@@ -20957,7 +20989,85 @@
         if (el) el.addEventListener("click", () => openLegalModal("terms"));
       });
 
-      // Initial render (guaranteed splash reveal via finally)
+      // Global Pre-Boot Sync Hold Controller (100% opaque cover + background freeze + Watchdog telemetry)
+      (function initPreBootSyncGuard() {
+        let _syncHoldTimer = null;
+        window.__ksEnterSyncHold = function __ksEnterSyncHold(reason) {
+          try {
+            window.__ksSyncHoldActive = true;
+            if (!window.__ksSyncHoldStartMs) window.__ksSyncHoldStartMs = Date.now();
+            document.documentElement.classList.add("ks-sync-hold");
+            if (!document.getElementById("ksFirstBootSyncOverlay")) {
+              const isDark = document.documentElement.classList.contains("dark") || document.documentElement.classList.contains("ks-pre-dark");
+              const bg = isDark ? "#09090b" : "#f8f9fc";
+              const cardBg = isDark ? "#18181b" : "#ffffff";
+              const borderCol = isDark ? "#27272a" : "#e0e7ff";
+              const titleCol = isDark ? "#f8fafc" : "#1e1b4b";
+              const subCol = isDark ? "#a1a1aa" : "#64748b";
+              const ov = document.createElement("div");
+              ov.id = "ksFirstBootSyncOverlay";
+              ov.setAttribute("role", "status");
+              ov.setAttribute("aria-live", "polite");
+              ov.style.cssText = "position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;background:" + bg + ";transition:opacity 0.24s ease;padding:24px;touch-action:none;overscroll-behavior:none;";
+              ov.innerHTML =
+                '<div style="background:' + cardBg + ';border:1.5px solid ' + borderCol + ';border-radius:24px;padding:26px 28px;max-width:310px;width:100%;text-align:center;box-shadow:0 18px 44px rgba(79,70,229,0.14);">' +
+                  '<div style="width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;box-shadow:0 10px 24px rgba(79,70,229,0.28);">漢</div>' +
+                  '<div style="width:24px;height:24px;margin:0 auto 12px;border:3px solid ' + (isDark ? "#3f3f46" : "#e0e7ff") + ';border-top-color:#4f46e5;border-radius:50%;animation:ksSyncSpin 0.8s linear infinite;"></div>' +
+                  '<div style="font-weight:800;font-size:15px;color:' + titleCol + ';font-family:system-ui,-apple-system,sans-serif;">Syncing your progress...</div>' +
+                  '<div style="font-size:12.5px;color:' + subCol + ';margin-top:6px;line-height:1.45;font-family:system-ui,-apple-system,sans-serif;">Restoring your profile, streak &amp; study history from Cloud</div>' +
+                '</div>';
+              document.body.appendChild(ov);
+            }
+            if (!_syncHoldTimer) {
+              _syncHoldTimer = setTimeout(() => {
+                const elapsed = Date.now() - (window.__ksSyncHoldStartMs || Date.now());
+                window.__ksExitSyncHold("timeout");
+                try {
+                  if (typeof window.reportAppHealthError === "function") {
+                    window.reportAppHealthError("first_boot_sync_slow", "Pre-boot cloud sync took >10s (" + elapsed + "ms, reason: " + String(reason || "boot") + ")");
+                  }
+                } catch (_) {}
+              }, 10000);
+            }
+          } catch (_) {}
+        };
+
+        window.__ksExitSyncHold = function __ksExitSyncHold(reason) {
+          try {
+            if (_syncHoldTimer) { clearTimeout(_syncHoldTimer); _syncHoldTimer = null; }
+            const wasActive = window.__ksSyncHoldActive || document.documentElement.classList.contains("ks-sync-hold");
+            window.__ksSyncHoldActive = false;
+            window.__ksSyncHoldStartMs = 0;
+            document.documentElement.classList.remove("ks-sync-hold", "ks-booting", "ks-pre-dark");
+            document.documentElement.style.backgroundColor = "";
+            const sp = document.getElementById("ksBootSplash");
+            if (sp) sp.remove();
+            const ov = document.getElementById("ksFirstBootSyncOverlay");
+            if (ov) {
+              ov.style.opacity = "0";
+              ov.style.pointerEvents = "none";
+              setTimeout(() => { try { ov.remove(); } catch (_) {} }, 250);
+            }
+            if (wasActive && reason === "sync_complete") {
+              setTimeout(() => {
+                try {
+                  if (localStorage.getItem("nihonify_auth_ok") === "1") {
+                    const hdrName = (document.getElementById("headerProfileName")?.textContent || "").trim();
+                    const stillBlank = hdrName === "" || hdrName.toLowerCase() === "profile";
+                    if (stillBlank && typeof window.__ksHasHydratedLocalProfile === "function" && !window.__ksHasHydratedLocalProfile()) {
+                      if (typeof window.reportAppHealthError === "function") {
+                        window.reportAppHealthError("sync_hold_leak", "App revealed after sync_complete while header profile was still blank.");
+                      }
+                    }
+                  }
+                } catch (_) {}
+              }, 1200);
+            }
+          } catch (_) {}
+        };
+      })();
+
+      // Initial render (guaranteed splash reveal via finally; respects Pre-Boot Sync Hold when local profile is missing)
       try {
         renderGlobalProgress();
         renderLevelTabs();
@@ -20965,6 +21075,10 @@
       } catch (bootErr) {
         console.error("Boot render error:", bootErr);
       } finally {
+        const holdForSync = document.documentElement.classList.contains("ks-sync-hold");
+        if (holdForSync && typeof window.__ksEnterSyncHold === "function") {
+          window.__ksEnterSyncHold("pre_boot_empty_cache");
+        }
         const isCapNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
         if (isCapNative) {
           requestAnimationFrame(() => {
@@ -20973,16 +21087,26 @@
                 window.Capacitor.Plugins.SplashScreen.hide({ fadeOutDuration: 260 });
               }
             } catch (e) {}
-            setTimeout(() => {
-              document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
-              document.documentElement.style.backgroundColor = "";
-              setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
-            }, 420);
+            if (!holdForSync) {
+              setTimeout(() => {
+                if (document.documentElement.classList.contains("ks-sync-hold")) return;
+                document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
+                document.documentElement.style.backgroundColor = "";
+                setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
+              }, 420);
+            } else {
+              // Remove boot splash silently behind the solid opaque Sync Hold screen
+              setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 120);
+            }
           });
         } else {
-          document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
-          document.documentElement.style.backgroundColor = "";
-          setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
+          if (!holdForSync) {
+            document.documentElement.classList.remove("ks-booting", "ks-pre-dark");
+            document.documentElement.style.backgroundColor = "";
+            setTimeout(() => { const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove(); }, 380);
+          } else {
+            const _sp = document.getElementById("ksBootSplash"); if (_sp) _sp.remove();
+          }
         }
       }
     });
@@ -29697,6 +29821,7 @@
           "nihonify_mcq_stats_v1",
           "nihonify_mcq_prefs_v1",
           "nihonify_auth_ok",
+          "nihonify_cloud_hydrated_uid",
           "nihonify_vip_boot",
           "nihonify_session_id",
           "nihonify_designer_normal_lock",
@@ -32551,7 +32676,8 @@
           apk_update_clicked: { label: "UPD CLICK", cls: "bg-emerald-100 text-emerald-700" },
           apk_update_dismissed: { label: "UPD LATER", cls: "bg-amber-100 text-amber-800" },
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
-          first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" }
+          first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
+          sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" }
         };
         return map[cat] || { label: String(cat || "BUG").toUpperCase(), cls: "bg-slate-100 text-slate-700" };
       }
@@ -32910,6 +33036,11 @@
             name: "Cold-Boot Auth & 1v1 Sync Hooks",
             ok: !!document.getElementById("authBootPill") && typeof window.__onNihonifyGoogleIdToken === "function" && typeof window.onNativeAppResume === "function",
             detail: "Auth Loading Guard + Battle Resume Sync OK"
+          },
+          {
+            name: "Pre-Boot Sync Guard & Background Lock",
+            ok: typeof window.__ksHasHydratedLocalProfile === "function" && typeof window.__ksEnterSyncHold === "function" && typeof window.__ksExitSyncHold === "function" && !document.documentElement.classList.contains("ks-sync-hold"),
+            detail: document.documentElement.classList.contains("ks-sync-hold") ? "Sync Hold currently active" : "Pre-Boot Empty-Cache Detection + Solid Lock OK"
           }
         ];
         box.classList.remove("hidden");
