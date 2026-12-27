@@ -5516,6 +5516,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="healthRunSelfCheckBtn" type="button" class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">🔍 Run Self-Check</button>
           <button id="healthTestWatchdogBtn" type="button" class="py-2 px-3 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-extrabold transition">🧪 Test Watchdog</button>
+          <button id="healthTestUpdatePopupBtn" type="button" class="py-2 px-3 rounded-xl bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-700 text-[11px] font-extrabold transition">🚀 Test Update Popup</button>
           <button id="healthCopyAllBtn" type="button" class="py-2 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">📋 Copy for Gemini</button>
           <button id="healthClearAllBtn" type="button" class="py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">🧹 Clear All</button>
         </div>
@@ -32370,6 +32371,13 @@
       };
 
       document.getElementById("healthRunSelfCheckBtn")?.addEventListener("click", window.runAppHealthSelfCheck);
+        document.getElementById("healthTestUpdatePopupBtn")?.addEventListener("click", () => {
+          if (typeof window.previewNihonifyUpdateBanner === "function") {
+            window.previewNihonifyUpdateBanner();
+          } else if (typeof showToast === "function") {
+            showToast("Update popup preview unavailable.");
+          }
+        });
       document.getElementById("healthTestWatchdogBtn")?.addEventListener("click", () => {
         if (!isAdminUser()) return;
         window.reportAppHealthError("nav_loop", "[Test Watchdog] Simulated Back-loop test — Watchdog is working properly!");
