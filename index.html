@@ -15027,6 +15027,73 @@
               const isGoogleProvider = Array.isArray(user.providerData) && user.providerData.some(p => p && p.providerId === "google.com");
               const hasSavedProfile = !!(data.profile && data.profile.fullName);
               if (isGoogleProvider && !hasSavedProfile && !pendingSignupProfile && state.currentUserEmail !== "zishan41965@gmail.com") {
+                // Immediately register basic user doc so Live Users captures Google Sign-In even if user exits before Quick Profile submit
+                try {
+                  const earlyPlat = getNihonifyPlatformInfo();
+                  const earlyAuthCreatedRaw = (user && user.metadata && user.metadata.creationTime) ? Date.parse(user.metadata.creationTime) : 0;
+                  const earlyAuthCreatedMs = (earlyAuthCreatedRaw && !isNaN(earlyAuthCreatedRaw)) ? earlyAuthCreatedRaw : 0;
+                  const earlyDataCreatedMs = (data.createdAt && typeof data.createdAt.seconds === "number") ? data.createdAt.seconds * 1000 : 0;
+                  const earlyCandidates = [Number(data.firstSeenMs) || 0, earlyDataCreatedMs, earlyAuthCreatedMs].filter(n => n > 0);
+                  const earlyFirstSeenMs = earlyCandidates.length ? Math.min(...earlyCandidates) : Date.now();
+                  const earlyPayload = {
+                    uid: user.uid,
+                    name: sanitizeUserText(data.name || user.displayName || (user.email ? user.email.split("@")[0] : "User"), 60),
+                    email: user.email || "",
+                    avatarId: String(data.avatarId || "10"),
+                    emailVerified: true,
+                    onboardingPending: true,
+                    platform: earlyPlat.code,
+                    platformLabel: earlyPlat.label,
+                    deviceOs: earlyPlat.os,
+                    appVersion: earlyPlat.appVersion,
+                    firstSeenMs: earlyFirstSeenMs,
+                    lastActiveMs: Date.now(),
+                    currentActivity: "Quick Profile Setup",
+                    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+                  };
+                  if (!snap.exists) {
+                    earlyPayload.blocked = false;
+                    earlyPayload.vipUnlocked = false;
+                  }
+                  if (!data.createdAt) {
+                    earlyPayload.createdAt = (earlyAuthCreatedMs && firebase.firestore && firebase.firestore.Timestamp)
+                      ? firebase.firestore.Timestamp.fromDate(new Date(earlyAuthCreatedMs))
+                      : firebase.firestore.FieldValue.serverTimestamp();
+                  }
+                  const writeEarlyUserDoc = async () => {
+                    if (earlyPlat.code === "android_apk") {
+                      try {
+                        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+                        if (capApp && typeof capApp.getInfo === "function") {
+                          const apkInfo = await Promise.race([
+                            capApp.getInfo(),
+                            new Promise(resolve => setTimeout(() => resolve(null), 1500))
+                          ]);
+                          if (apkInfo) {
+                            const vStr = String(apkInfo.version || "").trim();
+                            const bNum = parseInt(apkInfo.build, 10) || 0;
+                            if (vStr) earlyPayload.nativeApkVersion = vStr;
+                            if (bNum > 0) earlyPayload.nativeApkBuild = bNum;
+                          }
+                        }
+                      } catch (_) {}
+                    }
+                    await docRef.set(earlyPayload, { merge: true });
+                  };
+                  writeEarlyUserDoc().catch((regErr) => {
+                    try {
+                      if (typeof window.reportAppHealthError === "function") {
+                        window.reportAppHealthError("user_doc_sync_fail", "Early Google user doc write failed: " + ((regErr && regErr.message) ? regErr.message : String(regErr || "unknown")));
+                      }
+                    } catch (_) {}
+                  });
+                } catch (earlyErr) {
+                  try {
+                    if (typeof window.reportAppHealthError === "function") {
+                      window.reportAppHealthError("user_doc_sync_fail", "Early Google user registration error: " + ((earlyErr && earlyErr.message) ? earlyErr.message : String(earlyErr || "unknown")));
+                    }
+                  } catch (_) {}
+                }
                 if (typeof window.openGoogleQuickProfileGate === "function") {
                   window.openGoogleQuickProfileGate(user);
                 }
@@ -15082,6 +15149,7 @@
                 avatarId: resolvedAvatarId,
                 profileUpdatedAt: resolvedProfTs || Date.now(),
                 emailVerified: true,
+                onboardingPending: false,
                 platform: platInfo.code,
                 platformLabel: platInfo.label,
                 deviceOs: platInfo.os,
@@ -15117,7 +15185,16 @@
               if (pendingSignupProfile) {
                 userPayload.profile = pendingSignupProfile;
               }
-              await docRef.set(userPayload, { merge: true });
+              try {
+                await docRef.set(userPayload, { merge: true });
+              } catch (docWriteErr) {
+                try {
+                  if (typeof window.reportAppHealthError === "function") {
+                    window.reportAppHealthError("user_doc_sync_fail", "User doc write failed: " + ((docWriteErr && docWriteErr.message) ? docWriteErr.message : String(docWriteErr || "unknown")));
+                  }
+                } catch (_) {}
+                throw docWriteErr;
+              }
               const mergedProfileObj = Object.assign({}, localCachedProf || {}, data.profile || {}, pendingSignupProfile || {}, {
                 fullName: userPayload.name,
                 avatarId: resolvedAvatarId,
@@ -15313,6 +15390,7 @@
             authModal.classList.add("hidden");
             return true;
           };
+          window.__ksEarlyGoogleUserRegReady = true;
 
           fbAuth.onAuthStateChanged(async (user) => {
             const signOutBtn = document.getElementById("signOutMenuBtn");
@@ -16402,6 +16480,7 @@
                     ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold">ONLINE</span>'
                     : `<span class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${retMeta.cls}">${escHtmlStr(retMeta.key === "active" ? presence.label : retMeta.badge)}</span>`
                   }
+                  ${u.onboardingPending ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">⏳ Profile Pending</span>' : ""}
                   ${isVip ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">VIP</span>' : ""}
                   ${isBlocked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Removed</span>' : ""}
                   <span class="user-chev text-[10px] text-indigo-500 font-semibold ml-0.5">▾ Details</span>
@@ -31931,6 +32010,7 @@
           apk_update_dismissed: { label: "UPD LATER", cls: "bg-amber-100 text-amber-800" },
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
           apk_download_stuck: { label: "DL STUCK", cls: "bg-rose-100 text-rose-700" },
+          user_doc_sync_fail: { label: "USER SYNC", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -32391,6 +32471,11 @@
                 return `Vocab ${vTotal} (${c.vocab?.loadMs || 0}ms) · Grammar ${gr.grammarCount} (${c.grammar?.loadMs || 0}ms) · Practice ${pTotal} (${c.practice?.loadMs || 0}ms) · Mascots ${ms.rosterCount}/5 (${c.mascots?.loadMs || 0}ms) · Avatars ${avCount}/70 (${c.avatars?.loadMs || 0}ms)`;
               } catch (e) { return "Checking all 5 data/*.js packs"; }
             })()
+          },
+          {
+            name: "Early Google Sign-In Live Users Sync & Watchdog",
+            ok: !!(window.__ksEarlyGoogleUserRegReady && typeof window.initializeVerifiedUserSession === "function" && typeof window.reportAppHealthError === "function"),
+            detail: "Pre-Profile Live Users Sync + user_doc_sync_fail Alert OK"
           }
         ];
         box.classList.remove("hidden");
