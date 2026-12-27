@@ -5637,7 +5637,7 @@
       </div>
       <div id="dsmHistoryBody" class="p-4 overflow-y-auto space-y-2 text-xs flex-1 bg-slate-50/70"></div>
       <div class="p-3.5 border-t border-slate-200 bg-white space-y-2">
-        <textarea id="dsmMessageInput" rows="2" maxlength="400" placeholder="Write a direct message for this user (emojis supported 🎉)..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
+        <textarea id="dsmMessageInput" rows="4" maxlength="1200" placeholder="Write a direct message for this user (emojis supported 🎉)..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
         <div class="flex items-center gap-2">
           <button id="dsmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
           <button id="dsmSendBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">📤 Send Message</button>
@@ -17391,7 +17391,7 @@
         dsmSendBtn.addEventListener("click", async () => {
           if (!_dsmTargetUser || !fbDb) { showToast("Firebase offline."); return; }
           const inp = document.getElementById("dsmMessageInput");
-          const txt = inp ? inp.value.trim().slice(0, 400) : "";
+          const txt = inp ? inp.value.trim().slice(0, 1200) : "";
           if (!txt) { showToast("Please type a message first."); return; }
           const prev = Array.isArray(_dsmTargetUser.adminMessages) ? _dsmTargetUser.adminMessages : [];
           const nextMsgs = [...prev, {
@@ -28439,7 +28439,8 @@
     (function () {
       const LATEST_NATIVE_APK_BUILD = 820; // Matches versionCode 820 in build-apk.yml (v8.2.0)
       const LATEST_NATIVE_APK_VERSION = "8.2.0";
-      const APK_DOWNLOAD_URL = "https://zishanstudio.github.io/Kanji-Studio/download.html";
+      const APK_DOWNLOAD_URL = "https://github.com/zishanStudio/Kanji-Studio/releases/latest/download/Nihonify.apk";
+      const APK_DOWNLOAD_PAGE_URL = "https://zishanstudio.github.io/Kanji-Studio/download.html";
 
       function isNativeCap() {
         try {
@@ -28528,19 +28529,49 @@
         }
       }
 
-      function openDownloadExternally(ev) {
+      function monitorExternalHandoff(isPreview) {
+        if (!isNativeCap()) return;
+        let leftApp = false;
+        function markLeft() { leftApp = true; }
+        function onVis() { if (document.hidden) leftApp = true; }
+        window.addEventListener("blur", markLeft, { once: true });
+        document.addEventListener("visibilitychange", onVis);
+        setTimeout(function () {
+          window.removeEventListener("blur", markLeft);
+          document.removeEventListener("visibilitychange", onVis);
+          if (!leftApp) {
+            if (!isPreview) {
+              reportUpdateWatchdog(
+                "apk_download_stuck",
+                "Update Now did not open external Chrome within 2.5s (stayed inside WebView)",
+                APK_DOWNLOAD_URL
+              );
+            }
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(APK_DOWNLOAD_PAGE_URL).catch(() => {});
+              }
+            } catch (_) {}
+            if (typeof showToast === "function") {
+              showToast("⚠️ Chrome did not open automatically. Link copied — paste in Chrome to download!");
+            }
+          }
+        }, 2500);
+      }
+
+      function openDownloadExternally(ev, isPreview) {
         try {
+          monitorExternalHandoff(!!isPreview);
           const capBrowser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
           if (capBrowser && typeof capBrowser.open === "function") {
             if (ev) ev.preventDefault();
             capBrowser.open({ url: APK_DOWNLOAD_URL }).catch(() => {
-              window.open(APK_DOWNLOAD_URL, "_system") || window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+              window.location.href = APK_DOWNLOAD_URL;
             });
             return;
           }
-          // Try external system browser first on older WebView APKs
-          const w = window.open(APK_DOWNLOAD_URL, "_system") || window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
-          if (w && ev) ev.preventDefault();
+          // Because github.com is NOT in capacitor.config.json allowNavigation, letting the native <a>
+          // navigate to APK_DOWNLOAD_URL makes Capacitor hand off directly to Chrome via Intent.ACTION_VIEW!
         } catch (_) {}
       }
 
@@ -28621,7 +28652,7 @@
                 APK_DOWNLOAD_URL
               );
             }
-            openDownloadExternally(ev);
+            openDownloadExternally(ev, isPreview);
           });
         }
         if (closeBtn) closeBtn.addEventListener("click", dismissForDay);
@@ -31899,6 +31930,7 @@
           apk_update_clicked: { label: "UPD CLICK", cls: "bg-emerald-100 text-emerald-700" },
           apk_update_dismissed: { label: "UPD LATER", cls: "bg-amber-100 text-amber-800" },
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
+          apk_download_stuck: { label: "DL STUCK", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },

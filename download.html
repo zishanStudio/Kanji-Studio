@@ -1609,6 +1609,7 @@
       const UA = navigator.userAgent || "";
       const IS_ANDROID = /Android/i.test(UA);
       const IS_INAPP = /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Twitter/i.test(UA);
+      const IS_CAPACITOR_WV = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) || /;\s*wv\)/i.test(UA);
 
       let activeApkUrl = APK_LOCAL;
 
@@ -1670,10 +1671,30 @@
         if (igBar) igBar.classList.add("active");
       }
 
+      // Capacitor / Android WebView Safety Guard: break out into Chrome + provide Back to App button
+      if (IS_ANDROID && IS_CAPACITOR_WV) {
+        try {
+          const wvBar = document.createElement("div");
+          wvBar.id = "wvEscapeBar";
+          wvBar.style.cssText = "position:sticky;top:0;z-index:9999;background:#0F1F18;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.15);";
+          wvBar.innerHTML =
+            '<a href="' + WEB_APP_BASE + '" style="color:#A7F3D0;text-decoration:none;white-space:nowrap;">← Back to App</a>' +
+            '<a href="' + APK_MIRROR + '" style="background:#059669;color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:800;white-space:nowrap;">🚀 Download in Chrome</a>';
+          document.body.insertBefore(wvBar, document.body.firstChild);
+        } catch (_) {}
+      }
+
       // Download button behavior
       document.querySelectorAll("[data-download]").forEach(function (el) {
         el.addEventListener("click", function (e) {
           const kind = el.getAttribute("data-download");
+          if (IS_ANDROID && IS_CAPACITOR_WV) {
+            // github.com is outside Capacitor allowNavigation, so navigating to APK_MIRROR hands off straight to Chrome!
+            e.preventDefault();
+            showToast("Opening Chrome to download Nihonify v8.2.0 APK…");
+            window.location.href = APK_MIRROR;
+            return;
+          }
           if (IS_ANDROID && IS_INAPP && kind === "primary") {
             e.preventDefault();
             showToast("Opening Chrome for instant download…");
