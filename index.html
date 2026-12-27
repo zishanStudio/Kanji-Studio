@@ -14422,13 +14422,21 @@
         renderLevelTabs();
         renderActiveView();
         // Auto-launch 4-Slide Visual Audio Tour once for first-time users
-        setTimeout(() => {
-          try {
-            if (localStorage.getItem("nihonify_tour_seen_v1") !== "1" && typeof window.openNihonifyVisualTour === "function") {
+        try {
+          if (localStorage.getItem("nihonify_tour_seen_v1") !== "1") {
+            if (typeof window.openNihonifyVisualTour === "function") {
               window.openNihonifyVisualTour(true);
+            } else {
+              setTimeout(() => {
+                try {
+                  if (localStorage.getItem("nihonify_tour_seen_v1") !== "1" && typeof window.openNihonifyVisualTour === "function") {
+                    window.openNihonifyVisualTour(true);
+                  }
+                } catch (_) {}
+              }, 80);
             }
-          } catch (e) {}
-        }, 380);
+          }
+        } catch (e) {}
       }
       window.applyUserLevelFocus = applyUserLevelFocus;
 
@@ -16255,7 +16263,9 @@
             return { code, short: `📱 APK v${ver || "8.2.0"} ✅`, full: `📱 Android APK v${ver || "8.2.0"} (Updated)`, cls: "bg-emerald-100 text-emerald-700 border border-emerald-200" };
           }
           if (bld > 0 || ver) {
-            return { code, short: `📱 APK v${ver || "8.0.0"} ⚠️`, full: `📱 Android APK v${ver || "8.0.0"} (Needs Update)`, cls: "bg-amber-100 text-amber-800 border border-amber-300" };
+            const updSt = String((u && u.apkUpdateStatus) || "").toLowerCase();
+            const updTag = updSt === "clicked" ? " · ⬇️ Clicked" : (updSt === "later" ? " · ⏳ Later" : (updSt === "shown" ? " · 👀 Shown" : ""));
+            return { code, short: `📱 APK v${ver || "8.0.0"} ⚠️${updTag}`, full: `📱 Android APK v${ver || "8.0.0"} (Needs Update${updTag})`, cls: "bg-amber-100 text-amber-800 border border-amber-300" };
           }
           return { code, short: "📱 APK", full: "📱 Android APK", cls: "bg-indigo-100 text-indigo-700 border border-indigo-200" };
         }
@@ -28451,8 +28461,43 @@
         return 0;
       }
 
+      function syncApkUpdateStatusToUserDoc(statusVal, installedVer, installedBuild) {
+        function writeNow(user) {
+          try {
+            const fbD = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore() : null;
+            if (!fbD || !user || !user.uid) return;
+            fbD.collection("users").doc(user.uid).set({
+              apkUpdateStatus: String(statusVal || ""),
+              apkUpdateStatusAt: Date.now(),
+              apkUpdateTarget: LATEST_NATIVE_APK_VERSION,
+              nativeApkVersion: String(installedVer || ""),
+              nativeApkBuild: Number(installedBuild) || 0
+            }, { merge: true }).catch(() => {});
+          } catch (_) {}
+        }
+        try {
+          const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+          if (fbA && fbA.currentUser) {
+            writeNow(fbA.currentUser);
+          } else if (fbA && typeof fbA.onAuthStateChanged === "function") {
+            let done = false;
+            const unsub = fbA.onAuthStateChanged((u) => {
+              if (u && !done) {
+                done = true;
+                try { unsub(); } catch (_) {}
+                writeNow(u);
+              }
+            });
+            setTimeout(() => { if (!done) { done = true; try { unsub(); } catch (_) {} } }, 15000);
+          }
+        } catch (_) {}
+      }
+
       function reportUpdateWatchdog(cat, msg, extra) {
+        let sent = false;
         function sendNow() {
+          if (sent) return;
+          sent = true;
           try {
             if (typeof window.reportAppHealthError === "function") {
               window.reportAppHealthError(cat, msg, extra || "");
@@ -28463,12 +28508,22 @@
           const fbA = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
           if (fbA && fbA.currentUser) {
             sendNow();
+          } else if (fbA && typeof fbA.onAuthStateChanged === "function") {
+            const unsub = fbA.onAuthStateChanged((u) => {
+              if (u && !sent) {
+                try { unsub(); } catch (_) {}
+                sendNow();
+              }
+            });
+            setTimeout(() => {
+              try { unsub(); } catch (_) {}
+              if (!sent) sendNow();
+            }, 12000);
           } else {
-            // Wait briefly for Firebase Auth to hydrate on cold boot so Watchdog attaches real Name (email)
-            setTimeout(sendNow, 3800);
+            setTimeout(sendNow, 4000);
           }
         } catch (_) {
-          setTimeout(sendNow, 3800);
+          setTimeout(sendNow, 4000);
         }
       }
 
@@ -28478,12 +28533,12 @@
           if (capBrowser && typeof capBrowser.open === "function") {
             if (ev) ev.preventDefault();
             capBrowser.open({ url: APK_DOWNLOAD_URL }).catch(() => {
-              window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+              window.open(APK_DOWNLOAD_URL, "_system") || window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
             });
             return;
           }
-          // Try opening in external browser cleanly
-          const w = window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+          // Try external system browser first on older WebView APKs
+          const w = window.open(APK_DOWNLOAD_URL, "_system") || window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
           if (w && ev) ev.preventDefault();
         } catch (_) {}
       }
@@ -28530,6 +28585,7 @@
         document.body.appendChild(wrap);
 
         if (!isPreview) {
+          syncApkUpdateStatusToUserDoc("shown", installedVersion, installedBuild);
           reportUpdateWatchdog(
             "apk_update_shown",
             "Update popup shown to v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION,
@@ -28542,6 +28598,7 @@
             try {
               localStorage.setItem("ks_apk_upd_dismissed_" + LATEST_NATIVE_APK_BUILD, String(Date.now()));
             } catch (e) {}
+            syncApkUpdateStatusToUserDoc("later", installedVersion, installedBuild);
             reportUpdateWatchdog(
               "apk_update_dismissed",
               "User tapped Later on v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION
@@ -28556,6 +28613,7 @@
         if (goBtn) {
           goBtn.addEventListener("click", function (ev) {
             if (!isPreview) {
+              syncApkUpdateStatusToUserDoc("clicked", installedVersion, installedBuild);
               reportUpdateWatchdog(
                 "apk_update_clicked",
                 "User tapped Update Now on v" + verLabel + buildTag + " -> v" + LATEST_NATIVE_APK_VERSION,
@@ -28585,7 +28643,7 @@
           if (isOlderByBuild || isOlderBySemver) {
             const key = "ks_apk_upd_dismissed_" + LATEST_NATIVE_APK_BUILD;
             const lastDismiss = parseInt(localStorage.getItem(key) || "0", 10);
-            if (!lastDismiss || (Date.now() - lastDismiss) > 24 * 60 * 60 * 1000) {
+            if (!lastDismiss || (Date.now() - lastDismiss) > 6 * 60 * 60 * 1000) {
               showNativeUpdateBanner(installedVer, installedBuild, false);
             }
           }
@@ -31890,10 +31948,22 @@
         }
       }
 
+      const NON_CRITICAL_CATS = new Set([
+        "data_chunk_slow", "boot_parse_slow", "first_boot_sync_slow",
+        "stroke_perf_lag", "apk_update_shown", "apk_update_clicked", "apk_update_dismissed"
+      ]);
+      function isCriticalHealthIssue(d) {
+        return !NON_CRITICAL_CATS.has(String((d && d.category) || "").toLowerCase());
+      }
+
       function renderHealthList(docs) {
         const listEl = document.getElementById("healthIssuesList");
         if (!listEl) return;
-        const active = (docs || []).filter((d) => !d.resolved);
+        const active = (docs || []).filter((d) => !d.resolved).sort((a, b) => {
+          const critDiff = (isCriticalHealthIssue(b) ? 1 : 0) - (isCriticalHealthIssue(a) ? 1 : 0);
+          if (critDiff !== 0) return critDiff;
+          return (Number(b.updatedAtMs) || 0) - (Number(a.updatedAtMs) || 0);
+        });
         updateHealthBadgeUI(active.length);
 
         if (active.length === 0) {
@@ -31908,8 +31978,14 @@
         listEl.innerHTML = "";
         active.forEach((d) => {
           const cm = catMeta(d.category);
+          const isCrit = isCriticalHealthIssue(d);
+          const dotHtml = isCrit
+            ? '<span title="Critical / Crash" class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200 shrink-0"></span>'
+            : '<span title="Slow Network / Info" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-200 shrink-0"></span>';
           const card = document.createElement("div");
-          card.className = "rounded-2xl border border-slate-200 bg-white p-3 space-y-2 shadow-xs";
+          card.className = isCrit
+            ? "rounded-2xl border border-rose-200/90 bg-white p-3 space-y-2 shadow-xs"
+            : "rounded-2xl border border-amber-200/80 bg-white p-3 space-y-2 shadow-xs";
           const when = d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
@@ -31918,7 +31994,10 @@
                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700">×${d.count || 1}</span>
                 <span class="text-[10px] font-semibold text-slate-500">${d.platform || "App"}</span>
               </div>
-              <span class="text-[10px] text-slate-400 shrink-0">${when}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] text-slate-400">${when}</span>
+                ${dotHtml}
+              </div>
             </div>
             <div class="text-[11px] font-bold text-slate-800 break-words leading-snug"></div>
             <div class="text-[10px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
