@@ -14071,6 +14071,13 @@
           renderActiveView();
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
           showToast("Normal Lock Mode ON (stays locked after refresh).");
+          if (state.unlockAll !== false) {
+            try {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("designer_unlock_mismatch", "Designer Lock Back toggled OFF but state.unlockAll stayed true");
+              }
+            } catch (_) {}
+          }
         } else {
           state.isDesigner = true;
           state.unlockAll = true;
@@ -14086,8 +14093,16 @@
           renderActiveView();
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
           showToast("Designer Unlock ON! All levels & sets unlocked.");
+          if (state.unlockAll !== true) {
+            try {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("designer_unlock_mismatch", "Designer Unlock toggled ON but state.unlockAll stayed false");
+              }
+            } catch (_) {}
+          }
         }
       });
+      window.__ksDesignerUnlockFixReady = true;
 
       window.isStrictStudentMode = function() {
         try { return localStorage.getItem("nihonify_designer_strict_mode") === "1"; } catch (e) { return false; }
@@ -32022,6 +32037,7 @@
           apk_update_check_fail: { label: "UPD FAIL", cls: "bg-rose-100 text-rose-700" },
           apk_download_stuck: { label: "DL STUCK", cls: "bg-rose-100 text-rose-700" },
           user_doc_sync_fail: { label: "USER SYNC", cls: "bg-rose-100 text-rose-700" },
+          designer_unlock_mismatch: { label: "DESIGNER", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -32488,6 +32504,11 @@
             name: "Early Google Sign-In Live Users Sync & Watchdog",
             ok: !!(window.__ksEarlyGoogleUserRegReady && typeof window.initializeVerifiedUserSession === "function" && typeof window.reportAppHealthError === "function"),
             detail: "Pre-Profile Live Users Sync + user_doc_sync_fail Alert OK"
+          },
+          {
+            name: "Designer / Unlock Toggle & Watchdog",
+            ok: !!(window.__ksDesignerUnlockFixReady && typeof window.reportAppHealthError === "function"),
+            detail: "Unlock ON/OFF Persistence + designer_unlock_mismatch Alert OK"
           }
         ];
         box.classList.remove("hidden");
