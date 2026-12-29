@@ -14063,6 +14063,7 @@
           state.unlockAll = false;
           try {
             localStorage.setItem("nihonify_designer_normal_lock", "1");
+            localStorage.removeItem("nihonify_designer_unlock_on");
             localStorage.removeItem("nihonify_vip_boot");
           } catch (e) {}
           saveState();
@@ -14072,10 +14073,11 @@
           showToast("Normal Lock Mode ON (stays locked after refresh).");
         } else {
           state.isDesigner = true;
-          state.unlockAll = false;
+          state.unlockAll = true;
           try {
             localStorage.removeItem("nihonify_designer_normal_lock");
             localStorage.removeItem("nihonify_designer_strict_mode");
+            localStorage.setItem("nihonify_designer_unlock_on", "1");
             localStorage.setItem("nihonify_vip_boot", "1");
           } catch (e) {}
           saveState();
@@ -14083,7 +14085,7 @@
           sfx.complete();
           renderActiveView();
           if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
-          showToast("Designer Unlock ON! All levels unlocked.");
+          showToast("Designer Unlock ON! All levels & sets unlocked.");
         }
       });
 
@@ -14099,6 +14101,7 @@
           if (nextStrict) {
             localStorage.setItem("nihonify_designer_strict_mode", "1");
             localStorage.setItem("nihonify_designer_normal_lock", "1");
+            localStorage.removeItem("nihonify_designer_unlock_on");
             localStorage.removeItem("nihonify_vip_boot");
           } else {
             localStorage.removeItem("nihonify_designer_strict_mode");
@@ -15248,8 +15251,13 @@
                   }
                 }
               } catch (e) {}
-              if (state.unlockAll !== false || cuChangedInit) {
-                state.unlockAll = false;
+              let designerUnlockOn = false;
+              try {
+                designerUnlockOn = state.isDesigner && !designerNormalLock && localStorage.getItem("nihonify_designer_strict_mode") !== "1" && localStorage.getItem("nihonify_designer_unlock_on") === "1";
+              } catch (e) {}
+              const targetUnlockAll = !!designerUnlockOn;
+              if (state.unlockAll !== targetUnlockAll || cuChangedInit) {
+                state.unlockAll = targetUnlockAll;
                 applyTheme();
                 renderActiveView();
                 if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
@@ -15352,7 +15360,9 @@
                   const cuChangedLive = JSON.stringify(normalizeCustomUnlocks(state.customUnlocks)) !== liveCuSig;
                   if (cuChangedLive) {
                     state.customUnlocks = liveCU;
-                    state.unlockAll = false;
+                    let keepDesignerUnlock = false;
+                    try { keepDesignerUnlock = state.isDesigner && localStorage.getItem("nihonify_designer_unlock_on") === "1" && localStorage.getItem("nihonify_designer_normal_lock") !== "1" && localStorage.getItem("nihonify_designer_strict_mode") !== "1"; } catch (e) {}
+                    state.unlockAll = !!keepDesignerUnlock;
                     // Pass skipCloud=true so receiving Admin unlocks NEVER writes back to Firestore in a loop!
                     saveState(true);
                     applyTheme();
@@ -29543,6 +29553,7 @@
           "nihonify_vip_boot",
           "nihonify_session_id",
           "nihonify_designer_normal_lock",
+          "nihonify_designer_unlock_on",
           "nihonify_designer_strict_mode"
         ];
         try {
@@ -32338,7 +32349,8 @@
             ok: (() => {
               try {
                 const lvlsOpen = ["N5", "N4", "N3", "N2", "N1"].every(l => typeof isLevelUnlocked === "function" && isLevelUnlocked(l) === true);
-                return lvlsOpen && state.unlockAll === false;
+                const designerOverride = !!(state.isDesigner && localStorage.getItem("nihonify_designer_unlock_on") === "1");
+                return lvlsOpen && (state.unlockAll === false || designerOverride);
               } catch (e) { return false; }
             })(),
             detail: "N5–N1 Folders & Set 1 Open · Set 2+ Game-Locked"
