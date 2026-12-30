@@ -5646,6 +5646,48 @@
     </div>
   </div>
 
+  <!-- Designer: Multi-Select Broadcast Message Modal -->
+  <div id="designerBroadcastModal" class="hidden fixed inset-0 z-[91] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-gradient-to-r from-sky-50 to-indigo-50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 truncate">📣 Send to Selected Users</h3>
+          <p id="dbmTargetSub" class="text-[11px] text-slate-500 truncate">0 users selected</p>
+        </div>
+        <button id="dbmCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/80 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 bg-white">
+        <div id="dbmRecipientPills" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px]"></div>
+        <textarea id="dbmMessageInput" rows="5" maxlength="1200" placeholder="Paste or type one message to send to all selected users (up to 1200 chars, emojis supported 🎉)..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
+        <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400">
+          <span>Each selected user receives this as a direct Admin message.</span>
+          <span id="dbmCharCount">0 / 1200</span>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="dbmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+          <button id="dbmSendBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">📤 Send Broadcast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Message Delete Confirmation Modal (Admin & User) -->
+  <div id="msgDeleteConfirmModal" class="hidden fixed inset-0 z-[98] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 bg-rose-50/70 flex items-center justify-between gap-2">
+        <h3 id="mdcTitle" class="text-sm font-extrabold text-rose-900 truncate">🗑 Delete Message?</h3>
+        <button id="mdcCloseBtn" type="button" class="p-1 rounded-lg hover:bg-white/80 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <p id="mdcBody" class="text-xs text-slate-600 font-medium leading-relaxed">Do you want to delete this message?</p>
+        <div class="flex items-center gap-2">
+          <button id="mdcCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Cancel</button>
+          <button id="mdcConfirmBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Designer: Remove / Restore User Confirmation Modal -->
   <div id="designerRemoveConfirmModal" class="hidden fixed inset-0 z-[94] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -16922,6 +16964,17 @@
         });
       }
 
+      let _dmBulkSelectMode = false;
+      const _dmSelectedUids = new Set();
+
+      function isOutdatedApkUser(u) {
+        if (!u || u.platform !== "android_apk") return false;
+        const bld = Number(u.nativeApkBuild) || 0;
+        const ver = String(u.nativeApkVersion || "").trim();
+        if (bld >= 820 || ver === "8.2.0") return false;
+        return bld > 0 || !!ver;
+      }
+
       function renderDesignerMessagesFolder(users) {
         const panel = document.getElementById("designerMessagesPanel");
         if (!panel) return;
@@ -16930,6 +16983,79 @@
           panel.innerHTML = '<div class="text-slate-400 text-center py-8">No users found yet.</div>';
           return;
         }
+        // Clean stale UIDs not in current list
+        const validUids = new Set(users.map(u => u && u.uid).filter(Boolean));
+        [..._dmSelectedUids].forEach(uid => { if (!validUids.has(uid)) _dmSelectedUids.delete(uid); });
+
+        const oldApkUsers = users.filter(isOutdatedApkUser);
+
+        // Bulk Select & Broadcast Toolbar
+        const bar = document.createElement("div");
+        bar.className = "p-2.5 rounded-2xl border border-indigo-100 bg-indigo-50/70 flex items-center justify-between gap-2 flex-wrap";
+        if (!_dmBulkSelectMode) {
+          bar.innerHTML = `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="dmStartSelectBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">☑️ Select Users</button>
+              ${oldApkUsers.length ? `<button type="button" id="dmSelectOldApkQuickBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-extrabold transition">⚠️ Old APK (${oldApkUsers.length})</button>` : ""}
+            </div>
+            <span class="text-[10px] font-semibold text-slate-500">Send one message to multiple users</span>
+          `;
+          bar.querySelector("#dmStartSelectBtn").addEventListener("click", () => {
+            _dmBulkSelectMode = true;
+            _dmSelectedUids.clear();
+            renderDesignerMessagesFolder(_designerUsersCache);
+          });
+          const qOld = bar.querySelector("#dmSelectOldApkQuickBtn");
+          if (qOld) {
+            qOld.addEventListener("click", () => {
+              _dmBulkSelectMode = true;
+              _dmSelectedUids.clear();
+              oldApkUsers.forEach(u => { if (u.uid) _dmSelectedUids.add(u.uid); });
+              renderDesignerMessagesFolder(_designerUsersCache);
+            });
+          }
+        } else {
+          const allSelected = users.length > 0 && _dmSelectedUids.size === users.length;
+          const selCount = _dmSelectedUids.size;
+          bar.innerHTML = `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="dmToggleAllBtn" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">${allSelected ? "Unselect All" : `Select All (${users.length})`}</button>
+              ${oldApkUsers.length ? `<button type="button" id="dmSelectOldApkBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold transition">⚠️ Old APK (${oldApkUsers.length})</button>` : ""}
+              <button type="button" id="dmCancelSelectBtn" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 text-[10px] font-bold transition">Cancel</button>
+            </div>
+            <button type="button" id="dmOpenBroadcastBtn" ${selCount === 0 ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold shadow-xs transition ${selCount > 0 ? "bg-sky-600 hover:bg-sky-700 text-white" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">📣 Send to Selected (${selCount})</button>
+          `;
+          bar.querySelector("#dmToggleAllBtn").addEventListener("click", () => {
+            if (allSelected) {
+              _dmSelectedUids.clear();
+            } else {
+              users.forEach(u => { if (u && u.uid) _dmSelectedUids.add(u.uid); });
+            }
+            renderDesignerMessagesFolder(_designerUsersCache);
+          });
+          const oldBtn = bar.querySelector("#dmSelectOldApkBtn");
+          if (oldBtn) {
+            oldBtn.addEventListener("click", () => {
+              _dmSelectedUids.clear();
+              oldApkUsers.forEach(u => { if (u.uid) _dmSelectedUids.add(u.uid); });
+              renderDesignerMessagesFolder(_designerUsersCache);
+            });
+          }
+          bar.querySelector("#dmCancelSelectBtn").addEventListener("click", () => {
+            _dmBulkSelectMode = false;
+            _dmSelectedUids.clear();
+            renderDesignerMessagesFolder(_designerUsersCache);
+          });
+          bar.querySelector("#dmOpenBroadcastBtn").addEventListener("click", () => {
+            if (_dmSelectedUids.size === 0) return;
+            const targets = users.filter(u => u && u.uid && _dmSelectedUids.has(u.uid));
+            if (typeof window.openDesignerBroadcastModal === "function") {
+              window.openDesignerBroadcastModal(targets);
+            }
+          });
+        }
+        panel.appendChild(bar);
+
         users.forEach(u => {
           const plat = getUserPlatformMeta(u);
           const msgs = Array.isArray(u.adminMessages) ? u.adminMessages : [];
@@ -16940,11 +17066,19 @@
             const badge = lastMsg.seen
               ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold">✅ Seen</span>'
               : '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">⏳ Unread</span>';
-            statusHtml = `${badge} <span class="text-slate-600">${preview}</span>`;
+            const delBadge = lastMsg.deletedByUser
+              ? ' <span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">🗑 Deleted by user</span>'
+              : "";
+            statusHtml = `${badge}${delBadge} <span class="text-slate-600">${preview}</span>`;
           }
+          const isChecked = !!(u.uid && _dmSelectedUids.has(u.uid));
           const row = document.createElement("div");
-          row.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2";
+          row.className = "p-3 rounded-2xl border flex items-center justify-between gap-2 transition " +
+            (_dmBulkSelectMode
+              ? (isChecked ? "border-indigo-400 bg-indigo-50/70 cursor-pointer" : "border-slate-200 bg-slate-50 hover:bg-slate-100/70 cursor-pointer")
+              : "border-slate-200 bg-slate-50");
           row.innerHTML = `
+            ${_dmBulkSelectMode ? `<input type="checkbox" class="dm-user-chk w-4 h-4 rounded accent-indigo-600 shrink-0 pointer-events-none" ${isChecked ? "checked" : ""} />` : ""}
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
                 <span>${escHtmlStr((u.profile && u.profile.fullName) || u.name || "User")}</span>
@@ -16953,11 +17087,23 @@
               <div class="text-[11px] text-slate-500 truncate">${escHtmlStr(u.email || "")}</div>
               <div class="text-[10px] font-semibold mt-1 flex items-center gap-1.5 flex-wrap">${statusHtml}</div>
             </div>
-            <button type="button" class="open-dsm-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0">✉️ Message</button>
+            ${_dmBulkSelectMode
+              ? `<span class="text-[10px] font-extrabold px-2 py-1 rounded-lg ${isChecked ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-500"} shrink-0">${isChecked ? "✓ Selected" : "Tap"}</span>`
+              : `<button type="button" class="open-dsm-btn px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shadow-xs transition shrink-0">✉️ Message</button>`
+            }
           `;
-          row.querySelector(".open-dsm-btn").addEventListener("click", () => {
-            if (typeof window.openDesignerSendMsgModal === "function") window.openDesignerSendMsgModal(u);
-          });
+          if (_dmBulkSelectMode) {
+            row.addEventListener("click", () => {
+              if (!u.uid) return;
+              if (_dmSelectedUids.has(u.uid)) _dmSelectedUids.delete(u.uid);
+              else _dmSelectedUids.add(u.uid);
+              renderDesignerMessagesFolder(_designerUsersCache);
+            });
+          } else {
+            row.querySelector(".open-dsm-btn").addEventListener("click", () => {
+              if (typeof window.openDesignerSendMsgModal === "function") window.openDesignerSendMsgModal(u);
+            });
+          }
           panel.appendChild(row);
         });
       }
@@ -17321,8 +17467,106 @@
         } catch (e) { return ""; }
       }
 
+      // Reusable Delete Confirmation Modal Controller (safe Cancel / Close / Confirm)
+      let _mdcOnConfirm = null;
+      let _mdcBusy = false;
+      function closeMsgDeleteConfirmModal() {
+        if (_mdcBusy) return;
+        _mdcOnConfirm = null;
+        const modal = document.getElementById("msgDeleteConfirmModal");
+        if (modal) modal.classList.add("hidden");
+      }
+      window.openMsgDeleteConfirmModal = function(opts) {
+        const modal = document.getElementById("msgDeleteConfirmModal");
+        if (!modal) return;
+        const titleEl = document.getElementById("mdcTitle");
+        const bodyEl = document.getElementById("mdcBody");
+        const confirmBtn = document.getElementById("mdcConfirmBtn");
+        if (titleEl) titleEl.textContent = (opts && opts.title) || "🗑 Delete Message?";
+        if (bodyEl) bodyEl.textContent = (opts && opts.body) || "Do you want to delete this message?";
+        if (confirmBtn) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = (opts && opts.confirmLabel) || "🗑 Delete";
+        }
+        _mdcBusy = false;
+        _mdcOnConfirm = (opts && typeof opts.onConfirm === "function") ? opts.onConfirm : null;
+        modal.classList.remove("hidden");
+      };
+      ["mdcCloseBtn", "mdcCancelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeMsgDeleteConfirmModal();
+        });
+      });
+      const _mdcBackdrop = document.getElementById("msgDeleteConfirmModal");
+      if (_mdcBackdrop) {
+        _mdcBackdrop.addEventListener("click", (e) => {
+          if (e.target === _mdcBackdrop) closeMsgDeleteConfirmModal();
+        });
+      }
+      const _mdcConfirmEl = document.getElementById("mdcConfirmBtn");
+      if (_mdcConfirmEl) {
+        _mdcConfirmEl.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (_mdcBusy || typeof _mdcOnConfirm !== "function") return;
+          const fn = _mdcOnConfirm;
+          _mdcBusy = true;
+          _mdcConfirmEl.disabled = true;
+          _mdcConfirmEl.textContent = "Deleting...";
+          try {
+            await fn();
+          } finally {
+            _mdcBusy = false;
+            _mdcConfirmEl.disabled = false;
+            _mdcConfirmEl.textContent = "🗑 Delete";
+            _mdcOnConfirm = null;
+            const modal = document.getElementById("msgDeleteConfirmModal");
+            if (modal) modal.classList.add("hidden");
+          }
+        });
+      }
+
+      let _uamSelectMode = false;
+      const _uamSelectedIds = new Set();
+
+      async function deleteUserAdminMessagesByIds(idsArr) {
+        const idSet = new Set((idsArr || []).map(x => String(x)));
+        if (!idSet.size) return;
+        const targetUid = _currentUserAdminMsgUid || activeCloudUid;
+        if (!fbDb || !targetUid) {
+          showToast("Please sign in with internet to delete messages.");
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        const nextMsgs = _currentUserAdminMessages.map(m => {
+          if (m && idSet.has(String(m.id))) {
+            return { ...m, seen: true, seenAt: m.seenAt || nowIso, deletedByUser: true, deletedByUserAt: nowIso };
+          }
+          return m;
+        });
+        try {
+          await fbDb.collection("users").doc(targetUid).set({ adminMessages: nextMsgs }, { merge: true });
+          _currentUserAdminMessages = nextMsgs;
+          _uamSelectMode = false;
+          _uamSelectedIds.clear();
+          window.refreshAdminMsgDots();
+          renderUserAdminMessagesList();
+          showToast(idSet.size === 1 ? "🗑 Message deleted from your inbox." : `🗑 ${idSet.size} messages deleted from your inbox.`);
+        } catch (err) {
+          try {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("admin_msg_delete_fail", "User inbox message delete failed: " + ((err && err.message) ? err.message : String(err || "unknown")));
+            }
+          } catch (_) {}
+          showToast("Could not delete message. Check internet connection.");
+        }
+      }
+
       window.refreshAdminMsgDots = function() {
-        const unread = _currentUserAdminMessages.filter(m => m && !m.seen).length;
+        const unread = _currentUserAdminMessages.filter(m => m && !m.seen && !m.deletedByUser).length;
         const headerDot = document.getElementById("headerMenuUnreadDot");
         const menuBadge = document.getElementById("adminInboxMenuBadge");
         const menuCount = document.getElementById("adminInboxMenuCount");
@@ -17347,22 +17591,91 @@
         const body = document.getElementById("uamListBody");
         if (!body) return;
         body.innerHTML = "";
-        if (!_currentUserAdminMessages.length) {
+        const visibleMsgs = _currentUserAdminMessages.filter(m => m && !m.deletedByUser);
+        if (!visibleMsgs.length) {
+          _uamSelectMode = false;
+          _uamSelectedIds.clear();
           body.innerHTML = '<div class="text-center py-8 space-y-1.5"><div class="text-2xl">📭</div><div class="font-bold text-slate-600">No messages from Admin yet</div><div class="text-[11px] text-slate-400">When Nihonify Admin sends you a personal message, it will appear here.</div></div>';
           return;
         }
-        const sorted = [..._currentUserAdminMessages].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+        // Clean stale selected IDs
+        const validIds = new Set(visibleMsgs.map(m => String(m.id)));
+        [..._uamSelectedIds].forEach(id => { if (!validIds.has(id)) _uamSelectedIds.delete(id); });
+
+        // Top Select / Delete Toolbar
+        const bar = document.createElement("div");
+        bar.className = "flex items-center justify-between gap-2 pb-1 flex-wrap";
+        if (!_uamSelectMode) {
+          bar.innerHTML = `
+            <span class="text-[11px] font-bold text-slate-500">${visibleMsgs.length} message${visibleMsgs.length === 1 ? "" : "s"}</span>
+            <button type="button" id="uamEnterSelectBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">☑️ Select</button>
+          `;
+          bar.querySelector("#uamEnterSelectBtn").addEventListener("click", () => {
+            _uamSelectMode = true;
+            _uamSelectedIds.clear();
+            renderUserAdminMessagesList(newlySeenIds);
+          });
+        } else {
+          const allSel = _uamSelectedIds.size === visibleMsgs.length;
+          const cnt = _uamSelectedIds.size;
+          bar.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="uamToggleAllBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">${allSel ? "Unselect All" : "Select All"}</button>
+              <button type="button" id="uamCancelSelectBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 text-[10px] font-bold transition">Cancel</button>
+            </div>
+            <button type="button" id="uamDeleteSelBtn" ${cnt === 0 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${cnt > 0 ? "bg-rose-600 hover:bg-rose-700 text-white shadow-xs" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">🗑 Delete (${cnt})</button>
+          `;
+          bar.querySelector("#uamToggleAllBtn").addEventListener("click", () => {
+            if (allSel) _uamSelectedIds.clear();
+            else visibleMsgs.forEach(m => _uamSelectedIds.add(String(m.id)));
+            renderUserAdminMessagesList(newlySeenIds);
+          });
+          bar.querySelector("#uamCancelSelectBtn").addEventListener("click", () => {
+            _uamSelectMode = false;
+            _uamSelectedIds.clear();
+            renderUserAdminMessagesList(newlySeenIds);
+          });
+          bar.querySelector("#uamDeleteSelBtn").addEventListener("click", () => {
+            if (_uamSelectedIds.size === 0) return;
+            const ids = [..._uamSelectedIds];
+            window.openMsgDeleteConfirmModal({
+              title: ids.length === 1 ? "🗑 Delete Message?" : `🗑 Delete ${ids.length} Messages?`,
+              body: `Do you want to delete ${ids.length === 1 ? "this message" : `these ${ids.length} messages`} from your inbox?`,
+              confirmLabel: `🗑 Delete (${ids.length})`,
+              onConfirm: () => deleteUserAdminMessagesByIds(ids)
+            });
+          });
+        }
+        body.appendChild(bar);
+
+        const sorted = [...visibleMsgs].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
         sorted.forEach(m => {
-          const isNew = newlySeenIds && newlySeenIds.has(String(m.id));
+          const mid = String(m.id);
+          const isNew = newlySeenIds && newlySeenIds.has(mid);
+          const isSel = _uamSelectedIds.has(mid);
           const card = document.createElement("div");
-          card.className = "rounded-2xl border p-3.5 space-y-1.5 shadow-xs " + (isNew ? "bg-indigo-50/70 border-indigo-200" : "bg-white border-slate-200");
+          card.className = "rounded-2xl border p-3.5 space-y-1.5 shadow-xs transition " +
+            (_uamSelectMode
+              ? (isSel ? "bg-indigo-50/80 border-indigo-400 cursor-pointer" : "bg-white border-slate-200 hover:bg-slate-50 cursor-pointer")
+              : (isNew ? "bg-indigo-50/70 border-indigo-200" : "bg-white border-slate-200"));
           const top = document.createElement("div");
           top.className = "flex items-center justify-between gap-2";
+          const leftWrap = document.createElement("div");
+          leftWrap.className = "flex items-center gap-2 min-w-0";
+          if (_uamSelectMode) {
+            const chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.checked = isSel;
+            chk.className = "w-4 h-4 rounded accent-indigo-600 shrink-0 pointer-events-none";
+            leftWrap.appendChild(chk);
+          }
           const fromSpan = document.createElement("span");
           fromSpan.className = "text-[11px] font-extrabold text-indigo-700";
           fromSpan.textContent = "👑 Nihonify Admin";
+          leftWrap.appendChild(fromSpan);
+
           const rightWrap = document.createElement("div");
-          rightWrap.className = "flex items-center gap-1.5";
+          rightWrap.className = "flex items-center gap-1.5 shrink-0";
           if (isNew) {
             const np = document.createElement("span");
             np.className = "px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold";
@@ -17373,7 +17686,26 @@
           tSpan.className = "text-[10px] font-semibold text-slate-400";
           tSpan.textContent = formatShortMsgTime(m.sentAt);
           rightWrap.appendChild(tSpan);
-          top.appendChild(fromSpan);
+
+          if (!_uamSelectMode) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.title = "Delete message";
+            delBtn.className = "p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition text-xs leading-none";
+            delBtn.textContent = "🗑";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              window.openMsgDeleteConfirmModal({
+                title: "🗑 Delete Message?",
+                body: "Do you want to remove this message from your inbox?",
+                confirmLabel: "🗑 Delete",
+                onConfirm: () => deleteUserAdminMessagesByIds([mid])
+              });
+            });
+            rightWrap.appendChild(delBtn);
+          }
+
+          top.appendChild(leftWrap);
           top.appendChild(rightWrap);
 
           const p = document.createElement("p");
@@ -17382,6 +17714,13 @@
 
           card.appendChild(top);
           card.appendChild(p);
+          if (_uamSelectMode) {
+            card.addEventListener("click", () => {
+              if (_uamSelectedIds.has(mid)) _uamSelectedIds.delete(mid);
+              else _uamSelectedIds.add(mid);
+              renderUserAdminMessagesList(newlySeenIds);
+            });
+          }
           body.appendChild(card);
         });
       }
@@ -17391,12 +17730,14 @@
         if (dd) dd.classList.add("hidden");
         const modal = document.getElementById("userAdminMessagesModal");
         if (!modal) return;
+        _uamSelectMode = false;
+        _uamSelectedIds.clear();
 
         const newlySeenIds = new Set();
         const nowIso = new Date().toISOString();
         let hasUnread = false;
         const updatedMsgs = _currentUserAdminMessages.map(m => {
-          if (m && !m.seen) {
+          if (m && !m.seen && !m.deletedByUser) {
             hasUnread = true;
             newlySeenIds.add(String(m.id));
             return { ...m, seen: true, seenAt: nowIso };
@@ -17431,24 +17772,120 @@
       });
 
       // Admin Composer Modal
+      let _dsmSelectMode = false;
+      const _dsmSelectedIds = new Set();
+
+      async function deleteAdminMessagesForTargetByIds(idsArr) {
+        const idSet = new Set((idsArr || []).map(x => String(x)));
+        if (!idSet.size || !_dsmTargetUser || !fbDb) return;
+        const existing = Array.isArray(_dsmTargetUser.adminMessages) ? _dsmTargetUser.adminMessages : [];
+        const nextMsgs = existing.filter(m => !(m && idSet.has(String(m.id))));
+        try {
+          await fbDb.collection("users").doc(_dsmTargetUser.uid).set({ adminMessages: nextMsgs }, { merge: true });
+          _dsmTargetUser.adminMessages = nextMsgs;
+          _dsmSelectMode = false;
+          _dsmSelectedIds.clear();
+          renderDsmHistory();
+          if (_designerActiveFolder === "messages") renderDesignerMessagesFolder(_designerUsersCache);
+          showToast(idSet.size === 1 ? "🗑 Deleted from both Admin & User inbox!" : `🗑 Deleted ${idSet.size} messages from both inboxes!`);
+        } catch (err) {
+          try {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("admin_msg_delete_fail", "Admin permanent message delete failed: " + ((err && err.message) ? err.message : String(err || "unknown")));
+            }
+          } catch (_) {}
+          showToast("Could not delete message. Check internet / Firestore rules.");
+        }
+      }
+
       function renderDsmHistory() {
         const body = document.getElementById("dsmHistoryBody");
         if (!body || !_dsmTargetUser) return;
         const msgs = Array.isArray(_dsmTargetUser.adminMessages) ? _dsmTargetUser.adminMessages : [];
         body.innerHTML = "";
         if (!msgs.length) {
+          _dsmSelectMode = false;
+          _dsmSelectedIds.clear();
           body.innerHTML = '<div class="text-center py-6 text-slate-400 font-semibold">No messages sent to this user yet.</div>';
           return;
         }
+        const validIds = new Set(msgs.map(m => String(m.id)));
+        [..._dsmSelectedIds].forEach(id => { if (!validIds.has(id)) _dsmSelectedIds.delete(id); });
+
+        // Select / Delete Toolbar for Admin History
+        const bar = document.createElement("div");
+        bar.className = "flex items-center justify-between gap-2 pb-1 flex-wrap";
+        if (!_dsmSelectMode) {
+          bar.innerHTML = `
+            <span class="text-[10px] font-bold text-slate-500">${msgs.length} message${msgs.length === 1 ? "" : "s"} in history</span>
+            <button type="button" id="dsmEnterSelectBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">☑️ Select</button>
+          `;
+          bar.querySelector("#dsmEnterSelectBtn").addEventListener("click", () => {
+            _dsmSelectMode = true;
+            _dsmSelectedIds.clear();
+            renderDsmHistory();
+          });
+        } else {
+          const allSel = _dsmSelectedIds.size === msgs.length;
+          const cnt = _dsmSelectedIds.size;
+          bar.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="dsmToggleAllBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">${allSel ? "Unselect All" : "Select All"}</button>
+              <button type="button" id="dsmCancelSelectBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 text-[10px] font-bold transition">Cancel</button>
+            </div>
+            <button type="button" id="dsmDeleteSelBtn" ${cnt === 0 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${cnt > 0 ? "bg-rose-600 hover:bg-rose-700 text-white shadow-xs" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">🗑 Delete (${cnt})</button>
+          `;
+          bar.querySelector("#dsmToggleAllBtn").addEventListener("click", () => {
+            if (allSel) _dsmSelectedIds.clear();
+            else msgs.forEach(m => _dsmSelectedIds.add(String(m.id)));
+            renderDsmHistory();
+          });
+          bar.querySelector("#dsmCancelSelectBtn").addEventListener("click", () => {
+            _dsmSelectMode = false;
+            _dsmSelectedIds.clear();
+            renderDsmHistory();
+          });
+          bar.querySelector("#dsmDeleteSelBtn").addEventListener("click", () => {
+            if (_dsmSelectedIds.size === 0) return;
+            const ids = [..._dsmSelectedIds];
+            window.openMsgDeleteConfirmModal({
+              title: ids.length === 1 ? "🗑 Delete Message?" : `🗑 Delete ${ids.length} Messages?`,
+              body: `This will permanently delete ${ids.length === 1 ? "this message" : `these ${ids.length} messages`} from BOTH your Admin history and the user's inbox.`,
+              confirmLabel: `🗑 Delete (${ids.length})`,
+              onConfirm: () => deleteAdminMessagesForTargetByIds(ids)
+            });
+          });
+        }
+        body.appendChild(bar);
+
         const sorted = [...msgs].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
         sorted.forEach(m => {
+          const mid = String(m.id);
+          const isSel = _dsmSelectedIds.has(mid);
           const card = document.createElement("div");
-          card.className = "rounded-2xl bg-white border border-slate-200 p-3 space-y-1.5";
+          card.className = "rounded-2xl border p-3 space-y-1.5 transition " +
+            (_dsmSelectMode
+              ? (isSel ? "bg-indigo-50/80 border-indigo-400 cursor-pointer" : "bg-white border-slate-200 hover:bg-slate-50 cursor-pointer")
+              : "bg-white border-slate-200");
           const top = document.createElement("div");
           top.className = "flex items-center justify-between gap-2 flex-wrap";
+
+          const leftWrap = document.createElement("div");
+          leftWrap.className = "flex items-center gap-1.5 flex-wrap";
+          if (_dsmSelectMode) {
+            const chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.checked = isSel;
+            chk.className = "w-4 h-4 rounded accent-indigo-600 shrink-0 pointer-events-none";
+            leftWrap.appendChild(chk);
+          }
           const sentSpan = document.createElement("span");
           sentSpan.className = "text-[10px] font-semibold text-slate-400";
           sentSpan.textContent = "Sent " + formatShortMsgTime(m.sentAt);
+          leftWrap.appendChild(sentSpan);
+
+          const rightWrap = document.createElement("div");
+          rightWrap.className = "flex items-center gap-1.5 flex-wrap";
           const statusSpan = document.createElement("span");
           if (m.seen) {
             statusSpan.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold";
@@ -17457,8 +17894,35 @@
             statusSpan.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
             statusSpan.textContent = "⏳ Sent · Unread";
           }
-          top.appendChild(sentSpan);
-          top.appendChild(statusSpan);
+          rightWrap.appendChild(statusSpan);
+
+          if (m.deletedByUser) {
+            const delTag = document.createElement("span");
+            delTag.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold";
+            delTag.textContent = "🗑 Deleted by user" + (m.deletedByUserAt ? " · " + formatShortMsgTime(m.deletedByUserAt) : "");
+            rightWrap.appendChild(delTag);
+          }
+
+          if (!_dsmSelectMode) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.title = "Delete from both Admin & User";
+            delBtn.className = "p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition text-xs leading-none";
+            delBtn.textContent = "🗑";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              window.openMsgDeleteConfirmModal({
+                title: "🗑 Delete Message?",
+                body: "Do you want to delete this message from BOTH your history and the user's inbox?",
+                confirmLabel: "🗑 Delete",
+                onConfirm: () => deleteAdminMessagesForTargetByIds([mid])
+              });
+            });
+            rightWrap.appendChild(delBtn);
+          }
+
+          top.appendChild(leftWrap);
+          top.appendChild(rightWrap);
 
           const p = document.createElement("p");
           p.className = "text-xs text-slate-800 font-medium leading-relaxed whitespace-pre-wrap break-words";
@@ -17466,6 +17930,13 @@
 
           card.appendChild(top);
           card.appendChild(p);
+          if (_dsmSelectMode) {
+            card.addEventListener("click", () => {
+              if (_dsmSelectedIds.has(mid)) _dsmSelectedIds.delete(mid);
+              else _dsmSelectedIds.add(mid);
+              renderDsmHistory();
+            });
+          }
           body.appendChild(card);
         });
       }
@@ -17473,6 +17944,8 @@
       window.openDesignerSendMsgModal = function(u) {
         if (!u) return;
         _dsmTargetUser = u;
+        _dsmSelectMode = false;
+        _dsmSelectedIds.clear();
         const sub = document.getElementById("dsmUserSub");
         if (sub) sub.textContent = `${(u.profile && u.profile.fullName) || u.name || "User"} (${u.email || ""})`;
         const inp = document.getElementById("dsmMessageInput");
@@ -17481,6 +17954,107 @@
         const modal = document.getElementById("designerSendMsgModal");
         if (modal) modal.classList.remove("hidden");
       };
+
+      // Broadcast Composer Modal Controller
+      let _dbmTargets = [];
+      let _dbmSending = false;
+      function closeDesignerBroadcastModal() {
+        if (_dbmSending) return;
+        const m = document.getElementById("designerBroadcastModal");
+        if (m) m.classList.add("hidden");
+      }
+      window.openDesignerBroadcastModal = function(targets) {
+        _dbmTargets = Array.isArray(targets) ? targets.filter(u => u && u.uid) : [];
+        if (!_dbmTargets.length) return;
+        const sub = document.getElementById("dbmTargetSub");
+        if (sub) sub.textContent = `${_dbmTargets.length} user${_dbmTargets.length === 1 ? "" : "s"} selected`;
+        const pills = document.getElementById("dbmRecipientPills");
+        if (pills) {
+          pills.innerHTML = _dbmTargets.map(u => {
+            const nm = escHtmlStr((u.profile && u.profile.fullName) || u.name || u.email || "User");
+            return `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">${nm}</span>`;
+          }).join("");
+        }
+        const inp = document.getElementById("dbmMessageInput");
+        const cnt = document.getElementById("dbmCharCount");
+        const btn = document.getElementById("dbmSendBtn");
+        if (inp) inp.value = "";
+        if (cnt) cnt.textContent = "0 / 1200";
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `📤 Send to ${_dbmTargets.length} User${_dbmTargets.length === 1 ? "" : "s"}`;
+        }
+        const modal = document.getElementById("designerBroadcastModal");
+        if (modal) modal.classList.remove("hidden");
+      };
+      ["dbmCloseBtn", "dbmCancelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", (e) => {
+          e.preventDefault();
+          closeDesignerBroadcastModal();
+        });
+      });
+      const _dbmInput = document.getElementById("dbmMessageInput");
+      if (_dbmInput) {
+        _dbmInput.addEventListener("input", () => {
+          const cnt = document.getElementById("dbmCharCount");
+          if (cnt) cnt.textContent = `${_dbmInput.value.length} / 1200`;
+        });
+      }
+      const _dbmSendBtn = document.getElementById("dbmSendBtn");
+      if (_dbmSendBtn) {
+        _dbmSendBtn.addEventListener("click", async () => {
+          if (_dbmSending || !_dbmTargets.length || !fbDb) return;
+          const inp = document.getElementById("dbmMessageInput");
+          const txt = String(inp ? inp.value : "").trim().slice(0, 1200);
+          if (!txt) {
+            showToast("Please write or paste a message first.");
+            return;
+          }
+          _dbmSending = true;
+          _dbmSendBtn.disabled = true;
+          let sentOk = 0;
+          let sentFail = 0;
+          const baseId = Date.now();
+          const nowIso = new Date().toISOString();
+          for (let i = 0; i < _dbmTargets.length; i++) {
+            const u = _dbmTargets[i];
+            _dbmSendBtn.textContent = `Sending ${i + 1}/${_dbmTargets.length}...`;
+            const existing = Array.isArray(u.adminMessages) ? u.adminMessages : [];
+            const nextMsgs = [...existing, {
+              id: baseId + i,
+              text: txt,
+              sentAt: nowIso,
+              seen: false,
+              seenAt: null
+            }].slice(-20);
+            try {
+              await fbDb.collection("users").doc(u.uid).set({ adminMessages: nextMsgs }, { merge: true });
+              u.adminMessages = nextMsgs;
+              sentOk++;
+            } catch (err) {
+              sentFail++;
+              try {
+                if (typeof window.reportAppHealthError === "function") {
+                  window.reportAppHealthError("admin_msg_broadcast_fail", `Broadcast failed for ${u.email || u.uid}: ` + ((err && err.message) ? err.message : String(err || "unknown")));
+                }
+              } catch (_) {}
+            }
+          }
+          _dbmSending = false;
+          _dbmSendBtn.disabled = false;
+          closeDesignerBroadcastModal();
+          _dmBulkSelectMode = false;
+          _dmSelectedUids.clear();
+          if (_designerActiveFolder === "messages") renderDesignerMessagesFolder(_designerUsersCache);
+          if (sentFail === 0) {
+            showToast(`📣 Broadcast sent to all ${sentOk} user${sentOk === 1 ? "" : "s"}!`);
+          } else {
+            showToast(`⚠️ Sent to ${sentOk}, failed for ${sentFail} (logged in Watchdog).`);
+          }
+        });
+      }
+      window.__ksAdminMsgControlsReady = true;
 
       const closeDsmModal = () => {
         const m = document.getElementById("designerSendMsgModal");
@@ -32038,6 +32612,8 @@
           apk_download_stuck: { label: "DL STUCK", cls: "bg-rose-100 text-rose-700" },
           user_doc_sync_fail: { label: "USER SYNC", cls: "bg-rose-100 text-rose-700" },
           designer_unlock_mismatch: { label: "DESIGNER", cls: "bg-rose-100 text-rose-700" },
+          admin_msg_delete_fail: { label: "MSG DEL", cls: "bg-rose-100 text-rose-700" },
+          admin_msg_broadcast_fail: { label: "MSG CAST", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -32509,6 +33085,11 @@
             name: "Designer / Unlock Toggle & Watchdog",
             ok: !!(window.__ksDesignerUnlockFixReady && typeof window.reportAppHealthError === "function"),
             detail: "Unlock ON/OFF Persistence + designer_unlock_mismatch Alert OK"
+          },
+          {
+            name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
+            ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
+            detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
           }
         ];
         box.classList.remove("hidden");
