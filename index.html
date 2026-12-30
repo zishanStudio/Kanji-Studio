@@ -263,16 +263,34 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    /* Writing Pad Feedback Glows (v4.1) */
+    /* Writing Pad Feedback Glows (v8.2.3 — Crisp 60fps Zero-Blur Inner Light Ring above Canvas) */
     .pad-glow-teal {
       border-color: #14b8a6 !important;
-      box-shadow: 0 0 0 2.5px rgba(20, 184, 166, 0.26) !important;
-      transition: border-color 0.16s ease;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.35) !important;
+    }
+    .pad-glow-teal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 3.5px solid #14b8a6;
+      background: rgba(20, 184, 166, 0.06);
+      pointer-events: none;
+      z-index: 30;
     }
     .pad-flash-red {
       border-color: #f43f5e !important;
-      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28), 0 0 18px rgba(244, 63, 94, 0.35) !important;
-      transition: border-color 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.38) !important;
+    }
+    .pad-flash-red::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 3.5px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.08);
+      pointer-events: none;
+      z-index: 30;
     }
     /* Dark Mode Theme (Kanji Study inspired — High Contrast v4.1) */
     html.dark body { background-color: #121214; color: #f8fafc; }
