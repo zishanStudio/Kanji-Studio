@@ -266,8 +266,8 @@
     /* Writing Pad Feedback Glows (v4.1) */
     .pad-glow-teal {
       border-color: #14b8a6 !important;
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.28), 0 0 24px rgba(20, 184, 166, 0.38) !important;
-      transition: border-color 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 0 2.5px rgba(20, 184, 166, 0.26) !important;
+      transition: border-color 0.16s ease;
     }
     .pad-flash-red {
       border-color: #f43f5e !important;
@@ -4446,11 +4446,11 @@
         <div id="wcExamplesBox" class="hidden w-full max-w-sm bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-left space-y-1 text-xs"></div>
       </div>
 
-      <!-- Dedicated Above-Pad Mascot Stage (Writing Challenge Only — Zero Canvas Overlap, Zero Layout Shift, GPU-Isolated) -->
-      <div id="wcMascotStage" class="relative w-full max-w-[460px] mx-auto h-16 sm:h-20 -mb-1 flex items-center justify-center pointer-events-none select-none overflow-visible" style="contain: layout style;">
-        <div id="wcMascotBadge" class="hidden flex items-center gap-2 pointer-events-none select-none" style="transform: translateZ(0); will-change: transform, opacity;">
-          <img id="wcMascotImg" src="" alt="Mascot" class="w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom" />
-          <span id="wcMascotPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-xs kanji-font max-w-[190px] truncate">すごい!</span>
+      <!-- Dedicated Above-Pad Top-Right Mascot Stage (Green Circle Position — Full Cheering Size, Zero Canvas Overlap, Zero Layout Shift) -->
+      <div id="wcMascotStage" class="relative w-full max-w-[460px] mx-auto h-24 sm:h-28 -mb-1 pr-2 flex items-end justify-end pointer-events-none select-none overflow-visible" style="contain: layout style;">
+        <div id="wcMascotBadge" class="hidden flex flex-col items-center pointer-events-none select-none" style="transform: translateZ(0); will-change: transform, opacity;">
+          <img id="wcMascotImg" src="" alt="Mascot" class="w-20 h-20 sm:w-24 sm:h-24 object-contain origin-bottom" />
+          <span id="wcMascotPill" class="-mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-xs kanji-font max-w-[152px] truncate">すごい!</span>
         </div>
       </div>
 
@@ -9981,10 +9981,11 @@
             glowFactor = Math.sin(prog * Math.PI);
           }
           const confirmedColor = isComplete ? "#14b8a6" : inkColor;
-          const confirmedGlowCol = isComplete ? `rgba(20, 184, 166, ${(0.35 + glowFactor * 0.5).toFixed(2)})` : null;
-          const confirmedGlowBlur = isComplete ? (8 + glowFactor * 16) : 0;
+          // v8.2.2 60fps Kanji Study Style: Zero per-frame ctx.shadowBlur Gaussian blur on Android WebView!
+          const confirmedGlowCol = null;
+          const confirmedGlowBlur = 0;
 
-          if (activeSnaps.length === 0 && !completeGlow) {
+          if (activeSnaps.length === 0) {
             const key = `g|${targetChar}|${confirmedCount}|${isComplete ? 1 : 0}|${state.darkMode ? 1 : 0}`;
             if (staticCacheKey !== key) {
               staticCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -12872,13 +12873,13 @@
 
       mImg.decoding = "async";
       if (mImg.src !== frames[fIdx]) mImg.src = frames[fIdx];
-      // v8.2.1 60fps Fix: GPU-only transform animation in Above-Pad Stage (zero drop-shadow filter repaint, zero canvas overlap)
-      mImg.className = "w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom";
+      // v8.2.2 60fps Fix: Full cheering size in Top-Right Above-Pad Stage (GPU-only transform, zero drop-shadow filter repaint)
+      mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain origin-bottom";
       mPill.textContent = lines[firstIdx];
-      mPill.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-xs kanji-font max-w-[190px] truncate " + meta.cls;
+      mPill.className = "-mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-xs kanji-font max-w-[152px] truncate " + meta.cls;
       mBadge.classList.remove("hidden");
       requestAnimationFrame(() => {
-        mImg.className = "w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom " + meta.anim;
+        mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain origin-bottom " + meta.anim;
       });
 
       if (!temporaryMs && frames.length > 1) {
