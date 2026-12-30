@@ -4446,6 +4446,14 @@
         <div id="wcExamplesBox" class="hidden w-full max-w-sm bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-left space-y-1 text-xs"></div>
       </div>
 
+      <!-- Dedicated Above-Pad Mascot Stage (Writing Challenge Only — Zero Canvas Overlap, Zero Layout Shift, GPU-Isolated) -->
+      <div id="wcMascotStage" class="relative w-full max-w-[460px] mx-auto h-16 sm:h-20 -mb-1 flex items-center justify-center pointer-events-none select-none overflow-visible" style="contain: layout style;">
+        <div id="wcMascotBadge" class="hidden flex items-center gap-2 pointer-events-none select-none" style="transform: translateZ(0); will-change: transform, opacity;">
+          <img id="wcMascotImg" src="" alt="Mascot" class="w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom" />
+          <span id="wcMascotPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-xs kanji-font max-w-[190px] truncate">すごい!</span>
+        </div>
+      </div>
+
       <!-- Bottom Pinned Large Square Drawing Pad (just like Kanji Study!) -->
       <div class="relative w-full max-w-[460px] aspect-square mx-auto rounded-2xl border border-slate-300 bg-white overflow-hidden shadow-md">
         <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45" viewBox="0 0 100 100">
@@ -4457,12 +4465,7 @@
         </div>
         <canvas id="wcCanvas" width="440" height="440" class="draw-canvas relative z-10 w-full h-full"></canvas>
         <!-- Big Alternating Emoji Feedback (top-right of pad) -->
-        <div id="wcEmojiBadge" class="hidden absolute top-2.5 right-12 z-20 text-4xl leading-none select-none pointer-events-none drop-shadow-sm transition-transform duration-200 scale-100">👌</div>
-        <!-- Animated Chibi Anime Mascot (v4.9.1 — Writing Challenge only) -->
-        <div id="wcMascotBadge" class="hidden absolute top-2 right-12 z-20 flex flex-col items-center pointer-events-none select-none">
-          <img id="wcMascotImg" src="" alt="Mascot" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom" />
-          <span id="wcMascotPill" class="-mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-sm kanji-font">すごい!</span>
-        </div>
+        <div id="wcEmojiBadge" class="hidden absolute top-2.5 right-12 z-20 text-4xl leading-none select-none pointer-events-none transition-transform duration-200 scale-100">👌</div>
         <!-- Minimal Corner Icons inside Pad -->
         <button id="wcPadHintBtn" type="button" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/85 border border-slate-200 shadow-sm text-xs font-extrabold text-slate-600 hover:text-indigo-600 flex items-center justify-center transition" title="Hint stroke">?</button>
         <div class="absolute bottom-3 left-3 z-20 flex items-center gap-1.5">
@@ -12869,15 +12872,13 @@
 
       mImg.decoding = "async";
       if (mImg.src !== frames[fIdx]) mImg.src = frames[fIdx];
-      // v8.2.0 60fps Fix: Avoid synchronous forced layout reflow (void offsetWidth) on final stroke!
-      mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom";
+      // v8.2.1 60fps Fix: GPU-only transform animation in Above-Pad Stage (zero drop-shadow filter repaint, zero canvas overlap)
+      mImg.className = "w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom";
       mPill.textContent = lines[firstIdx];
-      mPill.className = "-mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow-sm kanji-font max-w-[148px] truncate " + meta.cls;
+      mPill.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shadow-xs kanji-font max-w-[190px] truncate " + meta.cls;
       mBadge.classList.remove("hidden");
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          mImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md origin-bottom " + meta.anim;
-        });
+        mImg.className = "w-14 h-14 sm:w-16 sm:h-16 object-contain origin-bottom " + meta.anim;
       });
 
       if (!temporaryMs && frames.length > 1) {
@@ -12951,7 +12952,16 @@
       window._wcCharHint = false;
       wcSessionWritings++;
 
-      // v8.2.0 60fps Fix: Let the 210ms final stroke morph finish smoothly before mascot bounce & localStorage save!
+      // Cancel any pending mid-stroke debounced save so we only write ONCE after the 680ms glow finishes
+      if (window._wcStrokeSaveTimer) {
+        clearTimeout(window._wcStrokeSaveTimer);
+        window._wcStrokeSaveTimer = null;
+      }
+      if (typeof window._wcFlushPendingComplete === "function") {
+        window._wcFlushPendingComplete();
+      }
+
+      // Show mascot cleanly on its dedicated GPU-isolated Above-Pad Stage (zero canvas overlap)
       setTimeout(() => {
         if (state.writingMascot === "emoji") {
           hideWritingMascot();
@@ -12963,9 +12973,18 @@
           if (emojiEl) emojiEl.classList.add("hidden");
           showWritingMascot(tier, idx, 0);
         }
-      }, 120);
+      }, 70);
 
-      setTimeout(() => {
+      // v8.2.1 60fps Fix: Run heavy localStorage + SRS persistence AFTER the 680ms teal completeGlow finishes!
+      let _completeFlushed = false;
+      const runCompletePersist = () => {
+        if (_completeFlushed) return;
+        _completeFlushed = true;
+        if (window._wcCompletePersistTimer) {
+          clearTimeout(window._wcCompletePersistTimer);
+          window._wcCompletePersistTimer = null;
+        }
+        window._wcFlushPendingComplete = null;
         const t0 = performance.now();
         try {
           const wKey = state.activeSetKey || state.activeSetLabel;
@@ -12976,14 +12995,24 @@
           recordSrsResult(snapChar, snapGoodSrs);
           bumpTodayActivity();
           saveState();
-        } catch (e) {}
+        } catch (e) {
+          try {
+            if (typeof window.reportAppHealthError === "function") {
+              window.reportAppHealthError("stroke_perf_lag", "Final stroke persist error on " + snapChar + ": " + ((e && e.message) ? e.message : String(e || "unknown")));
+            }
+          } catch (_) {}
+        }
         const dt = Math.round(performance.now() - t0);
-        if (dt > 140 && typeof window.reportAppHealthError === "function") {
+        if (dt > 120 && typeof window.reportAppHealthError === "function") {
           window.reportAppHealthError("stroke_perf_lag", `Final stroke persistence took ${dt}ms on ${snapChar}`);
         }
-      }, 225);
+      };
+      window._wcFlushPendingComplete = runCompletePersist;
+      window._wcCompletePersistTimer = setTimeout(runCompletePersist, 700);
+
       clearTimeout(window._wcAutoTimer);
       window._wcAutoTimer = setTimeout(() => {
+        if (typeof window._wcFlushPendingComplete === "function") window._wcFlushPendingComplete();
         if (state.activeMode === "writing") {
           if (state.wcIndex + 1 >= list.length) {
             if (typeof window.showWritingSummary === "function") window.showWritingSummary();
@@ -12991,7 +13020,7 @@
             moveWritingIndex(1);
           }
         }
-      }, state.writingMascot === "emoji" ? 720 : 1080);
+      }, state.writingMascot === "emoji" ? 780 : 1120);
     }
 
     // =========================================================================
@@ -13441,11 +13470,27 @@
           window._wcCharHint = true;
           document.getElementById("wcHintCount").textContent = wcHints;
         }
-        // On final stroke, handleWritingComplete saves right after the 210ms morph animation (no double synchronous save!)
+        // v8.2.1 60fps Fix: Never block the drawing thread with synchronous localStorage writes on every stroke!
         if (!isFinalStroke) {
-          saveState();
+          if (window._wcStrokeSaveTimer) clearTimeout(window._wcStrokeSaveTimer);
+          window._wcStrokeSaveTimer = setTimeout(() => {
+            window._wcStrokeSaveTimer = null;
+            try { saveState(); } catch (_) {}
+          }, 1800);
         }
       });
+      // Ensure any pending Writing Challenge save flushes cleanly if user switches apps or leaves tab
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          if (typeof window._wcFlushPendingComplete === "function") window._wcFlushPendingComplete();
+          if (window._wcStrokeSaveTimer) {
+            clearTimeout(window._wcStrokeSaveTimer);
+            window._wcStrokeSaveTimer = null;
+            try { saveState(); } catch (_) {}
+          }
+        }
+      });
+      window.__ksWc60fpsPadReady = true;
 
       document.getElementById("wcPreBackBtn").addEventListener("click", () => {
         state.activeMode = "browse";
@@ -32666,7 +32711,7 @@
 
       const NON_CRITICAL_CATS = new Set([
         "data_chunk_slow", "boot_parse_slow", "first_boot_sync_slow",
-        "stroke_perf_lag", "apk_update_shown", "apk_update_clicked", "apk_update_dismissed"
+        "apk_update_shown", "apk_update_clicked", "apk_update_dismissed"
       ]);
       function isCriticalHealthIssue(d) {
         return !NON_CRITICAL_CATS.has(String((d && d.category) || "").toLowerCase());
@@ -33090,6 +33135,17 @@
             name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
             ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
             detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
+          },
+          {
+            name: "Writing Challenge 60fps Pad, Above-Pad Mascot & Critical Watchdog",
+            ok: (() => {
+              const stage = document.getElementById("wcMascotStage");
+              const badge = document.getElementById("wcMascotBadge");
+              const cv = document.getElementById("wcCanvas");
+              const outsideCanvas = !!(stage && badge && cv && stage.contains(badge) && !cv.parentElement.contains(badge));
+              return !!(window.__ksWc60fpsPadReady && outsideCanvas && !NON_CRITICAL_CATS.has("stroke_perf_lag"));
+            })(),
+            detail: "Above-Pad GPU Stage + Debounced Stroke Save + Post-Glow Persist + Critical Watchdog OK"
           }
         ];
         box.classList.remove("hidden");
