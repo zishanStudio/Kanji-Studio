@@ -12794,7 +12794,7 @@
     };
     // v4.9.1: 100% Original Copyright-Free 6-Pose Chibi Anime Mascot (Writing Challenge)
     const CHIBI_MASCOT = {}; /* Loaded via data/mascots.js */
-    const MASCOT_ROSTER = [{"id": "hana", "name": "Hana", "jp": "花 · Default", "gender": "Girl", "role": "Cheerful Bestie", "accent": "#ec4899", "img": "", "poses": {}}]; /* Full 10-mascot pack loaded via data/mascots.js */
+    const MASCOT_ROSTER = [{"id": "hana", "name": "Hana", "jp": "花 · Default", "gender": "Girl", "role": "Cheerful Bestie", "accent": "#ec4899", "best": ["すごい! Perfect!"], "good": ["いいね! Nice!"], "bad": ["がんばって!"], "img": "", "poses": {}}]; /* Full 10-mascot pack loaded via data/mascots.js */
     window.__nihonifyHydrateMascots = function (pack) {
       try {
         if (!pack || typeof pack !== 'object') return false;
@@ -19186,7 +19186,7 @@
               <div class="w-full pt-1 border-t border-slate-100">
                 <div class="text-sm font-extrabold text-slate-900 truncate">${m.name}</div>
                 <div class="text-[10px] font-bold truncate" style="color:${m.accent}">${m.role}</div>
-                <div class="text-[10px] text-slate-500 kanji-font truncate mt-0.5">"${m.best[0]}"</div>
+                <div class="text-[10px] text-slate-500 kanji-font truncate mt-0.5">"${(Array.isArray(m.best) && m.best[0]) || 'すごい! Perfect!'}"</div>
               </div>
             </button>
           `;
