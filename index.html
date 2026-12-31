@@ -12809,12 +12809,51 @@
           const box = document.getElementById('settingsMascotOptions');
           if (box && typeof renderSettingsMascot === 'function') renderSettingsMascot();
         } catch (_) {}
+        try { if (typeof auditMascotPackIntegrity === 'function') auditMascotPackIntegrity('hydrate'); } catch (_) {}
         return true;
       } catch (_) { return false; }
     };
     window.__nihonifyGetMascotStats = function () {
-      return { rosterCount: MASCOT_ROSTER.length, chibiTiers: Object.keys(CHIBI_MASCOT).length };
+      let live4PoseCount = 0;
+      const brokenMascots = [];
+      for (const m of MASCOT_ROSTER) {
+        if (!m || !m.img || !Array.isArray(m.best) || !m.best.length) {
+          brokenMascots.push((m && m.id) || "unknown");
+          continue;
+        }
+        if (m.id === "hana") continue;
+        const p = m.wcPoses || m.poses || {};
+        const hasAll4 = !!(p.idle && p.happy && p.surprised && p.angry);
+        const isLive = hasAll4 && p.idle !== p.happy && p.surprised !== p.angry && m.img !== p.happy;
+        if (isLive) live4PoseCount++;
+        else brokenMascots.push(m.id);
+      }
+      return {
+        rosterCount: MASCOT_ROSTER.length,
+        chibiTiers: Object.keys(CHIBI_MASCOT).length,
+        live4PoseCount,
+        brokenMascots
+      };
     };
+    let _mascotWatchdogAudited = false;
+    function auditMascotPackIntegrity(sourceTag) {
+      if (_mascotWatchdogAudited) return;
+      try {
+        const st = window.__nihonifyGetMascotStats();
+        if (st.rosterCount < 8 || st.live4PoseCount < 7 || st.brokenMascots.length > 0) {
+          _mascotWatchdogAudited = true;
+          if (typeof window.reportAppHealthError === "function") {
+            window.reportAppHealthError(
+              "mascot_pose_integrity_fail",
+              `Mascot pack issue (${sourceTag}): roster=${st.rosterCount}/8, live4Pose=${st.live4PoseCount}/7, broken=[${st.brokenMascots.join(",")}]`
+            );
+          }
+        } else {
+          _mascotWatchdogAudited = true;
+        }
+      } catch (_) {}
+    }
+    setTimeout(() => auditMascotPackIntegrity("boot_timeout"), 6500);
     if (window.__NIHONIFY_MASCOTS_PACK__) { window.__nihonifyHydrateMascots(window.__NIHONIFY_MASCOTS_PACK__); }
     function getActiveMascotObj() {
       return MASCOT_ROSTER.find(m => m.id === state.selectedMascot) || MASCOT_ROSTER[0];
@@ -32678,6 +32717,7 @@
           designer_unlock_mismatch: { label: "DESIGNER", cls: "bg-rose-100 text-rose-700" },
           admin_msg_delete_fail: { label: "MSG DEL", cls: "bg-rose-100 text-rose-700" },
           admin_msg_broadcast_fail: { label: "MSG CAST", cls: "bg-rose-100 text-rose-700" },
+          mascot_pose_integrity_fail: { label: "MASCOT ANIM", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -33154,6 +33194,21 @@
             name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
             ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
             detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
+          },
+          {
+            name: "Mascots 8/8: Full-Body Settings, Live 4-Pose Animation & Watchdog",
+            ok: (() => {
+              try {
+                const st = typeof window.__nihonifyGetMascotStats === "function" ? window.__nihonifyGetMascotStats() : null;
+                return !!(st && st.rosterCount >= 8 && st.live4PoseCount >= 7 && st.brokenMascots.length === 0 && typeof window.reportAppHealthError === "function");
+              } catch (e) { return false; }
+            })(),
+            detail: (() => {
+              try {
+                const st = typeof window.__nihonifyGetMascotStats === "function" ? window.__nihonifyGetMascotStats() : { rosterCount: 0, live4PoseCount: 0, brokenMascots: ["missing"] };
+                return `Roster ${st.rosterCount}/8 · Live 4-Pose ${st.live4PoseCount}/7 · Broken: ${st.brokenMascots.length ? st.brokenMascots.join(",") : "0"} · Critical Watchdog Active`;
+              } catch (e) { return "Mascot self-check error"; }
+            })()
           },
           {
             name: "Writing Challenge 60fps Pad, Above-Pad Mascot & Critical Watchdog",
