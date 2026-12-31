@@ -33122,7 +33122,7 @@
                 const pr = typeof window.__nihonifyGetPracticeStats === "function" ? window.__nihonifyGetPracticeStats() : { sentences: 0, listening: 0, passages: 0, conj: 0, roleplay: 0 };
                 const ms = typeof window.__nihonifyGetMascotStats === "function" ? window.__nihonifyGetMascotStats() : null;
                 const avCount = window.NIHONIFY_AVATARS ? Object.keys(window.NIHONIFY_AVATARS).length : 0;
-                return !!(dl && dl.version && vTotal >= 1000 && gr.grammarCount >= 100 && pr.sentences >= 20 && pr.listening >= 5 && pr.passages >= 5 && pr.conj >= 40 && pr.roleplay >= 4 && ms && ms.rosterCount >= 5 && ms.chibiTiers >= 3 && avCount >= 70);
+                return !!(dl && dl.version && vTotal >= 1000 && gr.grammarCount >= 100 && pr.sentences >= 20 && pr.listening >= 5 && pr.passages >= 5 && pr.conj >= 40 && pr.roleplay >= 4 && ms && ms.rosterCount >= 8 && ms.chibiTiers >= 3 && avCount >= 70);
               } catch (e) { return false; }
             })(),
             detail: (() => {
@@ -33136,7 +33136,7 @@
                 const pTotal = pr.sentences + pr.listening + pr.passages + pr.conj + pr.roleplay;
                 const avCount = window.NIHONIFY_AVATARS ? Object.keys(window.NIHONIFY_AVATARS).length : 0;
                 const ms = typeof window.__nihonifyGetMascotStats === "function" ? window.__nihonifyGetMascotStats() : { rosterCount: 0 };
-                return `Vocab ${vTotal} (${c.vocab?.loadMs || 0}ms) · Grammar ${gr.grammarCount} (${c.grammar?.loadMs || 0}ms) · Practice ${pTotal} (${c.practice?.loadMs || 0}ms) · Mascots ${ms.rosterCount}/5 (${c.mascots?.loadMs || 0}ms) · Avatars ${avCount}/70 (${c.avatars?.loadMs || 0}ms)`;
+                return `Vocab ${vTotal} (${c.vocab?.loadMs || 0}ms) · Grammar ${gr.grammarCount} (${c.grammar?.loadMs || 0}ms) · Practice ${pTotal} (${c.practice?.loadMs || 0}ms) · Mascots ${ms.rosterCount}/8 (${c.mascots?.loadMs || 0}ms) · Avatars ${avCount}/70 (${c.avatars?.loadMs || 0}ms)`;
               } catch (e) { return "Checking all 5 data/*.js packs"; }
             })()
           },
