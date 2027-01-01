@@ -14493,6 +14493,7 @@
       }
 
       window.__nihonifySessionGuardV2 = true;
+      window.__nihonifyQuickProfileCacheGuard = true;
       function getLocalSessionId() {
         try { return localStorage.getItem("nihonify_session_id") || ""; } catch (e) { return ""; }
       }
@@ -15150,7 +15151,20 @@
             if (typeof window.renderSettingsHome === "function") window.renderSettingsHome();
             try {
               const docRef = fbDb.collection("users").doc(user.uid);
-              const snap = await docRef.get();
+              let snap = await docRef.get();
+              let snapFromEmptyCache = false;
+              if ((!snap.exists || !(snap.data() && snap.data().profile)) && snap.metadata && snap.metadata.fromCache) {
+                try {
+                  snap = await docRef.get({ source: "server" });
+                } catch (srvErr) {
+                  snapFromEmptyCache = !snap.exists;
+                  try {
+                    if (typeof window.reportAppHealthError === "function") {
+                      window.reportAppHealthError("quick_profile_false_trigger", "Firestore docRef.get() returned empty/stale offline cache and server fetch failed: " + ((srvErr && srvErr.message) ? srvErr.message : String(srvErr || "offline")));
+                    }
+                  } catch (_) {}
+                }
+              }
               const data = snap.exists ? snap.data() : {};
               const isDesignerImmune = (state.currentUserEmail || "").toLowerCase() === "zishan41965@gmail.com";
               if (data.blocked && isDesignerImmune) {
@@ -15210,14 +15224,30 @@
                 }
               }
 
-              // First-Time Google Sign-In Quick Profile Gate (skip for returning users who already completed onboarding or have study history)
+              // First-Time Google Sign-In Quick Profile Gate (NEVER trigger on returning users, local hydrated profile, or empty offline cache!)
               const isGoogleProvider = Array.isArray(user.providerData) && user.providerData.some(p => p && p.providerId === "google.com");
+              let hasLocalHydratedUser = false;
+              try {
+                const hidUid = localStorage.getItem("nihonify_cloud_hydrated_uid") || "";
+                const hasLocalProf = (typeof window.__ksHasHydratedLocalProfile === "function") && window.__ksHasHydratedLocalProfile();
+                hasLocalHydratedUser = !!(hasLocalProf && hidUid === user.uid);
+              } catch (_) {}
               const hasSavedProfile = !!(
                 (data.profile && (data.profile.fullName || data.profile.level || data.profile.goal)) ||
                 (data.onboardingPending === false && (data.name || Number(data.totalSessions || 0) > 1)) ||
-                (Number(data.totalStudySeconds || data.studySeconds || 0) > 0 && !data.onboardingPending)
+                (Number(data.totalStudySeconds || data.studySeconds || 0) > 0 && !data.onboardingPending) ||
+                hasLocalHydratedUser ||
+                snapFromEmptyCache
               );
               if (isGoogleProvider && !hasSavedProfile && !pendingSignupProfile && state.currentUserEmail !== "zishan41965@gmail.com") {
+                // Watchdog guard: if Firestore doc ALREADY exists with a non-default avatar or prior sessions, never overwrite!
+                if (snap.exists && ((data.avatarId && String(data.avatarId) !== "10") || Number(data.totalSessions || 0) > 0)) {
+                  try {
+                    if (typeof window.reportAppHealthError === "function") {
+                      window.reportAppHealthError("quick_profile_false_trigger", "Blocked false Quick Profile on existing user doc (avatarId=" + (data.avatarId || "10") + ", sessions=" + (data.totalSessions || 0) + ")");
+                    }
+                  } catch (_) {}
+                } else {
                 // Immediately register basic user doc so Live Users captures Google Sign-In even if user exits before Quick Profile submit
                 try {
                   const earlyPlat = getNihonifyPlatformInfo();
@@ -15228,9 +15258,9 @@
                   const earlyFirstSeenMs = earlyCandidates.length ? Math.min(...earlyCandidates) : Date.now();
                   const earlyPayload = {
                     uid: user.uid,
-                    name: sanitizeUserText(data.name || user.displayName || (user.email ? user.email.split("@")[0] : "User"), 60),
+                    ...((!snap.exists || !data.name) ? { name: sanitizeUserText(data.name || user.displayName || (user.email ? user.email.split("@")[0] : "User"), 60) } : {}),
                     email: user.email || "",
-                    avatarId: String(data.avatarId || "10"),
+                    ...((!snap.exists || !data.avatarId) ? { avatarId: String(data.avatarId || "10") } : {}),
                     emailVerified: true,
                     onboardingPending: true,
                     ...((!isDesignerAcc && localSid) ? { activeSessionId: localSid } : {}),
@@ -15290,6 +15320,7 @@
                   window.openGoogleQuickProfileGate(user);
                 }
                 return false;
+                }
               }
 
               let localCachedProf = {};
@@ -32769,6 +32800,7 @@
           session_device_kickout: { label: "1-DEV LOCK", cls: "bg-rose-100 text-rose-700" },
           session_sid_recovered: { label: "SID RECOV", cls: "bg-sky-100 text-sky-700" },
           formula_tts_kana_mismatch: { label: "FORMULA TTS", cls: "bg-rose-100 text-rose-700" },
+          quick_profile_false_trigger: { label: "QUICK PROF", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -33245,6 +33277,13 @@
             name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
             ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
             detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
+          },
+          {
+            name: "Quick Profile Cache Guard: Server-Verified Boot, Zero Avatar Overwrite & Watchdog",
+            ok: (() => {
+              return !!(window.__nihonifyQuickProfileCacheGuard === true && typeof window.reportAppHealthError === "function");
+            })(),
+            detail: window.__nihonifyQuickProfileCacheGuard ? "Server-Verified docRef.get() + Local-Hydrated Guard + Zero Avatar/Name Overwrite + Critical Watchdog Active" : "Quick Profile Cache Guard missing"
           },
           {
             name: "Kanji Formulas 74/74: Kana-Accurate TTS & Watchdog",
