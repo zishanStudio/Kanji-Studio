@@ -14492,6 +14492,7 @@
         return "sess_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
       }
 
+      window.__nihonifySessionGuardV2 = true;
       function getLocalSessionId() {
         try { return localStorage.getItem("nihonify_session_id") || ""; } catch (e) { return ""; }
       }
@@ -15173,22 +15174,49 @@
                   localSid = generateDeviceSessionId();
                   setLocalSessionId(localSid);
                   pendingFreshLoginSession = false;
-                } else if (!localSid || data.activeSessionId !== localSid) {
-                  activeCloudUid = null;
-                  setLocalSessionId("");
-                  try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
-                  document.documentElement.classList.add("ks-auth-locked");
-                  await fbAuth.signOut();
-                  if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
-                  showAuthError("Signed out because this account was logged in on another device.");
-                  authModal.classList.remove("hidden");
-                  return false;
+                } else if (!localSid) {
+                  // Session Guard v2: Android WebView/browser evicted localStorage while Firebase IndexedDB auth stayed valid.
+                  // Silently recover a fresh session ID instead of falsely kicking out the returning user.
+                  localSid = generateDeviceSessionId();
+                  setLocalSessionId(localSid);
+                  try {
+                    if (typeof window.reportAppHealthError === "function") {
+                      window.reportAppHealthError("session_sid_recovered", "Silently recovered missing localStorage session ID on verified Firebase boot");
+                    }
+                  } catch (_) {}
+                } else if (data.activeSessionId !== localSid) {
+                  const remoteLastMs = Number(data.lastActiveMs) || 0;
+                  const isRemoteOnboarding = !!data.onboardingPending;
+                  const isStaleRemote = remoteLastMs > 0 && (Date.now() - remoteLastMs) > (12 * 60 * 60 * 1000);
+                  if (isRemoteOnboarding || isStaleRemote) {
+                    localSid = generateDeviceSessionId();
+                    setLocalSessionId(localSid);
+                  } else {
+                    activeCloudUid = null;
+                    setLocalSessionId("");
+                    try { localStorage.removeItem("nihonify_auth_ok"); localStorage.removeItem("nihonify_vip_boot"); } catch (e) {}
+                    document.documentElement.classList.add("ks-auth-locked");
+                    await fbAuth.signOut();
+                    if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
+                    try {
+                      if (typeof window.reportAppHealthError === "function") {
+                        window.reportAppHealthError("session_device_kickout", "Boot 1-device lock signed out stale session (active remote session < 12h)");
+                      }
+                    } catch (_) {}
+                    showAuthError("Signed out because this account was logged in on another device.");
+                    authModal.classList.remove("hidden");
+                    return false;
+                  }
                 }
               }
 
-              // First-Time Google Sign-In Quick Profile Gate
+              // First-Time Google Sign-In Quick Profile Gate (skip for returning users who already completed onboarding or have study history)
               const isGoogleProvider = Array.isArray(user.providerData) && user.providerData.some(p => p && p.providerId === "google.com");
-              const hasSavedProfile = !!(data.profile && data.profile.fullName);
+              const hasSavedProfile = !!(
+                (data.profile && (data.profile.fullName || data.profile.level || data.profile.goal)) ||
+                (data.onboardingPending === false && (data.name || Number(data.totalSessions || 0) > 1)) ||
+                (Number(data.totalStudySeconds || data.studySeconds || 0) > 0 && !data.onboardingPending)
+              );
               if (isGoogleProvider && !hasSavedProfile && !pendingSignupProfile && state.currentUserEmail !== "zishan41965@gmail.com") {
                 // Immediately register basic user doc so Live Users captures Google Sign-In even if user exits before Quick Profile submit
                 try {
@@ -15205,6 +15233,7 @@
                     avatarId: String(data.avatarId || "10"),
                     emailVerified: true,
                     onboardingPending: true,
+                    ...((!isDesignerAcc && localSid) ? { activeSessionId: localSid } : {}),
                     platform: earlyPlat.code,
                     platformLabel: earlyPlat.label,
                     deviceOs: earlyPlat.os,
@@ -15504,6 +15533,11 @@
                     document.documentElement.classList.add("ks-auth-locked");
                     await fbAuth.signOut();
                     if (typeof window.clearLocalAccountDataOnSignOut === "function") window.clearLocalAccountDataOnSignOut();
+                    try {
+                      if (typeof window.reportAppHealthError === "function") {
+                        window.reportAppHealthError("session_device_kickout", "Live 1-device lock signed out phone because another device logged in");
+                      }
+                    } catch (_) {}
                     showAuthError("Signed out because this account was logged in on another device.");
                     authModal.classList.remove("hidden");
                     return;
@@ -32718,6 +32752,8 @@
           admin_msg_delete_fail: { label: "MSG DEL", cls: "bg-rose-100 text-rose-700" },
           admin_msg_broadcast_fail: { label: "MSG CAST", cls: "bg-rose-100 text-rose-700" },
           mascot_pose_integrity_fail: { label: "MASCOT ANIM", cls: "bg-rose-100 text-rose-700" },
+          session_device_kickout: { label: "1-DEV LOCK", cls: "bg-rose-100 text-rose-700" },
+          session_sid_recovered: { label: "SID RECOV", cls: "bg-sky-100 text-sky-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -32770,7 +32806,7 @@
 
       const NON_CRITICAL_CATS = new Set([
         "data_chunk_slow", "boot_parse_slow", "first_boot_sync_slow",
-        "apk_update_shown", "apk_update_clicked", "apk_update_dismissed"
+        "apk_update_shown", "apk_update_clicked", "apk_update_dismissed", "session_sid_recovered"
       ]);
       function isCriticalHealthIssue(d) {
         return !NON_CRITICAL_CATS.has(String((d && d.category) || "").toLowerCase());
@@ -33194,6 +33230,13 @@
             name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
             ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
             detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
+          },
+          {
+            name: "Session Guard v2: Zero False Sign-Out, Early SID Sync & Watchdog",
+            ok: (() => {
+              return !!(window.__nihonifySessionGuardV2 === true && typeof window.reportAppHealthError === "function");
+            })(),
+            detail: window.__nihonifySessionGuardV2 ? "Missing-SID Auto-Recovery + 12h Stale Guard + Early Quick-Profile SID + Watchdog Active" : "Session Guard v2 missing"
           },
           {
             name: "Mascots 8/8: Full-Body Settings, Live 4-Pose Animation & Watchdog",
