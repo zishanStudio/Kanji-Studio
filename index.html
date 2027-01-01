@@ -32264,6 +32264,12 @@
       { ch: "新幹線", lvl: "Compounds", parts: [["新","New"],["幹","Main Trunk"],["線","Line"]], en: "Bullet Train (Shinkansen)", hi: "बुलेट ट्रेन", rd: "しんかんせん (shinkansen)", story: "Nayi (新) main (幹) rail line (線) = Shinkansen Bullet Train!" }
     ];
     window.NIHONIFY_KANJI_FORMULAS = FORMULAS;
+    function getKanjiFormulaSpeakKana(f) {
+      if (!f) return "";
+      const raw = String(f.rd || "").replace(/\([^)]*\)/g, "").split(/[\/・,、]/)[0].trim();
+      return /[\u3040-\u30ff]/.test(raw) ? raw : String(f.ch || "");
+    }
+    window.getKanjiFormulaSpeakKana = getKanjiFormulaSpeakKana;
 
     const FORMULA_BY_CHAR = {};
     FORMULAS.forEach(f => { FORMULA_BY_CHAR[f.ch] = f; });
@@ -32520,7 +32526,7 @@
                     <span class="text-xs font-extrabold text-slate-800">${f.en}</span>
                     <span class="text-[11px] font-semibold text-slate-500">· ${f.hi}</span>
                   </div>
-                  <button type="button" data-kf-speak="${f.ch}" class="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center text-sm shrink-0 transition" title="Listen Offline">🔊</button>
+                  <button type="button" data-kf-speak="${getKanjiFormulaSpeakKana(f)}" data-kf-ch="${f.ch}" class="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center text-sm shrink-0 transition" title="Listen Offline">🔊</button>
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
@@ -32555,7 +32561,15 @@
       });
       body.querySelectorAll("[data-kf-speak]").forEach(b => {
         b.addEventListener("click", () => {
-          if (typeof speakJapanese === "function") speakJapanese(b.dataset.kfSpeak);
+          const txt = String(b.dataset.kfSpeak || "").trim();
+          if (!txt || !/[\u3040-\u30ff]/.test(txt)) {
+            try {
+              if (typeof window.reportAppHealthError === "function") {
+                window.reportAppHealthError("formula_tts_kana_mismatch", "Kanji Formula TTS missing Kana for " + (b.dataset.kfCh || txt || "unknown"));
+              }
+            } catch (_) {}
+          }
+          if (typeof speakJapanese === "function" && txt) speakJapanese(txt);
         });
       });
     };
@@ -32754,6 +32768,7 @@
           mascot_pose_integrity_fail: { label: "MASCOT ANIM", cls: "bg-rose-100 text-rose-700" },
           session_device_kickout: { label: "1-DEV LOCK", cls: "bg-rose-100 text-rose-700" },
           session_sid_recovered: { label: "SID RECOV", cls: "bg-sky-100 text-sky-700" },
+          formula_tts_kana_mismatch: { label: "FORMULA TTS", cls: "bg-rose-100 text-rose-700" },
           first_boot_sync_slow: { label: "SLOW SYNC", cls: "bg-sky-100 text-sky-700" },
           sync_hold_leak: { label: "SYNC GUARD", cls: "bg-amber-100 text-amber-800" },
           boot_parse_slow: { label: "SLOW BOOT", cls: "bg-amber-100 text-amber-800" },
@@ -33230,6 +33245,24 @@
             name: "Admin/User Msg Delete, Confirm Modal & Bulk Broadcast",
             ok: !!(window.__ksAdminMsgControlsReady && document.getElementById("msgDeleteConfirmModal") && document.getElementById("designerBroadcastModal") && typeof window.openMsgDeleteConfirmModal === "function" && typeof window.openDesignerBroadcastModal === "function"),
             detail: "Deleted-by-user Tag + Select All + Confirm Popup + Bulk Send + Watchdog OK"
+          },
+          {
+            name: "Kanji Formulas 74/74: Kana-Accurate TTS & Watchdog",
+            ok: (() => {
+              try {
+                const list = Array.isArray(window.NIHONIFY_KANJI_FORMULAS) ? window.NIHONIFY_KANJI_FORMULAS : [];
+                if (list.length < 70 || typeof window.getKanjiFormulaSpeakKana !== "function") return false;
+                const bad = list.filter(f => !/[\u3040-\u30ff]/.test(window.getKanjiFormulaSpeakKana(f)));
+                return bad.length === 0 && typeof window.reportAppHealthError === "function";
+              } catch (e) { return false; }
+            })(),
+            detail: (() => {
+              try {
+                const list = Array.isArray(window.NIHONIFY_KANJI_FORMULAS) ? window.NIHONIFY_KANJI_FORMULAS : [];
+                const bad = list.filter(f => !/[\u3040-\u30ff]/.test(window.getKanjiFormulaSpeakKana(f)));
+                return `${list.length - bad.length}/${list.length} Formulas Pure-Kana TTS · Bad: ${bad.length} · Critical Watchdog Active`;
+              } catch (e) { return "Formula TTS self-check error"; }
+            })()
           },
           {
             name: "Session Guard v2: Zero False Sign-Out, Early SID Sync & Watchdog",
